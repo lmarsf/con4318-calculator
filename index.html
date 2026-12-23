@@ -186,6 +186,72 @@
     outline: none;
   }
 
+  /* Structured Equation with Hollow Number Slots (列式·中空數字) */
+  .eq-template-wrap {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px;
+    border-radius: 7px;
+    border: 1px dashed #cbd5e1;
+    background: #ffffff;
+    font-family: "Times New Roman", Georgia, "Noto Serif TC", serif;
+    font-size: 0.94rem;
+    color: #0f172a;
+    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    vertical-align: middle;
+  }
+  .eq-template-wrap.active-formula-wrap {
+    border-style: solid;
+    border-color: #0284c7;
+    background: #f0f9ff;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22);
+  }
+  .eq-num-slot {
+    width: 44px;
+    height: 23px;
+    padding: 0 3px;
+    border: 1.5px solid #64748b;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: "Consolas", "SFMono-Regular", Menlo, monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+  }
+  .eq-num-slot:focus {
+    border-color: #0284c7;
+    background: #e0f2fe;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+  }
+  .eq-num-slot.slot-sm { width: 34px; }
+  .eq-num-slot.slot-md { width: 48px; }
+  .eq-num-slot.slot-lg { width: 58px; }
+  .eq-op {
+    font-weight: 700;
+    color: #334155;
+    padding: 0 1px;
+  }
+
+  /* Eye-catching Practice Mode Prompt & Current Hint Pulse */
+  @keyframes practicePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); }
+    50% { box-shadow: 0 0 0 6px rgba(251, 191, 36, 0); }
+  }
+  .practice-cta-pulse {
+    animation: practicePulse 1.8s infinite;
+  }
+  .hint-glow-card {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    color: #451a03;
+    border: 2px solid #f59e0b;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+  }
+
   /* Dynamic Question Number Highlighting */
   @keyframes qRefPulse {
     0% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.55); }
@@ -299,6 +365,29 @@
   </div>
 </header>
 
+<!-- Eye-Catching Entry Banner recommending Practice Mode -->
+<div id="practiceWelcomeBanner" class="max-w-[1440px] w-full mx-auto px-3 sm:px-5 pt-3">
+  <div class="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 border-2 border-amber-500 text-slate-950 rounded-2xl px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-start sm:items-center gap-2.5">
+      <span class="text-xl leading-none shrink-0">💡</span>
+      <div class="text-xs sm:text-sm leading-snug">
+        <span class="font-extrabold">首次使用建議先開「📘 練習模式」！</span>
+        <span class="font-medium text-slate-800">會即時顯示每步按鍵提示、Disp 標籤與公式變數，熟悉後再切回「🎓 考試模式」實戰計分。</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="switchToPracticeFromBanner()"
+        class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-extrabold shadow transition">
+        👉 立即進入練習模式
+      </button>
+      <button onclick="dismissPracticeBanner()" title="關閉提示"
+        class="px-2 py-1 rounded-lg bg-amber-500/30 hover:bg-amber-500/50 text-slate-900 text-xs font-extrabold transition">
+        ✕
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- Main Split Workspace -->
 <main class="max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
@@ -360,7 +449,7 @@
       </div>
 
       <!-- Practice Mode Live Hint Banner inside Calc (hidden in Exam Mode) -->
-      <div id="calcLiveHint" class="hidden bg-amber-400/15 border border-amber-400/40 rounded-lg px-2.5 py-1.5 mb-2.5 text-[11px] text-amber-200 leading-snug"></div>
+      <div id="calcLiveHint" class="hidden hint-glow-card rounded-xl px-3 py-2 mb-2.5 text-xs sm:text-[13px] font-bold leading-snug"></div>
 
       <!-- Program Quick-Run Row -->
       <div class="grid grid-cols-4 gap-1.5 mb-2">
@@ -446,7 +535,7 @@
   <!-- RIGHT COLUMN: Authentic Exam Sheet & Interactive Answer Area -->
   <section class="lg:col-span-7 xl:col-span-8 space-y-3">
     <!-- Practice Mode Guide Box (hidden in Exam Mode) -->
-    <div id="practiceGuideBox" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3.5 text-xs text-amber-950 shadow-sm"></div>
+    <div id="practiceGuideBox" class="hidden bg-amber-50 border-2 border-amber-400 border-l-[6px] border-l-amber-500 rounded-xl p-4 text-xs sm:text-sm text-amber-950 shadow-md leading-relaxed"></div>
 
     <!-- Authentic Exam Sheet Card -->
     <div id="examPaper" class="exam-paper bg-white border border-slate-300 rounded-2xl shadow-sm p-4 sm:p-6"></div>
@@ -1369,13 +1458,19 @@ function updateCalcUI() {
     document.getElementById(`btnPrg${i}`).classList.toggle('active-prg', calcState.progId === i);
   }
 
-  // Live hint inside calculator (Practice Mode only)
+  // Live hint inside calculator (Practice Mode only) — High-visibility card
   const hintBox = document.getElementById('calcLiveHint');
-  if (appMode === 'practice' && calcState.mode === 'PRGM') {
+  if (appMode === 'practice') {
     hintBox.classList.remove('hidden');
-    hintBox.textContent = calcState.phase === 'PROMPT'
-      ? `👉 目前提示 ${calcState.promptVar}?：${calcState.promptHint}`
-      : `📺 顯示中（${calcState.dispLabel}）：可拖拉數值或按 EXE 繼續`;
+    if (calcState.mode === 'PRGM') {
+      if (calcState.phase === 'PROMPT') {
+        hintBox.innerHTML = `<span class="inline-block px-1.5 py-0.5 mr-1.5 rounded bg-slate-900 text-amber-300 text-[10px] font-extrabold align-middle">目前提示 ${escapeHtml(calcState.promptVar)}?</span><span class="align-middle">${escapeHtml(calcState.promptHint)}</span>`;
+      } else {
+        hintBox.innerHTML = `<span class="inline-block px-1.5 py-0.5 mr-1.5 rounded bg-blue-700 text-white text-[10px] font-extrabold align-middle">目前顯示</span><span class="align-middle">${escapeHtml(calcState.dispLabel)}（可拖拉數值或按 EXE 繼續）</span>`;
+      }
+    } else {
+      hintBox.innerHTML = `<span class="inline-block px-1.5 py-0.5 mr-1.5 rounded bg-slate-900 text-amber-300 text-[10px] font-extrabold align-middle">練習提示</span><span class="align-middle">請按下方綠色 <b>Prog ${currentTopic}</b> 鍵開始執行，跟著黃色提示逐步輸入！</span>`;
+    }
   } else {
     hintBox.classList.add('hidden');
   }
@@ -1707,19 +1802,107 @@ function renderInlineBlank(id, practiceHint = '數值', widthPx = 74) {
     </span>${feedback}`;
 }
 
+// Structured Equation Templates with Hollow Number Slots (列式·中空數字)
+// Token syntax: {slot:hint:size} where size is sm | md | lg
+const EQ_TEMPLATES = {
+  // Topic 1: A1 Concrete Lateral Pressure
+  Q: '{slot:架次:sm} × {slot:m³:sm}',
+  K: '[ 36 ÷ ( {slot:T:sm} + 16 ) ]²',
+  s0_A: '{slot:w:sm} × {slot:L:sm}',
+  s0_R: '{slot:Q:md} ÷ {slot:A:md}',
+
+  // Topic 2: Cofferdam
+  Pao: '{slot:Ka:sm} × {slot:q:sm}',
+  Pac: '{slot:Ka:sm} × ( {slot:q:sm} + {slot:γ:sm} × {slot:H:sm} )',
+  Z: '{slot:Pac:md} ÷ [ {slot:γ:sm} × ( {slot:Kp:sm} − {slot:Ka:sm} ) ]',
+  F1: '{slot:Pao:md} × {slot:H:sm}',
+  y1: '{slot:H:sm}/2 − {slot:hs:sm}',
+  F2: '½ × ( {slot:Pac:md} − {slot:Pao:md} ) × {slot:H:sm}',
+  y2: '⅔ × {slot:H:sm} − {slot:hs:sm}',
+  F3: '½ × {slot:Pac:md} × {slot:Z:md}',
+  y3: '( {slot:H:sm} − {slot:hs:sm} ) + {slot:Z:md}/3',
+  FA: '{slot:F₁:md} + {slot:F₂:md} + {slot:F₃:md}',
+  MA: '{slot:F₁:md}({slot:y₁:sm}) + {slot:F₂:md}({slot:y₂:sm}) + {slot:F₃:md}({slot:y₃:sm})',
+  Bp: '½ × {slot:γ:sm} × ( {slot:Kp:sm} − {slot:Ka:sm} )',
+  Cp: '( {slot:H:sm} − {slot:hs:sm} ) + {slot:Z:md}',
+  X1: "{slot:B':md} X² ( {slot:C':md} + 2X/3 ) = {slot:MA:lg}",
+  FP1: "{slot:B':md} × ( {slot:X:md} )²",
+  Rp: '{slot:FA:md} − {slot:FP:md}',
+  Prop: '{slot:Rp:md} × {slot:S:sm}',
+  MF: '{slot:FoS:sm} × {slot:MA:lg}',
+  Dmin: '{slot:Z:md} + {slot:X:md}',
+
+  // Topic 3A: Wall Formwork Reverse (1A)
+  p_w: '{slot:Pmax:md} × {slot:1.0:sm}',
+  p_L1: '√( {slot:M:sm} ÷ ( {slot:kM:sm} × {slot:w:md} ) )',
+  p_L2: '{slot:V:sm} ÷ ( {slot:kV:sm} × {slot:w:md} )',
+  p_L3: '³√( {slot:EI:md} ÷ ( 360 × {slot:kδ:md} × {slot:w:md} ) )',
+  w_w: '{slot:Pmax:md} × {slot:s:sm}',
+  w_L1: '√( {slot:M:md} ÷ ( {slot:kM:sm} × {slot:w:md} ) )',
+  w_L2: '{slot:V:sm} ÷ ( {slot:kV:sm} × {slot:w:md} )',
+  w_L3: '³√( {slot:EI:md} ÷ ( 360 × {slot:kδ:md} × {slot:w:md} ) )',
+  s_w: '{slot:Pmax:md} × {slot:s:sm}',
+  s_L1: '√( {slot:M:md} ÷ ( {slot:kM:sm} × {slot:w:md} ) )',
+  s_L2: '{slot:V:md} ÷ ( {slot:kV:sm} × {slot:w:md} )',
+  s_L3: '³√( {slot:EI:md} ÷ ( 360 × {slot:kδ:md} × {slot:w:md} ) )',
+  tieF: '{slot:Pmax:md} × {slot:sS:sm} × {slot:sT:sm}',
+
+  // Topic 3B: Soffit Formwork Forward
+  q_sw: '25 × {slot:t:md}',
+  q: '{slot:自重:md} + {slot:活載:sm}',
+  ply_w: '{slot:q:md} × {slot:s:sm}',
+  ply_M: '{slot:kM:sm} × {slot:w:md} × {slot:L:sm}²',
+  ply_V: '{slot:kV:sm} × {slot:w:md} × {slot:L:sm}',
+  ply_allow: '{slot:Lmm:md} ÷ 400',
+  ply_d: '{slot:kδ:md} × ( {slot:w:md} × {slot:L:sm}⁴ ÷ {slot:EI:md} ) × 1000',
+  sec_w: '{slot:q:md} × {slot:s:sm}',
+  sec_M: '{slot:kM:sm} × {slot:w:md} × {slot:L:sm}²',
+  sec_V: '{slot:kV:sm} × {slot:w:md} × {slot:L:sm}',
+  sec_allow: '{slot:Lmm:md} ÷ 400',
+  sec_d: '{slot:kδ:md} × ( {slot:w:md} × {slot:L:sm}⁴ ÷ {slot:EI:md} ) × 1000',
+  pri_w: '{slot:q:md} × {slot:s:sm}',
+  pri_M: '{slot:kM:sm} × {slot:w:md} × {slot:L:sm}²',
+  pri_V: '{slot:kV:sm} × {slot:w:md} × {slot:L:sm}',
+  pri_allow: '{slot:Lmm:md} ÷ 400',
+  pri_d: '{slot:kδ:md} × ( {slot:w:md} × {slot:L:sm}⁴ ÷ {slot:EI:md} ) × 1000',
+
+  // Topic 4: Scaffold Stability
+  sumH: '{slot:H₁:sm} + {slot:H₂:sm} + {slot:H₃:sm} + {slot:H₄:sm} + {slot:H₅:sm} + {slot:H₆:sm}',
+  M: 'Σ( {slot:Hᵢ:sm} × {slot:hᵢ:sm} )',
+  sumL2: '{slot:N:sm} × ({slot:N:sm}+1) × ({slot:N:sm}+2) × {slot:b:sm}² ÷ 12',
+  Vint: '{slot:w:sm} × {slot:b:sm}',
+  Vend: '0.5 × {slot:w:sm} × {slot:b:sm}',
+  theta: 'tan⁻¹( {slot:h:sm} ÷ {slot:b:sm} )',
+  nRaw: '{slot:ΣH:md} ÷ ( 5 × cos {slot:θ°:sm} )',
+  Mself: '( {slot:w:sm} × {slot:W:md} ) × ( {slot:W:md} ÷ 2 )',
+  alpha: 'tan⁻¹( {slot:htie:sm} ÷ {slot:d:sm} )',
+  Tmin: '( 3×{slot:M:md} − {slot:Ms:md} ) ÷ [ ( {slot:W:sm} + {slot:d:sm} ) sin {slot:α°:sm} ]'
+};
+
 function renderEqInput(id, practiceFormula = '自行列式', widthPx = 180) {
-  const val = escapeHtml(userEq[id] || '');
-  const ph = appMode === 'practice' ? practiceFormula : '自行列式代入...';
   const isAct = activeFieldId === id;
-  return `
-    <span class="eq-formula-wrap ${isAct ? 'active-formula-wrap' : ''}" data-eq-wrap="${id}">
-      <input type="text" data-eq-input="${id}" value="${val}"
-        style="width:${widthPx}px"
-        onfocus="setActiveField('${id}')"
-        oninput="onEqChange('${id}', this.value)"
-        placeholder="${escapeHtml(ph)}"
-        class="eq-formula-input">
-    </span>`;
+  const tpl = EQ_TEMPLATES[id];
+  if (!tpl) {
+    const val = escapeHtml(userEq[id] || '');
+    const ph = appMode === 'practice' ? practiceFormula : '自行列式代入...';
+    return `
+      <span class="eq-formula-wrap ${isAct ? 'active-formula-wrap' : ''}" data-eq-wrap="${id}">
+        <input type="text" data-eq-input="${id}" value="${val}"
+          style="width:${widthPx}px"
+          onfocus="setActiveField('${id}')"
+          oninput="onEqChange('${id}', this.value)"
+          placeholder="${escapeHtml(ph)}"
+          class="eq-formula-input">
+      </span>`;
+  }
+  let slotIdx = 0;
+  const rendered = tpl.replace(/\{slot:([^:}]+):(sm|md|lg)\}/g, (_, hint, sz) => {
+    const key = `${id}__s${slotIdx++}`;
+    const val = escapeHtml(userEq[key] || '');
+    const ph = appMode === 'practice' ? escapeHtml(hint) : '';
+    return `<input type="text" inputmode="decimal" data-eq-slot="${key}" value="${val}" placeholder="${ph}" title="${escapeHtml(hint)}" onfocus="setActiveField('${id}')" oninput="onEqChange('${key}', this.value)" class="eq-num-slot slot-${sz}">`;
+  });
+  return `<span class="eq-template-wrap ${isAct ? 'active-formula-wrap' : ''}" data-eq-wrap="${id}">${rendered}</span>`;
 }
 
 function renderRefEq(refText) {
@@ -2946,14 +3129,27 @@ function buildScaffoldPaper(key) {
 // =========================================================================
 // 7. UI CONTROLLERS, GRADING & A1 GRAPH-PAPER PLOT
 // =========================================================================
+function dismissPracticeBanner() {
+  const b = document.getElementById('practiceWelcomeBanner');
+  if (b) b.classList.add('hidden');
+}
+
+function switchToPracticeFromBanner() {
+  dismissPracticeBanner();
+  setAppMode('practice');
+  showToast('已切換至「📘 練習模式」，跟著黃色提示操作即可 ✓');
+}
+
 function setAppMode(mode) {
   appMode = mode;
+  const b = document.getElementById('practiceWelcomeBanner');
+  if (b && mode === 'practice') b.classList.add('hidden');
   document.getElementById('btnModeExam').className = mode === 'exam'
     ? 'px-3 py-1 rounded-full bg-blue-600 text-white transition'
     : 'px-3 py-1 rounded-full text-slate-200 hover:text-white transition';
   document.getElementById('btnModePractice').className = mode === 'practice'
-    ? 'px-3 py-1 rounded-full bg-amber-500 text-slate-950 transition'
-    : 'px-3 py-1 rounded-full text-slate-200 hover:text-white transition';
+    ? 'px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-extrabold shadow transition'
+    : 'px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300 text-amber-200 hover:bg-amber-400/35 practice-cta-pulse transition';
   updateCalcUI();
   renderHistoryChips();
   renderExamSheet();
@@ -3217,7 +3413,7 @@ function renderExamSheet() {
 window.onload = function () {
   refreshLockBadges();
   showCodeTab(1);
-  updateCalcUI();
+  setAppMode('exam');
   selectTopic(1);
 };
 </script>
