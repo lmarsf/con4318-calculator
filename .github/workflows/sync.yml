@@ -21,38 +21,40 @@ jobs:
           python-version: '3.11'
 
       - name: Install gdown
-        run: pip install --quiet gdown
+        run: pip install --quiet --upgrade gdown
 
       - name: Fetch latest deploy zip from Google Drive Public_Deploy
         env:
           DRIVE_FOLDER_ID: 1iHpjnHkkWWmM_259EX5rmr9sr5mvvwHm
         run: |
           python3 - << 'EOF'
-          import os, re, sys, urllib.request, zipfile
+          import os, re, shutil, sys, zipfile
           import gdown
 
           folder_id = os.environ["DRIVE_FOLDER_ID"]
-          url = f"https://drive.google.com/embeddedfolderview?id={folder_id}#list"
-          req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-          html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", errors="ignore")
+          dl_dir = "drive_dl"
+          if os.path.exists(dl_dir):
+              shutil.rmtree(dl_dir)
 
-          pairs = re.findall(
-              r'https://drive\.google\.com/file/d/([A-Za-z0-9_-]+)/view[^>]*>[\s\S]*?<div class="flip-entry-title">([^<]+)</div>',
-              html
-          )
-          deploy_zips = [(fid, name.strip()) for fid, name in pairs if re.match(r'^CON4318_DEPLOY_\d{8}_\d{6}\.zip$', name.strip())]
-          if not deploy_zips:
-              print("No CON4318_DEPLOY_YYYYMMDD_HHMMSS.zip found in Public_Deploy folder (make sure folder is shared as Anyone with the link -> Viewer).")
+          files = gdown.download_folder(id=folder_id, output=dl_dir, quiet=False, remaining_ok=True)
+          if not files:
+              print("No files downloaded from Public_Deploy folder.")
               sys.exit(1)
 
-          deploy_zips.sort(key=lambda x: x[1], reverse=True)
-          latest_id, latest_name = deploy_zips[0]
-          print(f"Latest deploy package: {latest_name} ({latest_id})")
+          deploy_zips = [
+              p for p in files
+              if re.match(r'^CON4318_DEPLOY_\d{8}_\d{6}\.zip$', os.path.basename(p))
+          ]
+          if not deploy_zips:
+              print("Downloaded files:", files)
+              print("No CON4318_DEPLOY_YYYYMMDD_HHMMSS.zip found.")
+              sys.exit(1)
 
-          out_zip = "deploy_latest.zip"
-          gdown.download(id=latest_id, output=out_zip, quiet=False)
+          deploy_zips.sort(key=lambda p: os.path.basename(p), reverse=True)
+          latest_zip = deploy_zips[0]
+          print(f"Latest deploy package: {latest_zip}")
 
-          with zipfile.ZipFile(out_zip, "r") as zf:
+          with zipfile.ZipFile(latest_zip, "r") as zf:
               if "index.html" not in zf.namelist():
                   raise RuntimeError("index.html not found inside zip")
               data = zf.read("index.html").decode("utf-8")
@@ -62,8 +64,8 @@ jobs:
 
           with open("index.html", "w", encoding="utf-8") as f:
               f.write(data)
-          os.remove(out_zip)
-          print(f"Extracted index.html ({len(data)} bytes) from {latest_name}")
+          shutil.rmtree(dl_dir, ignore_errors=True)
+          print(f"Extracted index.html ({len(data)} bytes) from {os.path.basename(latest_zip)}")
           EOF
 
       - name: Commit and push if index.html changed
