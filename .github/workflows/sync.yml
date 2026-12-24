@@ -55,27 +55,28 @@ jobs:
           print(f"Latest deploy package: {latest_zip}")
 
           with zipfile.ZipFile(latest_zip, "r") as zf:
-              if "index.html" not in zf.namelist():
+              html_files = [n for n in zf.namelist() if n.endswith(".html") and "/" not in n]
+              if "index.html" not in html_files:
                   raise RuntimeError("index.html not found inside zip")
-              data = zf.read("index.html").decode("utf-8")
+              for fn in html_files:
+                  data = zf.read(fn).decode("utf-8")
+                  if "<!DOCTYPE html>" not in data or "</html>" not in data:
+                      raise RuntimeError(f"Extracted {fn} failed integrity check")
+                  with open(fn, "w", encoding="utf-8") as f:
+                      f.write(data)
+                  print(f"Extracted {fn} ({len(data)} bytes) from {os.path.basename(latest_zip)}")
 
-          if "<!DOCTYPE html>" not in data or "</html>" not in data:
-              raise RuntimeError("Extracted index.html failed integrity check")
-
-          with open("index.html", "w", encoding="utf-8") as f:
-              f.write(data)
           shutil.rmtree(dl_dir, ignore_errors=True)
-          print(f"Extracted index.html ({len(data)} bytes) from {os.path.basename(latest_zip)}")
           EOF
 
-      - name: Commit and push if index.html changed
+      - name: Commit and push if HTML files changed
         run: |
-          if git diff --quiet index.html; then
-            echo "index.html is already up to date. Nothing to commit."
+          if [ -z "$(git status --porcelain *.html)" ]; then
+            echo "HTML files are already up to date."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
+          git add *.html
           git commit -m "Auto-sync latest CON4318 build from Google Drive"
           git push
