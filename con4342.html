@@ -1,0 +1,3619 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CON4342 Casio fx-50FH / fx-3650P 岩土與基礎試卷實戰計數機模擬器</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --lcd-bg: #c9d8b6;
+    --lcd-ink: #142214;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+    background: #eef2f6;
+    color: #0f172a;
+    margin: 0;
+  }
+
+  /* Authentic Exam Paper Typography */
+  .exam-paper {
+    font-family: "Times New Roman", Georgia, "Noto Serif TC", serif;
+    color: #111827;
+    line-height: 1.55;
+  }
+  .sans-ui {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+  }
+  .exam-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+  }
+  .exam-table th, .exam-table td {
+    border: 1px solid #334155;
+    padding: 5px 7px;
+  }
+  .exam-table th {
+    background: #f1f5f9;
+    font-weight: 700;
+  }
+
+  /* Casio fx-50FH / fx-3650P Styling */
+  .calc-shell {
+    background: linear-gradient(165deg, #273345 0%, #16202e 55%, #0f172a 100%);
+    border: 2px solid #374151;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+  .solar-panel {
+    background: repeating-linear-gradient(90deg, #3b261d 0px, #3b261d 14px, #5c3b2c 14px, #5c3b2c 15px);
+    border: 1px solid #1f2937;
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6);
+  }
+  .lcd-screen {
+    background: linear-gradient(180deg, #c2d3ae 0%, #cfdeb9 100%);
+    color: var(--lcd-ink);
+    border: 3px solid #0f172a;
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.25);
+    font-family: "Consolas", "SFMono-Regular", Menlo, monospace;
+  }
+  .key-btn {
+    border-radius: 7px;
+    font-weight: 700;
+    transition: transform 0.06s ease, filter 0.1s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+  .key-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+  }
+  .key-num { background: linear-gradient(180deg, #4b5563 0%, #374151 100%); color: #f9fafb; }
+  .key-op  { background: linear-gradient(180deg, #334155 0%, #1e293b 100%); color: #e2e8f0; }
+  .key-fn  { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); color: #cbd5e1; font-size: 0.72rem; }
+  .key-ac  { background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%); color: #fff; }
+  .key-exe { background: linear-gradient(180deg, #059669 0%, #047857 100%); color: #fff; }
+  .key-shf { background: linear-gradient(180deg, #d97706 0%, #b45309 100%); color: #fff; }
+  .key-prg { background: linear-gradient(180deg, #0f766e 0%, #115e59 100%); color: #f0fdfa; }
+  .key-prg.active-prg { outline: 2px solid #5eead4; filter: brightness(1.18); }
+
+  /* Drag-and-Drop & Active Field Highlights */
+  .drag-chip {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .drag-chip:active { cursor: grabbing; }
+  .drop-hover {
+    border-color: #059669 !important;
+    background-color: #d1fae5 !important;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.25) !important;
+  }
+  .active-target-card {
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.28);
+  }
+  .ans-ok {
+    border-color: #16a34a !important;
+    background-color: #f0fdf4 !important;
+  }
+  .ans-err {
+    border-color: #dc2626 !important;
+    background-color: #fef2f2 !important;
+  }
+  @keyframes dropFlash {
+    0% { background-color: #bbf7d0; border-color: #16a34a; }
+    100% { background-color: #ffffff; }
+  }
+  .drop-flash { animation: dropFlash 0.65s ease-out; }
+
+  /* Step-by-Step Equation Write-up Blanks */
+  .eq-step-card {
+    background: #fffdf7;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .eq-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    line-height: 2;
+    font-size: 0.94rem;
+    font-family: "Times New Roman", Georgia, "Noto Serif TC", serif;
+  }
+  .eq-blank-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 4px;
+    border-radius: 6px;
+    border: 1.5px solid #0d9488;
+    background: #f0fdfa;
+    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    vertical-align: middle;
+  }
+  .eq-blank-input {
+    font-family: "Consolas", monospace;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #0f172a;
+    background: transparent;
+    border: none;
+    outline: none;
+    text-align: center;
+  }
+  .eq-unit {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.75rem;
+    color: #475569;
+  }
+
+  /* Hollow Substitution Number Slot inside Equation */
+  .eq-sub-wrap {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 3px;
+    border-radius: 5px;
+    border: 1.5px dashed #94a3b8;
+    background: #ffffff;
+    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    vertical-align: middle;
+  }
+  .eq-sub-wrap.active-sub-wrap {
+    border-style: solid;
+    border-color: #d97706;
+    background: #fffbeb;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.28);
+  }
+  .eq-sub-input {
+    font-family: "Consolas", "SFMono-Regular", Menlo, monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #1e293b;
+    background: transparent;
+    border: none;
+    outline: none;
+    text-align: center;
+  }
+
+  /* Dynamic Question Number Highlighting */
+  @keyframes qRefPulse {
+    0% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.55); }
+    100% { box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.9); }
+  }
+  .q-ref {
+    transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    border-radius: 4px;
+    padding: 0 2px;
+  }
+  span.q-ref.q-highlight, b.q-ref.q-highlight {
+    background-color: #fef08a !important;
+    color: #b91c1c !important;
+    font-weight: 800 !important;
+    box-shadow: 0 0 0 2px #f59e0b;
+    animation: qRefPulse 0.45s ease-out;
+  }
+  td.q-ref.q-highlight, th.q-ref.q-highlight {
+    background-color: #fef08a !important;
+    color: #b91c1c !important;
+    font-weight: 800 !important;
+    box-shadow: inset 0 0 0 2px #f59e0b;
+  }
+  svg text.q-ref {
+    transition: fill 0.18s ease, filter 0.18s ease;
+  }
+  svg text.q-ref.q-highlight {
+    fill: #dc2626 !important;
+    font-weight: 900 !important;
+    filter: drop-shadow(0 0 3px #fde047) drop-shadow(0 0 2px #facc15);
+  }
+
+  /* Touch Drag Floating Ghost */
+  #touchGhost {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    display: none;
+    background: #0f172a;
+    color: #5eead4;
+    border: 2px solid #14b8a6;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-family: "Consolas", monospace;
+    font-weight: 800;
+    font-size: 0.9rem;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.45);
+    transform: translate(-50%, -120%);
+  }
+
+  /* Custom Toast Notification */
+  #toastBox {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  #toastBox.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Tablet & Touch Adaptation (iPad / Android Tablet) */
+  #examPaper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #examPaper svg {
+    max-width: 100%;
+    height: auto;
+  }
+  @media (pointer: coarse) {
+    .eq-blank-input, .eq-sub-input, #fpsKeyInput {
+      font-size: 16px !important;
+    }
+    .eq-blank-wrap { min-height: 36px; padding: 2px 6px; }
+    .eq-sub-wrap { min-height: 34px; padding: 1px 5px; }
+    .key-btn { min-height: 40px; }
+    .code-tab-btn { padding: 4px 10px !important; font-size: 12px !important; }
+  }
+  @media (min-width: 768px) and (max-height: 860px) {
+    .calc-shell { padding: 0.65rem !important; }
+    .lcd-screen { padding: 0.45rem 0.65rem !important; margin-bottom: 0.45rem !important; }
+    .key-btn { min-height: 35px; padding-top: 0.3rem !important; padding-bottom: 0.3rem !important; }
+  }
+  main.tablet-stacked {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  main.tablet-stacked > aside {
+    position: static !important;
+    max-height: none !important;
+    overflow-y: visible !important;
+  }
+  main.tablet-swapped > aside { order: 2; }
+  main.tablet-swapped > section { order: 1; }
+
+  /* Step 3 & 4: Print Styling, Casio Token Hints & LCD Controls */
+  .casio-tok {
+    display: inline;
+    border-radius: 3px;
+    padding: 0 2px;
+    cursor: pointer;
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+    border-bottom: 1px dotted rgba(125, 211, 252, 0.7);
+    transition: background 0.12s ease;
+  }
+  .casio-tok:hover, .casio-tok.tok-active {
+    background: rgba(251, 191, 36, 0.35);
+    color: #fef08a;
+  }
+  .lcd-pill-btn {
+    cursor: pointer;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: rgba(20, 34, 20, 0.12);
+    border: 1px solid rgba(20, 34, 20, 0.22);
+    font-weight: 800;
+    line-height: 1.3;
+    transition: background 0.12s ease;
+  }
+  .lcd-pill-btn:hover {
+    background: rgba(20, 34, 20, 0.24);
+  }
+  @media print {
+    header, #betaNoticeBar, #examToolsBar, aside, #practiceGuideBox,
+    #fpsUnlockModal, #mistakeModal, #touchGhost, #toastBox, .no-print {
+      display: none !important;
+    }
+    body {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+    main {
+      display: block !important;
+      max-width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    section {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    #examPaper {
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+    #examPaper button {
+      display: none !important;
+    }
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- Top Navigation & Mode Bar -->
+<header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40">
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+    <div class="flex items-center gap-2.5">
+      <a href="./index.html" title="返回科目主頁" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-extrabold text-slate-100 transition shrink-0">← 主頁</a>
+      <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-extrabold text-sm shadow shrink-0">42</div>
+      <div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">CON4342 岩土與基礎試卷實戰計數機模擬器</h1>
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200">🧪 測試版 BETA</span>
+        </div>
+        <p class="text-[11px] text-slate-300 leading-tight">Casio fx-50FH / fx-3650P（純 COMP + DEG｜Q1b・Q2・Q4・Q5 全套 4 程式）</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button onclick="downloadHtmlBackup()" title="將目前整份網頁下載成離線 HTML 備份檔"
+        class="text-[11px] bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 px-2.5 py-1 rounded-full text-emerald-200 font-bold transition">
+        💾 備份 HTML
+      </button>
+      <button onclick="toggleTabletSwap()" title="左右互換計數機與試卷位置" class="hidden md:inline-flex items-center text-[11px] bg-white/10 hover:bg-white/20 border border-white/20 px-2 py-1 rounded-full text-slate-200 font-bold transition">⇄ 左右互換</button>
+      <button id="btnTabletStack" onclick="toggleTabletStack()" title="切換雙欄或單欄檢視" class="hidden md:inline-flex items-center text-[11px] bg-white/10 hover:bg-white/20 border border-white/20 px-2 py-1 rounded-full text-slate-200 font-bold transition">⛶ 單欄展開</button>
+      <button id="btnUnlockHeader" onclick="openUnlockModal(activeCodeTab || 1)" class="text-[11px] bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 px-2.5 py-1 rounded-full text-amber-200 font-extrabold transition shadow-sm">🔓 解鎖程式碼 (轉數快 $38)</button>
+      <div class="inline-flex bg-white/10 border border-white/20 rounded-full p-0.5 text-xs font-bold">
+        <button id="btnModeExam" onclick="setAppMode('exam')" class="px-3 py-1 rounded-full bg-emerald-600 text-white transition">🎓 考試模式</button>
+        <button id="btnModePractice" onclick="setAppMode('practice')" class="px-3 py-1 rounded-full text-slate-200 hover:text-white transition">📘 練習模式</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Topic & Paper Selector Bar -->
+  <div class="bg-slate-800 border-t border-slate-700/80">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-1.5" id="topicButtons">
+        <button data-topic="1" onclick="selectTopic(1)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition">Q1(b) 擋土牆土壓 (Prog 1)</button>
+        <button data-topic="2" onclick="selectTopic(2)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">Q2 邊坡穩定 (Prog 2)</button>
+        <button data-topic="3" onclick="selectTopic(3)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">Q4 淺基礎 (Prog 3)</button>
+        <button data-topic="4" onclick="selectTopic(4)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">Q5 樁基礎 (Prog 4)</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5" id="paperButtons"></div>
+    </div>
+  </div>
+</header>
+
+<!-- Main Split Workspace -->
+<div id="betaNoticeBar" class="bg-amber-50 border-b border-amber-200 text-amber-950 text-xs px-3 sm:px-5 py-1.5">
+  <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+    <span><strong>🧪 CON4342 測試版 (BETA)：</strong>全套 4 題網頁模擬器與列式練習完全免費；實體 Casio fx-50FH / fx-3650P 程式碼可透過轉數快 <strong>3714615</strong> 解鎖。</span>
+    <button onclick="document.getElementById('betaNoticeBar').classList.add('hidden')" class="text-amber-800 hover:text-amber-950 font-bold">收起 ✕</button>
+  </div>
+</div>
+<main id="mainGrid" class="max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4 flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+
+  <!-- LEFT COLUMN: Casio fx-50FH / fx-3650P Simulator -->
+  <aside class="md:col-span-5 xl:col-span-4 md:sticky md:top-[108px] md:max-h-[calc(100vh-120px)] md:overflow-y-auto space-y-3">
+    <div class="calc-shell rounded-2xl p-3.5 text-white">
+      <!-- Brand + Solar -->
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <div class="text-xs font-extrabold tracking-widest text-slate-200">CASIO <span class="text-emerald-400">fx-50FH</span> <span class="text-[10px] font-normal text-slate-400">/ 3650P</span></div>
+          <div class="text-[10px] text-slate-400">CON4342 GEOTECHNICAL · TWO-WAY POWER</div>
+        </div>
+        <div class="solar-panel w-20 h-5 rounded"></div>
+      </div>
+
+      <!-- 2-Line LCD Screen -->
+      <div class="lcd-screen rounded-xl p-2.5 mb-2.5">
+        <div class="flex items-center justify-between text-[10px] font-bold opacity-80 border-b border-black/15 pb-1 mb-1">
+          <div class="flex items-center gap-1.5">
+            <span id="indShift" class="px-1 rounded bg-black/80 text-[#cfdeb9] hidden">S</span>
+            <span>DEG</span>
+            <span>COMP</span>
+            <button id="btnLcdFmt" type="button" onclick="cycleLcdFormat()" title="切換 LCD 顯示格式 (Norm1 / Fix2 / Fix3)" class="lcd-pill-btn text-[10px]">Norm1</button>
+            <button id="btnCalcSound" type="button" onclick="toggleCalcSound()" title="開關按鍵音效" class="lcd-pill-btn text-[10px]">🔇</button>
+            <span id="indPrgm" class="px-1 rounded bg-black/15 hidden">PRGM</span>
+          </div>
+          <span id="indDisp" class="font-extrabold hidden">Disp ◢</span>
+        </div>
+        <!-- Line 1: Prompt / Expression -->
+        <div id="lcdTop" class="text-xs sm:text-sm min-h-[20px] truncate opacity-90">COMP Mode</div>
+        <!-- Line 2: Draggable Result / Input -->
+        <div class="flex items-center justify-between gap-2 mt-0.5">
+          <div id="lcdMainDrag" draggable="true"
+            ondragstart="onLCDDragStart(event)"
+            ontouchstart="onTouchDragStart(event, 'LCD')"
+            title="按住拖拉至右側答題框"
+            class="drag-chip flex-1 flex items-center justify-between bg-black/5 hover:bg-black/10 rounded px-1.5 py-0.5 min-h-[34px]">
+            <span class="text-xs opacity-50 mr-1">⠿</span>
+            <span id="lcdBottom" class="text-xl sm:text-2xl font-extrabold tracking-tight text-right truncate">0</span>
+          </div>
+          <button onclick="insertCurrentLCD()" title="直接填入目前選中的答題框並跳下一格"
+            class="sans-ui shrink-0 px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-800 text-white text-[11px] font-bold shadow transition">
+            填入 ➔
+          </button>
+        </div>
+      </div>
+
+      <!-- Recent Disp Draggable Strip & Decimal Setting -->
+      <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-2 mb-2.5">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[10px] font-bold text-teal-300">近期 Disp 暫存列（拖拉或點擊快填）</span>
+          <select id="fillDecimals" onchange="renderHistoryChips()" class="bg-slate-800 text-slate-200 border border-slate-600 rounded px-1.5 py-0.5 text-[10px] font-bold outline-none">
+            <option value="2" selected>2 位小數</option>
+            <option value="3">3 位小數</option>
+            <option value="raw">原值</option>
+          </select>
+        </div>
+        <div id="dispHistoryBar" class="flex flex-wrap gap-1.5 min-h-[26px]">
+          <span class="text-[10px] text-slate-400">執行 Prog 1–4 或按 EXE 計算後，結果會自動出現在此列。</span>
+        </div>
+      </div>
+
+      <!-- Practice Mode Live Hint Banner inside Calc (hidden in Exam Mode) -->
+      <div id="calcLiveHint" class="hidden bg-amber-400/15 border border-amber-400/40 rounded-lg px-2.5 py-1.5 mb-2.5 text-[11px] text-amber-200 leading-snug"></div>
+
+      <!-- Program Quick-Run Row -->
+      <div class="grid grid-cols-4 gap-1.5 mb-2">
+        <button id="btnPrg1" onclick="startProgram(1)" class="key-btn key-prg py-1.5 text-xs">Prog 1<span class="block text-[9px] font-normal opacity-80">擋土牆</span></button>
+        <button id="btnPrg2" onclick="startProgram(2)" class="key-btn key-prg py-1.5 text-xs">Prog 2<span class="block text-[9px] font-normal opacity-80">邊坡</span></button>
+        <button id="btnPrg3" onclick="startProgram(3)" class="key-btn key-prg py-1.5 text-xs">Prog 3<span class="block text-[9px] font-normal opacity-80">淺基礎</span></button>
+        <button id="btnPrg4" onclick="startProgram(4)" class="key-btn key-prg py-1.5 text-xs">Prog 4<span class="block text-[9px] font-normal opacity-80">樁基礎</span></button>
+      </div>
+
+      <!-- Scientific Function Rows -->
+      <div class="grid grid-cols-5 gap-1.5 mb-2">
+        <button onclick="toggleShift()" id="btnShift" class="key-btn key-shf py-1.5 text-[11px]">SHIFT</button>
+        <button onclick="pressKey('(')" class="key-btn key-fn py-1.5">(</button>
+        <button onclick="pressKey(')')" class="key-btn key-fn py-1.5">)</button>
+        <button onclick="pressFn('sqrt')" class="key-btn key-fn py-1.5" id="keySqrt">√(</button>
+        <button onclick="pressFn('sq')" class="key-btn key-fn py-1.5" id="keySq">x²</button>
+
+        <button onclick="pressFn('sin')" class="key-btn key-fn py-1.5" id="keySin">sin</button>
+        <button onclick="pressFn('cos')" class="key-btn key-fn py-1.5" id="keyCos">cos</button>
+        <button onclick="pressFn('tan')" class="key-btn key-fn py-1.5" id="keyTan">tan</button>
+        <button onclick="pressFn('log')" class="key-btn key-fn py-1.5" id="keyLog">log</button>
+        <button onclick="pressKey('Ans')" class="key-btn key-fn py-1.5">Ans</button>
+      </div>
+
+      <!-- Main Numeric Keypad -->
+      <div class="grid grid-cols-5 gap-1.5">
+        <button onclick="pressKey('7')" class="key-btn key-num py-2.5 text-base">7</button>
+        <button onclick="pressKey('8')" class="key-btn key-num py-2.5 text-base">8</button>
+        <button onclick="pressKey('9')" class="key-btn key-num py-2.5 text-base">9</button>
+        <button onclick="pressDel()" class="key-btn key-ac py-2.5 text-xs">DEL</button>
+        <button onclick="pressAC()" class="key-btn key-ac py-2.5 text-xs">AC</button>
+
+        <button onclick="pressKey('4')" class="key-btn key-num py-2.5 text-base">4</button>
+        <button onclick="pressKey('5')" class="key-btn key-num py-2.5 text-base">5</button>
+        <button onclick="pressKey('6')" class="key-btn key-num py-2.5 text-base">6</button>
+        <button onclick="pressKey('×')" class="key-btn key-op py-2.5 text-base">×</button>
+        <button onclick="pressKey('÷')" class="key-btn key-op py-2.5 text-base">÷</button>
+
+        <button onclick="pressKey('1')" class="key-btn key-num py-2.5 text-base">1</button>
+        <button onclick="pressKey('2')" class="key-btn key-num py-2.5 text-base">2</button>
+        <button onclick="pressKey('3')" class="key-btn key-num py-2.5 text-base">3</button>
+        <button onclick="pressKey('+')" class="key-btn key-op py-2.5 text-base">+</button>
+        <button onclick="pressKey('-')" class="key-btn key-op py-2.5 text-base">−</button>
+
+        <button onclick="pressKey('0')" class="key-btn key-num py-2.5 text-base">0</button>
+        <button onclick="pressKey('.')" class="key-btn key-num py-2.5 text-base">.</button>
+        <button onclick="pressKey('(-)')" class="key-btn key-op py-2.5 text-xs">(-)</button>
+        <button onclick="pressEXE()" class="key-btn key-exe col-span-2 py-2.5 text-sm tracking-wider">EXE</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Register Inspector & Casio Code Drawer -->
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+      <div class="flex border-b border-slate-200 text-xs font-bold">
+        <button onclick="toggleDrawer('reg')" id="tabDrawerReg" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">記憶體暫存器 (A–M)</button>
+        <button onclick="toggleDrawer('code')" id="tabDrawerCode" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-slate-100 text-slate-700 border-l border-slate-200 transition">查看 4 條計數機程式碼</button>
+      </div>
+      <div id="drawerReg" class="hidden p-3 bg-slate-50/70">
+        <div id="regGrid" class="grid grid-cols-4 gap-1.5 text-xs font-mono"></div>
+      </div>
+      <div id="drawerCode" class="hidden p-3 bg-slate-900 text-slate-100">
+        <div class="flex items-center justify-between gap-1.5 mb-2">
+          <div class="flex gap-1">
+            <button onclick="showCodeTab(1)" class="code-tab-btn px-2 py-0.5 rounded bg-emerald-600 text-[11px] font-bold">P1</button>
+            <button onclick="showCodeTab(2)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P2</button>
+            <button onclick="showCodeTab(3)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P3</button>
+            <button onclick="showCodeTab(4)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P4</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnCodeUnlockInline" onclick="openUnlockModal(activeCodeTab || 1)" class="px-2.5 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold transition">🔓 轉數快 $38 解鎖</button>
+            <button id="btnCodeCopy" onclick="copyActiveProgCode()" class="hidden px-2.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold">複製程式碼</button>
+          </div>
+        </div>
+        <div id="codeCapacityMeter" class="mb-2 p-2 rounded-lg bg-slate-800/90 border border-slate-700/80"></div>
+        <div id="codeMeta" class="text-[10px] text-teal-300 mb-1"></div>
+        <pre id="codePre" class="text-xs font-mono leading-relaxed overflow-x-auto whitespace-pre text-slate-100 m-0"></pre>
+        <div id="casioKeyHintBox" class="hidden mt-2 p-2 rounded-lg bg-slate-800 border border-sky-400/40 text-[11px] text-slate-100 leading-relaxed"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT COLUMN: Authentic Exam Paper & Interactive Answer Area -->
+  <section class="md:col-span-7 xl:col-span-8 space-y-3">
+    <!-- Practice Mode Guide Banner (hidden in Exam Mode) -->
+    <div id="practiceGuideBox" class="hidden bg-amber-50 border border-amber-300 text-amber-950 rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed shadow-sm"></div>
+
+    <!-- Authentic Exam Paper & Answer Sheet -->
+        <!-- Step 3: Exam Timer, Mistake Log, Auto-Save & Print Bar -->
+    <div id="examToolsBar" class="no-print bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="font-extrabold text-slate-700">⏱ 倒數計時</span>
+        <select id="timerPreset" onchange="resetExamTimer()" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-700 text-xs">
+          <option value="30">30 分鐘</option>
+          <option value="60" selected>60 分鐘</option>
+          <option value="120">120 分鐘</option>
+        </select>
+        <span id="examTimerDisplay" class="font-mono font-black text-sm px-2.5 py-0.5 rounded-lg bg-slate-900 text-emerald-300 tracking-wider">60:00</span>
+        <button id="btnTimerToggle" onclick="toggleExamTimer()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold transition">▶ 開始</button>
+        <button onclick="resetExamTimer()" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">↺ 重設</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span id="autoSaveBadge" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">💾 自動存檔就緒</span>
+        <button id="btnMistakeLog" onclick="openMistakeModal()" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold transition">📒 錯題本 (0)</button>
+        <button onclick="window.print()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold transition">🖨 列印試卷</button>
+      </div>
+    </div>
+
+    <article id="examPaper" class="exam-paper bg-white border border-slate-300 rounded-2xl p-4 sm:p-6 shadow-sm"></article>
+  </section>
+</main>
+
+<!-- Floating Ghost for Touch Dragging & Custom Toast -->
+<div id="touchGhost">0</div>
+<div id="toastBox" class="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl border border-slate-700"></div>
+
+<script>
+// =========================================================================
+// 0. GLOBAL STATE, UTILITIES & CLIPBOARD
+// =========================================================================
+const REG = { A: 0, B: 0, C: 0, D: 0, X: 0, Y: 0, M: 0, Ans: 0 };
+const GW = 9.81;
+const DEG2RAD = Math.PI / 180;
+let appMode = 'exam';        // 'exam' (default, spoiler-free) | 'practice'
+let ansViewMode = 'eq';      // 'eq' (列式填空) | 'compact' (精簡數值)
+let shiftOn = false;
+let currentTopic = 1;
+let currentPaperKey = '2425';
+let currentPaper = null;
+let userAns = {};
+let userSub = {};
+let activeTargetType = 'ans'; // 'ans' | 'sub'
+let refHighlightOn = true;
+let gradeState = null;
+let showModelSolution = false;
+let activeFieldId = null;
+let dispHistory = [];        // [{ val: number, tag: string }]
+let activeCodeTab = 1;
+
+// Calculator Engine State
+let calcState = {
+  mode: 'COMP',              // 'COMP' | 'PRGM'
+  progId: null,
+  phase: 'IDLE',             // 'IDLE' | 'PROMPT' | 'DISP' | 'END'
+  inputBuf: '',
+  topLine: 'COMP Mode',
+  bottomLine: '0',
+  lastNumber: 0,
+  promptVar: null,
+  promptHint: '',
+  dispLabel: '',
+  step: 0,
+  p2: {},
+  p4: {}
+};
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toastBox');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function copyTextSafe(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('已複製至剪貼簿 ✓');
+  } catch {
+    showToast('複製失敗，請手動選取複製');
+  }
+}
+
+function fmtLCD(n) {
+  if (!Number.isFinite(n)) return 'Math ERROR';
+  if (Math.abs(n) < 1e-11) return '0';
+  const rounded = Number(n.toPrecision(10));
+  return String(rounded);
+}
+
+function formatForFill(n) {
+  const sel = document.getElementById('fillDecimals');
+  const mode = sel ? sel.value : '2';
+  if (!Number.isFinite(n)) return '0';
+  if (mode === 'raw') return fmtLCD(n);
+  const d = parseInt(mode, 10);
+  return String(Number(n.toFixed(d)));
+}
+
+// =========================================================================
+// 1. CASIO EXPRESSION EVALUATOR (DEG + log10 + x⁻¹ + Variables + Ans)
+// =========================================================================
+function evalCasioExpr(raw) {
+  let s = String(raw || '').trim();
+  if (!s) return null;
+  s = s.replace(/×/g, '*')
+       .replace(/÷/g, '/')
+       .replace(/−/g, '-')
+       .replace(/\(\-\)/g, '-')
+       .replace(/⁻¹/g, '**(-1)')
+       .replace(/²/g, '**2')
+       .replace(/\^/g, '**')
+       .replace(/π/g, 'Math.PI')
+       .replace(/log\(/g, 'Math.log10(')
+       .replace(/sin⁻¹\(/g, '__asin(')
+       .replace(/cos⁻¹\(/g, '__acos(')
+       .replace(/tan⁻¹\(/g, '__atan(')
+       .replace(/sin\(/g, '__sin(')
+       .replace(/cos\(/g, '__cos(')
+       .replace(/tan\(/g, '__tan(')
+       .replace(/³√\(/g, 'Math.cbrt(')
+       .replace(/√\(/g, 'Math.sqrt(')
+       .replace(/Ans/g, `(${REG.Ans})`);
+
+  s = s.replace(/\b([ABCDXYM])\b/g, (_, v) => `(${REG[v]})`);
+  s = s.replace(/(\d|\))\s*\(/g, '$1*(');
+  const opens = (s.match(/\(/g) || []).length;
+  const closes = (s.match(/\)/g) || []).length;
+  if (opens > closes) s += ')'.repeat(opens - closes);
+
+  const __sin = x => Math.sin(x * DEG2RAD);
+  const __cos = x => Math.cos(x * DEG2RAD);
+  const __tan = x => Math.tan(x * DEG2RAD);
+  const __asin = x => Math.asin(x) / DEG2RAD;
+  const __acos = x => Math.acos(x) / DEG2RAD;
+  const __atan = x => Math.atan(x) / DEG2RAD;
+
+  const fn = new Function('__sin', '__cos', '__tan', '__asin', '__acos', '__atan', `return (${s});`);
+  const res = fn(__sin, __cos, __tan, __asin, __acos, __atan);
+  if (typeof res !== 'number' || !Number.isFinite(res)) throw new Error('Math ERROR');
+  return res;
+}
+
+// =========================================================================
+// 2. CASIO fx-50FH / fx-3650P 4-PROGRAM STATE MACHINE (CON4342)
+// =========================================================================
+// =========================================================================
+// Code-Only FPS (轉數快 3714615) Offline License & XOR/Base64 Obfuscation
+// All 4 CON4342 Topics & Simulator Programs remain 100% FREE; ONLY Casio P1-P4 codes are locked.
+// =========================================================================
+const LICENSE_SALT = 'EC-A7227BF7393B79B4';
+const LIC_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const VALID_SCOPES = ['PROG1', 'PROG2', 'PROG3', 'PROG4', 'CON4318', '4342P1', '4342P2', '4342P3', '4342P4', 'CON4342', '4334P1', '4334P2A', '4334P2B', '4334P3', '4334P4', 'CON4334', 'ALL'];
+const STORAGE_KEY = 'examcalc_unlocked_scopes_v1';
+const CODE_XOR_KEY = 'CON4318-FPS-3714615-LOCK';
+
+function computeChecksum(scope, code) {
+  const input = `EC:${scope}:${code}:${LICENSE_SALT}`;
+  let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input.charCodeAt(i);
+    h1 ^= ch; h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 ^= ch + i; h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+  }
+  const combined = (h1 ^ h2) >>> 0;
+  let out = '', n = combined;
+  for (let i = 0; i < 4; i++) {
+    out += LIC_ALPHABET[n % LIC_ALPHABET.length];
+    n = Math.floor(n / LIC_ALPHABET.length) + ((h1 >>> (i * 5)) & 0x1f);
+  }
+  return out;
+}
+
+function verifyLicenseKey(raw) {
+  const cleaned = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+  const parts = cleaned.split('-');
+  if (parts.length !== 4 || parts[0] !== 'EC') return { valid: false, reason: '格式錯誤（應為 EC-4342P1-XXXX-XXXX 或 EC-CON4342-XXXX-XXXX）' };
+  const [, scope, code, chk] = parts;
+  if (!VALID_SCOPES.includes(scope)) return { valid: false, reason: '無效的解鎖範圍' };
+  if (code.length !== 4 || chk.length !== 4) return { valid: false, reason: '授權碼長度錯誤' };
+  for (const ch of code + chk) {
+    if (!LIC_ALPHABET.includes(ch)) return { valid: false, reason: '包含無效字元' };
+  }
+  if (computeChecksum(scope, code) !== chk) return { valid: false, reason: '授權碼核驗失敗，請檢查有否打錯字' };
+  return { valid: true, scope, normalized: cleaned };
+}
+
+function getUnlockedScopes() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveUnlockedScope(scope) {
+  const cur = getUnlockedScopes();
+  if (!cur.includes(scope)) {
+    cur.push(scope);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cur)); } catch (e) {}
+  }
+  return cur;
+}
+
+function isCodeUnlocked(progId) {
+  const scopes = getUnlockedScopes();
+  return scopes.includes('ALL') || scopes.includes('CON4342') || scopes.includes(`4342P${progId}`);
+}
+
+function decodeProgCode(p) {
+  if (!p || !p.enc) return '';
+  const binStr = atob(p.enc);
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) {
+    bytes[i] = binStr.charCodeAt(i) ^ CODE_XOR_KEY.charCodeAt(i % CODE_XOR_KEY.length);
+  }
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
+function openUnlockModal(progId) {
+  const modal = document.getElementById('fpsUnlockModal');
+  if (!modal) return;
+  const sub = document.getElementById('fpsModalSubtitle');
+  if (sub && progId) {
+    sub.textContent = `目前檢視：CON4342 Prog ${progId}｜轉數快 3714615（HK$38 / 條）`;
+  }
+  const msg = document.getElementById('fpsKeyMsg');
+  if (msg) msg.textContent = '';
+  renderUnlockStatusBadges();
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  setTimeout(() => {
+    const inp = document.getElementById('fpsKeyInput');
+    if (inp) inp.focus();
+  }, 60);
+}
+
+function closeUnlockModal() {
+  const modal = document.getElementById('fpsUnlockModal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function copyFpsId() {
+  copyTextSafe('3714615');
+  const btn = document.getElementById('btnCopyFpsId');
+  if (btn) {
+    const old = btn.textContent;
+    btn.textContent = '✓ 已複製 3714615';
+    setTimeout(() => { btn.textContent = old; }, 1500);
+  }
+}
+
+function renderUnlockStatusBadges() {
+  const wrap = document.getElementById('unlockStatusBadges');
+  if (!wrap) return;
+  wrap.innerHTML = [1, 2, 3, 4].map(id => {
+    const ok = isCodeUnlocked(id);
+    return ok
+      ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold">✓ 4342 P${id} 已解鎖</span>`
+      : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-300 text-[11px] font-bold">🔒 4342 P${id} 未解鎖</span>`;
+  }).join('');
+}
+
+function updateUnlockUI() {
+  const cnt = [1, 2, 3, 4].filter(id => isCodeUnlocked(id)).length;
+  const hdrBtn = document.getElementById('btnUnlockHeader');
+  if (hdrBtn) {
+    if (cnt === 4) {
+      hdrBtn.textContent = '✓ CON4342 程式碼全解鎖';
+      hdrBtn.className = 'text-[11px] bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/60 px-2.5 py-1 rounded-full text-emerald-200 font-extrabold transition shadow-sm';
+    } else if (cnt > 0) {
+      hdrBtn.textContent = `🔓 已解鎖 ${cnt}/4 程式碼`;
+      hdrBtn.className = 'text-[11px] bg-amber-400/25 hover:bg-amber-400/35 border border-amber-300/60 px-2.5 py-1 rounded-full text-amber-200 font-extrabold transition shadow-sm';
+    } else {
+      hdrBtn.textContent = '🔓 解鎖程式碼 (轉數快 $38)';
+      hdrBtn.className = 'text-[11px] bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 px-2.5 py-1 rounded-full text-amber-200 font-extrabold transition shadow-sm';
+    }
+  }
+  renderUnlockStatusBadges();
+  showCodeTab(activeCodeTab || 1);
+}
+
+function submitLicenseKey() {
+  const inp = document.getElementById('fpsKeyInput');
+  const msg = document.getElementById('fpsKeyMsg');
+  if (!inp || !msg) return;
+  const res = verifyLicenseKey(inp.value);
+  if (!res.valid) {
+    msg.className = 'text-xs mt-1.5 min-h-[1rem] text-rose-600 font-bold';
+    msg.textContent = '✕ ' + res.reason;
+    return;
+  }
+  saveUnlockedScope(res.scope);
+  inp.value = '';
+  msg.className = 'text-xs mt-1.5 min-h-[1rem] text-emerald-700 font-bold';
+  msg.textContent = `✓ 已永久解鎖範圍：${res.scope}（跨頁面通用）`;
+  updateUnlockUI();
+  if (typeof showToast === 'function') showToast(`✓ 已解鎖 ${res.scope} 程式碼`);
+}
+
+function toggleTabletSwap() {
+  const g = document.getElementById('mainGrid');
+  if (g) g.classList.toggle('tablet-swapped');
+}
+
+function toggleTabletStack() {
+  const g = document.getElementById('mainGrid');
+  const b = document.getElementById('btnTabletStack');
+  if (!g) return;
+  const stacked = g.classList.toggle('tablet-stacked');
+  if (b) b.textContent = stacked ? '◫ 雙欄對照' : '⛶ 單欄展開';
+}
+
+const PROG_CODES = [
+  {
+    id: 1,
+    name: "Prog 1：Q.1(b) 兩層土 Rankine 擋土牆（COMP + DEG｜~158 B）",
+    enc: 'fK3IpmsLB8/AwhIXDNW3pnQLCs/K3QBxfK3IpncLMlknPnsZBhofAXIY95+uydEPodjsPndpFR8Fstu3G3MY1rCjbM/b7UkTaA4M1rWjYBcCCH4fcNW5rh51HM/K3Q6p1O1EGgYZYQYLeRLPtaV81qGTPxKuydEKeXCssqFzAhKk1sFuCQjTsqR1DycOYnple36ssqFzAlknPnsZBhofAXIY95+uydEPodjsPndpFR8Fstu3G3MY1rCjbM/b7UkPaxdldXEYFR8Fstu3G3MY1rCjbc/b7UlldmcXH2sYec/AwgvPpJU7ABgIBRgNjfGpxd0X1qSTMmBtCHh00aCTPnLTtJaO9qHN0Quso5E7Cm6k2MkFdx7TsqRp17ruRQcKAWQW1rWjdc/R8lkDBh9pH3sYdM/K3Rup1O1EbBho'
+  },
+  {
+    id: 2,
+    name: "Prog 2：Q.2 邊坡穩定性 Fellenius / Bishop 二合一（COMP + DEG｜~128 B）",
+    enc: 'ACM8eVZcV18/amzPtaVwDgnTs78OdTcqLWcMHdG3qm98b7GroXMLPnpTWQ18dXypxd0NDgzTvr8eall0GG9CXVgZdgSuydESeUUKCQPTv78BPydCEwYLPlVeRgUPZmg4KiFmdxpz+5oCstW/cNWmljx8HnUOjPQIocnceQk7B8/AwgsXa/SGd9S3p3V2cKHN0Qx0Pn4aYAUHfWoDCwZzdx/Ts78BdUkMLDshFAELMmEkPHMcCXoabHRSWl5kDGqpxd0DDjkO2qvUCGl18IBSW0UZdgSuydETodjsPgzTvr8Fah4Gax9wGQ8fDRwODGqpxd0DDjl9WkFmYml00aCTPnvToo9GAoD8Gq3Zljl2V1kpcGM='
+  },
+  {
+    id: 3,
+    name: "Prog 3：Q.4 淺基礎承載力與沉降一條龍（COMP｜~222 B）",
+    enc: 'fK3IpnELB8/AwhAXDNW3pnILCs/K3RtxfK3IpnILB8/AwgoXOW4cDRgJBM/K3RpxAhdlbRt1FXVvstW/ftWmljwO16veDnl0ocncbAlzYXWk1sF1CT18dR1p17ruRRoPAmQW1rWjfBcLEXh10bGjdQw7Cs/K3RtxG4z5dvCGe8/AwgvPpJU7dfWGbc/b7UkPodjsPnfyj3Wkx/EnDNW3pm4LCs/K3QJxfK3IpncLMm8eeGIAd/WDHfWGdM/K3QJxSXCssqF1Ahx2YGNsd9WmljwO16veDnl0ocnccAk7dQYfEbGroXoLdR0fAGmuydEKeUUWdnDyjwUEexIE8IAZdx1wHM/K3Rup1O1EC9G3qnR8HXgDBnMZbRsIGxV9ZqHN0QKso5E7B8/AwhIXDNW3pnQLPxx8f3MKB4z5HAIaegSFxz9CVB8ZeR1pHO77Amo='
+  },
+  {
+    id: 4,
+    name: "Prog 4：Q.5 樁基礎黏土 α 法 / 砂土 Meyerhof 二合一（COMP + DEG｜~209 B）",
+    enc: 'ACM8eVZcV18/amzPtaV1Dvmxcc/b7UllcXqBtHfzis/R8lkS0bGjdwxyCB2uyNEMLDshFAILMhKk1sFvCT19VloRBRdzrcXZG3UWCQPTv78BPydCEwULPgnTs78VdQJgbXoWbdG3qnR8YgoActW3pncLP+LMCwATGq3IpmsLB8/AwgoXOW9FVVgZd3RlrcXZG63Zljl8E3Wk1sFg0aCTPnFeQUJsf3lBDy0iFAELB8/AwgsXHQUE+7Z1958UrcXZAXVEdXHTvr8FssSPOQIBdkJQWwUVZqHN0Reso5E7exMestS/a9W3pnULP2ojOyxrcHVEeFFdGBx8b7GroW8LbAsB16reCCw/LG96DjkO2qvUCWkS0bGjdgw7+q0IFwESocncbNGmmicLewvPtaV81qGTP2ojOyxrcnVEeFFdGBl8b7GroW8LGgQE+q0IjfETGq3IpnDTr49MHDFBEwQLdx1816veDKHc4UVx1rWjYBcFk+R1'
+  }
+];
+
+function pushDispHistory(val, tag) {
+  if (!Number.isFinite(val)) return;
+  dispHistory.unshift({ val, tag });
+  if (dispHistory.length > 8) dispHistory.pop();
+  renderHistoryChips();
+}
+
+function setPrompt(varName, hint) {
+  calcState.phase = 'PROMPT';
+  calcState.promptVar = varName;
+  calcState.promptHint = hint;
+  calcState.inputBuf = '';
+  calcState.topLine = `${varName}?`;
+  calcState.bottomLine = fmtLCD(REG[varName]);
+  calcState.lastNumber = REG[varName];
+  updateCalcUI();
+}
+
+function setDisp(val, label, tag, isFinal = false) {
+  REG.Ans = val;
+  calcState.phase = isFinal ? 'END' : 'DISP';
+  calcState.dispLabel = label;
+  calcState.topLine = appMode === 'practice' ? label : `P${calcState.progId} ${isFinal ? 'Result' : 'Disp'}`;
+  calcState.bottomLine = fmtLCD(val);
+  calcState.lastNumber = val;
+  pushDispHistory(val, tag || label);
+  updateCalcUI();
+}
+
+function startProgram(id) {
+  shiftOn = false;
+  calcState.mode = 'PRGM';
+  calcState.progId = id;
+  calcState.step = 0;
+  calcState.inputBuf = '';
+  calcState.p2 = { slice: 1 };
+  calcState.p4 = { layer: 1 };
+  showCodeTab(id);
+
+  if (id === 1) {
+    setPrompt('X', '輸入地表附加載重 Surcharge q (kN/m²)');
+  } else if (id === 2) {
+    REG.A = REG.B = REG.C = REG.D = REG.X = REG.Y = REG.M = 0;
+    setPrompt('A', "輸入土壤凝聚力 c' (kN/m²)");
+  } else if (id === 3) {
+    setPrompt('B', '輸入基礎寬度 B (m)');
+  } else if (id === 4) {
+    REG.A = REG.B = REG.C = REG.D = REG.X = REG.Y = REG.M = 0;
+    setPrompt('D', '輸入圓樁直徑 D (m，如 610 mm 輸 0.61)');
+  }
+}
+
+function advanceProgram(inputVal) {
+  const id = calcState.progId;
+  try {
+    if (id === 1) runProg1Step(inputVal);
+    else if (id === 2) runProg2Step(inputVal);
+    else if (id === 3) runProg3Step(inputVal);
+    else if (id === 4) runProg4Step(inputVal);
+  } catch {
+    calcState.topLine = 'Math ERROR';
+    calcState.bottomLine = 'Press AC';
+    calcState.phase = 'END';
+    updateCalcUI();
+  }
+}
+
+// --- PROG 1: 2-LAYER RANKINE RETAINING WALL ---
+function runProg1Step(val) {
+  const s = calcState.step;
+  if (s === 0) { REG.X = val; calcState.step = 1; setPrompt('A', '輸入 Soil 1 層厚 H₁ (m)'); }
+  else if (s === 1) { REG.A = val; calcState.step = 2; setPrompt('B', '輸入 Soil 1 乾重 γ_d1 (kN/m³)'); }
+  else if (s === 2) { REG.B = val; calcState.step = 3; setPrompt('C', '輸入 Soil 1 凝聚力 c₁ (kPa)'); }
+  else if (s === 3) { REG.C = val; calcState.step = 4; setPrompt('D', "輸入 Soil 1 摩擦角 φ₁' (°)"); }
+  else if (s === 4) {
+    REG.D = Math.pow(Math.tan((45 - 0.5 * val) * DEG2RAD), 2);
+    calcState.step = 5;
+    setDisp(REG.D, 'Disp 1: Ka₁', 'Ka1');
+  }
+  else if (s === 5) {
+    REG.Y = REG.D * REG.X - 2 * REG.C * Math.sqrt(REG.D);
+    calcState.step = 6;
+    setDisp(REG.Y, "Disp 2: σ'ha(0) 頂部主動土壓", 'σha0');
+  }
+  else if (s === 6) {
+    REG.X = REG.X + REG.A * REG.B;
+    REG.M = REG.D * REG.X - 2 * REG.C * Math.sqrt(REG.D);
+    calcState.step = 7;
+    setDisp(REG.M, "Disp 3: σ'ha(H₁⁻) 上層底土壓", 'σha1-');
+  }
+  else if (s === 7) {
+    REG.M = 0.5 * (REG.Y + REG.M) * REG.A;
+    calcState.step = 8;
+    setDisp(REG.M, 'Disp 4: Soil 1 主動推力 Pa₁ (kN/m)', 'Pa1');
+  }
+  else if (s === 8) { calcState.step = 9; setPrompt('A', '輸入 Soil 2 層厚 H₂ (m)'); }
+  else if (s === 9) { REG.A = val; calcState.step = 10; setPrompt('B', '輸入 Soil 2 飽和重 γ_sat2 (直接照抄，會自減 9.81)'); }
+  else if (s === 10) { REG.B = val; calcState.step = 11; setPrompt('C', '輸入 Soil 2 凝聚力 c₂ (kPa)'); }
+  else if (s === 11) { REG.C = val; calcState.step = 12; setPrompt('D', "輸入 Soil 2 摩擦角 φ₂' (°)"); }
+  else if (s === 12) {
+    REG.B = REG.B - GW;
+    REG.D = Math.pow(Math.tan((45 - 0.5 * val) * DEG2RAD), 2);
+    calcState.step = 13;
+    setDisp(REG.D, 'Disp 5: Ka₂', 'Ka2');
+  }
+  else if (s === 13) {
+    REG.Y = REG.D * REG.X - 2 * REG.C * Math.sqrt(REG.D);
+    calcState.step = 14;
+    setDisp(REG.Y, "Disp 6: σ'ha(H₁⁺) 下層頂土壓", 'σha1+');
+  }
+  else if (s === 14) {
+    REG.X = REG.D * (REG.X + REG.A * REG.B) - 2 * REG.C * Math.sqrt(REG.D);
+    calcState.step = 15;
+    setDisp(REG.X, "Disp 7: σ'ha(底) 底部主動土壓", 'σha2');
+  }
+  else if (s === 15) {
+    REG.X = 0.5 * (REG.Y + REG.X) * REG.A;
+    calcState.step = 16;
+    setDisp(REG.X, 'Disp 8: Soil 2 主動推力 Pa₂ (kN/m)', 'Pa2');
+  }
+  else if (s === 16) {
+    REG.Y = 0.5 * GW * REG.A * REG.A;
+    calcState.step = 17;
+    setDisp(REG.Y, 'Disp 9: 靜水壓總推力 Pw (kN/m)', 'Pw');
+  }
+  else if (s === 17) {
+    calcState.step = 18;
+    setDisp(REG.M + REG.X + REG.Y, 'Disp 10: (i) 主動側總推力 Pa_tot', 'Pa_tot');
+  }
+  else if (s === 18) {
+    REG.D = 1 / REG.D;
+    calcState.step = 19;
+    setDisp(REG.D, 'Disp 11: Soil 2 被動係數 Kp₂', 'Kp2');
+  }
+  else if (s === 19) {
+    REG.X = 2 * REG.C * Math.sqrt(REG.D);
+    calcState.step = 20;
+    setDisp(REG.X, "Disp 12: σ'hp(0) 被動頂部土壓", 'σhp0');
+  }
+  else if (s === 20) {
+    REG.M = REG.D * REG.A * REG.B + REG.X;
+    calcState.step = 21;
+    setDisp(REG.M, "Disp 13: σ'hp(H₂) 被動底部土壓", 'σhp2');
+  }
+  else if (s === 21) {
+    REG.X = 0.5 * (REG.X + REG.M) * REG.A;
+    calcState.step = 22;
+    setDisp(REG.X, 'Disp 14: 被動土推力 Pp (kN/m)', 'Pp');
+  }
+  else if (s === 22) {
+    setDisp(REG.X + REG.Y, 'Disp 15: (ii) 被動側總推力 Pp_tot', 'Pp_tot', true);
+  }
+}
+
+// --- PROG 2: SLOPE STABILITY (FELLENIUS + SIMPLIFIED BISHOP) ---
+function runProg2Step(val) {
+  const s = calcState.step;
+  const p = calcState.p2;
+  if (s === 0) { REG.A = val; calcState.step = 1; setPrompt('B', "輸入內摩擦角 φ' (°)"); }
+  else if (s === 1) {
+    REG.B = Math.tan(val * DEG2RAD);
+    calcState.step = 2;
+    setPrompt('D', '模式：Fellenius 輸 0；Simplified Bishop 輸試算 F (如 1.2)');
+  }
+  else if (s === 2) {
+    REG.D = val;
+    p.slice = 1;
+    calcState.step = 3;
+    setPrompt('C', `【Slice ${p.slice}】輸入底傾角 α (°，負角按 (-))`);
+  }
+  else if (s === 3) {
+    REG.C = val;
+    calcState.step = 4;
+    setPrompt('X', `【Slice ${p.slice}】輸入條片重 W (kN/m，可打 γ×b×h+q×b)`);
+  }
+  else if (s === 4) {
+    REG.X = val;
+    const rad = REG.C * DEG2RAD;
+    REG.Y = REG.Y + REG.X * Math.sin(rad);
+    if (REG.D === 0) {
+      // Fellenius branch
+      REG.M = REG.M + REG.X * REG.B * Math.cos(rad);
+      calcState.step = 10;
+      setPrompt('X', `【Slice ${p.slice}】輸入條片寬 b (m)`);
+    } else {
+      // Bishop branch
+      const ma = Math.cos(rad) + (Math.sin(rad) * REG.B) / REG.D;
+      REG.C = ma;
+      REG.M = REG.M + (REG.X * REG.B) / REG.C;
+      calcState.step = 5;
+      setDisp(REG.C, `Slice ${p.slice} Disp 1: m_α`, `S${p.slice}:mα`);
+    }
+  }
+  // Bishop continuation
+  else if (s === 5) { calcState.step = 6; setPrompt('X', `【Slice ${p.slice}】輸入條片寬 b (m)`); }
+  else if (s === 6) {
+    REG.X = val / REG.C;
+    calcState.step = 7;
+    setPrompt('C', `【Slice ${p.slice}】輸入水頭高度 h_w (m)`);
+  }
+  else if (s === 7) {
+    REG.C = val;
+    REG.M = REG.M + REG.X * (REG.A - GW * REG.B * REG.C);
+    calcState.step = 20;
+    setDisp(REG.Y, `Slice ${p.slice} Disp 2: Σ(W sinα)`, `ΣWs`);
+  }
+  // Fellenius continuation
+  else if (s === 10) {
+    REG.X = val / Math.cos(REG.C * DEG2RAD);
+    calcState.step = 11;
+    setDisp(REG.X, `Slice ${p.slice} Disp 1: 底長 l = b/cosα`, `S${p.slice}:l`);
+  }
+  else if (s === 11) { calcState.step = 12; setPrompt('C', `【Slice ${p.slice}】輸入水頭高度 h_w (m)`); }
+  else if (s === 12) {
+    REG.C = val;
+    REG.M = REG.M + REG.X * (REG.A - GW * REG.B * REG.C);
+    calcState.step = 20;
+    setDisp(REG.Y, `Slice ${p.slice} Disp 2: Σ(W sinα)`, `ΣWs`);
+  }
+  // Common Disp 3 & 4
+  else if (s === 20) {
+    calcState.step = 21;
+    setDisp(REG.M, `Slice ${p.slice} Disp 3: 累計抗滑 ΣR_i`, `ΣRi`);
+  }
+  else if (s === 21) {
+    const fNow = REG.M / REG.Y;
+    calcState.step = 22;
+    setDisp(fNow, `Slice ${p.slice} Disp 4: 目前 FoS`, `F(S${p.slice})`);
+  }
+  else if (s === 22) {
+    p.slice += 1;
+    calcState.step = 3;
+    setPrompt('C', `【Slice ${p.slice}】輸入傾角 α (°)，全部完成請按 AC`);
+  }
+}
+
+// --- PROG 3: SHALLOW FOUNDATION (TERZAGHI + SETTLEMENTS) ---
+function runProg3Step(val) {
+  const s = calcState.step;
+  if (s === 0) { REG.B = val; calcState.step = 1; setPrompt('C', '輸入基礎長度 L (m)'); }
+  else if (s === 1) { REG.C = val; calcState.step = 2; setPrompt('D', '輸入埋置深度 D_f (m)'); }
+  else if (s === 2) { REG.D = val; calcState.step = 3; setPrompt('X', '輸入地下水位深度 d_w (m)'); }
+  else if (s === 3) { REG.X = val; calcState.step = 4; setPrompt('A', '輸入上層土乾重 γ_d (kN/m³)'); }
+  else if (s === 4) { REG.A = val; calcState.step = 5; setPrompt('Y', '輸入上層土飽和重 γ_sat (kN/m³)'); }
+  else if (s === 5) {
+    REG.Y = val - GW;
+    REG.M = REG.A * REG.X + REG.Y * (REG.D - REG.X);
+    calcState.step = 6;
+    setDisp(REG.M, 'Disp 1: 基底有效覆土壓 q (kPa)', 'q');
+  }
+  else if (s === 6) { calcState.step = 7; setPrompt('A', '輸入 Terzaghi 係數 N_q'); }
+  else if (s === 7) { REG.A = val; calcState.step = 8; setPrompt('X', '輸入 k_γ×N_γ（直接打 0.5×Nγ 或 0.4×Nγ）'); }
+  else if (s === 8) {
+    REG.X = REG.B * REG.Y * val;
+    const qu1 = REG.M * REG.A + REG.X;
+    REG.D = REG.Y * REG.D * REG.A + REG.X; // qu2 (GWL at GL)
+    REG.A = qu1;
+    calcState.step = 9;
+    setDisp(qu1, 'Disp 2: (a)(i) 原水位 q_u1 (kPa)', 'qu1');
+  }
+  else if (s === 9) { calcState.step = 10; setPrompt('X', '輸入柱軸力 P (kN)'); }
+  else if (s === 10) {
+    REG.X = val / REG.B / REG.C;
+    calcState.step = 11;
+    setDisp(REG.X, 'Disp 3: 施加基底應力 q_app (kPa)', 'q_app');
+  }
+  else if (s === 11) {
+    calcState.step = 12;
+    setDisp(REG.A / REG.X, 'Disp 4: (a)(ii) 原水位 FoS₁', 'FoS1');
+  }
+  else if (s === 12) {
+    calcState.step = 13;
+    setDisp(REG.D, 'Disp 5: (a)(iii) 水位升至地面 q_u2', 'qu2');
+  }
+  else if (s === 13) {
+    calcState.step = 14;
+    setDisp(REG.D / REG.X, 'Disp 6: (a)(iii) 水位升至地面 FoS₂', 'FoS2');
+  }
+  else if (s === 14) { calcState.step = 15; setPrompt('X', '【Part b】輸入均佈基底荷載 q₀ (kPa)'); }
+  else if (s === 15) { REG.X = val; calcState.step = 16; setPrompt('A', '輸入上層彈性模量 E_s (kN/m²)'); }
+  else if (s === 16) { REG.A = val; calcState.step = 17; setPrompt('D', '輸入泊松比 μ_s'); }
+  else if (s === 17) {
+    REG.D = val;
+    REG.A = REG.B * REG.X * (1 - REG.D * REG.D) / REG.A;
+    calcState.step = 18;
+    setPrompt('D', '輸入查 Fig. Q.4(b) 剛性基礎係數 α_r');
+  }
+  else if (s === 18) {
+    REG.D = val;
+    calcState.step = 19;
+    setDisp(1000 * REG.A * REG.D, 'Disp 7: (b)(i) 立即沉降 S_e (mm)', 'Se(mm)');
+  }
+  else if (s === 19) { calcState.step = 20; setPrompt('A', '輸入基底以下砂/填土厚度 H₁ (m)'); }
+  else if (s === 20) { REG.A = val; calcState.step = 21; setPrompt('D', '輸入下層黏土厚度 H_c (m)'); }
+  else if (s === 21) {
+    REG.D = val;
+    REG.M = REG.M + REG.Y * REG.A;
+    REG.A = REG.A + 0.5 * REG.D;
+    REG.X = REG.X * REG.B * REG.C / (REG.B + REG.A) / (REG.C + REG.A);
+    calcState.step = 22;
+    setDisp(REG.X, "Disp 8: 2:1 黏土中點附加應力 Δp' (kPa)", "Δp'");
+  }
+  else if (s === 22) { calcState.step = 23; setPrompt('Y', '輸入黏土飽和重 γ_sat,clay (kN/m³)'); }
+  else if (s === 23) {
+    REG.Y = val;
+    REG.M = REG.M + 0.5 * REG.D * (REG.Y - GW);
+    calcState.step = 24;
+    setDisp(REG.M, "Disp 9: 黏土中點原有效應力 p₀' (kPa)", "p0'");
+  }
+  else if (s === 24) { calcState.step = 25; setPrompt('A', '輸入黏土壓縮指數 C_c'); }
+  else if (s === 25) { REG.A = val; calcState.step = 26; setPrompt('B', '輸入初始孔隙比 e₀'); }
+  else if (s === 26) {
+    REG.B = val;
+    const sc = 1000 * REG.A * REG.D / (1 + REG.B) * Math.log10((REG.M + REG.X) / REG.M);
+    setDisp(sc, 'Disp 10: (b)(ii) 最終固結沉降 S_c (mm)', 'Sc(mm)', true);
+  }
+}
+
+// --- PROG 4: PILE FOUNDATION (CLAY α-METHOD & SAND MEYERHOF) ---
+function runProg4Step(val) {
+  const s = calcState.step;
+  const p = calcState.p4;
+  if (s === 0) {
+    REG.D = val;
+    calcState.step = 1;
+    setDisp(Math.PI * REG.D, 'Disp 1: 樁周長 p = πD (m)', 'p');
+  }
+  else if (s === 1) {
+    calcState.step = 2;
+    setDisp(0.25 * Math.PI * REG.D * REG.D, 'Disp 2: 樁底面積 A_p (m²)', 'Ap');
+  }
+  else if (s === 2) {
+    calcState.step = 3;
+    setPrompt('C', '土質切換：黏土 α 法輸 0；砂土 Meyerhof 輸 K 值 (如 1.1)');
+  }
+  else if (s === 3) {
+    REG.C = val;
+    p.layer = 1;
+    if (REG.C === 0) {
+      calcState.step = 30;
+      setPrompt('X', `【黏土第 ${p.layer} 層】輸入層厚 ΔL (m)，完層輸 0`);
+    } else {
+      calcState.step = 10;
+      setPrompt('B', "輸入界面摩擦角比例 δ/φ' (如 0.8)");
+    }
+  }
+  // Sand branch
+  else if (s === 10) {
+    REG.B = val;
+    calcState.step = 11;
+    setPrompt('X', `【砂土第 ${p.layer} 層】輸入層厚 ΔL (m)，完層輸 0`);
+  }
+  else if (s === 11) {
+    REG.X = val;
+    if (REG.X === 0) {
+      calcState.step = 20;
+      setPrompt('X', '輸入端承係數 N_q* (如 150)');
+    } else {
+      calcState.step = 12;
+      setPrompt('Y', `【砂土第 ${p.layer} 層】輸入有效土重 γ (kN/m³)`);
+    }
+  }
+  else if (s === 12) {
+    REG.Y = REG.A + 0.5 * REG.X * val; // mid-layer effective stress
+    REG.A = 2 * REG.Y - REG.A;         // bottom-of-layer effective stress
+    REG.X = Math.PI * REG.D * REG.C * REG.X * REG.Y;
+    calcState.step = 13;
+    setPrompt('Y', `【砂土第 ${p.layer} 層】輸入內摩擦角 φ' (°)`);
+  }
+  else if (s === 13) {
+    REG.Y = val;
+    REG.X = REG.X * Math.tan(REG.B * REG.Y * DEG2RAD);
+    calcState.step = 14;
+    setDisp(REG.X, `砂土第 ${p.layer} 層摩阻 Q_s${p.layer} (kN)`, `Qs${p.layer}`);
+  }
+  else if (s === 14) {
+    REG.M = REG.M + REG.X;
+    calcState.step = 15;
+    setDisp(REG.M, '累計總側摩阻力 Q_s (kN)', 'ΣQs');
+  }
+  else if (s === 15) {
+    p.layer += 1;
+    calcState.step = 11;
+    setPrompt('X', `【砂土第 ${p.layer} 層】輸入層厚 ΔL (m)，完層輸 0`);
+  }
+  else if (s === 20) {
+    REG.B = 0.25 * Math.PI * REG.D * REG.D * val;
+    REG.C = REG.A * REG.B;
+    calcState.step = 21;
+    setDisp(REG.C, "理論端承力 q'N_q*A_p (kN)", 'Qp_raw');
+  }
+  else if (s === 21) {
+    REG.X = 50 * REG.B * Math.tan(REG.Y * DEG2RAD);
+    if (REG.C > REG.X) REG.C = REG.X;
+    calcState.step = 40;
+    setDisp(REG.X, '極限端承力 q_l·A_p (已自動取小值)', 'Qp_lim');
+  }
+  // Clay branch
+  else if (s === 30) {
+    REG.X = val;
+    if (REG.X === 0) {
+      calcState.step = 35;
+      setPrompt('X', '輸入端承係數 N_c* (查 Chart Q.5，通常為 9)');
+    } else {
+      calcState.step = 31;
+      setPrompt('Y', `【黏土第 ${p.layer} 層】輸入不排水剪力強度 c_u (kPa)`);
+    }
+  }
+  else if (s === 31) {
+    REG.Y = val;
+    calcState.step = 32;
+    setPrompt('B', `【黏土第 ${p.layer} 層】輸入黏附係數 α`);
+  }
+  else if (s === 32) {
+    REG.B = val;
+    REG.X = Math.PI * REG.D * REG.X * REG.B * REG.Y;
+    calcState.step = 33;
+    setDisp(REG.X, `黏土第 ${p.layer} 層摩阻 Q_s${p.layer} (kN)`, `Qs${p.layer}`);
+  }
+  else if (s === 33) {
+    REG.M = REG.M + REG.X;
+    calcState.step = 34;
+    setDisp(REG.M, '累計總側摩阻力 Q_s (kN)', 'ΣQs');
+  }
+  else if (s === 34) {
+    p.layer += 1;
+    calcState.step = 30;
+    setPrompt('X', `【黏土第 ${p.layer} 層】輸入層厚 ΔL (m)，完層輸 0`);
+  }
+  else if (s === 35) {
+    REG.C = 0.25 * Math.PI * REG.D * REG.D * val * REG.Y;
+    calcState.step = 40;
+    setDisp(REG.C, '端承力 Q_p = c_u N_c* A_p (kN)', 'Qp');
+  }
+  // Common Qu & Qall
+  else if (s === 40) {
+    REG.C = REG.C + REG.M;
+    calcState.step = 41;
+    setDisp(REG.C, '極限總承載力 Q_u = Q_p + Q_s (kN)', 'Qu');
+  }
+  else if (s === 41) {
+    calcState.step = 42;
+    setPrompt('X', '輸入安全係數 FoS (如 3)');
+  }
+  else if (s === 42) {
+    setDisp(REG.C / val, '淨容許承載力 Q_all (kN)', 'Qall', true);
+  }
+}
+
+// =========================================================================
+// 3. CALCULATOR KEYPAD & UI RENDERING
+// =========================================================================
+function toggleShift() {
+  shiftOn = !shiftOn;
+  document.getElementById('indShift').classList.toggle('hidden', !shiftOn);
+  document.getElementById('keySqrt').textContent = shiftOn ? '³√(' : '√(';
+  document.getElementById('keySq').textContent = shiftOn ? 'π' : 'x²';
+  document.getElementById('keySin').textContent = shiftOn ? 'sin⁻¹' : 'sin';
+  document.getElementById('keyCos').textContent = shiftOn ? 'cos⁻¹' : 'cos';
+  document.getElementById('keyTan').textContent = shiftOn ? 'tan⁻¹' : 'tan';
+  document.getElementById('keyLog').textContent = shiftOn ? 'x⁻¹' : 'log';
+}
+
+function pressFn(fn) {
+  let tok = '';
+  if (fn === 'sqrt') tok = shiftOn ? '³√(' : '√(';
+  else if (fn === 'sq') tok = shiftOn ? 'π' : '²';
+  else if (fn === 'sin') tok = shiftOn ? 'sin⁻¹(' : 'sin(';
+  else if (fn === 'cos') tok = shiftOn ? 'cos⁻¹(' : 'cos(';
+  else if (fn === 'tan') tok = shiftOn ? 'tan⁻¹(' : 'tan(';
+  else if (fn === 'log') tok = shiftOn ? '⁻¹' : 'log(';
+  if (shiftOn) toggleShift();
+  pressKey(tok);
+}
+
+function pressKey(ch) {
+  if (calcState.mode === 'PRGM' && calcState.phase === 'DISP') return;
+  if (calcState.mode === 'PRGM' && calcState.phase === 'END') pressAC();
+  if (ch === '(-)') ch = '-';
+  if (calcState.mode === 'COMP' && calcState.phase === 'DISP') {
+    if (['+', '-', '×', '÷', '^', '²', '⁻¹'].includes(ch)) {
+      calcState.inputBuf = 'Ans' + ch;
+    } else {
+      calcState.inputBuf = ch;
+    }
+    calcState.phase = 'IDLE';
+  } else {
+    calcState.inputBuf += ch;
+  }
+  if (calcState.mode === 'PRGM') {
+    calcState.bottomLine = calcState.inputBuf || fmtLCD(REG[calcState.promptVar]);
+  } else {
+    calcState.topLine = calcState.inputBuf || '0';
+  }
+  updateCalcUI();
+}
+
+function pressDel() {
+  if (!calcState.inputBuf) return;
+  const multi = ['sin⁻¹(', 'cos⁻¹(', 'tan⁻¹(', 'sin(', 'cos(', 'tan(', 'log(', '³√(', '√(', '⁻¹', 'Ans'];
+  const hit = multi.find(t => calcState.inputBuf.endsWith(t));
+  calcState.inputBuf = hit
+    ? calcState.inputBuf.slice(0, -hit.length)
+    : calcState.inputBuf.slice(0, -1);
+  if (calcState.mode === 'PRGM' && calcState.phase === 'PROMPT') {
+    calcState.bottomLine = calcState.inputBuf || fmtLCD(REG[calcState.promptVar]);
+  } else if (calcState.mode === 'COMP') {
+    calcState.topLine = calcState.inputBuf || '0';
+  }
+  updateCalcUI();
+}
+
+function pressAC() {
+  shiftOn = false;
+  document.getElementById('indShift').classList.add('hidden');
+  document.getElementById('keySqrt').textContent = '√(';
+  document.getElementById('keySq').textContent = 'x²';
+  document.getElementById('keySin').textContent = 'sin';
+  document.getElementById('keyCos').textContent = 'cos';
+  document.getElementById('keyTan').textContent = 'tan';
+  document.getElementById('keyLog').textContent = 'log';
+
+  calcState.mode = 'COMP';
+  calcState.progId = null;
+  calcState.phase = 'IDLE';
+  calcState.inputBuf = '';
+  calcState.topLine = 'COMP Mode';
+  calcState.bottomLine = '0';
+  calcState.lastNumber = 0;
+  calcState.promptHint = '';
+  updateCalcUI();
+}
+
+function pressEXE() {
+  if (calcState.mode === 'PRGM') {
+    if (calcState.phase === 'PROMPT') {
+      let val;
+      if (calcState.inputBuf.trim() === '') {
+        val = REG[calcState.promptVar];
+      } else {
+        try {
+          val = evalCasioExpr(calcState.inputBuf);
+        } catch {
+          calcState.topLine = 'Syntax ERROR';
+          calcState.bottomLine = 'Re-enter';
+          calcState.inputBuf = '';
+          updateCalcUI();
+          return;
+        }
+      }
+      calcState.inputBuf = '';
+      advanceProgram(val);
+    } else if (calcState.phase === 'DISP') {
+      advanceProgram(null);
+    } else if (calcState.phase === 'END') {
+      startProgram(calcState.progId);
+    }
+    return;
+  }
+
+  if (!calcState.inputBuf.trim()) return;
+  try {
+    const res = evalCasioExpr(calcState.inputBuf);
+    REG.Ans = res;
+    calcState.topLine = calcState.inputBuf;
+    calcState.bottomLine = fmtLCD(res);
+    calcState.lastNumber = res;
+    calcState.phase = 'DISP';
+    pushDispHistory(res, 'COMP');
+  } catch {
+    calcState.topLine = 'Syntax ERROR';
+    calcState.bottomLine = '0';
+    calcState.phase = 'IDLE';
+  }
+  updateCalcUI();
+}
+
+function updateCalcUI() {
+  document.getElementById('lcdTop').textContent = calcState.topLine;
+  document.getElementById('lcdBottom').textContent = calcState.bottomLine;
+
+  const indPrgm = document.getElementById('indPrgm');
+  if (calcState.mode === 'PRGM') {
+    indPrgm.textContent = `PRGM P${calcState.progId}`;
+    indPrgm.classList.remove('hidden');
+  } else {
+    indPrgm.classList.add('hidden');
+  }
+  document.getElementById('indDisp').classList.toggle('hidden', !(calcState.mode === 'PRGM' && calcState.phase === 'DISP'));
+
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById(`btnPrg${i}`).classList.toggle('active-prg', calcState.progId === i);
+  }
+
+  const hintBox = document.getElementById('calcLiveHint');
+  if (appMode === 'practice' && calcState.mode === 'PRGM') {
+    hintBox.classList.remove('hidden');
+    if (calcState.phase === 'PROMPT') {
+      hintBox.textContent = `👉 目前提示 ${calcState.promptVar}?：${calcState.promptHint}`;
+    } else if (calcState.phase === 'END') {
+      hintBox.textContent = `✅ 程式執行完畢（${calcState.dispLabel}）！可拖拉結果，按 EXE 重跑或 AC 切回手算。`;
+    } else {
+      hintBox.textContent = `📺 顯示中（${calcState.dispLabel}）：可拖拉數值或按 EXE 繼續`;
+    }
+  } else {
+    hintBox.classList.add('hidden');
+  }
+
+  const keys = ['A', 'B', 'C', 'D', 'X', 'Y', 'M', 'Ans'];
+  document.getElementById('regGrid').innerHTML = keys.map(k => `
+    <div class="bg-white border border-slate-200 rounded px-2 py-1 flex justify-between items-center">
+      <span class="font-bold text-emerald-800">${k}</span>
+      <span class="text-slate-700 truncate ml-1" title="${REG[k]}">${Number(REG[k].toFixed(4))}</span>
+    </div>
+  `).join('');
+}
+
+document.addEventListener('keydown', e => {
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.key >= '0' && e.key <= '9') { pressKey(e.key); }
+  else if (e.key === '.') { pressKey('.'); }
+  else if (e.key === '+') { pressKey('+'); }
+  else if (e.key === '-') { pressKey('-'); }
+  else if (e.key === '*') { pressKey('×'); }
+  else if (e.key === '/') { e.preventDefault(); pressKey('÷'); }
+  else if (e.key === '(' || e.key === ')') { pressKey(e.key); }
+  else if (e.key === '^') { pressKey('^'); }
+  else if (e.key === 'Enter') { e.preventDefault(); pressEXE(); }
+  else if (e.key === 'Backspace') { e.preventDefault(); pressDel(); }
+  else if (e.key === 'Escape') { pressAC(); }
+});
+
+// =========================================================================
+// 4. DRAG-AND-DROP, TOUCH DRAG & CLICK-TO-FILL SYSTEM
+// =========================================================================
+function getCurrentLCDNumber() {
+  const n = parseFloat(calcState.bottomLine);
+  return Number.isFinite(n) ? n : null;
+}
+
+function renderHistoryChips() {
+  const bar = document.getElementById('dispHistoryBar');
+  if (!dispHistory.length) {
+    bar.innerHTML = `<span class="text-[10px] text-slate-400">執行 Prog 1–4 或按 EXE 計算後，結果會自動出現在此列。</span>`;
+    return;
+  }
+  bar.innerHTML = dispHistory.map((item, idx) => {
+    const shown = formatForFill(item.val);
+    const label = appMode === 'practice' ? `<span class="text-slate-400 mr-1">${escapeHtml(item.tag)}:</span>` : '';
+    return `
+      <span draggable="true"
+        ondragstart="onChipDragStart(event, ${idx})"
+        ontouchstart="onTouchDragStart(event, ${idx})"
+        onclick="insertToActiveField(${item.val})"
+        title="點擊直接填入選中格，或按住拖拉至任意答題框"
+        class="drag-chip inline-flex items-center px-2 py-0.5 rounded-md bg-slate-800 hover:bg-emerald-700 border border-slate-600 text-[11px] font-mono font-bold text-teal-300 transition">
+        <span class="opacity-50 mr-1">⠿</span>${label}${escapeHtml(shown)}
+      </span>`;
+  }).join('');
+}
+
+function onLCDDragStart(e) {
+  const n = getCurrentLCDNumber();
+  if (n === null) { e.preventDefault(); return; }
+  e.dataTransfer.setData('text/plain', String(n));
+  e.dataTransfer.effectAllowed = 'copy';
+}
+function onChipDragStart(e, idx) {
+  const item = dispHistory[idx];
+  if (!item) { e.preventDefault(); return; }
+  e.dataTransfer.setData('text/plain', String(item.val));
+  e.dataTransfer.effectAllowed = 'copy';
+}
+function onAnsDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; }
+function onAnsDragEnter(e, el) { e.preventDefault(); el.classList.add('drop-hover'); }
+function onAnsDragLeave(e, el) { el.classList.remove('drop-hover'); }
+function onAnsDrop(e, fieldId, el) {
+  e.preventDefault();
+  el.classList.remove('drop-hover');
+  const n = parseFloat(e.dataTransfer.getData('text/plain'));
+  if (Number.isFinite(n)) fillAnswerField(fieldId, n, false);
+}
+function onSubDrop(e, subId, el) {
+  e.preventDefault();
+  el.classList.remove('drop-hover');
+  const n = parseFloat(e.dataTransfer.getData('text/plain'));
+  if (Number.isFinite(n)) fillSubField(subId, n);
+}
+
+let touchDragVal = null;
+let lastTouchHoverEl = null;
+
+function onTouchDragStart(e, source) {
+  const n = source === 'LCD' ? getCurrentLCDNumber() : (dispHistory[source] ? dispHistory[source].val : null);
+  if (n === null) return;
+  touchDragVal = n;
+  const ghost = document.getElementById('touchGhost');
+  const t = e.touches[0];
+  ghost.textContent = formatForFill(n);
+  ghost.style.left = t.clientX + 'px';
+  ghost.style.top = t.clientY + 'px';
+  ghost.style.display = 'block';
+}
+document.addEventListener('touchmove', e => {
+  if (touchDragVal === null) return;
+  const t = e.touches[0];
+  const ghost = document.getElementById('touchGhost');
+  ghost.style.left = t.clientX + 'px';
+  ghost.style.top = t.clientY + 'px';
+  const el = document.elementFromPoint(t.clientX, t.clientY);
+  const card = el ? el.closest('[data-ans-card], [data-sub-card]') : null;
+  if (lastTouchHoverEl && lastTouchHoverEl !== card) lastTouchHoverEl.classList.remove('drop-hover');
+  if (card) card.classList.add('drop-hover');
+  lastTouchHoverEl = card;
+}, { passive: true });
+document.addEventListener('touchend', () => {
+  if (touchDragVal === null) return;
+  document.getElementById('touchGhost').style.display = 'none';
+  if (lastTouchHoverEl) {
+    const fieldId = lastTouchHoverEl.getAttribute('data-ans-card');
+    const subId = lastTouchHoverEl.getAttribute('data-sub-card');
+    lastTouchHoverEl.classList.remove('drop-hover');
+    if (fieldId) fillAnswerField(fieldId, touchDragVal, false);
+    else if (subId) fillSubField(subId, touchDragVal);
+  }
+  touchDragVal = null;
+  lastTouchHoverEl = null;
+});
+
+function setActiveField(fieldId, type = 'ans') {
+  activeFieldId = fieldId;
+  activeTargetType = type;
+  document.querySelectorAll('[data-ans-card]').forEach(el => {
+    const isAct = type === 'ans' && el.getAttribute('data-ans-card') === fieldId;
+    el.classList.toggle('active-target-card', isAct);
+    const b = el.querySelector('.active-badge');
+    if (b) b.classList.toggle('hidden', !isAct);
+  });
+  document.querySelectorAll('[data-sub-card]').forEach(el => {
+    const isAct = type === 'sub' && el.getAttribute('data-sub-card') === fieldId;
+    el.classList.toggle('active-sub-wrap', isAct);
+  });
+  highlightQuestionRefs(fieldId, type);
+}
+
+function highlightQuestionRefs(targetId, type = 'ans') {
+  const paperEl = document.getElementById('examPaper');
+  if (!paperEl) return;
+  paperEl.querySelectorAll('.q-ref.q-highlight').forEach(el => el.classList.remove('q-highlight'));
+  if (!refHighlightOn || !targetId || !currentPaper) return;
+  const tags = type === 'sub'
+    ? (currentPaper.subSpecs && currentPaper.subSpecs[targetId] ? currentPaper.subSpecs[targetId].refs : null)
+    : (currentPaper.fieldRefs ? currentPaper.fieldRefs[targetId] : null);
+  if (!tags || !tags.length) return;
+  const tagSet = new Set(tags);
+  paperEl.querySelectorAll('[data-qref]').forEach(el => {
+    const tokens = (el.getAttribute('data-qref') || '').split(/\s+/).filter(Boolean);
+    if (tokens.some(t => tagSet.has(t))) el.classList.add('q-highlight');
+  });
+}
+
+function toggleRefHighlight() {
+  refHighlightOn = !refHighlightOn;
+  renderExamSheet();
+  showToast(refHighlightOn ? '已開啟：聚焦空格自動變色題目數字' : '已關閉題目數字聯動變色');
+}
+
+function onAnsChange(fieldId, val) { userAns[fieldId] = val; }
+function onSubChange(subId, val) { userSub[subId] = val; }
+
+function fillSubField(subId, numVal) {
+  const formatted = formatForFill(numVal);
+  userSub[subId] = formatted;
+  const input = document.querySelector(`input[data-sub-input="${subId}"]`);
+  const card = document.querySelector(`[data-sub-card="${subId}"]`);
+  if (input) input.value = formatted;
+  if (card) { card.classList.remove('drop-flash'); void card.offsetWidth; card.classList.add('drop-flash'); }
+  setActiveField(subId, 'sub');
+  showToast(`已填入列式代入格：${formatted}`);
+}
+
+function fillAnswerField(fieldId, numVal, autoAdvance = false) {
+  const formatted = formatForFill(numVal);
+  userAns[fieldId] = formatted;
+  const input = document.querySelector(`input[data-ans-input="${fieldId}"]`);
+  const card = document.querySelector(`[data-ans-card="${fieldId}"]`);
+  if (input) input.value = formatted;
+  if (card) { card.classList.remove('drop-flash'); void card.offsetWidth; card.classList.add('drop-flash'); }
+  const activeFields = getActiveFields();
+  const fMeta = activeFields.find(f => f.id === fieldId);
+  showToast(`已填入 ${formatted}${fMeta ? ` → ${fMeta.label}` : ''}`);
+
+  if (autoAdvance && activeFields.length) {
+    const ids = activeFields.map(f => f.id);
+    const curIdx = ids.indexOf(fieldId);
+    const nextEmpty = ids.slice(curIdx + 1).find(id => !(userAns[id] || '').trim())
+      || ids.find(id => !(userAns[id] || '').trim());
+    if (nextEmpty) {
+      setActiveField(nextEmpty);
+      const nextInp = document.querySelector(`input[data-ans-input="${nextEmpty}"]`);
+      if (nextInp) nextInp.focus();
+    }
+  } else {
+    setActiveField(fieldId, 'ans');
+  }
+}
+
+function insertToActiveField(numVal) {
+  if (activeTargetType === 'sub' && activeFieldId && currentPaper && currentPaper.subSpecs && currentPaper.subSpecs[activeFieldId]) {
+    fillSubField(activeFieldId, numVal);
+    return;
+  }
+  const activeFields = getActiveFields();
+  if (!activeFields.length) return;
+  let targetId = activeFieldId;
+  if (!targetId || !activeFields.some(f => f.id === targetId)) {
+    const firstEmpty = activeFields.find(f => !(userAns[f.id] || '').trim());
+    targetId = firstEmpty ? firstEmpty.id : activeFields[0].id;
+  }
+  fillAnswerField(targetId, numVal, true);
+}
+
+function insertCurrentLCD() {
+  const n = getCurrentLCDNumber();
+  if (n === null) { showToast('目前 LCD 沒有可填入的數值'); return; }
+  insertToActiveField(n);
+}
+
+// =========================================================================
+// 5. BACKUP, RESTORE & INLINE BLANK RENDERER
+// =========================================================================
+function downloadHtmlBackup() {
+  try {
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+    const htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `CON4342_Simulator_Backup_${stamp}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('已下載完整 HTML 備份檔 ✓');
+  } catch {
+    showToast('備份下載失敗，請改用瀏覽器「另存網頁」');
+  }
+}
+
+function saveProgressBackup() {
+  try {
+    const payload = {
+      savedAt: new Date().toLocaleString('zh-HK'),
+      topic: currentTopic,
+      paperKey: currentPaperKey,
+      ansViewMode,
+      userAns,
+      userSub
+    };
+    localStorage.setItem('con4342_sim_backup_v1', JSON.stringify(payload));
+    showToast(`已備份目前作答快照 (${payload.savedAt}) ✓`);
+  } catch {
+    showToast('瀏覽器禁止本地儲存，無法建立快照');
+  }
+}
+
+function restoreProgressBackup() {
+  try {
+    const raw = localStorage.getItem('con4342_sim_backup_v1');
+    if (!raw) { showToast('尚未找到任何已儲存的作答快照'); return; }
+    const payload = JSON.parse(raw);
+    const sameRand = payload.paperKey === 'rand' && currentPaperKey === 'rand' && currentTopic === (payload.topic || 1);
+    if (payload.paperKey === 'rand' && !sameRand) {
+      showToast('該快照屬舊版隨機新題，已取消套用以防數值錯配');
+      return;
+    }
+    currentTopic = payload.topic || 1;
+    ansViewMode = payload.ansViewMode || 'eq';
+    if (!sameRand) {
+      selectTopic(currentTopic);
+      if (payload.paperKey) loadPaper(payload.paperKey);
+    }
+    userAns = payload.userAns || {};
+    userSub = payload.userSub || {};
+    gradeState = null;
+    renderExamSheet();
+    showToast(`已還原作答快照 (${payload.savedAt || ''}) ✓`);
+  } catch {
+    showToast('還原快照失敗');
+  }
+}
+
+function getActiveFields() {
+  if (!currentPaper) return [];
+  return (ansViewMode === 'eq' && currentPaper.eqFields) ? currentPaper.eqFields : currentPaper.fields;
+}
+
+function setAnsViewMode(mode) {
+  ansViewMode = mode;
+  gradeState = null;
+  renderExamSheet();
+}
+
+function renderInlineBlank(id, practiceHint = '數值', widthPx = 74) {
+  const g = gradeState ? gradeState[id] : null;
+  const cls = g ? (g.ok ? 'ans-ok' : 'ans-err') : '';
+  const isAct = activeTargetType === 'ans' && activeFieldId === id;
+  const val = escapeHtml(userAns[id] || '');
+  const ph = appMode === 'practice' ? practiceHint : '結果';
+  const feedback = g
+    ? (g.ok
+        ? `<span class="text-[11px] font-sans font-extrabold text-green-700 ml-0.5">✓</span>`
+        : `<span class="text-[10px] font-sans font-bold text-red-700 bg-red-50 border border-red-200 rounded px-1 ml-0.5 whitespace-nowrap">正:${Number(g.expected.toFixed(3))}</span>`)
+    : '';
+  return `
+    <span data-ans-card="${id}"
+      ondragover="onAnsDragOver(event)"
+      ondragenter="onAnsDragEnter(event, this)"
+      ondragleave="onAnsDragLeave(event, this)"
+      ondrop="onAnsDrop(event, '${id}', this)"
+      class="eq-blank-wrap ${cls} ${isAct ? 'active-target-card' : ''}">
+      <input type="number" step="any" data-ans-input="${id}" value="${val}"
+        style="width:${widthPx}px"
+        onfocus="setActiveField('${id}', 'ans')"
+        oninput="onAnsChange('${id}', this.value)"
+        placeholder="${escapeHtml(ph)}"
+        class="eq-blank-input">
+    </span>${feedback}`;
+}
+
+function renderSubBlank(id, practiceHint = '', widthPx = 48) {
+  const g = (gradeState && gradeState._sub) ? gradeState._sub[id] : null;
+  const cls = g ? (g.ok ? 'ans-ok' : 'ans-err') : '';
+  const isAct = activeTargetType === 'sub' && activeFieldId === id;
+  const val = escapeHtml(userSub[id] || '');
+  const ph = appMode === 'practice' ? practiceHint : '□';
+  const tip = g && !g.ok ? `正確代入值：${Number(g.expected.toFixed(4))}` : '填入或由計數機拖拉數值';
+  return `
+    <span data-sub-card="${id}" title="${escapeHtml(tip)}"
+      ondragover="onAnsDragOver(event)"
+      ondragenter="onAnsDragEnter(event, this)"
+      ondragleave="onAnsDragLeave(event, this)"
+      ondrop="onSubDrop(event, '${id}', this)"
+      class="eq-sub-wrap ${cls} ${isAct ? 'active-sub-wrap' : ''}">
+      <input type="text" inputmode="decimal" data-sub-input="${id}" value="${val}"
+        style="width:${widthPx}px"
+        onfocus="setActiveField('${id}', 'sub')"
+        oninput="onSubChange('${id}', this.value)"
+        placeholder="${escapeHtml(ph)}"
+        class="eq-sub-input">
+    </span>`;
+}
+
+function renderRefEq(refText) {
+  if (!gradeState || !refText) return '';
+  return `<div class="w-full text-[11px] font-sans text-slate-600 bg-slate-100/90 border border-slate-200 rounded px-2 py-0.5 mt-0.5 leading-normal">參考列式：<span class="font-mono font-bold text-slate-800">${escapeHtml(refText)}</span></div>`;
+}
+
+// =========================================================================
+// 6. EXAM PAPER DATA & GENERATORS (CON4342)
+// =========================================================================
+const TOPIC_PAPERS = {
+  1: [
+    { key: '2425', label: 'AY 24/25 Q1(b)' },
+    { key: '2526', label: 'AY 25/26 Q1(b)' },
+    { key: 'rand', label: '🎲 隨機仿試卷新題' }
+  ],
+  2: [
+    { key: '2425', label: 'AY 24/25 Q2 (Bishop)' },
+    { key: '2526', label: 'AY 25/26 Q2 (Fellenius)' },
+    { key: 'rand', label: '🎲 隨機仿試卷新題' }
+  ],
+  3: [
+    { key: '2425', label: 'AY 24/25 Q4 (3×5m)' },
+    { key: '2526', label: 'AY 25/26 Q4 (2×4m)' },
+    { key: 'rand', label: '🎲 隨機仿試卷新題' }
+  ],
+  4: [
+    { key: '2425', label: 'AY 24/25 Q5 (黏土 α)' },
+    { key: '2526', label: 'AY 25/26 Q5 (砂土 Meyerhof)' },
+    { key: 'rand', label: '🎲 隨機仿試卷新題' }
+  ]
+};
+
+function randPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+// -------------------------------------------------------------------------
+// TOPIC 1: Q.1(b) — 2-LAYER RANKINE RETAINING WALL (15 MARKS)
+// -------------------------------------------------------------------------
+function buildRankinePaper(key) {
+  let title, q, H1, gd1, c1, phi1, H2, gsat2, c2, phi2;
+  if (key === '2425') {
+    title = 'Q.1 (b) — Rankine Lateral Earth Pressure (AY 2024/25 · 15 marks)';
+    q = 10; H1 = 3; gd1 = 18.9; c1 = 0; phi1 = 28;
+    H2 = 4; gsat2 = 20; c2 = 2; phi2 = 34;
+  } else if (key === '2526') {
+    title = 'Q.1 (b) — Rankine Lateral Earth Pressure (AY 2025/26 · 15 marks)';
+    q = 40; H1 = 4; gd1 = 19.8; c1 = 0; phi1 = 34;
+    H2 = 5; gsat2 = 21; c2 = 4; phi2 = 36;
+  } else {
+    title = 'Q.1 (b) — Rankine Lateral Earth Pressure (Simulated Paper · 15 marks)';
+    q = randPick([15, 20, 25, 30, 40]);
+    H1 = randPick([3, 3.5, 4]);
+    gd1 = randPick([18.5, 19.0, 19.5]);
+    c1 = 0;
+    phi1 = randPick([28, 30, 32, 34]);
+    H2 = randPick([4, 4.5, 5]);
+    gsat2 = randPick([20, 20.5, 21]);
+    c2 = randPick([2, 3, 4]);
+    phi2 = randPick([32, 34, 36]);
+  }
+
+  const Ka1 = Math.pow(Math.tan((45 - 0.5 * phi1) * DEG2RAD), 2);
+  const sha0 = Ka1 * q - 2 * c1 * Math.sqrt(Ka1);
+  const sv1 = q + H1 * gd1;
+  const sha1m = Ka1 * sv1 - 2 * c1 * Math.sqrt(Ka1);
+  const Pa1 = 0.5 * (sha0 + sha1m) * H1;
+
+  const gp2 = gsat2 - GW;
+  const Ka2 = Math.pow(Math.tan((45 - 0.5 * phi2) * DEG2RAD), 2);
+  const sha1p = Ka2 * sv1 - 2 * c2 * Math.sqrt(Ka2);
+  const sha2 = Ka2 * (sv1 + H2 * gp2) - 2 * c2 * Math.sqrt(Ka2);
+  const Pa2 = 0.5 * (sha1p + sha2) * H2;
+  const Pw = 0.5 * GW * H2 * H2;
+  const PaTot = Pa1 + Pa2 + Pw;
+
+  const Kp2 = 1 / Ka2;
+  const shp0 = 2 * c2 * Math.sqrt(Kp2);
+  const shp2 = Kp2 * gp2 * H2 + shp0;
+  const Pp = 0.5 * (shp0 + shp2) * H2;
+  const PpTot = Pp + Pw;
+
+  const bodyHtml = `
+    <div class="border-b-2 border-slate-900 pb-2 mb-3 flex flex-wrap justify-between items-baseline gap-2">
+      <h2 class="text-base font-bold">${title}</h2>
+      <span class="text-xs font-bold">(15 marks)</span>
+    </div>
+    <p class="text-sm mb-2">
+      An earth retaining structure with a smooth vertical back retains two layers of soil as shown in Fig. Q.1(b).
+      The ground surface is horizontal with a uniform surcharge of <b class="q-ref" data-qref="q">${q} kN/m²</b>.
+      The ground water level (G.W.L.) is at the interface of the two soil layers (<span class="q-ref font-bold" data-qref="gw">γ<sub>w</sub> = 9.81 kN/m³</span>).
+      Using Rankine's lateral earth pressure theory:
+    </p>
+    <div class="border border-slate-300 rounded-lg p-2 my-3 text-center bg-white">
+      <svg viewBox="0 0 430 220" class="w-full max-w-[430px] mx-auto">
+        <!-- Retaining Wall -->
+        <rect x="175" y="42" width="12" height="162" fill="#e2e8f0" stroke="#111" stroke-width="2"/>
+        <!-- Ground Lines -->
+        <line x1="187" y1="42" x2="385" y2="42" stroke="#111" stroke-width="2"/>
+        <line x1="35" y1="115" x2="175" y2="115" stroke="#111" stroke-width="2"/>
+        <!-- GWL dashed line -->
+        <line x1="187" y1="115" x2="385" y2="115" stroke="#111" stroke-width="1.3" stroke-dasharray="6 3 2 3"/>
+        <polygon points="365,115 358,104 372,104" fill="#111"/>
+        <text x="365" y="98" font-size="10" font-weight="bold" text-anchor="middle">G.W.L.</text>
+        <!-- Surcharge -->
+        <text x="285" y="16" font-size="11.5" font-weight="bold" text-anchor="middle" class="q-ref" data-qref="q">Surcharge ${q} kN/m²</text>
+        <path d="M210,22 V40 M235,22 V40 M260,22 V40 M285,22 V40 M310,22 V40 M335,22 V40 M360,22 V40" stroke="#111" stroke-width="1.3"/>
+        <!-- Soil 1 -->
+        <text x="215" y="62" font-size="11" font-weight="bold">Soil 1</text>
+        <text x="215" y="77" font-size="11" class="q-ref" data-qref="c1">c = ${c1} kPa</text>
+        <text x="215" y="92" font-size="11" class="q-ref" data-qref="phi1">φ' = ${phi1}°</text>
+        <text x="215" y="107" font-size="11" class="q-ref" data-qref="gd1">γ_d = ${gd1} kN/m³</text>
+        <!-- Soil 2 Active -->
+        <text x="215" y="136" font-size="11" font-weight="bold">Soil 2</text>
+        <text x="215" y="152" font-size="11" class="q-ref" data-qref="c2">c = ${c2} kPa</text>
+        <text x="215" y="168" font-size="11" class="q-ref" data-qref="phi2">φ' = ${phi2}°</text>
+        <text x="215" y="184" font-size="11" class="q-ref" data-qref="gsat2">γ_sat = ${gsat2} kN/m³</text>
+        <!-- Soil 2 Passive -->
+        <text x="45" y="136" font-size="11" font-weight="bold">Soil 2 (Passive)</text>
+        <text x="45" y="152" font-size="11" class="q-ref" data-qref="c2">c = ${c2} kPa</text>
+        <text x="45" y="168" font-size="11" class="q-ref" data-qref="phi2">φ' = ${phi2}°</text>
+        <text x="45" y="184" font-size="11" class="q-ref" data-qref="gsat2">γ_sat = ${gsat2} kN/m³</text>
+        <!-- Dimensions -->
+        <line x1="396" y1="42" x2="396" y2="115" stroke="#111" stroke-width="1.2"/>
+        <text x="402" y="83" font-size="12" font-weight="bold" class="q-ref" data-qref="H1">${H1} m</text>
+        <line x1="396" y1="115" x2="396" y2="204" stroke="#111" stroke-width="1.2"/>
+        <text x="402" y="164" font-size="12" font-weight="bold" class="q-ref" data-qref="H2">${H2} m</text>
+      </svg>
+      <div class="text-xs font-bold">Figure Q.1(b) (Not To Scale)</div>
+    </div>
+    <ol class="list-[lower-roman] pl-6 text-sm space-y-1">
+      <li>Determine the total thrust on the wall (in kN/m) due to the active earth pressure, surcharge and hydrostatic pressure; <span class="float-right text-xs font-bold">(10 marks)</span></li>
+      <li>Determine the total thrust on the wall (in kN/m) due to the passive earth pressure and hydrostatic pressure. <span class="float-right text-xs font-bold">(5 marks)</span></li>
+    </ol>
+  `;
+
+  const fields = [
+    { id: 'Pa1', label: '(i) Soil 1 Active Thrust P_a1', unit: 'kN/m', ans: Pa1, marks: 2.5 },
+    { id: 'Pa2', label: '(i) Soil 2 Active Thrust P_a2', unit: 'kN/m', ans: Pa2, marks: 2.5 },
+    { id: 'Pw', label: '(i) Hydrostatic Thrust P_w', unit: 'kN/m', ans: Pw, marks: 2 },
+    { id: 'PaTot', label: '(i) Total Active Thrust', unit: 'kN/m', ans: PaTot, marks: 3 },
+    { id: 'Pp', label: '(ii) Soil 2 Passive Thrust P_p', unit: 'kN/m', ans: Pp, marks: 2.5 },
+    { id: 'PpTot', label: '(ii) Total Passive Thrust', unit: 'kN/m', ans: PpTot, marks: 2.5 }
+  ];
+
+  // Exact 15 marks: (i) 10 + (ii) 5
+  const eqFields = [
+    { id: 'Ka1', label: 'Ka₁', unit: '', ans: Ka1, marks: 1 },
+    { id: 'sha0', label: "σ'ha(0)", unit: 'kPa', ans: sha0, marks: 1 },
+    { id: 'sha1m', label: "σ'ha(H₁⁻)", unit: 'kPa', ans: sha1m, marks: 1 },
+    { id: 'Pa1', label: 'Pa₁', unit: 'kN/m', ans: Pa1, marks: 1 },
+    { id: 'Ka2', label: 'Ka₂', unit: '', ans: Ka2, marks: 1 },
+    { id: 'sha1p', label: "σ'ha(H₁⁺)", unit: 'kPa', ans: sha1p, marks: 1 },
+    { id: 'sha2', label: "σ'ha(底)", unit: 'kPa', ans: sha2, marks: 1 },
+    { id: 'Pa2', label: 'Pa₂', unit: 'kN/m', ans: Pa2, marks: 1 },
+    { id: 'Pw', label: 'Pw', unit: 'kN/m', ans: Pw, marks: 1 },
+    { id: 'PaTot', label: 'Total Active', unit: 'kN/m', ans: PaTot, marks: 1 },
+    { id: 'Kp2', label: 'Kp₂', unit: '', ans: Kp2, marks: 1 },
+    { id: 'shp0', label: "σ'hp(0)", unit: 'kPa', ans: shp0, marks: 1 },
+    { id: 'shp2', label: "σ'hp(H₂)", unit: 'kPa', ans: shp2, marks: 1 },
+    { id: 'Pp', label: 'Pp', unit: 'kN/m', ans: Pp, marks: 1 },
+    { id: 'PpTot', label: 'Total Passive', unit: 'kN/m', ans: PpTot, marks: 1 }
+  ];
+
+  const fieldRefs = {
+    Ka1: ['phi1'], sha0: ['q', 'phi1', 'c1'], sha1m: ['q', 'H1', 'gd1', 'phi1'], Pa1: ['H1'],
+    Ka2: ['phi2'], sha1p: ['q', 'H1', 'gd1', 'phi2', 'c2'], sha2: ['H2', 'gsat2', 'gw', 'phi2', 'c2'], Pa2: ['H2'],
+    Pw: ['H2', 'gw'], PaTot: ['H1', 'H2'],
+    Kp2: ['phi2'], shp0: ['c2', 'phi2'], shp2: ['H2', 'gsat2', 'gw', 'c2', 'phi2'], Pp: ['H2'], PpTot: ['H2', 'gw']
+  };
+
+  const subSpecs = {
+    s_phi1: { ans: phi1, refs: ['phi1'] },
+    s_q:    { ans: q, refs: ['q'] },
+    s_H1:   { ans: H1, refs: ['H1'] },
+    s_gd1:  { ans: gd1, refs: ['gd1'] },
+    s_phi2: { ans: phi2, refs: ['phi2'] },
+    s_c2a:  { ans: c2, refs: ['c2'] },
+    s_gs2:  { ans: gsat2, refs: ['gsat2'] },
+    s_H2a:  { ans: H2, refs: ['H2'] },
+    s_H2w:  { ans: H2, refs: ['H2'] },
+    s_c2p:  { ans: c2, refs: ['c2'] },
+    s_H2p:  { ans: H2, refs: ['H2'] }
+  };
+
+  const renderEqHtml = () => `
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(i) Active Side — Soil 1 (0 to ${H1} m) &amp; Soil 2 (${H1} to ${H1 + H2} m) (10 marks)</div>
+      <div class="eq-line">
+        <span>• <i>K</i><sub>a1</sub> = tan²(45° −</span> ${renderSubBlank('s_phi1', "φ₁'", 40)}<span>°/2) =</span>
+        ${renderInlineBlank('Ka1', 'Disp 1', 68)}
+        ${renderRefEq(`tan²(45 − ${phi1}/2) = ${Ka1.toFixed(4)}`)}
+      </div>
+      <div class="eq-line">
+        <span>• At <i>z</i> = 0 m: σ'<sub>ha</sub> = <i>K</i><sub>a1</sub>·</span>${renderSubBlank('s_q', 'q', 40)}
+        <span>=</span> ${renderInlineBlank('sha0', 'Disp 2', 66)} <span class="eq-unit">kPa</span>;
+        <span>&nbsp; At <i>z</i> = ${H1}⁻ m: σ'<sub>ha</sub> = <i>K</i><sub>a1</sub>(<i>q</i> +</span> ${renderSubBlank('s_H1', 'H₁', 38)}<span>×</span>${renderSubBlank('s_gd1', 'γd₁', 46)}<span>) =</span>
+        ${renderInlineBlank('sha1m', 'Disp 3', 68)} <span class="eq-unit">kPa</span>
+        ${renderRefEq(`σ'ha(0) = ${sha0.toFixed(3)} kPa | σ'ha(${H1}⁻) = ${sha1m.toFixed(3)} kPa`)}
+      </div>
+      <div class="eq-line">
+        <span>• Soil 1 Thrust <i>P</i><sub>a1</sub> = ½(σ'<sub>ha0</sub> + σ'<sub>ha1⁻</sub>)<i>H</i><sub>1</sub> =</span>
+        ${renderInlineBlank('Pa1', 'Disp 4', 72)} <span class="eq-unit">kN/m</span>
+        ${renderRefEq(`0.5(${sha0.toFixed(3)} + ${sha1m.toFixed(3)}) × ${H1} = ${Pa1.toFixed(3)} kN/m`)}
+      </div>
+      <div class="eq-line mt-1 pt-1 border-t border-slate-200">
+        <span>• <i>K</i><sub>a2</sub> = tan²(45° −</span> ${renderSubBlank('s_phi2', "φ₂'", 40)}<span>°/2) =</span>
+        ${renderInlineBlank('Ka2', 'Disp 5', 68)};
+        <span>&nbsp; γ'<sub>2</sub> =</span> ${renderSubBlank('s_gs2', 'γsat', 44)} <span>− 9.81 = ${(gp2).toFixed(2)} kN/m³</span>
+        ${renderRefEq(`Ka2 = ${Ka2.toFixed(4)} | γ'2 = ${gsat2} − 9.81 = ${gp2.toFixed(2)} kN/m³`)}
+      </div>
+      <div class="eq-line">
+        <span>• At <i>z</i> = ${H1}⁺ m: σ'<sub>ha</sub> = <i>K</i><sub>a2</sub>σ'<sub>v1</sub> − 2(</span>${renderSubBlank('s_c2a', 'c₂', 36)}<span>)√<i>K</i><sub>a2</sub> =</span>
+        ${renderInlineBlank('sha1p', 'Disp 6', 68)} <span class="eq-unit">kPa</span>;
+        <span>&nbsp; At base (<i>z</i> = ${H1 + H2} m, <i>H</i><sub>2</sub>=</span>${renderSubBlank('s_H2a', 'H₂', 36)}<span>): σ'<sub>ha</sub> =</span>
+        ${renderInlineBlank('sha2', 'Disp 7', 68)} <span class="eq-unit">kPa</span>
+        ${renderRefEq(`σ'ha(${H1}⁺) = ${sha1p.toFixed(3)} kPa | σ'ha(${H1 + H2}) = ${sha2.toFixed(3)} kPa`)}
+      </div>
+      <div class="eq-line">
+        <span>• Soil 2 Thrust <i>P</i><sub>a2</sub> =</span> ${renderInlineBlank('Pa2', 'Disp 8', 72)} <span class="eq-unit">kN/m</span>;
+        <span>&nbsp; Water <i>P</i><sub>w</sub> = ½(9.81)(</span>${renderSubBlank('s_H2w', 'H₂', 36)}<span>)² =</span>
+        ${renderInlineBlank('Pw', 'Disp 9', 72)} <span class="eq-unit">kN/m</span>
+        ${renderRefEq(`Pa2 = ${Pa2.toFixed(3)} kN/m | Pw = 0.5(9.81)(${H2}²) = ${Pw.toFixed(3)} kN/m`)}
+      </div>
+      <div class="eq-line font-bold">
+        <span>• Total Active Thrust = <i>P</i><sub>a1</sub> + <i>P</i><sub>a2</sub> + <i>P</i><sub>w</sub> =</span>
+        ${renderInlineBlank('PaTot', 'Disp 10', 80)} <span class="eq-unit">kN/m</span>
+        ${renderRefEq(`${Pa1.toFixed(2)} + ${Pa2.toFixed(2)} + ${Pw.toFixed(2)} = ${PaTot.toFixed(2)} kN/m`)}
+      </div>
+    </div>
+
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(ii) Passive Side — Soil 2 (0 to ${H2} m) (5 marks)</div>
+      <div class="eq-line">
+        <span>• <i>K</i><sub>p2</sub> = 1 / <i>K</i><sub>a2</sub> =</span> ${renderInlineBlank('Kp2', 'Disp 11', 68)}
+        ${renderRefEq(`1 / ${Ka2.toFixed(4)} = ${Kp2.toFixed(4)}`)}
+      </div>
+      <div class="eq-line">
+        <span>• Top: σ'<sub>hp</sub>(0) = 2(</span>${renderSubBlank('s_c2p', 'c₂', 36)}<span>)√<i>K</i><sub>p2</sub> =</span>
+        ${renderInlineBlank('shp0', 'Disp 12', 68)} <span class="eq-unit">kPa</span>;
+        <span>&nbsp; Base (<i>H</i><sub>2</sub>=</span>${renderSubBlank('s_H2p', 'H₂', 36)}<span>): σ'<sub>hp</sub> =</span>
+        ${renderInlineBlank('shp2', 'Disp 13', 72)} <span class="eq-unit">kPa</span>
+        ${renderRefEq(`σ'hp(0) = ${shp0.toFixed(3)} kPa | σ'hp(${H2}) = ${shp2.toFixed(3)} kPa`)}
+      </div>
+      <div class="eq-line font-bold">
+        <span>• Soil 2 Passive <i>P</i><sub>p</sub> =</span> ${renderInlineBlank('Pp', 'Disp 14', 76)} <span class="eq-unit">kN/m</span>
+        <span>&nbsp;⇒ Total Passive Thrust = <i>P</i><sub>p</sub> + <i>P</i><sub>w</sub> =</span>
+        ${renderInlineBlank('PpTot', 'Disp 15', 80)} <span class="eq-unit">kN/m</span>
+        ${renderRefEq(`Pp = ${Pp.toFixed(2)} kN/m | Total = ${Pp.toFixed(2)} + ${Pw.toFixed(2)} = ${PpTot.toFixed(2)} kN/m`)}
+      </div>
+    </div>`;
+
+  const practiceGuide = `
+    <b>📘 練習指引（按 Prog 1）：</b><br>
+    1. Soil 1 輸入 5 數：<code>q=${q}</code> → <code>H₁=${H1}</code> → <code>γd₁=${gd1}</code> → <code>c₁=${c1}</code> → <code>φ₁'=${phi1}</code> → 抄 <b>Disp 1–4</b>。<br>
+    2. Soil 2 輸入 4 數：<code>H₂=${H2}</code> → <code>γsat₂=${gsat2}</code>（直接照抄，會自減 9.81）→ <code>c₂=${c2}</code> → <code>φ₂'=${phi2}</code> → 連按 <code>EXE</code> 直出 <b>Disp 5–15</b>（主動＋被動一次過完成）。
+  `;
+
+  const modelHtml = `
+    <div class="text-xs font-mono space-y-1">
+      <div>(i) Ka1 = ${Ka1.toFixed(4)} | σ'ha(0) = ${sha0.toFixed(2)} kPa, σ'ha(${H1}⁻) = ${sha1m.toFixed(2)} kPa ⇒ Pa1 = <b>${Pa1.toFixed(2)} kN/m</b></div>
+      <div>&nbsp;&nbsp;&nbsp; Ka2 = ${Ka2.toFixed(4)}, γ'2 = ${gp2.toFixed(2)} | σ'ha(${H1}⁺) = ${sha1p.toFixed(2)} kPa, σ'ha(${H1 + H2}) = ${sha2.toFixed(2)} kPa ⇒ Pa2 = <b>${Pa2.toFixed(2)} kN/m</b></div>
+      <div>&nbsp;&nbsp;&nbsp; Pw = 0.5 × 9.81 × ${H2}² = <b>${Pw.toFixed(2)} kN/m</b> ⇒ <b>Total Active Thrust = ${PaTot.toFixed(2)} kN/m</b></div>
+      <div>(ii) Kp2 = ${Kp2.toFixed(4)} | σ'hp(0) = ${shp0.toFixed(2)} kPa, σ'hp(${H2}) = ${shp2.toFixed(2)} kPa ⇒ Pp = <b>${Pp.toFixed(2)} kN/m</b></div>
+      <div>&nbsp;&nbsp;&nbsp; <b>Total Passive Thrust = Pp + Pw = ${PpTot.toFixed(2)} kN/m</b></div>
+    </div>`;
+
+  return { topic: 1, progId: 1, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
+}
+
+// -------------------------------------------------------------------------
+// TOPIC 2: Q.2 — SLOPE STABILITY (FELLENIUS & SIMPLIFIED BISHOP, 25 MARKS)
+// -------------------------------------------------------------------------
+function buildSlopePaper(key) {
+  let title, method, g, c, phi, q5, targetF, slices;
+  if (key === '2425') {
+    title = 'Q.2 — Slope Stability: Simplified Bishop Method (AY 2024/25 · 25 marks)';
+    method = 'bishop'; g = 18; c = 2; phi = 30; q5 = 0; targetF = 1.2;
+    slices = [
+      { no: 1, b: 2.0, h: 2.0, hw: 1.8, a: -15 },
+      { no: 2, b: 2.5, h: 2.0, hw: 2.0, a: -5 },
+      { no: 3, b: 3.0, h: 2.0, hw: 2.5, a: 5 },
+      { no: 4, b: 4.0, h: 2.0, hw: 2.0, a: 25 },
+      { no: 5, b: 3.0, h: 2.0, hw: 1.8, a: 45 }
+    ];
+  } else if (key === '2526') {
+    title = 'Q.2 — Slope Stability: Fellenius Method (AY 2025/26 · 25 marks)';
+    method = 'fellenius'; g = 19; c = 5; phi = 34; q5 = 10; targetF = 1.4;
+    slices = [
+      { no: 1, b: 2.5, h: 3.0, hw: 2.0, a: -10 },
+      { no: 2, b: 2.5, h: 3.0, hw: 4.0, a: -5 },
+      { no: 3, b: 2.5, h: 4.0, hw: 5.0, a: 12 },
+      { no: 4, b: 2.5, h: 5.2, hw: 2.5, a: 35 },
+      { no: 5, b: 2.5, h: 2.0, hw: 5.0, a: 40 }
+    ];
+  } else {
+    method = randPick(['bishop', 'fellenius']);
+    title = `Q.2 — Slope Stability: ${method === 'bishop' ? 'Simplified Bishop' : 'Fellenius'} (Simulated · 25 marks)`;
+    g = randPick([18, 19, 20]);
+    c = randPick([2, 4, 5]);
+    phi = randPick([28, 30, 32, 34]);
+    q5 = method === 'bishop' ? 0 : randPick([10, 15]);
+    targetF = method === 'bishop' ? 1.2 : 1.4;
+    const bw = randPick([2.0, 2.5, 3.0]);
+    slices = [
+      { no: 1, b: bw, h: 2.2, hw: 1.5, a: -12 },
+      { no: 2, b: bw, h: 3.0, hw: 2.2, a: -4 },
+      { no: 3, b: bw, h: 3.8, hw: 2.6, a: 10 },
+      { no: 4, b: bw, h: 3.4, hw: 2.0, a: 28 },
+      { no: 5, b: bw, h: 2.0, hw: 1.2, a: 42 }
+    ];
+  }
+
+  const tanP = Math.tan(phi * DEG2RAD);
+  const evalSlope = (useF, useSurfaceWater = false) => {
+    let sumWs = 0, sumR = 0;
+    const rows = slices.map(sl => {
+      const W = g * sl.b * sl.h + (sl.no === 5 ? q5 * sl.b : 0);
+      const hw = useSurfaceWater ? sl.h : sl.hw;
+      const rad = sl.a * DEG2RAD;
+      const ws = W * Math.sin(rad);
+      sumWs += ws;
+      if (method === 'fellenius') {
+        const l = sl.b / Math.cos(rad);
+        const Ri = W * Math.cos(rad) * tanP + l * (c - GW * tanP * hw);
+        sumR += Ri;
+        return { ...sl, W, hw, ws, l, Ri };
+      } else {
+        const ma = Math.cos(rad) + (Math.sin(rad) * tanP) / useF;
+        const Ri = (W * tanP + sl.b * (c - GW * tanP * hw)) / ma;
+        sumR += Ri;
+        return { ...sl, W, hw, ws, ma, Ri };
+      }
+    });
+    return { sumWs, sumR, F: sumR / sumWs, rows };
+  };
+
+  let resA, resB, extraAns = {};
+  if (method === 'bishop') {
+    const trial1 = evalSlope(targetF);
+    let fCur = trial1.F;
+    for (let i = 0; i < 15; i++) fCur = evalSlope(fCur).F;
+    resA = evalSlope(fCur);
+    resA.trial1 = trial1;
+    // Part (b): max surcharge on slice 5 for F >= 1.0
+    const atF1 = evalSlope(1.0);
+    const ma5 = atF1.rows[4].ma;
+    const rad5 = slices[4].a * DEG2RAD;
+    const dW5 = (atF1.sumR - atF1.sumWs) / (Math.sin(rad5) - tanP / ma5);
+    const qMax = dW5 / slices[4].b;
+    extraAns = { sumR_F1: atF1.sumR, ma5, dW5, qMax };
+  } else {
+    resA = evalSlope(0, false);
+    resB = evalSlope(0, true);
+  }
+
+  const bodyHtml = `
+    <div class="border-b-2 border-slate-900 pb-2 mb-3 flex flex-wrap justify-between items-baseline gap-2">
+      <h2 class="text-base font-bold">${title}</h2>
+      <span class="text-xs font-bold">(25 marks)</span>
+    </div>
+    <p class="text-sm mb-2">
+      A cross section of a soil slope is shown in Fig. Q.2. Unit weight of soil above and below G.W.L. is
+      <b class="q-ref" data-qref="g">${g} kN/m³</b>, with <b class="q-ref" data-qref="c"><i>c'</i> = ${c} kN/m²</b> and
+      <b class="q-ref" data-qref="phi">φ' = ${phi}°</b>. Assuming no tension crack and using the
+      <b>${method === 'bishop' ? 'Simplified Bishop' : 'Fellenius'} method of slices</b>:
+    </p>
+    <div class="border border-slate-300 rounded-lg p-2 my-2 bg-white text-center">
+      <svg viewBox="0 0 420 155" class="w-full max-w-[420px] mx-auto">
+        <line x1="20" y1="120" x2="105" y2="120" stroke="#111" stroke-width="1.8"/>
+        <line x1="105" y1="120" x2="265" y2="38" stroke="#111" stroke-width="1.8"/>
+        <line x1="265" y1="38" x2="380" y2="38" stroke="#111" stroke-width="1.8"/>
+        <!-- Slip circle -->
+        <path d="M105,120 Q235,175 315,38" fill="none" stroke="#111" stroke-width="2"/>
+        <!-- GWL -->
+        <path d="M105,120 Q210,75 370,68" fill="none" stroke="#111" stroke-width="1.3" stroke-dasharray="4 3"/>
+        <text x="345" y="62" font-size="10.5" font-weight="bold">G.W.L.</text>
+        <!-- Slice vertical lines -->
+        <line x1="147" y1="98" x2="147" y2="136" stroke="#475569" stroke-width="1" stroke-dasharray="3 2"/>
+        <line x1="189" y1="77" x2="189" y2="142" stroke="#475569" stroke-width="1" stroke-dasharray="3 2"/>
+        <line x1="231" y1="56" x2="231" y2="134" stroke="#475569" stroke-width="1" stroke-dasharray="3 2"/>
+        <line x1="265" y1="38" x2="265" y2="112" stroke="#475569" stroke-width="1" stroke-dasharray="3 2"/>
+        <!-- Slice labels -->
+        <text x="128" y="122" font-size="11" font-weight="bold">1</text>
+        <text x="168" y="114" font-size="11" font-weight="bold">2</text>
+        <text x="210" y="102" font-size="11" font-weight="bold">3</text>
+        <text x="248" y="88" font-size="11" font-weight="bold">4</text>
+        <text x="285" y="68" font-size="11" font-weight="bold">5</text>
+        <!-- Surcharge on slice 5 -->
+        <path d="M270,22 V36 M285,22 V36 M300,22 V36 M312,22 V36" stroke="#111" stroke-width="1.3"/>
+        <text x="292" y="16" font-size="10.5" font-weight="bold" text-anchor="middle" class="q-ref" data-qref="q5">Surcharge Q${q5 > 0 ? ` = ${q5} kN/m²` : ' (Part b)'}</text>
+      </svg>
+      <div class="text-xs font-bold">Figure Q.2 (Not To Scale)</div>
+    </div>
+    <div class="overflow-x-auto my-2">
+      <table class="exam-table text-xs text-center">
+        <thead><tr><th>Slice No.</th><th><i>b</i> (m)</th><th><i>h</i> (m)</th><th><i>h</i><sub>w</sub> (m)</th><th>α (°)</th></tr></thead>
+        <tbody>
+          ${slices.map(sl => `
+            <tr>
+              <td class="font-bold">${sl.no}</td>
+              <td class="q-ref" data-qref="s${sl.no}_b">${sl.b.toFixed(1)}</td>
+              <td class="q-ref" data-qref="s${sl.no}_h">${sl.h.toFixed(1)}</td>
+              <td class="q-ref" data-qref="s${sl.no}_hw">${sl.hw.toFixed(1)}</td>
+              <td class="q-ref" data-qref="s${sl.no}_a">${sl.a}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <ol class="list-[lower-alpha] pl-6 text-sm space-y-1">
+      ${method === 'bishop'
+        ? `<li>Check if the current factor of safety in terms of effective stress exceeds <b>${targetF}</b> when no surcharge is applied. <span class="float-right text-xs font-bold">(21 marks)</span></li>
+           <li>Calculate the maximum surcharge load on top of Slice 5 if the factor of safety is not to be less than <b>1.0</b>. <span class="float-right text-xs font-bold">(4 marks)</span></li>`
+        : `<li>Check if the factor of safety exceeds <b>${targetF}</b> when surcharge of <b class="q-ref" data-qref="q5">${q5} kN/m²</b> is applied on Slice 5. <span class="float-right text-xs font-bold">(16 marks)</span></li>
+           <li>Check if the factor of safety will still exceed <b>${targetF}</b> if G.W.L. rises to surface level (<i>h</i><sub>w</sub> = <i>h</i>) with the same surcharge. <span class="float-right text-xs font-bold">(9 marks)</span></li>`}
+    </ol>
+  `;
+
+  const fields = method === 'bishop'
+    ? [
+        { id: 'sumWs', label: '(a) Σ(W sinα)', unit: 'kN/m', ans: resA.sumWs, marks: 6 },
+        { id: 'sumR1', label: `(a) Trial 1 (F=${targetF}) ΣRᵢ`, unit: 'kN/m', ans: resA.trial1.sumR, marks: 5 },
+        { id: 'F_a', label: '(a) Converged FoS', unit: '', ans: resA.F, marks: 10 },
+        { id: 'qMax', label: '(b) Max Surcharge q_max (Slice 5)', unit: 'kN/m²', ans: extraAns.qMax, marks: 4 }
+      ]
+    : [
+        { id: 'sumWs', label: '(a) Σ(W sinα)', unit: 'kN/m', ans: resA.sumWs, marks: 5 },
+        { id: 'sumRa', label: '(a) ΣRᵢ (Original GWL)', unit: 'kN/m', ans: resA.sumR, marks: 5 },
+        { id: 'F_a', label: '(a) FoS (Original GWL)', unit: '', ans: resA.F, marks: 6 },
+        { id: 'sumRb', label: '(b) ΣRᵢ (GWL at Surface)', unit: 'kN/m', ans: resB.sumR, marks: 4 },
+        { id: 'F_b', label: '(b) FoS (GWL at Surface)', unit: '', ans: resB.F, marks: 5 }
+      ];
+
+  const eqFields = method === 'bishop'
+    ? [
+        { id: 'sumWs', label: 'Σ(W sinα)', unit: 'kN/m', ans: resA.sumWs, marks: 5 },
+        { id: 'sumR1', label: `Trial 1 ΣRᵢ (F=${targetF})`, unit: 'kN/m', ans: resA.trial1.sumR, marks: 4 },
+        { id: 'F1', label: 'Trial 1 FoS', unit: '', ans: resA.trial1.F, marks: 4 },
+        { id: 'sumRfin', label: 'Converged ΣRᵢ', unit: 'kN/m', ans: resA.sumR, marks: 4 },
+        { id: 'F_a', label: 'Converged FoS', unit: '', ans: resA.F, marks: 4 },
+        { id: 'sumRF1', label: 'ΣRᵢ at F=1.0', unit: 'kN/m', ans: extraAns.sumR_F1, marks: 1 },
+        { id: 'dW5', label: 'Max ΔW₅', unit: 'kN/m', ans: extraAns.dW5, marks: 1.5 },
+        { id: 'qMax', label: 'Max Surcharge q', unit: 'kN/m²', ans: extraAns.qMax, marks: 1.5 }
+      ]
+    : [
+        { id: 'sumWs', label: 'Σ(W sinα)', unit: 'kN/m', ans: resA.sumWs, marks: 5 },
+        { id: 'sumRa', label: '(a) ΣRᵢ', unit: 'kN/m', ans: resA.sumR, marks: 5 },
+        { id: 'F_a', label: '(a) FoS', unit: '', ans: resA.F, marks: 6 },
+        { id: 'sumRb', label: '(b) ΣRᵢ (GWL=surface)', unit: 'kN/m', ans: resB.sumR, marks: 4 },
+        { id: 'F_b', label: '(b) FoS (GWL=surface)', unit: '', ans: resB.F, marks: 5 }
+      ];
+
+  const fieldRefs = {
+    sumWs: ['g', 'q5', 's1_b', 's1_h', 's1_a', 's5_b', 's5_h', 's5_a'],
+    sumR1: ['c', 'phi', 's1_hw', 's5_hw'],
+    F1: ['c', 'phi'],
+    sumRfin: ['c', 'phi'],
+    F_a: ['c', 'phi'],
+    sumRF1: ['c', 'phi'],
+    dW5: ['s5_a', 'phi'],
+    qMax: ['s5_b', 'q5'],
+    sumRa: ['c', 'phi', 's1_hw', 's5_hw'],
+    sumRb: ['c', 'phi', 's1_h', 's5_h'],
+    F_b: ['c', 'phi', 's1_h', 's5_h']
+  };
+
+  const subSpecs = {
+    sub_c:   { ans: c, refs: ['c'] },
+    sub_phi: { ans: phi, refs: ['phi'] },
+    sub_W5:  { ans: resA.rows[4].W, refs: ['g', 's5_b', 's5_h', 'q5'] }
+  };
+
+  const renderEqHtml = () => method === 'bishop'
+    ? `
+      <div class="eq-step-card">
+        <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(a) Simplified Bishop Iteration (21 marks)</div>
+        <div class="eq-line">
+          <span>• Parameters: <i>c'</i> =</span> ${renderSubBlank('sub_c', "c'", 40)} <span class="eq-unit">kPa</span>,
+          <span>φ' =</span> ${renderSubBlank('sub_phi', "φ'", 40)} <span class="eq-unit">°</span>,
+          <span>Slice 5 weight <i>W</i><sub>5</sub> =</span> ${renderSubBlank('sub_W5', 'W₅', 52)} <span class="eq-unit">kN/m</span>
+          ${renderRefEq(`c'=${c}, φ'=${phi}°, W5 = ${g}×${slices[4].b}×${slices[4].h} = ${resA.rows[4].W.toFixed(1)} kN/m`)}
+        </div>
+        <div class="eq-line">
+          <span>• Driving sum Σ(<i>W</i> sinα) =</span> ${renderInlineBlank('sumWs', 'Disp 2', 74)} <span class="eq-unit">kN/m</span>
+          ${renderRefEq(`Σ(W sinα) = ${resA.sumWs.toFixed(3)} kN/m`)}
+        </div>
+        <div class="eq-line">
+          <span>• Trial 1 (<i>F</i><sub>trial</sub> = ${targetF}): Σ<i>R</i><sub>i</sub> =</span> ${renderInlineBlank('sumR1', 'Disp 3', 74)} <span class="eq-unit">kN/m</span>
+          <span>⇒ <i>F</i><sub>1</sub> =</span> ${renderInlineBlank('F1', 'Disp 4', 66)}
+          ${renderRefEq(`Trial 1 (F=${targetF}): ΣRi = ${resA.trial1.sumR.toFixed(3)} ⇒ F = ${resA.trial1.F.toFixed(3)}`)}
+        </div>
+        <div class="eq-line font-bold">
+          <span>• Converged Iteration: Σ<i>R</i><sub>i</sub> =</span> ${renderInlineBlank('sumRfin', 'ΣRi', 74)} <span class="eq-unit">kN/m</span>
+          <span>⇒ Final <i>F</i> =</span> ${renderInlineBlank('F_a', 'FoS', 66)}
+          ${renderRefEq(`Converged ΣRi = ${resA.sumR.toFixed(3)} ⇒ F = ${resA.F.toFixed(3)} (${resA.F > targetF ? '>' : '<'} ${targetF})`)}
+        </div>
+      </div>
+
+      <div class="eq-step-card">
+        <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(b) Max Surcharge on Slice 5 for <i>F</i> ≥ 1.0 (4 marks)</div>
+        <div class="eq-line">
+          <span>• Run Prog 2 with <i>D</i> = 1.0: Σ<i>R</i><sub>i</sub>(<i>F</i>=1) =</span> ${renderInlineBlank('sumRF1', 'ΣRi(1)', 74)} <span class="eq-unit">kN/m (m_α5 = ${extraAns.ma5.toFixed(4)})</span>
+          ${renderRefEq(`ΣRi(F=1) = ${extraAns.sumR_F1.toFixed(3)} kN/m`)}
+        </div>
+        <div class="eq-line font-bold">
+          <span>• Solving [Σ<i>R</i><sub>i</sub> + Δ<i>W</i><sub>5</sub> tanφ'/<i>m</i><sub>α5</sub>] / [Σ<i>W</i>sinα + Δ<i>W</i><sub>5</sub> sinα<sub>5</sub>] = 1.0 ⇒ Δ<i>W</i><sub>5</sub> =</span>
+          ${renderInlineBlank('dW5', 'ΔW₅', 70)} <span class="eq-unit">kN/m</span>
+          <span>⇒ <i>q</i><sub>max</sub> = Δ<i>W</i><sub>5</sub> / ${slices[4].b} =</span>
+          ${renderInlineBlank('qMax', 'q_max', 70)} <span class="eq-unit">kN/m²</span>
+          ${renderRefEq(`ΔW5 = ${extraAns.dW5.toFixed(2)} kN/m ⇒ q_max = ${extraAns.qMax.toFixed(2)} kN/m²`)}
+        </div>
+      </div>`
+    : `
+      <div class="eq-step-card">
+        <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(a) Fellenius Method — Original G.W.L. (16 marks)</div>
+        <div class="eq-line">
+          <span>• Parameters: <i>c'</i> =</span> ${renderSubBlank('sub_c', "c'", 40)} <span class="eq-unit">kPa</span>,
+          <span>φ' =</span> ${renderSubBlank('sub_phi', "φ'", 40)} <span class="eq-unit">°</span>,
+          <span>Slice 5 total <i>W</i><sub>5</sub> (incl. surcharge) =</span> ${renderSubBlank('sub_W5', 'W₅', 52)} <span class="eq-unit">kN/m</span>
+          ${renderRefEq(`W5 = ${g}×${slices[4].b}×${slices[4].h} + ${q5}×${slices[4].b} = ${resA.rows[4].W.toFixed(1)} kN/m`)}
+        </div>
+        <div class="eq-line">
+          <span>• Σ(<i>W</i> sinα) =</span> ${renderInlineBlank('sumWs', 'Disp 2', 74)} <span class="eq-unit">kN/m</span>;
+          <span>&nbsp; Σ<i>R</i><sub>i</sub> =</span> ${renderInlineBlank('sumRa', 'Disp 3', 74)} <span class="eq-unit">kN/m</span>
+          ${renderRefEq(`Σ(W sinα) = ${resA.sumWs.toFixed(3)} | ΣRi = ${resA.sumR.toFixed(3)}`)}
+        </div>
+        <div class="eq-line font-bold">
+          <span>• Factor of Safety <i>F</i> = Σ<i>R</i><sub>i</sub> / Σ(<i>W</i> sinα) =</span> ${renderInlineBlank('F_a', 'Disp 4', 70)}
+          ${renderRefEq(`F = ${resA.sumR.toFixed(3)} / ${resA.sumWs.toFixed(3)} = ${resA.F.toFixed(3)} (${resA.F > targetF ? '> ' + targetF : '< ' + targetF})`)}
+        </div>
+      </div>
+
+      <div class="eq-step-card">
+        <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(b) G.W.L. Rises to Surface Level (<i>h</i><sub>w</sub> = <i>h</i>) (9 marks)</div>
+        <div class="eq-line font-bold">
+          <span>• Re-run Prog 2 with <i>h</i><sub>w</sub> = [${slices.map(s => s.h).join(', ')}]: Σ<i>R</i><sub>i</sub> =</span>
+          ${renderInlineBlank('sumRb', 'Disp 3', 74)} <span class="eq-unit">kN/m</span>
+          <span>⇒ <i>F</i> =</span> ${renderInlineBlank('F_b', 'Disp 4', 70)}
+          ${renderRefEq(`ΣRi = ${resB.sumR.toFixed(3)} ⇒ F = ${resB.F.toFixed(3)} (${resB.F > targetF ? '> ' + targetF : '< ' + targetF})`)}
+        </div>
+      </div>`;
+
+  const practiceGuide = method === 'bishop'
+    ? `<b>📘 練習指引（按 Prog 2 — Bishop 模式）：</b><br>
+       1. 開頭輸 <code>A=${c}</code> → <code>B=${phi}</code> → <code>D=${targetF}</code>（試算 F）。<br>
+       2. 逐片輸 <code>C?(α)</code> → <code>X?(W=${g}×b×h)</code> → 抄 <b>m_α</b> → <code>X?(b)</code> → <code>C?(hw)</code> → 第 5 片抄 <b>ΣWsinα, ΣRi, F</b>。<br>
+       3. 把算出的 F 代回 <code>D?</code> 重跑收斂；Part(b) 輸 <code>D=1</code> 取 <b>ΣRi(F=1)</b> 後切回 <code>AC</code> 解 ΔW₅。`
+    : `<b>📘 練習指引（按 Prog 2 — Fellenius 模式）：</b><br>
+       1. 開頭輸 <code>A=${c}</code> → <code>B=${phi}</code> → <code>D=0</code>（Fellenius 模式）。<br>
+       2. 逐片輸 <code>C?(α)</code> → <code>X?(W)</code>（第 5 片打 <code>${g}×${slices[4].b}×${slices[4].h}+${q5}×${slices[4].b}</code>）→ <code>X?(b)</code> → 抄 <b>l</b> → <code>C?(hw)</code> → 第 5 片抄 <b>ΣWsinα, ΣRi, F</b>。<br>
+       3. Part(b) 重跑並將 5 片 <code>C?(hw)</code> 改輸表中的 <code>h</code> 即可。`;
+
+  const modelHtml = `
+    <div class="text-xs font-mono space-y-1">
+      <div>(a) Σ(W sinα) = <b>${resA.sumWs.toFixed(3)} kN/m</b> | ΣRᵢ = <b>${resA.sumR.toFixed(3)} kN/m</b> ⇒ <b>F = ${resA.F.toFixed(3)}</b> (${resA.F > targetF ? 'Exceeds' : 'Does NOT exceed'} ${targetF})</div>
+      ${method === 'bishop'
+        ? `<div>&nbsp;&nbsp;&nbsp; (Trial 1 at F=${targetF}: ΣRᵢ = ${resA.trial1.sumR.toFixed(3)}, F = ${resA.trial1.F.toFixed(3)})</div>
+           <div>(b) At F=1.0: ΣRᵢ = ${extraAns.sumR_F1.toFixed(3)}, m_α5 = ${extraAns.ma5.toFixed(4)} ⇒ ΔW₅ = <b>${extraAns.dW5.toFixed(2)} kN/m</b> ⇒ q_max = <b>${extraAns.qMax.toFixed(2)} kN/m²</b></div>`
+        : `<div>(b) GWL at surface (hw = h): ΣRᵢ = <b>${resB.sumR.toFixed(3)} kN/m</b> ⇒ <b>F = ${resB.F.toFixed(3)}</b> (${resB.F > targetF ? 'Exceeds' : 'Does NOT exceed'} ${targetF})</div>`}
+    </div>`;
+
+  return { topic: 2, progId: 2, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
+}
+
+// -------------------------------------------------------------------------
+// TOPIC 3: Q.4 — SHALLOW FOUNDATION (TERZAGHI + SETTLEMENTS, 25 MARKS)
+// -------------------------------------------------------------------------
+function buildFoundationPaper(key) {
+  let title, B, L, Df, dw, gd, gsat, phi, Nc, Nq, Ng, P, q0, Es, mu, alphaR, H1, Hc, gsatC, Cc, e0, soilName;
+  if (key === '2425') {
+    title = 'Q.4 — Shallow Foundation: Terzaghi Bearing & Settlements (AY 2024/25 · 25 marks)';
+    B = 3; L = 5; Df = 4; dw = 3; gd = 17.8; gsat = 20; phi = 28; soilName = 'Fill';
+    Nc = 31.61; Nq = 17.81; Ng = 13.70; P = 8000; q0 = 600;
+    Es = 30000; mu = 0.24; alphaR = 1.10; H1 = 8; Hc = 10; gsatC = 21; Cc = 0.26; e0 = 0.45;
+  } else if (key === '2526') {
+    title = 'Q.4 — Shallow Foundation: Terzaghi Bearing & Settlements (AY 2025/26 · 25 marks)';
+    B = 2; L = 4; Df = 3; dw = 2; gd = 19.0; gsat = 20; phi = 32; soilName = 'Sandy Soil';
+    Nc = 44.04; Nq = 28.52; Ng = 26.87; P = 5000; q0 = 625;
+    Es = 30000; mu = 0.24; alphaR = 1.20; H1 = 5; Hc = 4; gsatC = 21; Cc = 0.26; e0 = 0.45;
+  } else {
+    title = 'Q.4 — Shallow Foundation (Simulated Exam Paper · 25 marks)';
+    const pair = randPick([[2, 4, 1.20], [3, 6, 1.20], [2.5, 5, 1.20], [3, 4.5, 1.04]]);
+    B = pair[0]; L = pair[1]; alphaR = pair[2];
+    Df = randPick([3, 4]); dw = Df - 1;
+    gd = randPick([18.0, 18.5, 19.0]); gsat = 20; soilName = 'Sandy Fill';
+    const phiOpt = randPick([[28, 31.61, 17.81, 13.70], [30, 37.16, 22.46, 19.13], [32, 44.04, 28.52, 26.87]]);
+    phi = phiOpt[0]; Nc = phiOpt[1]; Nq = phiOpt[2]; Ng = phiOpt[3];
+    q0 = randPick([500, 600, 625]);
+    P = q0 * B * L;
+    Es = 30000; mu = 0.24;
+    H1 = randPick([5, 6, 8]); Hc = randPick([4, 6, 8]);
+    gsatC = 21; Cc = 0.26; e0 = 0.45;
+  }
+
+  const gp = gsat - GW;
+  const q = gd * dw + gp * (Df - dw);
+  const qu1 = q * Nq + 0.5 * gp * B * Ng;
+  const qApp = P / (B * L);
+  const fos1 = qu1 / qApp;
+  const qu2 = (gp * Df) * Nq + 0.5 * gp * B * Ng;
+  const fos2 = qu2 / qApp;
+  const Se = 1000 * (B * q0 / Es) * (1 - mu * mu) * alphaR;
+  const zMid = H1 + 0.5 * Hc;
+  const dp = (q0 * B * L) / ((B + zMid) * (L + zMid));
+  const p0 = q + gp * H1 + (gsatC - GW) * (0.5 * Hc);
+  const Sc = 1000 * (Cc * Hc / (1 + e0)) * Math.log10((p0 + dp) / p0);
+
+  const bodyHtml = `
+    <div class="border-b-2 border-slate-900 pb-2 mb-3 flex flex-wrap justify-between items-baseline gap-2">
+      <h2 class="text-base font-bold">${title}</h2>
+      <span class="text-xs font-bold">(25 marks)</span>
+    </div>
+    <p class="text-sm mb-2">
+      A rectangular footing (<b class="q-ref" data-qref="BL">${B} m × ${L} m</b>) is founded at <b class="q-ref" data-qref="Df">${Df} m</b> below ground level in ${soilName}
+      with G.W.L. at <b class="q-ref" data-qref="dw">${dw} m</b> below G.L. (see Fig. Q.4).
+      Using Terzaghi's bearing capacity equation (<i>q</i><sub>u</sub> = <i>cN</i><sub>c</sub> + <i>qN</i><sub>q</sub> + 0.5γ'<i>BN</i><sub>γ</sub>) with
+      <b class="q-ref" data-qref="Nc"><i>N</i><sub>c</sub> = ${Nc}</b>, <b class="q-ref" data-qref="Nq"><i>N</i><sub>q</sub> = ${Nq}</b> and <b class="q-ref" data-qref="Ng"><i>N</i><sub>γ</sub> = ${Ng}</b>:
+    </p>
+    <div class="border border-slate-300 rounded-lg p-2 my-2 bg-white text-center">
+      <svg viewBox="0 0 430 195" class="w-full max-w-[430px] mx-auto">
+        <line x1="20" y1="22" x2="400" y2="22" stroke="#111" stroke-width="1.8"/>
+        <text x="340" y="15" font-size="10.5" font-weight="bold">G.L.</text>
+        <!-- Footing -->
+        <path d="M98,22 V48 H55 V68 H165 V48 H122 V22" fill="#e2e8f0" stroke="#111" stroke-width="1.8"/>
+        <text x="110" y="83" font-size="10.5" font-weight="bold" text-anchor="middle" class="q-ref" data-qref="BL">B × L = ${B} m × ${L} m</text>
+        <!-- GWL -->
+        <line x1="215" y1="48" x2="295" y2="48" stroke="#111" stroke-width="1.3"/>
+        <polygon points="255,48 249,38 261,38" fill="#111"/>
+        <text x="235" y="42" font-size="9.5" text-anchor="end">G.W.L.</text>
+        <text x="298" y="42" font-size="10.5" class="q-ref" data-qref="dw">${dw} m</text>
+        <!-- Base dashed -->
+        <line x1="165" y1="68" x2="365" y2="68" stroke="#111" stroke-width="1.1" stroke-dasharray="5 3"/>
+        <!-- Layer divider & bedrock -->
+        <line x1="20" y1="130" x2="400" y2="130" stroke="#111" stroke-width="1.6"/>
+        <line x1="20" y1="184" x2="400" y2="184" stroke="#111" stroke-width="2"/>
+        <!-- Soil 1 text -->
+        <text x="28" y="102" font-size="11" font-weight="bold">${soilName}</text>
+        <text x="92" y="102" font-size="10" class="q-ref" data-qref="gd">γ_d=${gd}</text>
+        <text x="165" y="102" font-size="10" class="q-ref" data-qref="gsat">γ_sat=${gsat}</text>
+        <text x="250" y="102" font-size="10" class="q-ref" data-qref="mu">μ_s=${mu}</text>
+        <text x="92" y="118" font-size="10">c=0, φ=${phi}°</text>
+        <text x="250" y="118" font-size="10" class="q-ref" data-qref="Es">E_s=${Es} kPa</text>
+        <!-- Clay text -->
+        <text x="28" y="152" font-size="11" font-weight="bold">Clay</text>
+        <text x="92" y="152" font-size="10" class="q-ref" data-qref="gsatC">γ_sat=${gsatC} kN/m³</text>
+        <text x="200" y="152" font-size="10" class="q-ref" data-qref="Cc">C_c=${Cc}</text>
+        <text x="275" y="152" font-size="10" class="q-ref" data-qref="e0">e₀=${e0}</text>
+        <text x="92" y="170" font-size="10">C_u=35 kPa, E_s=15000 kPa</text>
+        <!-- Depth dims -->
+        <text x="372" y="50" font-size="11" font-weight="bold" class="q-ref" data-qref="Df">D_f=${Df}m</text>
+        <text x="372" y="105" font-size="11" font-weight="bold" class="q-ref" data-qref="H1">${H1} m</text>
+        <text x="372" y="162" font-size="11" font-weight="bold" class="q-ref" data-qref="Hc">${Hc} m</text>
+      </svg>
+      <div class="text-xs font-bold">Figure Q.4 Shallow Foundation (Not To Scale)</div>
+    </div>
+    <div class="bg-slate-50 border border-slate-300 rounded p-2 text-[11px] mb-2">
+      <b>Fig. Q.4(b) Rigid Footing Factor α<sub>r</sub> reference:</b>
+      <i>L/B</i> = 1.0 → 0.85 | 1.5 → 1.04 | <span class="q-ref font-bold" data-qref="alphaR">1.67 → 1.10 | 2.0 → 1.20</span> | 3.0 → 1.42 | 4.0 → 1.58
+    </div>
+    <ol class="list-[lower-alpha] pl-6 text-sm space-y-1">
+      <li>Determine: (i) overburden pressure <i>q</i> and ultimate bearing capacity <i>q</i><sub>u</sub> (5 marks); (ii) F.O.S. for vertical load <b class="q-ref" data-qref="P"><i>P</i> = ${P} kN</b> (4 marks); (iii) F.O.S. if G.W.L. rises to G.L. (6 marks).</li>
+      <li>For uniform rigid footing load <b class="q-ref" data-qref="q0"><i>q</i><sub>0</sub> = ${q0} kPa</b>: (i) immediate settlement <i>S</i><sub>e</sub> in ${soilName} (4 marks); (ii) ultimate consolidation settlement <i>S</i><sub>c</sub> in Clay using 2:1 load spreading (6 marks).</li>
+    </ol>
+  `;
+
+  const fields = [
+    { id: 'q', label: '(a)(i) Overburden q', unit: 'kPa', ans: q, marks: 2 },
+    { id: 'qu1', label: '(a)(i) Ultimate Bearing q_u', unit: 'kPa', ans: qu1, marks: 3 },
+    { id: 'fos1', label: '(a)(ii) FoS (Original GWL)', unit: '', ans: fos1, marks: 4 },
+    { id: 'fos2', label: '(a)(iii) FoS (GWL at G.L.)', unit: '', ans: fos2, marks: 6 },
+    { id: 'Se', label: '(b)(i) Immediate Settlement S_e', unit: 'mm', ans: Se, marks: 4 },
+    { id: 'Sc', label: '(b)(ii) Consolidation S_c', unit: 'mm', ans: Sc, marks: 6 }
+  ];
+
+  // Exact 25 marks: (a) 5+4+6 = 15, (b) 4+6 = 10
+  const eqFields = [
+    { id: 'q', label: 'q', unit: 'kPa', ans: q, marks: 2 },
+    { id: 'qu1', label: 'q_u1', unit: 'kPa', ans: qu1, marks: 3 },
+    { id: 'qApp', label: 'q_app', unit: 'kPa', ans: qApp, marks: 1.5 },
+    { id: 'fos1', label: 'FoS₁', unit: '', ans: fos1, marks: 2.5 },
+    { id: 'qu2', label: 'q_u2', unit: 'kPa', ans: qu2, marks: 3 },
+    { id: 'fos2', label: 'FoS₂', unit: '', ans: fos2, marks: 3 },
+    { id: 'Se', label: 'S_e', unit: 'mm', ans: Se, marks: 4 },
+    { id: 'dp', label: "Δp'", unit: 'kPa', ans: dp, marks: 2 },
+    { id: 'p0', label: "p₀'", unit: 'kPa', ans: p0, marks: 2 },
+    { id: 'Sc', label: 'S_c', unit: 'mm', ans: Sc, marks: 2 }
+  ];
+
+  const fieldRefs = {
+    q: ['gd', 'dw', 'gsat', 'Df'],
+    qu1: ['Nq', 'Ng', 'BL', 'gsat'],
+    qApp: ['P', 'BL'],
+    fos1: ['P', 'BL'],
+    qu2: ['Df', 'gsat', 'Nq', 'Ng', 'BL'],
+    fos2: ['P', 'BL'],
+    Se: ['BL', 'q0', 'Es', 'mu', 'alphaR'],
+    dp: ['q0', 'BL', 'H1', 'Hc'],
+    p0: ['H1', 'Hc', 'gsat', 'gsatC'],
+    Sc: ['Cc', 'Hc', 'e0']
+  };
+
+  const subSpecs = {
+    s_gd: { ans: gd, refs: ['gd'] },
+    s_dw: { ans: dw, refs: ['dw'] },
+    s_Nq: { ans: Nq, refs: ['Nq'] },
+    s_Ng: { ans: Ng, refs: ['Ng'] },
+    s_P:  { ans: P, refs: ['P'] },
+    s_q0: { ans: q0, refs: ['q0'] },
+    s_ar: { ans: alphaR, refs: ['alphaR'] },
+    s_zM: { ans: zMid, refs: ['H1', 'Hc'] },
+    s_Cc: { ans: Cc, refs: ['Cc'] },
+    s_e0: { ans: e0, refs: ['e0'] }
+  };
+
+  const renderEqHtml = () => `
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(a) Terzaghi Bearing Capacity &amp; Factor of Safety (15 marks)</div>
+      <div class="eq-line">
+        <span>• (i) <i>q</i> = γ<sub>d</sub><i>d</i><sub>w</sub> + γ'(<i>D</i><sub>f</sub> − <i>d</i><sub>w</sub>) =</span>
+        ${renderSubBlank('s_gd', 'γd', 44)}<span>×</span>${renderSubBlank('s_dw', 'dw', 38)}
+        <span>+ ${gp.toFixed(2)}(${Df} − ${dw}) =</span> ${renderInlineBlank('q', 'Disp 1', 70)} <span class="eq-unit">kPa</span>
+        ${renderRefEq(`${gd}×${dw} + ${gp.toFixed(2)}×${Df - dw} = ${q.toFixed(2)} kPa`)}
+      </div>
+      <div class="eq-line">
+        <span>• (i) <i>q</i><sub>u1</sub> = <i>q</i>·</span>${renderSubBlank('s_Nq', 'Nq', 46)}
+        <span>+ 0.5(${gp.toFixed(2)})(${B})·</span>${renderSubBlank('s_Ng', 'Nγ', 46)}
+        <span>=</span> ${renderInlineBlank('qu1', 'Disp 2', 78)} <span class="eq-unit">kPa</span>
+        ${renderRefEq(`${q.toFixed(2)}(${Nq}) + 0.5(${gp.toFixed(2)})(${B})(${Ng}) = ${qu1.toFixed(2)} kPa`)}
+      </div>
+      <div class="eq-line">
+        <span>• (ii) <i>q</i><sub>app</sub> = <i>P</i>/(<i>BL</i>) =</span> ${renderSubBlank('s_P', 'P', 52)} <span>/ (${B}×${L}) =</span>
+        ${renderInlineBlank('qApp', 'Disp 3', 70)} <span class="eq-unit">kPa</span>
+        <span>⇒ <b>FoS<sub>1</sub></b> = <i>q</i><sub>u1</sub> / <i>q</i><sub>app</sub> =</span> ${renderInlineBlank('fos1', 'Disp 4', 66)}
+        ${renderRefEq(`q_app = ${qApp.toFixed(2)} kPa ⇒ FoS1 = ${fos1.toFixed(2)}`)}
+      </div>
+      <div class="eq-line font-bold">
+        <span>• (iii) G.W.L. at G.L.: <i>q</i><sub>u2</sub> =</span> ${renderInlineBlank('qu2', 'Disp 5', 78)} <span class="eq-unit">kPa</span>
+        <span>⇒ <b>FoS<sub>2</sub></b> =</span> ${renderInlineBlank('fos2', 'Disp 6', 66)}
+        ${renderRefEq(`qu2 = ${qu2.toFixed(2)} kPa ⇒ FoS2 = ${fos2.toFixed(2)}`)}
+      </div>
+    </div>
+
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(b) Immediate &amp; Consolidation Settlements (10 marks)</div>
+      <div class="eq-line">
+        <span>• (i) <i>S</i><sub>e</sub> = (<i>B</i>·</span>${renderSubBlank('s_q0', 'q₀', 44)}<span>/<i>E</i><sub>s</sub>)(1 − μ<sub>s</sub>²)·</span>${renderSubBlank('s_ar', 'α_r', 44)}
+        <span>× 1000 =</span> ${renderInlineBlank('Se', 'Disp 7', 72)} <span class="eq-unit">mm</span>
+        ${renderRefEq(`(${B}×${q0}/${Es})(1−${mu}²)(${alphaR})×1000 = ${Se.toFixed(2)} mm`)}
+      </div>
+      <div class="eq-line">
+        <span>• (ii) Depth to clay mid-point <i>z</i> = <i>H</i><sub>1</sub> + <i>H</i><sub>c</sub>/2 =</span> ${renderSubBlank('s_zM', 'z', 42)} <span class="eq-unit">m</span>
+        <span>⇒ 2:1 Δ<i>p'</i> =</span> ${renderInlineBlank('dp', 'Disp 8', 68)} <span class="eq-unit">kPa</span>;
+        <span>&nbsp; <i>p'</i><sub>0</sub> =</span> ${renderInlineBlank('p0', 'Disp 9', 72)} <span class="eq-unit">kPa</span>
+        ${renderRefEq(`z = ${zMid} m | Δp' = ${dp.toFixed(2)} kPa | p0' = ${p0.toFixed(2)} kPa`)}
+      </div>
+      <div class="eq-line font-bold">
+        <span>• (ii) <i>S</i><sub>c</sub> = [</span>${renderSubBlank('s_Cc', 'Cc', 42)}<span>(${Hc}) / (1 +</span> ${renderSubBlank('s_e0', 'e₀', 42)}<span>)] log[(<i>p'</i><sub>0</sub>+Δ<i>p'</i>)/<i>p'</i><sub>0</sub>] × 1000 =</span>
+        ${renderInlineBlank('Sc', 'Disp 10', 74)} <span class="eq-unit">mm</span>
+        ${renderRefEq(`Sc = ${Sc.toFixed(2)} mm`)}
+      </div>
+    </div>`;
+
+  const practiceGuide = `
+    <b>📘 練習指引（按 Prog 3 一條龍）：</b><br>
+    1. 開頭 6 數：<code>B=${B}</code>, <code>L=${L}</code>, <code>Df=${Df}</code>, <code>dw=${dw}</code>, <code>γd=${gd}</code>, <code>γsat=${gsat}</code> → 出 <b>Disp 1 (q)</b>。<br>
+    2. 輸 <code>Nq=${Nq}</code>, <code>X=0.5×${Ng}</code> → 出 <b>Disp 2 (qu1)</b>；輸 <code>P=${P}</code> → 連出 <b>Disp 3–6 (q_app, FoS1, qu2, FoS2)</b>。<br>
+    3. 輸 <code>q0=${q0}</code>, <code>Es=${Es}</code>, <code>μ=${mu}</code>, <code>αr=${alphaR}</code> → 出 <b>Disp 7 (Se mm)</b>；輸 <code>H1=${H1}</code>, <code>Hc=${Hc}</code> → 出 <b>Disp 8 (Δp')</b>；輸 <code>γsat_c=${gsatC}</code> → 出 <b>Disp 9 (p0')</b>；輸 <code>Cc=${Cc}</code>, <code>e0=${e0}</code> → 出 <b>Disp 10 (Sc mm)</b>。
+  `;
+
+  const modelHtml = `
+    <div class="text-xs font-mono space-y-1">
+      <div>(a)(i) q = ${q.toFixed(2)} kPa | q_u1 = <b>${qu1.toFixed(2)} kPa</b></div>
+      <div>(a)(ii) q_app = ${qApp.toFixed(2)} kPa ⇒ <b>FoS₁ = ${fos1.toFixed(2)}</b></div>
+      <div>(a)(iii) GWL at G.L.: q_u2 = ${qu2.toFixed(2)} kPa ⇒ <b>FoS₂ = ${fos2.toFixed(2)}</b></div>
+      <div>(b)(i) L/B = ${(L / B).toFixed(2)} ⇒ α_r = ${alphaR} ⇒ <b>S_e = ${Se.toFixed(2)} mm</b></div>
+      <div>(b)(ii) z = ${zMid} m ⇒ Δp' = ${dp.toFixed(2)} kPa, p0' = ${p0.toFixed(2)} kPa ⇒ <b>S_c = ${Sc.toFixed(2)} mm</b></div>
+    </div>`;
+
+  return { topic: 3, progId: 3, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
+}
+
+// -------------------------------------------------------------------------
+// TOPIC 4: Q.5 — PILE FOUNDATION (CLAY α-METHOD & SAND MEYERHOF)
+// -------------------------------------------------------------------------
+function buildPilePaper(key) {
+  let title, soilType, Dmm, layers, Nstar, K = 0, dRatio = 0, FoS = 3, maxMarks;
+  if (key === '2425') {
+    title = 'Q.5 (b) — Driven Pile in Two Layers of Clay (AY 2024/25 · 19 marks)';
+    soilType = 'clay'; Dmm = 610; Nstar = 9; FoS = 3; maxMarks = 19;
+    layers = [
+      { name: 'Clay I', L: 5, cu: 30, alpha: 0.25 },
+      { name: 'Clay II', L: 8, cu: 48, alpha: 0.28 }
+    ];
+  } else if (key === '2526') {
+    title = 'Q.5 (a) — Driven Pile in Two Layers of Sand (AY 2025/26 · 15 marks)';
+    soilType = 'sand'; Dmm = 508; Nstar = 150; K = 1.1; dRatio = 0.8; FoS = 3; maxMarks = 15;
+    layers = [
+      { name: 'Sand', L: 4, g: 18.9, phi: 30 },
+      { name: 'Dense Sand', L: 6, g: 20.0, phi: 36 }
+    ];
+  } else {
+    soilType = randPick(['clay', 'sand']);
+    Dmm = randPick([450, 508, 600, 610]);
+    FoS = 3;
+    if (soilType === 'clay') {
+      title = 'Q.5 (b) — Driven Pile in Clay (Simulated Paper · 19 marks)';
+      Nstar = 9; maxMarks = 19;
+      layers = [
+        { name: 'Clay I', L: randPick([4, 5, 6]), cu: randPick([25, 30, 35]), alpha: randPick([0.25, 0.30]) },
+        { name: 'Clay II', L: randPick([6, 8, 9]), cu: randPick([45, 48, 55]), alpha: randPick([0.28, 0.32]) }
+      ];
+    } else {
+      title = 'Q.5 (a) — Driven Pile in Sand (Simulated Paper · 15 marks)';
+      Nstar = randPick([120, 150]); K = randPick([1.0, 1.1, 1.2]); dRatio = 0.8; maxMarks = 15;
+      layers = [
+        { name: 'Sand', L: randPick([4, 5]), g: 18.5, phi: 30 },
+        { name: 'Dense Sand', L: randPick([5, 6, 7]), g: 20.0, phi: randPick([34, 36]) }
+      ];
+    }
+  }
+
+  const D = Dmm / 1000;
+  const p = Math.PI * D;
+  const Ap = 0.25 * Math.PI * D * D;
+  let Qs1, Qs2, Qs, QpRaw, QpLim = 0, Qp, Qu, Qall, svBot = 0;
+
+  if (soilType === 'clay') {
+    Qs1 = p * layers[0].L * layers[0].alpha * layers[0].cu;
+    Qs2 = p * layers[1].L * layers[1].alpha * layers[1].cu;
+    Qs = Qs1 + Qs2;
+    Qp = layers[1].cu * Nstar * Ap;
+    QpRaw = Qp;
+    Qu = Qp + Qs;
+    Qall = Qu / FoS;
+  } else {
+    const svMid1 = 0.5 * layers[0].L * layers[0].g;
+    const sv1 = layers[0].L * layers[0].g;
+    const svMid2 = sv1 + 0.5 * layers[1].L * layers[1].g;
+    svBot = sv1 + layers[1].L * layers[1].g;
+    Qs1 = p * layers[0].L * K * svMid1 * Math.tan(dRatio * layers[0].phi * DEG2RAD);
+    Qs2 = p * layers[1].L * K * svMid2 * Math.tan(dRatio * layers[1].phi * DEG2RAD);
+    Qs = Qs1 + Qs2;
+    QpRaw = svBot * Nstar * Ap;
+    QpLim = 50 * Nstar * Math.tan(layers[1].phi * DEG2RAD) * Ap;
+    Qp = Math.min(QpRaw, QpLim);
+    Qu = Qp + Qs;
+    Qall = Qu / FoS;
+  }
+
+  const bodyHtml = `
+    <div class="border-b-2 border-slate-900 pb-2 mb-3 flex flex-wrap justify-between items-baseline gap-2">
+      <h2 class="text-base font-bold">${title}</h2>
+      <span class="text-xs font-bold">(${maxMarks} marks)</span>
+    </div>
+    <p class="text-sm mb-2">
+      A circular pile of diameter <b class="q-ref" data-qref="D">${Dmm} mm</b> is driven into two layers of
+      ${soilType === 'clay' ? 'saturated clay' : 'dry sand (no G.W.L.)'} as shown in Fig. Q.5(a).
+      ${soilType === 'clay'
+        ? `Using Meyerhof's method (<b class="q-ref" data-qref="Nstar"><i>N</i><sub>c</sub>* = ${Nstar}</b> from Chart Q.5 for φ<sub>u</sub>=0°) and the α-method:`
+        : `Using Meyerhof's method with <b class="q-ref" data-qref="Nstar"><i>N</i><sub>q</sub>* = ${Nstar}</b>, <b class="q-ref" data-qref="K"><i>K</i> = ${K}</b> and <b class="q-ref" data-qref="dR">δ = ${dRatio}φ'</b>:`}
+    </p>
+    <div class="border border-slate-300 rounded-lg p-2 my-2 bg-white text-center">
+      <svg viewBox="0 0 380 185" class="w-full max-w-[380px] mx-auto">
+        <text x="150" y="16" font-size="11.5" font-weight="bold" text-anchor="middle" class="q-ref" data-qref="D">Diameter = ${Dmm} mm</text>
+        <line x1="25" y1="28" x2="355" y2="28" stroke="#111" stroke-width="1.8"/>
+        <line x1="25" y1="95" x2="355" y2="95" stroke="#111" stroke-width="1.4"/>
+        <!-- Pile -->
+        <rect x="115" y="28" width="16" height="145" fill="#cbd5e1" stroke="#111" stroke-width="2"/>
+        <!-- Dims -->
+        <line x1="65" y1="28" x2="65" y2="95" stroke="#111" stroke-width="1.2"/>
+        <text x="58" y="65" font-size="11.5" font-weight="bold" text-anchor="end" class="q-ref" data-qref="L1">${layers[0].L} m</text>
+        <line x1="65" y1="95" x2="65" y2="173" stroke="#111" stroke-width="1.2"/>
+        <text x="58" y="138" font-size="11.5" font-weight="bold" text-anchor="end" class="q-ref" data-qref="L2">${layers[1].L} m</text>
+        <!-- Layer 1 -->
+        <text x="175" y="47" font-size="11.5" font-weight="bold">${layers[0].name}</text>
+        ${soilType === 'clay'
+          ? `<text x="175" y="65" font-size="11" class="q-ref" data-qref="cu1">c_u = ${layers[0].cu} kN/m², φ_u = 0°</text>
+             <text x="175" y="82" font-size="11" class="q-ref" data-qref="a1">α = ${layers[0].alpha}</text>`
+          : `<text x="175" y="65" font-size="11" class="q-ref" data-qref="g1">γ_dry = ${layers[0].g} kN/m³, c' = 0</text>
+             <text x="175" y="82" font-size="11" class="q-ref" data-qref="p1">φ' = ${layers[0].phi}°</text>`}
+        <!-- Layer 2 -->
+        <text x="175" y="116" font-size="11.5" font-weight="bold">${layers[1].name}</text>
+        ${soilType === 'clay'
+          ? `<text x="175" y="134" font-size="11" class="q-ref" data-qref="cu2">c_u = ${layers[1].cu} kN/m², φ_u = 0°</text>
+             <text x="175" y="151" font-size="11" class="q-ref" data-qref="a2">α = ${layers[1].alpha}</text>`
+          : `<text x="175" y="134" font-size="11" class="q-ref" data-qref="g2">γ_dry = ${layers[1].g} kN/m³, c' = 0</text>
+             <text x="175" y="151" font-size="11" class="q-ref" data-qref="p2">φ' = ${layers[1].phi}°</text>`}
+      </svg>
+      <div class="text-xs font-bold">Figure Q.5(a) (Not To Scale)</div>
+    </div>
+    <ol class="list-[lower-roman] pl-6 text-sm space-y-1">
+      <li>Calculate the end bearing capacity (<i>Q</i><sub>p</sub>) using Meyerhof's method; <span class="float-right text-xs font-bold">(5 marks)</span></li>
+      <li>Calculate the skin resistance (<i>Q</i><sub>s</sub>); <span class="float-right text-xs font-bold">(${soilType === 'clay' ? 8 : 7} marks)</span></li>
+      <li>Using a Factor of Safety of <b class="q-ref" data-qref="FoS">${FoS}</b>, estimate the net allowable pile load capacity (<i>Q</i><sub>all</sub>). <span class="float-right text-xs font-bold">(${soilType === 'clay' ? 6 : 3} marks)</span></li>
+    </ol>
+  `;
+
+  const fields = [
+    { id: 'Qp', label: '(i) End Bearing Q_p', unit: 'kN', ans: Qp, marks: 5 },
+    { id: 'Qs', label: '(ii) Total Skin Resistance Q_s', unit: 'kN', ans: Qs, marks: soilType === 'clay' ? 8 : 7 },
+    { id: 'Qall', label: `(iii) Net Allowable Q_all (FoS=${FoS})`, unit: 'kN', ans: Qall, marks: soilType === 'clay' ? 6 : 3 }
+  ];
+
+  const eqFields = [
+    { id: 'p', label: 'Perimeter p', unit: 'm', ans: p, marks: 1 },
+    { id: 'Ap', label: 'Tip Area A_p', unit: 'm²', ans: Ap, marks: 1 },
+    { id: 'Qs1', label: 'Layer 1 Q_s1', unit: 'kN', ans: Qs1, marks: 2 },
+    { id: 'Qs2', label: 'Layer 2 Q_s2', unit: 'kN', ans: Qs2, marks: 2 },
+    { id: 'Qs', label: 'Total Q_s', unit: 'kN', ans: Qs, marks: soilType === 'clay' ? 3 : 2 },
+    ...(soilType === 'sand' ? [{ id: 'QpRaw', label: "q'N_q*A_p", unit: 'kN', ans: QpRaw, marks: 1.5 }] : []),
+    { id: 'Qp', label: 'Design Q_p', unit: 'kN', ans: Qp, marks: soilType === 'sand' ? 2.5 : 4 },
+    { id: 'Qu', label: 'Ultimate Q_u', unit: 'kN', ans: Qu, marks: soilType === 'clay' ? 3 : 1.5 },
+    { id: 'Qall', label: 'Allowable Q_all', unit: 'kN', ans: Qall, marks: soilType === 'clay' ? 3 : 1.5 }
+  ];
+
+  const fieldRefs = {
+    p: ['D'], Ap: ['D'],
+    Qs1: soilType === 'clay' ? ['D', 'L1', 'cu1', 'a1'] : ['D', 'L1', 'g1', 'p1', 'K', 'dR'],
+    Qs2: soilType === 'clay' ? ['D', 'L2', 'cu2', 'a2'] : ['D', 'L2', 'g2', 'p2', 'K', 'dR'],
+    Qs: ['L1', 'L2'],
+    QpRaw: ['D', 'Nstar', 'L1', 'L2', 'g1', 'g2'],
+    Qp: soilType === 'clay' ? ['D', 'cu2', 'Nstar'] : ['D', 'Nstar', 'p2'],
+    Qu: ['D'],
+    Qall: ['FoS']
+  };
+
+  const subSpecs = {
+    s_Dm:   { ans: D, refs: ['D'] },
+    s_Nst:  { ans: Nstar, refs: ['Nstar'] },
+    s_FoS:  { ans: FoS, refs: ['FoS'] }
+  };
+
+  const renderEqHtml = () => `
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">Geometry（樁徑換算為米）</div>
+      <div class="eq-line">
+        <span>• <i>D</i> =</span> ${renderSubBlank('s_Dm', 'D(m)', 50)} <span class="eq-unit">m</span>
+        <span>⇒ <i>p</i> = π<i>D</i> =</span> ${renderInlineBlank('p', 'Disp 1', 68)} <span class="eq-unit">m</span>;
+        <span>&nbsp; <i>A</i><sub>p</sub> = ¼π<i>D</i>² =</span> ${renderInlineBlank('Ap', 'Disp 2', 68)} <span class="eq-unit">m²</span>
+        ${renderRefEq(`D = ${D} m | p = ${p.toFixed(4)} m | Ap = ${Ap.toFixed(4)} m²`)}
+      </div>
+    </div>
+
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(ii) Skin Resistance <i>Q</i><sub>s</sub></div>
+      <div class="eq-line">
+        <span>• ${layers[0].name}: <i>Q</i><sub>s1</sub> =</span> ${renderInlineBlank('Qs1', 'Qs1', 74)} <span class="eq-unit">kN</span>;
+        <span>&nbsp; ${layers[1].name}: <i>Q</i><sub>s2</sub> =</span> ${renderInlineBlank('Qs2', 'Qs2', 74)} <span class="eq-unit">kN</span>
+        ${renderRefEq(`Qs1 = ${Qs1.toFixed(2)} kN | Qs2 = ${Qs2.toFixed(2)} kN`)}
+      </div>
+      <div class="eq-line font-bold">
+        <span>• Total <i>Q</i><sub>s</sub> = <i>Q</i><sub>s1</sub> + <i>Q</i><sub>s2</sub> =</span> ${renderInlineBlank('Qs', 'ΣQs', 80)} <span class="eq-unit">kN</span>
+        ${renderRefEq(`Qs = ${Qs.toFixed(2)} kN`)}
+      </div>
+    </div>
+
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(i) End Bearing <i>Q</i><sub>p</sub> &amp; (iii) Net Allowable <i>Q</i><sub>all</sub></div>
+      ${soilType === 'sand'
+        ? `<div class="eq-line">
+            <span>• <i>N</i><sub>q</sub>* =</span> ${renderSubBlank('s_Nst', 'Nq*', 46)}
+            <span>⇒ <i>q'N</i><sub>q</sub>*<i>A</i><sub>p</sub> =</span> ${renderInlineBlank('QpRaw', 'Qp_raw', 76)} <span class="eq-unit">kN</span>;
+            <span>&nbsp; Limit <i>q</i><sub>l</sub><i>A</i><sub>p</sub> = 50<i>N</i><sub>q</sub>*tanφ'·<i>A</i><sub>p</sub> ⇒ Design <i>Q</i><sub>p</sub> =</span>
+            ${renderInlineBlank('Qp', 'Qp_lim', 76)} <span class="eq-unit">kN</span>
+            ${renderRefEq(`q'Nq*Ap = ${QpRaw.toFixed(2)} kN > ql*Ap = ${QpLim.toFixed(2)} kN ⇒ Qp = ${Qp.toFixed(2)} kN`)}
+          </div>`
+        : `<div class="eq-line">
+            <span>• <i>Q</i><sub>p</sub> = <i>c</i><sub>u2</sub> ·</span> ${renderSubBlank('s_Nst', 'Nc*', 40)} <span>· <i>A</i><sub>p</sub> =</span>
+            ${renderInlineBlank('Qp', 'Qp', 76)} <span class="eq-unit">kN</span>
+            ${renderRefEq(`Qp = ${layers[1].cu} × ${Nstar} × ${Ap.toFixed(4)} = ${Qp.toFixed(2)} kN`)}
+          </div>`}
+      <div class="eq-line font-bold">
+        <span>• <i>Q</i><sub>u</sub> = <i>Q</i><sub>p</sub> + <i>Q</i><sub>s</sub> =</span> ${renderInlineBlank('Qu', 'Qu', 78)} <span class="eq-unit">kN</span>
+        <span>⇒ <i>Q</i><sub>all</sub> = <i>Q</i><sub>u</sub> /</span> ${renderSubBlank('s_FoS', 'FoS', 36)}
+        <span>=</span> ${renderInlineBlank('Qall', 'Qall', 78)} <span class="eq-unit">kN</span>
+        ${renderRefEq(`Qu = ${Qu.toFixed(2)} kN ⇒ Qall = ${Qu.toFixed(2)} / ${FoS} = ${Qall.toFixed(2)} kN`)}
+      </div>
+    </div>`;
+
+  const practiceGuide = soilType === 'clay'
+    ? `<b>📘 練習指引（按 Prog 4 — 黏土 α 法）：</b><br>
+       1. <code>D=${D}</code> → 抄 <b>p, Ap</b> → <code>C=0</code>（選黏土分支）。<br>
+       2. 第 1 層輸 <code>${layers[0].L}, ${layers[0].cu}, ${layers[0].alpha}</code>；第 2 層輸 <code>${layers[1].L}, ${layers[1].cu}, ${layers[1].alpha}</code>。<br>
+       3. 下一個 <code>X?</code> 輸 <b><code>0</code></b> 完層 → 輸 <code>Nc*=${Nstar}</code> → 出 <b>Qp → Qu</b> → 輸 <code>FoS=${FoS}</code> → 出 <b>Qall</b>。`
+    : `<b>📘 練習指引（按 Prog 4 — 砂土 Meyerhof 法）：</b><br>
+       1. <code>D=${D}</code> → 抄 <b>p, Ap</b> → <code>C=${K}</code> → <code>B=${dRatio}</code>。<br>
+       2. 第 1 層輸 <code>${layers[0].L}, ${layers[0].g}, ${layers[0].phi}</code>；第 2 層輸 <code>${layers[1].L}, ${layers[1].g}, ${layers[1].phi}</code>。<br>
+       3. 下一個 <code>X?</code> 輸 <b><code>0</code></b> 完層 → 輸 <code>Nq*=${Nstar}</code> → 出 <b>q'Nq*Ap → ql·Ap (自動取小值) → Qu</b> → 輸 <code>FoS=${FoS}</code> → 出 <b>Qall</b>。`;
+
+  const modelHtml = `
+    <div class="text-xs font-mono space-y-1">
+      <div>p = π(${D}) = ${p.toFixed(4)} m | A_p = ¼π(${D})² = ${Ap.toFixed(4)} m²</div>
+      <div>(i) ${soilType === 'sand' ? `q'N_q*A_p = ${QpRaw.toFixed(2)} kN; q_l·A_p = ${QpLim.toFixed(2)} kN ⇒ ` : ''}<b>Q_p = ${Qp.toFixed(2)} kN</b></div>
+      <div>(ii) Q_s1 = ${Qs1.toFixed(2)} kN, Q_s2 = ${Qs2.toFixed(2)} kN ⇒ <b>Q_s = ${Qs.toFixed(2)} kN</b></div>
+      <div>(iii) Q_u = ${Qu.toFixed(2)} kN ⇒ <b>Q_all = ${Qu.toFixed(2)} / ${FoS} = ${Qall.toFixed(2)} kN</b></div>
+    </div>`;
+
+  return { topic: 4, progId: 4, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
+}
+
+// =========================================================================
+// 7. UI CONTROLLERS & GRADING
+// =========================================================================
+function setAppMode(mode) {
+  appMode = mode;
+  document.getElementById('btnModeExam').className = mode === 'exam'
+    ? 'px-3 py-1 rounded-full bg-emerald-600 text-white transition'
+    : 'px-3 py-1 rounded-full text-slate-200 hover:text-white transition';
+  document.getElementById('btnModePractice').className = mode === 'practice'
+    ? 'px-3 py-1 rounded-full bg-amber-500 text-slate-950 transition'
+    : 'px-3 py-1 rounded-full text-slate-200 hover:text-white transition';
+  updateCalcUI();
+  renderHistoryChips();
+  renderExamSheet();
+}
+
+function selectTopic(topicId) {
+  currentTopic = topicId;
+  document.querySelectorAll('#topicButtons button').forEach(btn => {
+    const on = Number(btn.dataset.topic) === topicId;
+    btn.className = on
+      ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition'
+      : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition';
+  });
+  const papers = TOPIC_PAPERS[topicId];
+  document.getElementById('paperButtons').innerHTML = papers.map(p => `
+    <button data-paper="${p.key}" onclick="loadPaper('${p.key}')"
+      class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">${escapeHtml(p.label)}</button>
+  `).join('');
+  loadPaper(papers[0].key);
+}
+
+function loadPaper(key) {
+  currentPaperKey = key;
+  document.querySelectorAll('#paperButtons button').forEach(btn => {
+    const on = btn.dataset.paper === key;
+    btn.className = on
+      ? 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-teal-400 text-slate-950 shadow transition'
+      : 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition';
+  });
+
+  if (currentTopic === 1) currentPaper = buildRankinePaper(key);
+  else if (currentTopic === 2) currentPaper = buildSlopePaper(key);
+  else if (currentTopic === 3) currentPaper = buildFoundationPaper(key);
+  else currentPaper = buildPilePaper(key);
+
+  userAns = {};
+  userSub = {};
+  gradeState = null;
+  showModelSolution = false;
+  const fList = getActiveFields();
+  activeFieldId = fList.length ? fList[0].id : null;
+  activeTargetType = 'ans';
+  renderExamSheet();
+}
+
+function toggleDrawer(which) {
+  const r = document.getElementById('drawerReg');
+  const c = document.getElementById('drawerCode');
+  if (which === 'reg') { r.classList.toggle('hidden'); c.classList.add('hidden'); }
+  else { c.classList.toggle('hidden'); r.classList.add('hidden'); showCodeTab(activeCodeTab); }
+}
+
+function showCodeTab(id) {
+  activeCodeTab = id;
+  const p = PROG_CODES.find(x => x.id === id) || PROG_CODES[0];
+  const unlocked = isCodeUnlocked(p.id);
+  const metaEl = document.getElementById('codeMeta');
+  const preEl = document.getElementById('codePre');
+  const unlockInline = document.getElementById('btnCodeUnlockInline');
+  const copyBtn = document.getElementById('btnCodeCopy');
+
+  if (unlocked) {
+    if (metaEl) metaEl.textContent = `${p.name}（✓ 已解鎖）`;
+    if (preEl) {
+      preEl.textContent = decodeProgCode(p);
+      preEl.className = 'text-xs font-mono leading-relaxed overflow-x-auto whitespace-pre text-slate-100 m-0';
+    }
+    if (unlockInline) unlockInline.classList.add('hidden');
+    if (copyBtn) copyBtn.classList.remove('hidden');
+  } else {
+    if (metaEl) metaEl.textContent = `${p.name}（🔒 需解鎖程式碼）`;
+    if (preEl) {
+      preEl.textContent = `🔒 CON4342 Prog ${p.id} Casio 計數機程式碼已上鎖
+
+• 全套 4 題網頁模擬器免費任用，可直接練習及核對列式。
+• 如欲查看及複製 Prog ${p.id} 實體計數機輸入碼（HK$38 / 條），請點擊上方「🔓 轉數快 $38 解鎖」透過 FPS 3714615 付款並輸入授權碼永久離線解鎖。`;
+      preEl.className = 'text-xs font-sans leading-relaxed whitespace-pre-wrap text-amber-200/95 bg-slate-800/80 border border-amber-400/30 rounded-lg p-3 m-0';
+    }
+    if (unlockInline) unlockInline.classList.remove('hidden');
+    if (copyBtn) copyBtn.classList.add('hidden');
+  }
+
+  document.querySelectorAll('.code-tab-btn').forEach((btn, idx) => {
+    const pid = idx + 1;
+    const isOk = isCodeUnlocked(pid);
+    btn.textContent = `${isOk ? '✓' : '🔒'} P${pid}`;
+    btn.className = pid === id
+      ? 'code-tab-btn px-2 py-0.5 rounded bg-emerald-600 text-[11px] font-bold text-white'
+      : 'code-tab-btn px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-[11px] font-bold text-slate-200';
+  });
+}
+
+function copyActiveProgCode() {
+  const p = PROG_CODES.find(x => x.id === activeCodeTab);
+  if (!p) return;
+  if (!isCodeUnlocked(p.id)) {
+    openUnlockModal(p.id);
+    return;
+  }
+  copyTextSafe(decodeProgCode(p));
+}
+
+function toggleModelSolution() {
+  showModelSolution = !showModelSolution;
+  renderExamSheet();
+}
+
+function gradePaper() {
+  const activeFields = getActiveFields();
+  let earned = 0, total = 0;
+  gradeState = { _sub: {} };
+  activeFields.forEach(f => {
+    total += f.marks;
+    const v = parseFloat((userAns[f.id] || '').trim());
+    const tol = f.tol !== undefined
+      ? f.tol
+      : Math.max(Math.abs(f.ans) * 0.015, Math.abs(f.ans) < 1 ? 0.008 : 0.03);
+    const ok = !isNaN(v) && Math.abs(v - f.ans) <= tol;
+    if (ok) earned += f.marks;
+    gradeState[f.id] = { ok, expected: f.ans };
+  });
+
+  let subOk = 0, subTot = 0;
+  if (ansViewMode === 'eq' && currentPaper && currentPaper.subSpecs) {
+    Object.entries(currentPaper.subSpecs).forEach(([sid, spec]) => {
+      subTot += 1;
+      const raw = (userSub[sid] || '').trim();
+      let v = NaN;
+      if (raw && /^[0-9.\s+\-*/×÷()^²]+$/.test(raw)) {
+        try { v = evalCasioExpr(raw); } catch { v = parseFloat(raw); }
+      }
+      const absA = Math.abs(spec.ans);
+      const tol = absA < 0.1
+        ? Math.max(absA * 0.03, 0.0005)
+        : Math.max(absA * 0.015, absA < 1 ? 0.005 : 0.03);
+      const ok = Number.isFinite(v) && Math.abs(v - spec.ans) <= tol;
+      if (ok) subOk += 1;
+      gradeState._sub[sid] = { ok, expected: spec.ans };
+    });
+  }
+
+  gradeState._summary = {
+    earned: Math.round(earned * 10) / 10,
+    total: Math.round(total * 10) / 10,
+    subOk,
+    subTot
+  };
+  renderExamSheet();
+}
+
+function renderExamSheet() {
+  const p = currentPaper;
+  if (!p) return;
+
+  const pgBox = document.getElementById('practiceGuideBox');
+  const paperEl = document.getElementById('examPaper');
+  if (!paperEl) return;
+  if (pgBox) {
+    if (appMode === 'practice') {
+      pgBox.innerHTML = p.practiceGuide;
+      pgBox.classList.remove('hidden');
+    } else {
+      pgBox.classList.add('hidden');
+    }
+  }
+
+  const scoreBadge = gradeState
+    ? `<div class="flex flex-wrap items-center gap-1.5">
+        <span class="px-3 py-1 rounded-lg text-xs font-extrabold ${gradeState._summary.earned >= gradeState._summary.total - 0.1 ? 'bg-green-100 text-green-800' : 'bg-emerald-100 text-emerald-900'}">
+          得分：${gradeState._summary.earned} / ${gradeState._summary.total} marks
+        </span>
+        ${gradeState._summary.subTot > 0 ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-900">代入數字：${gradeState._summary.subOk} / ${gradeState._summary.subTot} ✓</span>` : ''}
+       </div>`
+    : '';
+
+  const compactGridHtml = `
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 mb-4">
+      ${p.fields.map(f => {
+        const g = gradeState ? gradeState[f.id] : null;
+        const cls = g ? (g.ok ? 'ans-ok' : 'ans-err') : '';
+        const isAct = activeFieldId === f.id;
+        return `
+          <div data-ans-card="${f.id}"
+            ondragover="onAnsDragOver(event)"
+            ondragenter="onAnsDragEnter(event, this)"
+            ondragleave="onAnsDragLeave(event, this)"
+            ondrop="onAnsDrop(event, '${f.id}', this)"
+            class="bg-white border border-slate-300 rounded-lg p-2 transition ${cls} ${isAct ? 'active-target-card' : ''}">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <label class="block text-[11px] font-bold text-slate-700">${escapeHtml(f.label)}</label>
+              <span class="active-badge ${isAct ? '' : 'hidden'} text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">目前填答格</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input type="number" step="any" data-ans-input="${f.id}" value="${escapeHtml(userAns[f.id] || '')}"
+                onfocus="setActiveField('${f.id}')"
+                oninput="onAnsChange('${f.id}', this.value)" placeholder="輸入或拖拉數值至此"
+                class="w-full px-2 py-1 text-sm font-mono font-bold border border-slate-300 rounded focus:outline-none focus:border-emerald-600">
+              <span class="text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(f.unit)}</span>
+            </div>
+            ${g ? `<div class="mt-1 text-[11px] font-bold ${g.ok ? 'text-green-700' : 'text-red-700'}">
+              ${g.ok ? '✓ 正確' : `✗ 標準答案：${Number(g.expected.toFixed(3))}`}
+            </div>` : ''}
+          </div>`;
+      }).join('')}
+    </div>`;
+
+  const answerAreaBody = (ansViewMode === 'eq' && p.renderEqHtml) ? p.renderEqHtml() : compactGridHtml;
+
+  paperEl.innerHTML = `
+    ${p.bodyHtml}
+
+    <!-- Interactive Answer Box Section -->
+    <div class="sans-ui mt-6 pt-4 border-t-2 border-dashed border-slate-300">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <h3 class="text-sm font-extrabold text-slate-800">答題區</h3>
+          <div class="inline-flex bg-slate-200/80 rounded-lg p-0.5 text-[11px] font-bold">
+            <button onclick="setAnsViewMode('eq')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'eq' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">📝 列式填空 (中空數字)</button>
+            <button onclick="setAnsViewMode('compact')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'compact' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">🔢 精簡數值</button>
+          </div>
+          <button onclick="toggleRefHighlight()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${refHighlightOn ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-slate-100 text-slate-500 border-slate-300'}">
+            🔦 聯動亮題：${refHighlightOn ? '開' : '關'}
+          </button>
+        </div>
+        ${scoreBadge}
+      </div>
+
+      ${answerAreaBody}
+
+      <div class="flex flex-wrap items-center gap-2 mt-4">
+        <button onclick="gradePaper()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          批改對答案 (Grade)
+        </button>
+        <button onclick="toggleModelSolution()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold transition">
+          ${showModelSolution ? '隱藏滿分答題簿書寫範本' : '顯示滿分答題簿書寫範本'}
+        </button>
+        <button onclick="saveProgressBackup()" class="px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition">
+          📌 暫存作答
+        </button>
+        <button onclick="restoreProgressBackup()" class="px-3 py-2 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-900 border border-teal-300 text-xs font-bold transition">
+          ↩ 還原快照
+        </button>
+        <button onclick="userAns={};userSub={};gradeState=null;renderExamSheet();" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
+          清空答案
+        </button>
+      </div>
+
+      ${showModelSolution ? `
+        <div class="mt-4 p-4 bg-amber-50/60 border border-amber-300 rounded-xl">
+          <div class="text-xs font-extrabold text-amber-900 mb-2">滿分答題簿書寫範本 (Model Exam Write-up)</div>
+          ${p.modelHtml}
+        </div>` : ''}
+    </div>
+  `;
+
+  highlightQuestionRefs(activeFieldId, activeTargetType);
+}
+
+// Initialize on load
+window.onload = function () {
+  updateUnlockUI();
+  updateCalcUI();
+  selectTopic(1);
+};
+
+// =========================================================================
+// Step 3 & Step 4 Upgrades:
+// - Anti-Spoiler Exam Mode Lock, 30/60/120m Timer, Mistake Log & Auto-Save
+// - Tap-to-Show Casio Keypress Guide, 360B/680B Capacity Meter, LCD Format & Web Audio
+// =========================================================================
+const UPGRADE_SUBJ = 'CON4342';
+const PROG_BYTES_MAP = [158, 128, 222, 209];
+const PROG_BYTES_TOTAL = 717;
+const MISTAKE_STORAGE_KEY = 'examcalc_mistakes_' + UPGRADE_SUBJ;
+const AUTOSAVE_PREFIX = 'examcalc_autosave_' + UPGRADE_SUBJ + '_';
+
+// --- Step 4a: LCD Display Format (Norm1 / Fix2 / Fix3) & Web Audio Click ---
+let lcdFormatMode = localStorage.getItem('examcalc_lcd_fmt') || 'Norm1';
+let calcSoundEnabled = localStorage.getItem('examcalc_sound') === '1';
+let _audioCtx = null;
+
+function playKeyClickSound() {
+  if (!calcSoundEnabled) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!_audioCtx) _audioCtx = new Ctx();
+    if (_audioCtx.state === 'suspended') _audioCtx.resume();
+    const osc = _audioCtx.createOscillator();
+    const gain = _audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(920, _audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(280, _audioCtx.currentTime + 0.028);
+    gain.gain.setValueAtTime(0.06, _audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, _audioCtx.currentTime + 0.03);
+    osc.connect(gain);
+    gain.connect(_audioCtx.destination);
+    osc.start();
+    osc.stop(_audioCtx.currentTime + 0.032);
+  } catch (e) {}
+}
+
+function cycleLcdFormat() {
+  const modes = ['Norm1', 'Fix2', 'Fix3'];
+  lcdFormatMode = modes[(modes.indexOf(lcdFormatMode) + 1) % modes.length];
+  try { localStorage.setItem('examcalc_lcd_fmt', lcdFormatMode); } catch (e) {}
+  updateLcdFormatUI();
+  if (typeof updateCalcUI === 'function') updateCalcUI();
+  if (typeof showToast === 'function') showToast('LCD 顯示格式：' + lcdFormatMode);
+}
+
+function toggleCalcSound() {
+  calcSoundEnabled = !calcSoundEnabled;
+  try { localStorage.setItem('examcalc_sound', calcSoundEnabled ? '1' : '0'); } catch (e) {}
+  updateLcdFormatUI();
+  if (calcSoundEnabled) playKeyClickSound();
+  if (typeof showToast === 'function') showToast(calcSoundEnabled ? '🔊 按鍵音效已開啟' : '🔇 按鍵音效已靜音');
+}
+
+function updateLcdFormatUI() {
+  const fmtBtn = document.getElementById('btnLcdFmt');
+  if (fmtBtn) fmtBtn.textContent = lcdFormatMode;
+  const sndBtn = document.getElementById('btnCalcSound');
+  if (sndBtn) sndBtn.textContent = calcSoundEnabled ? '🔊' : '🔇';
+}
+
+function applyLcdNumberFormat(rawStr) {
+  if (lcdFormatMode === 'Norm1') return rawStr;
+  const s = String(rawStr || '').trim();
+  if (!/^-?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(s)) return rawStr;
+  // Don't reformat while user is actively typing input
+  if (typeof calcState !== 'undefined' && calcState.phase !== 'DISP' && calcState.phase !== 'END') return rawStr;
+  const n = Number(s);
+  if (!Number.isFinite(n)) return rawStr;
+  return lcdFormatMode === 'Fix2' ? n.toFixed(2) : n.toFixed(3);
+}
+
+// Wrap updateCalcUI to apply Norm1/Fix2/Fix3 formatting on displayed numeric results
+if (typeof updateCalcUI === 'function') {
+  const _origUpdateCalcUI = updateCalcUI;
+  updateCalcUI = function () {
+    _origUpdateCalcUI();
+    const bot = document.getElementById('lcdBottom');
+    if (bot) {
+      bot.textContent = applyLcdNumberFormat(bot.textContent);
+    }
+    updateLcdFormatUI();
+  };
+}
+
+// Delegate soft key-click sound on calculator shell buttons
+document.addEventListener('click', (e) => {
+  if (e.target && e.target.closest && e.target.closest('.key-btn')) {
+    playKeyClickSound();
+  }
+});
+
+// --- Step 4b: Tap-to-Show Casio Keypress Guide & 360B/680B Capacity Meter ---
+const CASIO_KEY_GUIDE = {
+  'ClrMemory': '清除全部變數：[SHIFT] → [9] (CLR) → [1] (Mcl) → [EXE]',
+  'Pol(': '直角轉極座標：[Pol(] 鍵（或 [SHIFT] [+]）',
+  'Rec(': '極座標轉直角：[SHIFT] [-] (Rec()',
+  'Lbl ': '標籤位置：[SHIFT] [3] (PROG) → [►] → [1] (Lbl)',
+  'Goto ': '跳轉標籤：[SHIFT] [3] (PROG) → [►] → [2] (Goto)',
+  '→': '存入變數：[SHIFT] [RCL] (STO) → [A/B/C/D/X/Y/M]（程式編輯中為 [SHIFT] [3] → [2]）',
+  '◢': '顯示結果並暫停：[SHIFT] [3] (PROG) → [5] (◢)',
+  '⇒': '條件成立執行：[SHIFT] [3] (PROG) → [3] (⇒)',
+  '?': '等待輸入數值：[SHIFT] [3] (PROG) → [1] (?)',
+  '⁻¹': '倒數鍵：直接按 [x⁻¹]',
+  '²': '平方鍵：直接按 [x²]',
+  '√(': '開方鍵：直接按 [√]',
+  'π': '圓周率：[SHIFT] [EXP] (π)',
+  'tan(': '正切：直接按 [tan]',
+  'sin(': '正弦：直接按 [sin]',
+  'cos(': '餘弦：直接按 [cos]',
+  'log(': '常用對數：直接按 [log]',
+  '÷': '除號：直接按 [÷]',
+  '×': '乘號：直接按 [×]',
+  'M+': '累加至 M：直接按 [M+]',
+  'Ans': '上次答案：直接按 [Ans]'
+};
+
+function escapeHtmlLite(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function renderInteractiveCasioCode(codeText) {
+  const tokens = Object.keys(CASIO_KEY_GUIDE).sort((a, b) => b.length - a.length);
+  const esc = tokens.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const re = new RegExp('(' + esc.join('|') + ')', 'g');
+  return escapeHtmlLite(codeText).replace(re, (m) => {
+    const encoded = encodeURIComponent(m);
+    return `<span class="casio-tok" onclick="showCasioKeyHint(decodeURIComponent('${encoded}'), this)" title="點擊查看 Casio 按鍵方法">${m}</span>`;
+  });
+}
+
+function showCasioKeyHint(tok, el) {
+  const box = document.getElementById('casioKeyHintBox');
+  if (!box) return;
+  document.querySelectorAll('#codePre .casio-tok.tok-active').forEach(n => n.classList.remove('tok-active'));
+  if (el) el.classList.add('tok-active');
+  const guide = CASIO_KEY_GUIDE[tok] || '直接於計數機按對應按鍵輸入';
+  box.innerHTML = `<span class="font-mono font-black text-amber-300 mr-1.5">[${escapeHtmlLite(tok.trim())}]</span><span>${escapeHtmlLite(guide)}</span>`;
+  box.classList.remove('hidden');
+}
+
+function renderCapacityMeter(activeProgId) {
+  const el = document.getElementById('codeCapacityMeter');
+  if (!el) return;
+  const curB = PROG_BYTES_MAP[(activeProgId || 1) - 1] || 0;
+  const pct680 = Math.min(100, Math.round((PROG_BYTES_TOTAL / 680) * 100));
+  const pct360 = Math.min(100, Math.round((curB / 360) * 100));
+  const over680 = PROG_BYTES_TOTAL > 680;
+  el.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-300 mb-1">
+      <span>💾 目前 P${activeProgId}：約 <strong class="text-white">${curB} B</strong>（fx-3650P 單機上限 360 B：${pct360}%）</span>
+      <span>全套 4 程式：<strong class="${over680 ? 'text-amber-300' : 'text-emerald-300'}">${PROG_BYTES_TOTAL} / 680 B</strong> (fx-50FH)</span>
+    </div>
+    <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+      <div class="h-full ${over680 ? 'bg-amber-400' : 'bg-emerald-400'}" style="width:${pct680}%"></div>
+    </div>
+    ${over680 ? '<div class="text-[10px] text-amber-300/90 mt-1">⚠ 4 程式總容量略超單部 fx-50FH (680 B)，建議拆入兩部計數機或按選考題目入機。</div>' : ''}
+  `;
+}
+
+// Wrap showCodeTab to render interactive Casio tokens (when unlocked) & capacity meter
+if (typeof showCodeTab === 'function') {
+  const _origShowCodeTab = showCodeTab;
+  showCodeTab = function (id) {
+    _origShowCodeTab(id);
+    renderCapacityMeter(id);
+    const hintBox = document.getElementById('casioKeyHintBox');
+    if (hintBox) hintBox.classList.add('hidden');
+    const p = PROG_CODES.find(x => x.id === id) || PROG_CODES[0];
+    const preEl = document.getElementById('codePre');
+    if (preEl && isCodeUnlocked(p.id)) {
+      preEl.innerHTML = renderInteractiveCasioCode(decodeProgCode(p));
+      if (hintBox) {
+        hintBox.innerHTML = '<span class="text-sky-300">💡 提示：點擊上方藍色高亮符號（如 ?、→、◢、⇒），即時顯示 Casio fx-50FH / fx-3650P 按鍵步驟。</span>';
+        hintBox.classList.remove('hidden');
+      }
+    }
+  };
+}
+
+// --- Step 3a: Strict Anti-Spoiler Exam Mode Lock ---
+if (typeof setAppMode === 'function') {
+  const _origSetAppMode = setAppMode;
+  setAppMode = function (mode) {
+    if (mode === 'exam') {
+      showModelSolution = false;
+    }
+    _origSetAppMode(mode);
+  };
+}
+
+if (typeof toggleModelSolution === 'function') {
+  const _origToggleModelSolution = toggleModelSolution;
+  toggleModelSolution = function () {
+    if (appMode === 'exam' && !gradeState && !showModelSolution) {
+      if (typeof showToast === 'function') {
+        showToast('🔒 考試模式防劇透：請先按「提交評分」或切換至「練習模式」才可查看滿分範本');
+      }
+      return;
+    }
+    _origToggleModelSolution();
+  };
+}
+
+// --- Step 3b: Exam Countdown Timer (30 / 60 / 120 min) ---
+let examTimerSec = 3600;
+let examTimerInterval = null;
+
+function formatTimerMMSS(sec) {
+  const m = Math.floor(Math.max(0, sec) / 60);
+  const s = Math.max(0, sec) % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function updateExamTimerUI() {
+  const disp = document.getElementById('examTimerDisplay');
+  const btn = document.getElementById('btnTimerToggle');
+  if (disp) {
+    disp.textContent = formatTimerMMSS(examTimerSec);
+    if (examTimerSec <= 300) {
+      disp.className = 'font-mono font-black text-sm px-2.5 py-0.5 rounded-lg bg-rose-700 text-white tracking-wider animate-pulse';
+    } else if (examTimerSec <= 600) {
+      disp.className = 'font-mono font-black text-sm px-2.5 py-0.5 rounded-lg bg-amber-600 text-white tracking-wider';
+    } else {
+      disp.className = 'font-mono font-black text-sm px-2.5 py-0.5 rounded-lg bg-slate-900 text-emerald-300 tracking-wider';
+    }
+  }
+  if (btn) {
+    btn.textContent = examTimerInterval ? '⏸ 暫停' : '▶ 開始';
+  }
+}
+
+function toggleExamTimer() {
+  if (examTimerInterval) {
+    clearInterval(examTimerInterval);
+    examTimerInterval = null;
+    updateExamTimerUI();
+    return;
+  }
+  if (examTimerSec <= 0) resetExamTimer();
+  examTimerInterval = setInterval(() => {
+    examTimerSec -= 1;
+    updateExamTimerUI();
+    if (examTimerSec <= 0) {
+      clearInterval(examTimerInterval);
+      examTimerInterval = null;
+      updateExamTimerUI();
+      if (typeof gradePaper === 'function') gradePaper();
+      if (typeof showToast === 'function') showToast('⏰ 考試時間到！系統已自動為你評分。');
+    }
+  }, 1000);
+  updateExamTimerUI();
+}
+
+function resetExamTimer() {
+  if (examTimerInterval) {
+    clearInterval(examTimerInterval);
+    examTimerInterval = null;
+  }
+  const sel = document.getElementById('timerPreset');
+  const mins = sel ? parseInt(sel.value, 10) || 60 : 60;
+  examTimerSec = mins * 60;
+  updateExamTimerUI();
+}
+
+// --- Step 3c: Auto-Save Answers & Mistake Log (錯題本) ---
+function getCurrentPaperAutoSaveKey() {
+  if (typeof currentPaper === 'undefined' || !currentPaper) return null;
+  return AUTOSAVE_PREFIX + (currentPaper.id || (currentTopic + '_' + currentPaperIdx));
+}
+
+function saveCurrentAnswersAuto() {
+  const k = getCurrentPaperAutoSaveKey();
+  if (!k) return;
+  try {
+    localStorage.setItem(k, JSON.stringify({
+      userAns: typeof userAns !== 'undefined' ? userAns : {},
+      userSub: typeof userSub !== 'undefined' ? userSub : {},
+      ts: Date.now()
+    }));
+    const badge = document.getElementById('autoSaveBadge');
+    if (badge) {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      badge.textContent = `💾 已自動存檔 ${hh}:${mm}`;
+    }
+  } catch (e) {}
+}
+
+function loadCurrentAnswersAuto() {
+  const k = getCurrentPaperAutoSaveKey();
+  if (!k) return;
+  try {
+    const raw = localStorage.getItem(k);
+    if (!raw) return;
+    const obj = JSON.parse(raw);
+    if (obj && obj.userAns && Object.keys(obj.userAns).length > 0) {
+      userAns = obj.userAns;
+      if (obj.userSub && typeof userSub !== 'undefined') userSub = obj.userSub;
+      const badge = document.getElementById('autoSaveBadge');
+      if (badge) badge.textContent = '💾 已載入上次作答';
+    }
+  } catch (e) {}
+}
+
+// Listen to input changes inside #examPaper for automatic saving
+document.addEventListener('input', (e) => {
+  if (e.target && e.target.closest && e.target.closest('#examPaper')) {
+    setTimeout(saveCurrentAnswersAuto, 50);
+  }
+});
+
+// Also hook selectPaper so saved progress restores seamlessly on paper switch
+if (typeof selectPaper === 'function') {
+  const _origSelectPaper = selectPaper;
+  selectPaper = function (idx) {
+    _origSelectPaper(idx);
+    loadCurrentAnswersAuto();
+    if (typeof renderExamSheet === 'function') renderExamSheet();
+  };
+}
+
+function getMistakes() {
+  try {
+    const raw = localStorage.getItem(MISTAKE_STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+
+function saveMistakes(arr) {
+  try { localStorage.setItem(MISTAKE_STORAGE_KEY, JSON.stringify(arr.slice(0, 80))); } catch (e) {}
+  updateMistakeBadge();
+}
+
+function updateMistakeBadge() {
+  const btn = document.getElementById('btnMistakeLog');
+  if (btn) btn.textContent = `📒 錯題本 (${getMistakes().length})`;
+}
+
+if (typeof gradePaper === 'function') {
+  const _origGradePaper = gradePaper;
+  gradePaper = function () {
+    _origGradePaper();
+    saveCurrentAnswersAuto();
+    try {
+      const activeFields = typeof getActiveFields === 'function' ? getActiveFields() : [];
+      const curList = getMistakes();
+      const nowStr = new Date().toLocaleString('zh-HK', { hour12: false });
+      let added = 0;
+      activeFields.forEach(f => {
+        const st = gradeState && gradeState[f.id];
+        if (st && !st.ok) {
+          const key = `${currentTopic}_${currentPaperIdx}_${f.id}`;
+          const idx = curList.findIndex(m => m.key === key);
+          const rec = {
+            key,
+            topic: currentTopic,
+            paperIdx: currentPaperIdx,
+            paperTitle: (currentPaper && (currentPaper.shortTitle || currentPaper.title)) || ('Topic ' + currentTopic),
+            fieldLabel: f.label || f.id,
+            got: (userAns[f.id] || '').trim() || '(未填)',
+            expected: String(f.ans),
+            time: nowStr
+          };
+          if (idx >= 0) curList[idx] = rec;
+          else { curList.unshift(rec); added++; }
+        }
+      });
+      saveMistakes(curList);
+    } catch (e) {}
+  };
+}
+
+function openMistakeModal() {
+  const modal = document.getElementById('mistakeModal');
+  const body = document.getElementById('mistakeListBody');
+  if (!modal || !body) return;
+  const list = getMistakes();
+  if (!list.length) {
+    body.innerHTML = '<div class="text-center py-8 text-slate-400 font-bold">🎉 目前未有錯題記錄！提交評分後答錯的欄位會自動收錄於此。</div>';
+  } else {
+    body.innerHTML = list.map((m, i) => `
+      <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-2 shadow-sm">
+        <div class="space-y-0.5">
+          <div class="font-extrabold text-slate-800">${escapeHtmlLite(m.paperTitle)} · <span class="text-rose-700">${escapeHtmlLite(m.fieldLabel)}</span></div>
+          <div class="text-slate-600">你的答案：<span class="font-mono font-bold text-rose-600">${escapeHtmlLite(m.got)}</span> ｜ 正確答案：<span class="font-mono font-bold text-emerald-700">${escapeHtmlLite(m.expected)}</span></div>
+          <div class="text-[10px] text-slate-400">記錄時間：${escapeHtmlLite(m.time)}</div>
+        </div>
+        <button onclick="jumpToMistake(${m.topic}, ${m.paperIdx})" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white font-bold text-[11px] shrink-0">前往該題 →</button>
+      </div>
+    `).join('');
+  }
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeMistakeModal() {
+  const modal = document.getElementById('mistakeModal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function jumpToMistake(topic, paperIdx) {
+  closeMistakeModal();
+  if (typeof selectTopic === 'function') selectTopic(topic);
+  if (typeof selectPaper === 'function') selectPaper(paperIdx);
+}
+
+function clearMistakeLog() {
+  saveMistakes([]);
+  openMistakeModal();
+}
+
+// Initialize Step 3 & 4 UI once DOM/window loads
+window.addEventListener('load', () => {
+  updateLcdFormatUI();
+  updateExamTimerUI();
+  updateMistakeBadge();
+  renderCapacityMeter(typeof activeCodeTab !== 'undefined' ? activeCodeTab : 1);
+  if (typeof showCodeTab === 'function') showCodeTab(typeof activeCodeTab !== 'undefined' ? activeCodeTab : 1);
+});
+
+</script>
+
+<!-- FPS (轉數快 3714615) Code-Only License Unlock Modal -->
+<div id="fpsUnlockModal" onclick="if(event.target===this)closeUnlockModal()" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+    <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+      <div>
+        <h3 class="text-base font-extrabold tracking-tight">🔓 解鎖 CON4342 計數機程式碼</h3>
+        <p id="fpsModalSubtitle" class="text-[11px] text-amber-300 mt-0.5">全套 4 題模擬器免費試用｜P1–P4 程式碼 HK$38 / 條</p>
+      </div>
+      <button onclick="closeUnlockModal()" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
+    </div>
+    <div class="p-5 space-y-4 text-sm text-slate-700">
+      <div class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-amber-900">香港轉數快 FPS ID</span>
+          <button id="btnCopyFpsId" onclick="copyFpsId()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition">📋 複製 3714615</button>
+        </div>
+        <div class="text-2xl font-mono font-black tracking-wider text-slate-900">3714615</div>
+        <div class="text-xs text-amber-900 leading-relaxed">
+          • <strong>費用：</strong>HK$38 / 1 條計數機程式碼（支援 4342P1–4342P4、CON4342 或 ALL 全科）<br>
+          • <strong>說明：</strong>4 題網頁計數機模擬器與列式練習<strong>完全免費</strong>；付款後獲發離線授權碼，永久解鎖對應 Casio fx-50FH / fx-3650P 程式碼，並跨科目主頁自動同步。
+        </div>
+      </div>
+
+      <div>
+        <label for="fpsKeyInput" class="block text-xs font-extrabold text-slate-700 mb-1">輸入授權碼（永久離線保存在此瀏覽器）：</label>
+        <div class="flex gap-2">
+          <input id="fpsKeyInput" type="text" placeholder="EC-4342P1-XXXX-XXXX" onkeydown="if(event.key==='Enter')submitLicenseKey()"
+            class="flex-1 px-3 py-2 rounded-lg border-2 border-slate-300 focus:border-emerald-600 outline-none font-mono text-sm uppercase tracking-wide" />
+          <button onclick="submitLicenseKey()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shrink-0 transition">立即解鎖</button>
+        </div>
+        <div id="fpsKeyMsg" class="text-xs mt-1.5 min-h-[1rem]"></div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-200">
+        <div class="text-[11px] font-bold text-slate-500 mb-1.5">目前 CON4342 程式碼解鎖狀態：</div>
+        <div id="unlockStatusBadges" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Step 3: Mistake Log Modal -->
+<div id="mistakeModal" onclick="if(event.target===this)closeMistakeModal()" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[82vh] flex flex-col overflow-hidden border border-slate-200">
+    <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+      <div>
+        <h3 class="text-base font-extrabold tracking-tight">📒 錯題本（本機自動記錄）</h3>
+        <p class="text-[11px] text-rose-300 mt-0.5">每次評分自動收錄答錯欄位，方便考前重溫</p>
+      </div>
+      <button onclick="closeMistakeModal()" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
+    </div>
+    <div id="mistakeListBody" class="p-4 overflow-y-auto space-y-2.5 text-xs flex-1 bg-slate-50"></div>
+    <div class="px-4 py-3 bg-white border-t border-slate-200 flex items-center justify-between">
+      <button onclick="clearMistakeLog()" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs transition">🗑 清空錯題本</button>
+      <button onclick="closeMistakeModal()" class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">關閉</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
