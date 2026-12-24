@@ -723,6 +723,12 @@ body.dark-mode .err-log-item { background:#450a0a; border-color:#991b1b; color:#
         <div>• <strong>費用：</strong>HK$38 / 1 條程式碼（支援 4334P1、4334P2A、4334P2B、4334P3、4334P4、CON4334 或 ALL 全科）</div>
         <div>• <strong>說明：</strong>全站鋼結構模擬器、SFD/BMD 互動圖、計時評分與詳解<strong>100% 免費</strong>；付款後輸入離線授權碼永久解鎖實體 Casio 程式碼並跨頁同步。</div>
       </div>
+
+      <div style="display:flex;gap:6px;background:#f1f5f9;padding:4px;border-radius:10px;margin:4px 0;">
+        <button id="fpsTabKeyBtn" type="button" style="flex:1;padding:7px 10px;border:none;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;background:#0f172a;color:#fff;">🔑 輸入授權碼</button>
+        <button id="fpsTabReceiptBtn" type="button" style="flex:1;padding:7px 10px;border:none;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;background:#f1f5f9;color:#475569;">📤 上傳轉數快收據</button>
+      </div>
+      <div id="fpsPaneKey" style="display:flex;flex-direction:column;gap:10px;">
       <div>
         <label for="fpsKeyInput" style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">輸入授權碼（永久離線保存在此瀏覽器）：</label>
         <div style="display:flex;gap:6px;">
@@ -735,7 +741,69 @@ body.dark-mode .err-log-item { background:#450a0a; border-color:#991b1b; color:#
         <div style="font-size:11.5px;font-weight:700;color:#475569;">目前 CON4334 程式碼解鎖狀態：</div>
         <div class="fps-badges" id="fpsStatusBadges"></div>
       </div>
-    </div>
+    
+      </div>
+      <div id="fpsPaneReceipt" style="display:none;flex-direction:column;gap:8px;">
+        <div style="font-size:11.5px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;line-height:1.5;">
+          無需登入 Google 帳號。付款至 FPS <strong>3714615</strong> 後直接上傳截圖，核對後系統會自動將永久離線授權碼電郵給您。
+        </div>
+        <div>
+          <label for="fpsReceiptScope" style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">1. 選擇購買的程式碼範圍：</label>
+          <select id="fpsReceiptScope" class="sb-input" style="width:100%;font-size:12px;padding:6px 8px;">
+
+            <optgroup label="CON4318 臨時工程（HK$38 / 條）">
+              <option value="PROG1">PROG1 — CON4318 Q1 擋土牆支撐</option>
+              <option value="PROG2">PROG2 — CON4318 Q2 臨時模板設計</option>
+              <option value="PROG3">PROG3 — CON4318 Q3 腳手架與支撐</option>
+              <option value="PROG4">PROG4 — CON4318 Q4 承台與斜撐</option>
+            </optgroup>
+            <optgroup label="CON4342 岩土工程（HK$38 / 條）">
+              <option value="4342P1">4342P1 — CON4342 Q1 擋土牆抗滑抗傾</option>
+              <option value="4342P2">4342P2 — CON4342 Q2 淺基礎承載力</option>
+              <option value="4342P3">4342P3 — CON4342 Q3 樁基礎承載力</option>
+              <option value="4342P4">4342P4 — CON4342 Q4 固結沉降計算</option>
+              <option value="CON4342">CON4342 — CON4342 全套 4 條（HK$152）</option>
+            </optgroup>
+            <optgroup label="CON4334 鋼結構設計（HK$38 / 條）">
+              <option value="4334P1">4334P1 — CON4334 AQ.1 簡支鋼樑全套</option>
+              <option value="4334P2A">4334P2A — CON4334 BQ.2A 軸壓鋼柱</option>
+              <option value="4334P2B">4334P2B — CON4334 BQ.2B 壓彎構件</option>
+              <option value="4334P3">4334P3 — CON4334 BQ.3 螺栓群連接</option>
+              <option value="4334P4">4334P4 — CON4334 BQ.4 焊縫群連接</option>
+              <option value="CON4334">CON4334 — CON4334 全套 5 條（HK$190）</option>
+            </optgroup>
+            <optgroup label="全站通用（三科全解鎖）">
+              <option value="ALL">ALL — 三科全站永久解鎖</option>
+            </optgroup>
+
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <label for="fpsReceiptEmail" style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">2. 收碼電郵（Email）：</label>
+            <input id="fpsReceiptEmail" class="sb-input" type="email" placeholder="name@example.com" style="width:100%;font-size:12px;" />
+          </div>
+          <div>
+            <label for="fpsReceiptRef" style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">3. FPS 參考號（後 4–6 位）：</label>
+            <input id="fpsReceiptRef" class="sb-input" type="text" placeholder="例如：839201" style="width:100%;font-size:12px;" />
+          </div>
+        </div>
+        <div>
+          <label for="fpsReceiptFile" style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">4. 上傳轉數快付款截圖（JPG / PNG）：</label>
+          <input id="fpsReceiptFile" type="file" accept="image/*" style="width:100%;font-size:11.5px;border:1px solid #cbd5e1;border-radius:8px;padding:5px;" />
+          <div id="fpsReceiptPreviewWrap" style="display:none;align-items:center;gap:8px;margin-top:6px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:6px;">
+            <img id="fpsReceiptPreviewImg" alt="收據預覽" style="width:44px;height:44px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e1;" />
+            <span id="fpsReceiptFileInfo" style="font-size:11px;color:#475569;font-weight:600;"></span>
+          </div>
+        </div>
+        <div>
+          <label for="fpsReceiptNote" style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">5. 備註（選填）：</label>
+          <input id="fpsReceiptNote" class="sb-input" type="text" placeholder="選填：其他聯絡方式或備註" style="width:100%;font-size:12px;" />
+        </div>
+        <button id="btnSubmitFpsReceipt" class="sb-run-btn" type="button" style="width:100%;background:#f59e0b;color:#0f172a;font-weight:800;padding:9px;">📤 提交收據等待核對發碼</button>
+        <div id="fpsReceiptMsg" class="fps-msg" style="min-height:18px;font-size:11.5px;font-weight:700;"></div>
+      </div>
+</div>
   </div>
 </div>
 
@@ -3438,5 +3506,191 @@ body.dark-mode .err-log-item { background:#450a0a; border-color:#991b1b; color:#
   updateFpsUI();
 })();
 </script>
+
+<!-- FPS Receipt Upload Module (Plan A: No-Login Upload -> Private Google Sheet Review -> 1-Click Auto-Dispatch) -->
+<script>
+(function() {
+  if (window.__fpsReceiptModuleLoaded) return;
+  window.__fpsReceiptModuleLoaded = true;
+
+  // 部署完 Google Apps Script 後，將 Web App URL（結尾為 /exec）填入此處即可即時啟用線上收據上傳
+  window.RECEIPT_API_URL = 'https://script.google.com/macros/s/AKfycbxBMDeKTfc97l6dIwfnPC-ThHfHGNYteJEhzB_ntWBEohGCkH1rk_8sm1NwAh9GKTmP/exec';
+
+  const DEFAULT_SCOPE = '4334P1';
+  let compressedDataUrl = '';
+  let compressedMime = 'image/jpeg';
+  let compressedFileName = 'receipt.jpg';
+
+  function initReceiptUI() {
+    const scopeEl = document.getElementById('fpsReceiptScope');
+    if (scopeEl && DEFAULT_SCOPE) {
+      scopeEl.value = DEFAULT_SCOPE;
+    }
+
+    const tabKey = document.getElementById('fpsTabKeyBtn');
+    const tabRec = document.getElementById('fpsTabReceiptBtn');
+    const paneKey = document.getElementById('fpsPaneKey');
+    const paneRec = document.getElementById('fpsPaneReceipt');
+    if (tabKey && tabRec && paneKey && paneRec) {
+      function setTab(mode) {
+        const isRec = mode === 'receipt';
+        paneKey.style.display = isRec ? 'none' : '';
+        paneRec.style.display = isRec ? '' : 'none';
+        tabKey.setAttribute('data-active', isRec ? '0' : '1');
+        tabRec.setAttribute('data-active', isRec ? '1' : '0');
+        if (tabKey.classList.contains('tw-tab')) {
+          tabKey.className = isRec
+            ? 'tw-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold transition bg-slate-100 text-slate-600 hover:bg-slate-200'
+            : 'tw-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold transition bg-slate-900 text-white shadow-sm';
+          tabRec.className = isRec
+            ? 'tw-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold transition bg-amber-500 text-slate-950 shadow-sm'
+            : 'tw-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold transition bg-slate-100 text-slate-600 hover:bg-slate-200';
+        } else {
+          tabKey.style.background = isRec ? '#f1f5f9' : '#0f172a';
+          tabKey.style.color = isRec ? '#475569' : '#ffffff';
+          tabRec.style.background = isRec ? '#f59e0b' : '#f1f5f9';
+          tabRec.style.color = isRec ? '#0f172a' : '#475569';
+        }
+      }
+      tabKey.addEventListener('click', function() { setTab('key'); });
+      tabRec.addEventListener('click', function() { setTab('receipt'); });
+      setTab('key');
+    }
+
+    const fileInput = document.getElementById('fpsReceiptFile');
+    const previewWrap = document.getElementById('fpsReceiptPreviewWrap');
+    const previewImg = document.getElementById('fpsReceiptPreviewImg');
+    const fileInfo = document.getElementById('fpsReceiptFileInfo');
+
+    if (fileInput) {
+      fileInput.addEventListener('change', function(e) {
+        const file = e.target.files && e.target.files[0];
+        compressedDataUrl = '';
+        if (!file) {
+          if (previewWrap) previewWrap.style.display = 'none';
+          return;
+        }
+        if (!file.type.startsWith('image/')) {
+          setMsg('請選擇 JPG / PNG 圖片格式的轉數快收據截圖。', true);
+          fileInput.value = '';
+          return;
+        }
+        if (fileInfo) fileInfo.textContent = '正在壓縮收據圖片...';
+        if (previewWrap) previewWrap.style.display = 'flex';
+
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const img = new Image();
+          img.onload = function() {
+            const MAX_DIM = 1200;
+            let w = img.width, h = img.height;
+            if (w > MAX_DIM || h > MAX_DIM) {
+              if (w >= h) { h = Math.round(h * MAX_DIM / w); w = MAX_DIM; }
+              else { w = Math.round(w * MAX_DIM / h); h = MAX_DIM; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            compressedMime = 'image/jpeg';
+            compressedDataUrl = canvas.toDataURL('image/jpeg', 0.75);
+            compressedFileName = (file.name || 'receipt').replace(/\.[^.]+$/, '') + '.jpg';
+            const kb = Math.round((compressedDataUrl.length * 3) / 4 / 1024);
+            if (previewImg) previewImg.src = compressedDataUrl;
+            if (fileInfo) fileInfo.textContent = '已準備好上傳（約 ' + kb + ' KB・' + w + '×' + h + '）';
+            setMsg('', false);
+          };
+          img.onerror = function() {
+            setMsg('無法讀取該圖片，請重新截圖後再試。', true);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const submitBtn = document.getElementById('btnSubmitFpsReceipt');
+    if (submitBtn) {
+      submitBtn.addEventListener('click', submitReceipt);
+    }
+  }
+
+  function setMsg(text, isErr) {
+    const el = document.getElementById('fpsReceiptMsg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.style.color = isErr ? '#dc2626' : '#059669';
+  }
+
+  async function submitReceipt() {
+    const scope = (document.getElementById('fpsReceiptScope')?.value || '').trim();
+    const email = (document.getElementById('fpsReceiptEmail')?.value || '').trim();
+    const fpsRef = (document.getElementById('fpsReceiptRef')?.value || '').trim();
+    const note = (document.getElementById('fpsReceiptNote')?.value || '').trim();
+    const btn = document.getElementById('btnSubmitFpsReceipt');
+
+    if (!scope) return setMsg('請選擇需要解鎖的計數機程式碼。', true);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setMsg('請輸入有效的收碼電郵地址。', true);
+    if (fpsRef.length < 3) return setMsg('請輸入轉數快參考編號（後 4–6 位）。', true);
+    if (!compressedDataUrl) return setMsg('請先選擇並上傳轉數快付款收據截圖。', true);
+
+    if (!window.RECEIPT_API_URL) {
+      return setMsg('⚠️ 收據上傳後端尚未完成連線設定（管理員請於網站填入 Apps Script /exec 網址）。', true);
+    }
+
+    const origText = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ 正在安全上傳收據...'; }
+    setMsg('正在傳送收據至審核系統，請稍候...', false);
+
+    try {
+      const payload = {
+        scope: scope,
+        email: email,
+        fpsRef: fpsRef,
+        note: note,
+        fileName: compressedFileName,
+        mimeType: compressedMime,
+        fileBase64: compressedDataUrl
+      };
+
+      const res = await fetch(window.RECEIPT_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      let data = null;
+      try { data = await res.json(); } catch (_) {}
+
+      if (data && data.ok) {
+        setMsg('✅ ' + (data.message || '已收到您的收據！訂單編號：' + data.orderId + '，核對後將電郵發放永久授權碼。'), false);
+        const fEl = document.getElementById('fpsReceiptFile');
+        if (fEl) fEl.value = '';
+        compressedDataUrl = '';
+        const pw = document.getElementById('fpsReceiptPreviewWrap');
+        if (pw) pw.style.display = 'none';
+      } else if (data && data.error) {
+        setMsg('❌ ' + data.error, true);
+      } else {
+        setMsg('✅ 收據已傳送！管理員核對後會將永久授權碼電郵至 ' + email + '。', false);
+      }
+    } catch (err) {
+      setMsg('❌ 網絡傳送失敗，請檢查連線後再試（' + (err && err.message ? err.message : 'Network Error') + '）。', true);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = origText; }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initReceiptUI);
+  } else {
+    initReceiptUI();
+  }
+})();
+</script>
+
 </body>
 </html>
