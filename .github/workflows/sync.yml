@@ -36,7 +36,7 @@ jobs:
           if os.path.exists(dl_dir):
               shutil.rmtree(dl_dir)
 
-          files = gdown.download_folder(id=folder_id, output=dl_dir, quiet=False, remaining_ok=True)
+          files = gdown.download_folder(id=folder_id, output=dl_dir, quiet=False)
           if not files:
               print("No files downloaded from Public_Deploy folder.")
               sys.exit(1)
