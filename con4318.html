@@ -559,12 +559,13 @@
         <div class="flex items-center justify-between gap-2 mb-1.5">
           <span class="text-[10px] font-bold text-sky-300">近期 Disp 暫存列（拖拉或點擊快填）</span>
           <select id="fillDecimals" onchange="renderHistoryChips()" class="bg-slate-800 text-slate-200 border border-slate-600 rounded px-1.5 py-0.5 text-[10px] font-bold outline-none">
-            <option value="3" selected>3 位小數</option>
+            <option value="lcd" selected>跟隨 LCD</option>
+            <option value="3">3 位小數</option>
             <option value="2">2 位小數</option>
             <option value="raw">原值</option>
           </select>
         </div>
-        <div id="dispHistoryBar" class="flex flex-wrap gap-1.5 min-h-[26px]">
+        <div id="dispHistoryBar" class="flex flex-wrap gap-1.5 min-h-[26px] max-h-[96px] overflow-y-auto pr-1">
           <span class="text-[10px] text-slate-400">執行 Prog 1–4 或按 EXE 計算後，結果會自動出現在此列。</span>
         </div>
       </div>
@@ -763,8 +764,12 @@ function fmtLCD(n) {
 
 function formatForFill(n) {
   const sel = document.getElementById('fillDecimals');
-  const mode = sel ? sel.value : '3';
+  const mode = sel ? sel.value : 'lcd';
   if (!Number.isFinite(n)) return '0';
+  if (mode === 'lcd') {
+    const raw = fmtLCD(n);
+    return (typeof applyLcdNumberFormat === 'function') ? applyLcdNumberFormat(raw) : raw;
+  }
   if (mode === 'raw') return fmtLCD(n);
   const d = parseInt(mode, 10);
   return String(Number(n.toFixed(d)));
@@ -1012,7 +1017,7 @@ function dismissPracticeBanner() {
 function pushDispHistory(val, tag) {
   if (!Number.isFinite(val)) return;
   dispHistory.unshift({ val, tag });
-  if (dispHistory.length > 8) dispHistory.pop();
+  if (dispHistory.length > 24) dispHistory.pop();
   renderHistoryChips();
 }
 
@@ -1377,6 +1382,7 @@ function runProg4Step(val) {
   else if (s === 15) {
     REG.Y = REG.Y * REG.B;
     REG.D = 0;
+    calcState.p4 = { maxVal: -Infinity, maxLeg: 'A' };
     calcState.step = 16;
     setDisp(REG.Y, 'Disp Y: 內柱 V_內 (端柱為半值)', 'V_int');
   }
@@ -1402,9 +1408,22 @@ function runProg4Step(val) {
     REG.X = REG.X + REG.Y;
     if (REG.D === 0 || Math.abs(REG.D - REG.A) < 1e-6) REG.X -= 0.5 * REG.Y;
     const tot = REG.X;
+    if (!calcState.p4) calcState.p4 = { maxVal: -Infinity, maxLeg: leg };
+    if (tot > calcState.p4.maxVal) {
+      calcState.p4.maxVal = tot;
+      calcState.p4.maxLeg = leg;
+    }
     REG.D += 1;
-    calcState.step = (REG.A >= REG.D - 1e-6) ? 16 : 99;
-    setDisp(tot, `Leg ${leg}: Total (kN)${tot < 0 ? ' [受拉]' : ''}`, `Leg ${leg}`);
+    const hasMore = (REG.A >= REG.D - 1e-6);
+    calcState.step = hasMore ? 16 : 20;
+    const tailHint = hasMore ? '' : '（全部腳計完！按 EXE 顯示最大受壓腳 Max C 提示）';
+    setDisp(tot, `Leg ${leg}: Total (kN)${tot < 0 ? ' [受拉]' : ''}${tailHint}`, `Leg ${leg}`);
+  }
+  else if (s === 20) {
+    const mVal = (calcState.p4 && Number.isFinite(calcState.p4.maxVal)) ? calcState.p4.maxVal : REG.X;
+    const mLeg = (calcState.p4 && calcState.p4.maxLeg) ? calcState.p4.maxLeg : 'H';
+    calcState.step = 99;
+    setDisp(mVal, `Max C 最大受壓腳 (Leg ${mLeg}) — 請填入「Maximum Compressive Leg Load」，再用此值做 (b) BS 1139 查表！`, `Max C(${mLeg})`);
   }
   else if (s === 99) {
     pressAC();
@@ -3510,7 +3529,7 @@ function buildScaffoldPaper(key) {
             <tbody>
               <tr>
                 <td class="font-bold">Total (kN)</td>
-                ${legs.map((lg, i) => `<td>${renderInlineBlank(i === 0 ? 'legA' : `leg_${lg.name}`, lg.name, 58)}</td>`).join('')}
+                ${legs.map((lg, i) => `<td>${renderInlineBlank(i === 0 ? 'legA' : `leg_${lg.name}`, lg.name, 74)}</td>`).join('')}
               </tr>
             </tbody>
           </table>
@@ -4016,7 +4035,8 @@ function cycleLcdFormat() {
   try { localStorage.setItem('examcalc_lcd_fmt', lcdFormatMode); } catch (e) {}
   updateLcdFormatUI();
   if (typeof updateCalcUI === 'function') updateCalcUI();
-  if (typeof showToast === 'function') showToast('LCD 顯示格式：' + lcdFormatMode);
+  if (typeof renderHistoryChips === 'function') renderHistoryChips();
+  if (typeof showToast === 'function') showToast('LCD 與暫存列表格式：' + lcdFormatMode);
 }
 
 function toggleCalcSound() {
