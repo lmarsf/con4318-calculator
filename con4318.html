@@ -4450,7 +4450,7 @@ window.addEventListener('load', () => {
 
       <div id="fpsPaneReceipt" style="display:none;" class="space-y-3">
         <div class="text-xs text-slate-600 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-          無需登入 Google 帳號。付款至 FPS <strong>3714615</strong> 後直接上傳截圖，核對後系統會自動把永久離線授權碼電郵給您。
+          無需登入 Google 帳號。付款至 FPS <strong>3714615</strong> 後直接上傳截圖，核對後系統會自動將永久離線授權碼電郵給您。<br><span style="color:#b45309;font-weight:700;">⚠️ 提示：收碼電郵有機會被分類到「垃圾郵件夾（Spam）」或「最新動態」，核對後請一併檢查。</span>
         </div>
         <div>
           <label for="fpsReceiptScope" class="block text-xs font-extrabold text-slate-700 mb-1">1. 選擇購買的程式碼範圍：</label>
@@ -4691,7 +4691,7 @@ window.addEventListener('load', () => {
       try { data = await res.json(); } catch (_) {}
 
       if (data && data.ok) {
-        setMsg('✅ ' + (data.message || '已收到您的收據！訂單編號：' + data.orderId + '，核對後將電郵發放永久授權碼。'), false);
+        setMsg('✅ ' + (data.message || ('已收到您的收據！訂單編號：' + data.orderId + '，核對後將電郵發放永久授權碼。')) + ' ⚠️ 提示：如收件匣未見授權碼，請檢查「垃圾郵件夾（Spam）」或「最新動態」分頁。', false);
         const fEl = document.getElementById('fpsReceiptFile');
         if (fEl) fEl.value = '';
         compressedDataUrl = '';
@@ -4700,7 +4700,7 @@ window.addEventListener('load', () => {
       } else if (data && data.error) {
         setMsg('❌ ' + data.error, true);
       } else {
-        setMsg('✅ 收據已傳送！管理員核對後會將永久授權碼電郵至 ' + email + '。', false);
+        setMsg('✅ 收據已傳送！管理員核對後會將永久授權碼電郵至 ' + email + '。⚠️ 提示：如收件匣未見授權碼，請檢查「垃圾郵件夾（Spam）」或「最新動態」分頁。', false);
       }
     } catch (err) {
       setMsg('❌ 網絡傳送失敗，請檢查連線後再試（' + (err && err.message ? err.message : 'Network Error') + '）。', true);

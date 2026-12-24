@@ -745,7 +745,7 @@ body.dark-mode .err-log-item { background:#450a0a; border-color:#991b1b; color:#
       </div>
       <div id="fpsPaneReceipt" style="display:none;flex-direction:column;gap:8px;">
         <div style="font-size:11.5px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px;line-height:1.5;">
-          無需登入 Google 帳號。付款至 FPS <strong>3714615</strong> 後直接上傳截圖，核對後系統會自動將永久離線授權碼電郵給您。
+          無需登入 Google 帳號。付款至 FPS <strong>3714615</strong> 後直接上傳截圖，核對後系統會自動將永久離線授權碼電郵給您。<br><span style="color:#b45309;font-weight:700;">⚠️ 提示：收碼電郵有機會被分類到「垃圾郵件夾（Spam）」或「最新動態」，核對後請一併檢查。</span>
         </div>
         <div>
           <label for="fpsReceiptScope" style="display:block;font-size:11.5px;font-weight:700;margin-bottom:3px;">1. 選擇購買的程式碼範圍：</label>
@@ -3666,7 +3666,7 @@ body.dark-mode .err-log-item { background:#450a0a; border-color:#991b1b; color:#
       try { data = await res.json(); } catch (_) {}
 
       if (data && data.ok) {
-        setMsg('✅ ' + (data.message || '已收到您的收據！訂單編號：' + data.orderId + '，核對後將電郵發放永久授權碼。'), false);
+        setMsg('✅ ' + (data.message || ('已收到您的收據！訂單編號：' + data.orderId + '，核對後將電郵發放永久授權碼。')) + ' ⚠️ 提示：如收件匣未見授權碼，請檢查「垃圾郵件夾（Spam）」或「最新動態」分頁。', false);
         const fEl = document.getElementById('fpsReceiptFile');
         if (fEl) fEl.value = '';
         compressedDataUrl = '';
@@ -3675,7 +3675,7 @@ body.dark-mode .err-log-item { background:#450a0a; border-color:#991b1b; color:#
       } else if (data && data.error) {
         setMsg('❌ ' + data.error, true);
       } else {
-        setMsg('✅ 收據已傳送！管理員核對後會將永久授權碼電郵至 ' + email + '。', false);
+        setMsg('✅ 收據已傳送！管理員核對後會將永久授權碼電郵至 ' + email + '。⚠️ 提示：如收件匣未見授權碼，請檢查「垃圾郵件夾（Spam）」或「最新動態」分頁。', false);
       }
     } catch (err) {
       setMsg('❌ 網絡傳送失敗，請檢查連線後再試（' + (err && err.message ? err.message : 'Network Error') + '）。', true);
