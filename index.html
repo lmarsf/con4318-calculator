@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>CON4318 Casio fx-50FH / fx-3650P 試卷實戰計數機模擬器</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -138,8 +138,8 @@
     gap: 3px;
     padding: 1px 4px;
     border-radius: 6px;
-    border: 1.5px solid #94a3b8;
-    background: #ffffff;
+    border: 1.5px solid #3b82f6;
+    background: #eff6ff;
     transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
     vertical-align: middle;
   }
@@ -159,97 +159,32 @@
     color: #475569;
   }
 
-  /* Self-Fill Equation Input */
-  .eq-formula-wrap {
+  /* Hollow Substitution Number Slot inside Equation */
+  .eq-sub-wrap {
     display: inline-flex;
     align-items: center;
-    padding: 1px 6px;
-    border-radius: 6px;
+    padding: 0 3px;
+    border-radius: 5px;
     border: 1.5px dashed #94a3b8;
     background: #ffffff;
     transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
     vertical-align: middle;
   }
-  .eq-formula-wrap.active-formula-wrap {
+  .eq-sub-wrap.active-sub-wrap {
     border-style: solid;
-    border-color: #0284c7;
-    background: #f0f9ff;
-    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22);
+    border-color: #d97706;
+    background: #fffbeb;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.28);
   }
-  .eq-formula-input {
+  .eq-sub-input {
     font-family: "Consolas", "SFMono-Regular", Menlo, monospace;
-    font-size: 0.84rem;
-    font-weight: 600;
+    font-size: 0.82rem;
+    font-weight: 700;
     color: #1e293b;
     background: transparent;
     border: none;
     outline: none;
-  }
-
-  /* Structured Equation with Hollow Number Slots (列式·中空數字) */
-  .eq-template-wrap {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 3px;
-    padding: 2px 7px;
-    border-radius: 7px;
-    border: 1px dashed #cbd5e1;
-    background: #ffffff;
-    font-family: "Times New Roman", Georgia, "Noto Serif TC", serif;
-    font-size: 0.94rem;
-    color: #0f172a;
-    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
-    vertical-align: middle;
-  }
-  .eq-template-wrap.active-formula-wrap {
-    border-style: solid;
-    border-color: #0284c7;
-    background: #f0f9ff;
-    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22);
-  }
-  .eq-num-slot {
-    width: 44px;
-    height: 23px;
-    padding: 0 3px;
-    border: 1.5px solid #64748b;
-    border-radius: 5px;
-    background: #ffffff;
-    color: #0f172a;
-    font-family: "Consolas", "SFMono-Regular", Menlo, monospace;
-    font-size: 0.8rem;
-    font-weight: 700;
     text-align: center;
-    outline: none;
-    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
-  }
-  .eq-num-slot:focus {
-    border-color: #0284c7;
-    background: #e0f2fe;
-    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
-  }
-  .eq-num-slot.slot-sm { width: 34px; }
-  .eq-num-slot.slot-md { width: 48px; }
-  .eq-num-slot.slot-lg { width: 58px; }
-  .eq-op {
-    font-weight: 700;
-    color: #334155;
-    padding: 0 1px;
-  }
-
-  /* Eye-catching Practice Mode Prompt & Current Hint Pulse */
-  @keyframes practicePulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); }
-    50% { box-shadow: 0 0 0 6px rgba(251, 191, 36, 0); }
-  }
-  .practice-cta-pulse {
-    animation: practicePulse 1.8s infinite;
-  }
-  .hint-glow-card {
-    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-    color: #451a03;
-    border: 2px solid #f59e0b;
-    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
   }
 
   /* Dynamic Question Number Highlighting */
@@ -317,7 +252,128 @@
     opacity: 1;
     transform: translateX(-50%) translateY(0);
   }
-</style>
+
+    /* Practice Mode CTA pulse & High-Visibility Live Hint Card */
+    @keyframes practicePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.72); }
+      50% { box-shadow: 0 0 0 7px rgba(251, 191, 36, 0); }
+    }
+    .practice-cta-pulse {
+      animation: practicePulse 1.8s infinite;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24) !important;
+      color: #0f172a !important;
+      font-weight: 800 !important;
+    }
+    .hint-glow-card {
+      background: linear-gradient(135deg, #fef08a 0%, #fde047 100%) !important;
+      border: 2px solid #f59e0b !important;
+      border-left: 6px solid #d97706 !important;
+      color: #451a03 !important;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35), inset 0 1px 0 rgba(255,255,255,0.65) !important;
+    }
+  
+    /* === Tablet (iPad / Android Tablet) Responsive & Touch Ergonomics === */
+    button, .key-btn, .drag-chip {
+      touch-action: manipulation;
+    }
+    .drag-chip {
+      touch-action: none;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Sleek internal scrollbar for sticky calculator dock on tablets */
+    .calc-dock-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+    .calc-dock-scroll::-webkit-scrollbar { width: 5px; }
+    .calc-dock-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 999px;
+    }
+
+    /* Safe-area horizontal padding for notched/modern tablets in landscape */
+    header, main, #practiceWelcomeBanner {
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
+
+    /* Responsive exam tables & SVG diagrams on portrait tablets */
+    #examPaper {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    #examPaper svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Coarse pointer (iPad / Android Tablet / Touchscreens):
+       prevent iOS Safari auto-zoom on <16px inputs & enlarge tap targets */
+    @media (pointer: coarse) {
+      .eq-blank-input, .eq-sub-input, #fpsKeyInput {
+        font-size: 16px !important;
+      }
+      .eq-blank-wrap {
+        min-height: 36px;
+        padding: 2px 6px;
+      }
+      .eq-sub-wrap {
+        min-height: 34px;
+        padding: 1px 5px;
+      }
+      .key-btn {
+        min-height: 40px;
+      }
+      .code-tab-btn {
+        padding: 4px 10px !important;
+        font-size: 12px !important;
+      }
+    }
+
+    /* Compact-height Landscape Tablets (e.g. iPad 1024x768, iPad Air 1180x820) */
+    @media (min-width: 768px) and (max-height: 860px) {
+      .calc-shell {
+        padding: 0.65rem !important;
+      }
+      .lcd-screen {
+        padding: 0.45rem 0.65rem !important;
+        margin-bottom: 0.45rem !important;
+      }
+      .key-btn {
+        min-height: 35px;
+        padding-top: 0.3rem !important;
+        padding-bottom: 0.3rem !important;
+      }
+    }
+
+    /* Tablet stacked-mode override (toggled via header button) */
+    main.tablet-stacked {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+    main.tablet-stacked > aside {
+      position: static !important;
+      max-height: none !important;
+      overflow-y: visible !important;
+      grid-column: span 1 / span 1 !important;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+      width: 100%;
+    }
+    main.tablet-stacked > section {
+      grid-column: span 1 / span 1 !important;
+    }
+    /* Swap left/right columns for left-handed tablet users */
+    main.tablet-swap > aside {
+      order: 2;
+    }
+    main.tablet-swap > section {
+      order: 1;
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -337,13 +393,13 @@
         class="text-[11px] bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 px-2.5 py-1 rounded-full text-emerald-200 font-bold transition">
         💾 備份 HTML
       </button>
-      <button id="btnFpsUnlock" onclick="openUnlockModal()" title="以轉數快 (HK$38/Program) 解鎖計算程式碼與功能"
-        class="text-[11px] bg-violet-600 hover:bg-violet-500 border border-violet-400/60 px-2.5 py-1 rounded-full text-white font-bold shadow transition">
-        🔓 解鎖 PRO (轉數快 $38)
-      </button>
-      <span class="hidden md:inline-block text-[11px] bg-sky-500/20 border border-sky-400/40 px-2.5 py-1 rounded-full text-sky-200 font-bold">
+      <span class="hidden xl:inline-block text-[11px] bg-sky-500/20 border border-sky-400/40 px-2.5 py-1 rounded-full text-sky-200 font-bold">
         ⠿ 拖拉 LCD 或暫存數值 → 放入右側答題框
       </span>
+      <button id="btnUnlockHeader" onclick="openUnlockModal(activeCodeTab || 1)"
+        class="text-[11px] bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 px-2.5 py-1 rounded-full text-amber-200 font-extrabold transition shadow-sm">
+        🔓 解鎖程式碼 (轉數快 $38)
+      </button>
       <div class="inline-flex bg-white/10 border border-white/20 rounded-full p-0.5 text-xs font-bold">
         <button id="btnModeExam" onclick="setAppMode('exam')" class="px-3 py-1 rounded-full bg-blue-600 text-white transition">🎓 考試模式</button>
         <button id="btnModePractice" onclick="setAppMode('practice')" class="px-3 py-1 rounded-full text-slate-200 hover:text-white transition">📘 練習模式</button>
@@ -354,45 +410,49 @@
   <!-- Topic & Paper Selector Bar -->
   <div class="bg-slate-800 border-t border-slate-700/80">
     <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex flex-wrap gap-1.5" id="topicButtons">
-        <button data-topic="1" onclick="selectTopic(1)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition">A1 石屎側壓 (Prog 1)</button>
-        <button data-topic="2" onclick="selectTopic(2)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">Cofferdam 圍堰 (Prog 2)</button>
-        <button data-topic="3" onclick="selectTopic(3)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">模板設計 (Prog 3)</button>
-        <button data-topic="4" onclick="selectTopic(4)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">棚架穩定性 (Prog 4)</button>
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full" id="topicButtons">
+        <button data-topic="1" onclick="selectTopic(1)" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition">A1 石屎側壓 (Prog 1)</button>
+        <button data-topic="2" onclick="selectTopic(2)" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">Cofferdam 圍堰 (Prog 2)</button>
+        <button data-topic="3" onclick="selectTopic(3)" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">模板設計 (Prog 3)</button>
+        <button data-topic="4" onclick="selectTopic(4)" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">棚架穩定性 (Prog 4)</button>
       </div>
-      <div class="flex flex-wrap items-center gap-1.5" id="paperButtons"></div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-1.5" id="paperButtons"></div>
+        <div class="hidden md:inline-flex items-center gap-1 ml-1 pl-2 border-l border-slate-600/80">
+          <button id="btnTabletSwap" onclick="toggleTabletSwap()" title="左右切換計數機與試卷位置（方便左手／平板操作）"
+            class="px-2 py-1 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] font-bold transition whitespace-nowrap">⇄ 左右互換</button>
+          <button id="btnTabletStack" onclick="toggleTabletStack()" title="切換平板分欄或單欄展開試卷"
+            class="lg:hidden px-2 py-1 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] font-bold transition whitespace-nowrap">⛶ 單欄展開</button>
+        </div>
+      </div>
     </div>
   </div>
 </header>
-
-<!-- Eye-Catching Entry Banner recommending Practice Mode -->
-<div id="practiceWelcomeBanner" class="max-w-[1440px] w-full mx-auto px-3 sm:px-5 pt-3">
-  <div class="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 border-2 border-amber-500 text-slate-950 rounded-2xl px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-start sm:items-center gap-2.5">
-      <span class="text-xl leading-none shrink-0">💡</span>
+<!-- Prominent Entry Practice Mode Welcome Banner -->
+<div id="practiceWelcomeBanner" class="bg-gradient-to-r from-amber-50 via-yellow-50 to-amber-100 border-b-2 border-amber-400 shadow-sm">
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+    <div class="flex items-center gap-2.5 text-amber-950">
+      <span class="text-xl leading-none">📘</span>
       <div class="text-xs sm:text-sm leading-snug">
-        <span class="font-extrabold">首次使用建議先開「📘 練習模式」！</span>
-        <span class="font-medium text-slate-800">會即時顯示每步按鍵提示、Disp 標籤與公式變數，熟悉後再切回「🎓 考試模式」實戰計分。</span>
+        <strong class="font-extrabold text-amber-950">初次使用建議先切換「練習模式」：</strong>
+        <span class="text-amber-900">全套 4 題模擬器免費任用！開啟練習模式後，計數機上方會顯示高亮<strong>「目前提示」</strong>，逐步教你輸入每個參數並自動核對代入列式。</span>
       </div>
     </div>
     <div class="flex items-center gap-2 shrink-0">
-      <button onclick="switchToPracticeFromBanner()"
-        class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-extrabold shadow transition">
+      <button onclick="setAppMode('practice')" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow transition">
         👉 立即進入練習模式
       </button>
-      <button onclick="dismissPracticeBanner()" title="關閉提示"
-        class="px-2 py-1 rounded-lg bg-amber-500/30 hover:bg-amber-500/50 text-slate-900 text-xs font-extrabold transition">
-        ✕
-      </button>
+      <button onclick="dismissPracticeBanner()" title="關閉提示" class="px-2 py-1 rounded-lg text-amber-800 hover:bg-amber-200/70 text-xs font-bold transition">✕</button>
     </div>
   </div>
 </div>
 
+
 <!-- Main Split Workspace -->
-<main class="max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+<main id="mainWorkspace" class="max-w-[1440px] w-full mx-auto px-3 sm:px-4 lg:px-5 py-3 sm:py-4 flex-1 grid grid-cols-1 md:grid-cols-12 gap-3.5 lg:gap-4 items-start">
 
   <!-- LEFT COLUMN: Casio fx-50FH / fx-3650P Simulator -->
-  <aside class="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-[108px] space-y-3">
+  <aside class="md:col-span-5 lg:col-span-5 xl:col-span-4 md:sticky md:top-[102px] md:max-h-[calc(100dvh-110px)] md:overflow-y-auto calc-dock-scroll space-y-3 pb-2">
     <div class="calc-shell rounded-2xl p-3.5 text-white">
       <!-- Brand + Solar -->
       <div class="flex items-center justify-between mb-2">
@@ -449,7 +509,7 @@
       </div>
 
       <!-- Practice Mode Live Hint Banner inside Calc (hidden in Exam Mode) -->
-      <div id="calcLiveHint" class="hidden hint-glow-card rounded-xl px-3 py-2 mb-2.5 text-xs sm:text-[13px] font-bold leading-snug"></div>
+      <div id="calcLiveHint" class="hidden hint-glow-card rounded-xl px-3 py-2.5 mb-2.5 text-xs leading-snug font-bold"></div>
 
       <!-- Program Quick-Run Row -->
       <div class="grid grid-cols-4 gap-1.5 mb-2">
@@ -505,253 +565,45 @@
     <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
       <div class="flex border-b border-slate-200 text-xs font-bold">
         <button onclick="toggleDrawer('reg')" id="tabDrawerReg" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">記憶體暫存器 (A–M)</button>
-        <button onclick="toggleDrawer('code')" id="tabDrawerCode" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-slate-100 text-slate-700 border-l border-slate-200 transition">🔒 查看 4 條計數機程式碼 ($38/條)</button>
+        <button onclick="toggleDrawer('code')" id="tabDrawerCode" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-slate-100 text-slate-700 border-l border-slate-200 transition font-bold">🔒 查看 4 條計數機程式碼 ($38/條)</button>
       </div>
       <div id="drawerReg" class="hidden p-3 bg-slate-50/70">
         <div id="regGrid" class="grid grid-cols-4 gap-1.5 text-xs font-mono"></div>
       </div>
       <div id="drawerCode" class="hidden p-3 bg-slate-900 text-slate-100">
-        <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center justify-between gap-1.5 mb-2">
           <div class="flex gap-1">
             <button onclick="showCodeTab(1)" class="code-tab-btn px-2 py-0.5 rounded bg-blue-600 text-[11px] font-bold">P1</button>
             <button onclick="showCodeTab(2)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P2</button>
             <button onclick="showCodeTab(3)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P3</button>
             <button onclick="showCodeTab(4)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P4</button>
           </div>
-          <button onclick="copyActiveProgCode()" class="px-2.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold">複製程式碼</button>
+          <div class="flex items-center gap-1.5">
+            <button id="btnCodeUnlockInline" onclick="openUnlockModal(activeCodeTab)" class="px-2.5 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold transition">🔓 轉數快 $38 解鎖</button>
+            <button id="btnCodeCopy" onclick="copyActiveProgCode()" class="px-2.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold transition">複製程式碼</button>
+          </div>
         </div>
         <div id="codeMeta" class="text-[10px] text-sky-300 mb-1"></div>
         <pre id="codePre" class="text-xs font-mono leading-relaxed overflow-x-auto whitespace-pre text-slate-100 m-0"></pre>
-        <div id="codeLockAction" class="hidden mt-3 pt-2 border-t border-slate-700/80 flex items-center justify-between gap-2">
-          <span class="text-[11px] text-amber-300 font-bold">付款 HK$38 即可永久解鎖並複製此程式</span>
-          <button onclick="openUnlockModal(activeCodeTab)" class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-extrabold shadow transition">
-            🔓 轉數快 $38 解鎖
-          </button>
-        </div>
       </div>
     </div>
   </aside>
 
-  <!-- RIGHT COLUMN: Authentic Exam Sheet & Interactive Answer Area -->
-  <section class="lg:col-span-7 xl:col-span-8 space-y-3">
-    <!-- Practice Mode Guide Box (hidden in Exam Mode) -->
-    <div id="practiceGuideBox" class="hidden bg-amber-50 border-2 border-amber-400 border-l-[6px] border-l-amber-500 rounded-xl p-4 text-xs sm:text-sm text-amber-950 shadow-md leading-relaxed"></div>
+  <!-- RIGHT COLUMN: Authentic Exam Paper & Interactive Answer Area -->
+  <section class="md:col-span-7 lg:col-span-7 xl:col-span-8 min-w-0 space-y-3">
+    <!-- Practice Mode Guide Banner (hidden in Exam Mode) -->
+    <div id="practiceGuideBox" class="hidden bg-amber-50 border-2 border-amber-400 border-l-[6px] border-l-amber-500 text-amber-950 rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed shadow-md"></div>
 
-    <!-- Authentic Exam Sheet Card -->
-    <div id="examPaper" class="exam-paper bg-white border border-slate-300 rounded-2xl shadow-sm p-4 sm:p-6"></div>
+    <!-- Authentic Exam Paper & Answer Sheet -->
+    <article id="examPaper" class="exam-paper bg-white border border-slate-300 rounded-2xl p-4 sm:p-6 shadow-sm"></article>
   </section>
 </main>
-
-<!-- FPS Offline License Unlock Modal (HK$38 / Program · FPS ID: 3714615) -->
-<div id="fpsUnlockModal" onclick="if(event.target===this) closeUnlockModal()"
-  class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-  <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
-    <div class="bg-gradient-to-r from-slate-900 to-violet-950 text-white px-5 py-4 flex items-center justify-between">
-      <div>
-        <h3 class="text-base font-extrabold tracking-tight">🔓 轉數快解鎖 CON4318 程式碼</h3>
-        <p class="text-[11px] text-slate-300 mt-0.5">Prog 1 模擬器免費試用｜P1–P4 計數機程式碼付費解鎖，永久離線使用</p>
-      </div>
-      <button onclick="closeUnlockModal()" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
-    </div>
-
-    <div class="p-5 space-y-4">
-      <div id="fpsUnlockedBadges" class="flex flex-wrap gap-1.5 text-[11px] font-bold"></div>
-
-      <div class="bg-violet-50 border border-violet-200 rounded-xl p-3.5 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-violet-900">香港轉數快 (FPS)</span>
-          <span class="text-sm font-extrabold text-violet-700">HK$38 / 1 個 Program</span>
-        </div>
-        <div class="flex items-center justify-between bg-white border border-violet-200 rounded-lg px-3 py-2">
-          <div>
-            <div class="text-[10px] text-slate-500 font-bold">轉數快識別碼 (FPS ID)</div>
-            <div class="text-lg font-mono font-extrabold text-slate-900 tracking-wider">3714615</div>
-          </div>
-          <button id="btnCopyFpsId" onclick="copyFpsId()"
-            class="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-sm transition">
-            複製號碼
-          </button>
-        </div>
-        <ol class="text-[11px] text-slate-700 space-y-1 list-decimal pl-4 leading-relaxed">
-          <li>透過銀行 App 或 PayMe／AlipayHK 轉數快轉賬 <b>HK$38</b> 至 <b>3714615</b>（備註寫明所需編號，如 <code>Prog 1</code> / <code>Prog 2</code>）。</li>
-          <li>傳送付款截圖以獲取專屬離線授權碼（亦支援全套 <code>ALL</code> 授權碼）。</li>
-          <li>在下方輸入授權碼並按「立即解鎖」，即會永久儲存在本裝置瀏覽器內。</li>
-        </ol>
-      </div>
-
-      <div class="space-y-2">
-        <label for="fpsKeyInput" class="block text-xs font-bold text-slate-700">輸入專屬授權碼 (License Key)</label>
-        <div class="flex gap-2">
-          <input id="fpsKeyInput" type="text" autocomplete="off" spellcheck="false"
-            onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitFpsKey(); }"
-            placeholder="EC-PROG1-XXXX-XXXX"
-            class="flex-1 px-3 py-2 text-sm font-mono font-bold uppercase border border-slate-300 rounded-lg focus:outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-200">
-          <button onclick="submitFpsKey()"
-            class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition shrink-0">
-            立即解鎖
-          </button>
-        </div>
-        <div id="fpsKeyErr" class="text-xs font-bold text-red-600 min-h-[16px]"></div>
-      </div>
-    </div>
-  </div>
-</div>
 
 <!-- Floating Ghost for Touch Dragging & Custom Toast -->
 <div id="touchGhost">0</div>
 <div id="toastBox" class="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl border border-slate-700"></div>
 
 <script>
-// =========================================================================
-// 0A. OFFLINE FPS LICENSE SYSTEM (HK$38 / Program · FPS ID: 3714615)
-// =========================================================================
-const LICENSE_SALT = 'EC-A7227BF7393B79B4';
-const LIC_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const LIC_VALID_SCOPES = new Set(['PROG1', 'PROG2', 'PROG3', 'PROG4', 'CON4318', 'CON4342', 'ALL']);
-const LIC_STORAGE_KEY = 'examcalc_unlocked_scopes_v1';
-const _XOR_K = 'CON4318-FPS-3714615-LOCK';
-let unlockedScopes = [];
-try { unlockedScopes = JSON.parse(localStorage.getItem(LIC_STORAGE_KEY) || '[]'); } catch { unlockedScopes = []; }
-
-function computeLicenseChecksum(scope, code) {
-  const input = `EC:${scope}:${code}:${LICENSE_SALT}`;
-  let h1 = 0x811c9dc5;
-  let h2 = 0x9e3779b9;
-  for (let i = 0; i < input.length; i++) {
-    const ch = input.charCodeAt(i);
-    h1 ^= ch; h1 = Math.imul(h1, 0x01000193) >>> 0;
-    h2 ^= ch + i; h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
-  }
-  const combined = (h1 ^ h2) >>> 0;
-  let out = '', n = combined;
-  for (let i = 0; i < 4; i++) {
-    out += LIC_ALPHABET[n % LIC_ALPHABET.length];
-    n = Math.floor(n / LIC_ALPHABET.length) + ((h1 >>> (i * 5)) & 0x1f);
-  }
-  return out;
-}
-
-function verifyLicenseKey(rawKey) {
-  const cleaned = String(rawKey || '').trim().toUpperCase().replace(/\s+/g, '');
-  const parts = cleaned.split('-');
-  if (parts.length !== 4 || parts[0] !== 'EC') {
-    return { valid: false, reason: '格式錯誤，應為 EC-PROG1-XXXX-XXXX 或 EC-ALL-XXXX-XXXX' };
-  }
-  const [, scope, code, chk] = parts;
-  if (!LIC_VALID_SCOPES.has(scope)) return { valid: false, reason: '未知的授權範圍' };
-  if (!/^[A-Z0-9]{4,8}$/.test(code) || chk.length !== 4) return { valid: false, reason: '授權碼格式無效' };
-  if (chk !== computeLicenseChecksum(scope, code)) return { valid: false, reason: '授權碼驗證失敗，請檢查有否輸入錯誤' };
-  return { valid: true, scope };
-}
-
-// Simulator access: Prog 1 simulator free to try; Prog 2-4 require payment
-function isSimUnlocked(progId) {
-  if (progId === 1) return true;
-  if (unlockedScopes.includes('ALL') || unlockedScopes.includes('CON4318')) return true;
-  return unlockedScopes.includes(`PROG${progId}`);
-}
-
-// Calculator code access: ALL 4 programs (P1-P4) require HK$38 unlock!
-function isCodeUnlocked(progId) {
-  if (unlockedScopes.includes('ALL') || unlockedScopes.includes('CON4318')) return true;
-  return unlockedScopes.includes(`PROG${progId}`);
-}
-
-function decodeProgCode(b64) {
-  const bin = atob(b64);
-  const bytes = new Uint8Array(bin.length);
-  const kBytes = new TextEncoder().encode(_XOR_K);
-  for (let i = 0; i < bin.length; i++) {
-    bytes[i] = bin.charCodeAt(i) ^ kBytes[i % kBytes.length];
-  }
-  return new TextDecoder('utf-8').decode(bytes);
-}
-
-function refreshLockBadges() {
-  const topicLabels = {
-    1: 'A1 石屎側壓 (Prog 1)',
-    2: 'Cofferdam 圍堰 (Prog 2)',
-    3: '模板設計 (Prog 3)',
-    4: '棚架穩定性 (Prog 4)'
-  };
-  document.querySelectorAll('#topicButtons button').forEach(btn => {
-    const id = Number(btn.dataset.topic);
-    btn.textContent = (isSimUnlocked(id) ? '' : '🔒 ') + topicLabels[id];
-  });
-  const prgSub = { 1: 'A1 側壓', 2: '圍堰', 3: '模板', 4: '棚架' };
-  for (let i = 1; i <= 4; i++) {
-    const b = document.getElementById(`btnPrg${i}`);
-    if (b) {
-      const ok = isSimUnlocked(i);
-      b.innerHTML = `${ok ? `Prog ${i}` : `🔒 P${i}`}<span class="block text-[9px] font-normal opacity-80">${prgSub[i]}</span>`;
-    }
-  }
-  const allCodeOpen = [1, 2, 3, 4].every(id => isCodeUnlocked(id));
-  const drawerBtn = document.getElementById('tabDrawerCode');
-  if (drawerBtn) {
-    drawerBtn.textContent = allCodeOpen ? '✓ 查看 4 條計數機程式碼' : '🔒 查看 4 條計數機程式碼 ($38/條)';
-  }
-  const proBtn = document.getElementById('btnFpsUnlock');
-  if (proBtn) {
-    proBtn.textContent = allCodeOpen ? '✓ PRO 全套已解鎖' : '🔓 解鎖 PRO (轉數快 $38)';
-    proBtn.className = allCodeOpen
-      ? 'text-[11px] bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/60 px-2.5 py-1 rounded-full text-white font-bold shadow transition'
-      : 'text-[11px] bg-violet-600 hover:bg-violet-500 border border-violet-400/60 px-2.5 py-1 rounded-full text-white font-bold shadow transition';
-  }
-  const badgesEl = document.getElementById('fpsUnlockedBadges');
-  if (badgesEl) {
-    badgesEl.innerHTML = [1, 2, 3, 4].map(id => {
-      const ok = isCodeUnlocked(id);
-      return `<span class="px-2 py-0.5 rounded-full border ${ok ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-slate-100 text-slate-500 border-slate-300'}">${ok ? '✓' : '🔒'} P${id} 程式碼</span>`;
-    }).join('');
-  }
-  document.querySelectorAll('.code-tab-btn').forEach((btn, idx) => {
-    const id = idx + 1;
-    btn.textContent = (isCodeUnlocked(id) ? '' : '🔒 ') + `P${id}`;
-  });
-}
-
-let pendingUnlockTarget = null;
-function openUnlockModal(targetId = null) {
-  pendingUnlockTarget = targetId;
-  refreshLockBadges();
-  document.getElementById('fpsKeyErr').textContent = '';
-  document.getElementById('fpsUnlockModal').classList.remove('hidden');
-  setTimeout(() => {
-    const inp = document.getElementById('fpsKeyInput');
-    if (inp) inp.focus();
-  }, 50);
-}
-function closeUnlockModal() {
-  document.getElementById('fpsUnlockModal').classList.add('hidden');
-}
-function copyFpsId() {
-  copyTextSafe('3714615');
-  const b = document.getElementById('btnCopyFpsId');
-  b.textContent = '已複製 ✓';
-  setTimeout(() => { b.textContent = '複製號碼'; }, 2000);
-}
-function submitFpsKey() {
-  const inp = document.getElementById('fpsKeyInput');
-  const res = verifyLicenseKey(inp.value);
-  if (!res.valid) {
-    document.getElementById('fpsKeyErr').textContent = res.reason;
-    return;
-  }
-  if (!unlockedScopes.includes(res.scope)) unlockedScopes.push(res.scope);
-  try { localStorage.setItem(LIC_STORAGE_KEY, JSON.stringify(unlockedScopes)); } catch {}
-  inp.value = '';
-  closeUnlockModal();
-  refreshLockBadges();
-  showCodeTab(activeCodeTab);
-  showToast(`已成功解鎖 ${res.scope} ✓`);
-  if (pendingUnlockTarget && isSimUnlocked(pendingUnlockTarget)) {
-    const target = pendingUnlockTarget;
-    pendingUnlockTarget = null;
-    selectTopic(target);
-  }
-}
-
 // =========================================================================
 // 0. GLOBAL STATE, UTILITIES & CLIPBOARD
 // =========================================================================
@@ -763,7 +615,8 @@ let currentTopic = 1;
 let currentPaperKey = '2425';
 let currentPaper = null;
 let userAns = {};
-let userEq = {};
+let userSub = {};
+let activeTargetType = 'ans'; // 'ans' | 'sub'
 let refHighlightOn = true;
 let gradeState = null;
 let showModelSolution = false;
@@ -886,25 +739,192 @@ function evalCasioExpr(raw) {
 const PROG_CODES = [
   {
     id: 1,
-    name: 'Prog 1：A1 石屎側壓（CIRIA 108 順題版｜COMP｜~98 B）',
-    enc: 'fK3IpnILB8/AwgsXDNW3pnILCs/K3QFxa3x494QZegZ3ZnoE8YXTsqRz17ruRXypxd0XDgzTvr8FamzPtaV8DnR816veDXlBDy0iFAMLB8/Awh4Xdx9wGXsY17ruRXypxd0DDn5p2qvUHbG6kT1o94F816veAqHc4UUN1rurEGBvstW/fg11HHsad8/E1WsKbgJnHdGmmicBPydCEwc='
+    name: "Prog 1：A1 石屎側壓（CIRIA 108 順題版｜COMP｜~98 B）",
+    enc: "fK3IpnILB8/AwgsXDNW3pnILCs/K3QFxa3x494QZegZ3ZnoE8YXTsqRz17ruRXypxd0XDgzTvr8FamzPtaV8DnR816veDXlBDy0iFAMLB8/Awh4Xdx9wGXsY17ruRXypxd0DDn5p2qvUHbG6kT1o94F816veAqHc4UUN1rurEGBvstW/fg11HHsad8/E1WsKbgJnHdGmmicBPydCEwc="
   },
   {
     id: 2,
-    name: 'Prog 2：Cofferdam 圍堰（全實數＋牛頓法解三次方程｜COMP｜~243 B）',
-    enc: 'fK3IpmsLB8/AwgoXDNW3pnILCs/K3QBxfK3IpnILB8/AwhEXOXZp1rCjbc/b7UkTaA4XcNG3qmCkx/Enah9zGXcY16veDXkGgPgM1rWjYc/R8llpHnTTsqRyD3UIrcXZAq3ZljkfDQULfQsEd9W3pm7Too9GYXYGGq3Ipn7Tr49ME34DBnPTo5Q7dgAIjPR4odjsPnAaYe7xY7G6kT1wHHUcGxgIZmgTawxjcPCGCwRtHXtuGG7ygwUY16veC6Hc4UUPH2sadc/AwhLPpJU7dx1o16veDKHc4UVgAXHTvr8EssSPOXtTWBYBDxKuydEGeQIK1rWjdc/R8llg8IBz1rCjeBeux9ljDoz5dxrTvr8eallhUVsRBQwZbe/+ZwBgdxeNgwAYE2Bvk+QFAW8ZbB1yHASuydETeUUW9oEZewZ0CJCaAB4ceQgfBR19rcTZBCA6WxMAAicessSPOW4abNSmlycOF4H5ocncedGmmicHfR7PpJU7c1lFWg18'
+    name: "Prog 2：Cofferdam 圍堰（全實數＋牛頓法解三次方程｜COMP｜~243 B）",
+    enc: "fK3IpmsLB8/AwgoXDNW3pnILCs/K3QBxfK3IpnILB8/AwhEXOXZp1rCjbc/b7UkTaA4XcNG3qmCkx/Enah9zGXcY16veDXkGgPgM1rWjYc/R8llpHnTTsqRyD3UIrcXZAq3ZljkfDQULfQsEd9W3pm7Too9GYXYGGq3Ipn7Tr49ME34DBnPTo5Q7dgAIjPR4odjsPnAaYe7xY7G6kT1wHHUcGxgIZmgTawxjcPCGCwRtHXtuGG7ygwUY16veC6Hc4UUPH2sadc/AwhLPpJU7dx1o16veDKHc4UVgAXHTvr8EssSPOXtTWBYBDxKuydEGeQIK1rWjdc/R8llg8IBz1rCjeBeux9ljDoz5dxrTvr8eallhUVsRBQwZbe/+ZwBgdxeNgwAYE2Bvk+QFAW8ZbB1yHASuydETeUUW9oEZewZ0CJCaAB4ceQgfBR19rcTZBCA6WxMAAicessSPOW4abNSmlycOF4H5ocncedGmmicHfR7PpJU7c1lFWg18"
   },
   {
     id: 3,
-    name: 'Prog 3：模板二合一（專格留值終版｜COMP｜~136 B）',
-    enc: 'fK3IpmrTr49Mb7GroXMLPnpTWQ18dXypxd0DDmp82qvUCLG6kT0O1rCjeBcBcnOpxN0JW0deGBx8WmzPtaVwDndpeO/+rdTpSXCssqFzAm8eHbG6kT0ABAYBeO77C6Hc4UV/BAMBYGAYZLGroW8LC9S3p2B2cKHN0Qx0d2vyj2Ckx/EndFhFWxYBDycALS9rcnVx1rWjdRd5stW/cg3TvKwZeO77DoD8G2aso5E7B8/Awh4XDNW3pnQLeO77DYD8G63ZljkO2qvUHWkS0bGjdwzzhs/E1WsGgPgK94Ry+5oeebG6kT12W0JeFR0='
+    name: "Prog 3：模板二合一（專格留值終版｜COMP｜~136 B）",
+    enc: "fK3IpmrTr49Mb7GroXMLPnpTWQ18dXypxd0DDmp82qvUCLG6kT0O1rCjeBcBcnOpxN0JW0deGBx8WmzPtaVwDndpeO/+rdTpSXCssqFzAm8eHbG6kT0ABAYBeO77C6Hc4UV/BAMBYGAYZLGroW8LC9S3p2B2cKHN0Qx0d2vyj2Ckx/EndFhFWxYBDycALS9rcnVx1rWjdRd5stW/cg3TvKwZeO77DoD8G2aso5E7B8/Awh4XDNW3pnQLeO77DYD8G63ZljkO2qvUHWkS0bGjdwzzhs/E1WsGgPgK94Ry+5oeebG6kT12W0JeFR0="
   },
   {
     id: 4,
-    name: 'Prog 4：棚架傾覆力矩與柱腳力（COMP｜~179 B）',
-    enc: 'ACM8eVZcV18/amzPtaV1DnIMBc/L3QQkNyBuBQk7B8/AwhAXOXtTWBYBDxKuydETeRZlbNG3qnR8HXh1d9W3pnsLcQAPrcXZB3UKCh0BCc/BwhRCR1gRBAw7bM/b7UkGodjsPnReTEJmYmknf1VdFAcLCs/K3Q5xSQMsWBMDAhKk1sF0CQjTsqRwDxKuydEJeUUPHHIaCQRuEXgfGnXzhvWGBB+uydEIodjsPmpz2qvUCbG6kT0B1rCjcRdGAyEnY3x0HHccFhgHeRHPtaVp1qGTP3WO/YD8AK3Zljl8YO7xE7GroW/To5Q7bQYVrcXZG3UKCQPTv78efX0YatW3pm4LcRANrcTZG2JgAWrTvr8eagvPpJU7cB0A16veC3kKocbpcNG2qmopJDwNAA=='
+    name: "Prog 4：棚架傾覆力矩與柱腳力（COMP｜~179 B）",
+    enc: "ACM8eVZcV18/amzPtaV1DnIMBc/L3QQkNyBuBQk7B8/AwhAXOXtTWBYBDxKuydETeRZlbNG3qnR8HXh1d9W3pnsLcQAPrcXZB3UKCh0BCc/BwhRCR1gRBAw7bM/b7UkGodjsPnReTEJmYmknf1VdFAcLCs/K3Q5xSQMsWBMDAhKk1sF0CQjTsqRwDxKuydEJeUUPHHIaCQRuEXgfGnXzhvWGBB+uydEIodjsPmpz2qvUCbG6kT0B1rCjcRdGAyEnY3x0HHccFhgHeRHPtaVp1qGTP3WO/YD8AK3Zljl8YO7xE7GroW/To5Q7bQYVrcXZG3UKCQPTv78efX0YatW3pm4LcRANrcTZG2JgAWrTvr8eagvPpJU7cB0A16veC3kKocbpcNG2qmopJDwNAA=="
   }
 ];
+
+// =========================================================================
+// FPS (轉數快 3714615) Code-Only Offline License & XOR/Base64 Obfuscation
+// All 4 Topics & Simulator Programs remain 100% FREE; ONLY Casio P1-P4 codes are locked.
+// =========================================================================
+const LICENSE_SALT = 'EC-A7227BF7393B79B4';
+const LIC_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const VALID_SCOPES = ['PROG1', 'PROG2', 'PROG3', 'PROG4', 'CON4318', 'CON4342', 'ALL'];
+const STORAGE_KEY = 'examcalc_unlocked_scopes_v1';
+const CODE_XOR_KEY = 'CON4318-FPS-3714615-LOCK';
+let practiceBannerDismissed = false;
+
+function computeChecksum(scope, code) {
+  const input = `EC:${scope}:${code}:${LICENSE_SALT}`;
+  let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input.charCodeAt(i);
+    h1 ^= ch; h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 ^= ch + i; h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+  }
+  const combined = (h1 ^ h2) >>> 0;
+  let out = '', n = combined;
+  for (let i = 0; i < 4; i++) {
+    out += LIC_ALPHABET[n % LIC_ALPHABET.length];
+    n = Math.floor(n / LIC_ALPHABET.length) + ((h1 >>> (i * 5)) & 0x1f);
+  }
+  return out;
+}
+
+function verifyLicenseKey(raw) {
+  const cleaned = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+  const parts = cleaned.split('-');
+  if (parts.length !== 4 || parts[0] !== 'EC') return { valid: false, reason: '格式錯誤（應為 EC-PROG1-XXXX-XXXX）' };
+  const [, scope, code, chk] = parts;
+  if (!VALID_SCOPES.includes(scope)) return { valid: false, reason: '無效的解鎖範圍' };
+  if (code.length !== 4 || chk.length !== 4) return { valid: false, reason: '授權碼長度錯誤' };
+  for (const ch of code + chk) {
+    if (!LIC_ALPHABET.includes(ch)) return { valid: false, reason: '包含無效字元' };
+  }
+  if (computeChecksum(scope, code) !== chk) return { valid: false, reason: '授權碼核驗失敗，請檢查有否打錯字' };
+  return { valid: true, scope, normalized: cleaned };
+}
+
+function getUnlockedScopes() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveUnlockedScope(scope) {
+  const cur = getUnlockedScopes();
+  if (!cur.includes(scope)) {
+    cur.push(scope);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cur)); } catch (e) {}
+  }
+  return cur;
+}
+
+function isCodeUnlocked(progId) {
+  const scopes = getUnlockedScopes();
+  return scopes.includes('ALL') || scopes.includes('CON4318') || scopes.includes(`PROG${progId}`);
+}
+
+function decodeProgCode(p) {
+  if (!p || !p.enc) return '';
+  const binStr = atob(p.enc);
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) {
+    bytes[i] = binStr.charCodeAt(i) ^ CODE_XOR_KEY.charCodeAt(i % CODE_XOR_KEY.length);
+  }
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
+function refreshLockBadges() {
+  const allUnlocked = [1, 2, 3, 4].every(id => isCodeUnlocked(id));
+  const hdrBtn = document.getElementById('btnUnlockHeader');
+  if (hdrBtn) {
+    if (allUnlocked) {
+      hdrBtn.textContent = '✓ 4 條程式碼已全解鎖';
+      hdrBtn.className = 'text-[11px] bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/60 px-2.5 py-1 rounded-full text-emerald-200 font-extrabold transition shadow-sm';
+    } else {
+      hdrBtn.textContent = '🔓 解鎖程式碼 (轉數快 $38)';
+      hdrBtn.className = 'text-[11px] bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 px-2.5 py-1 rounded-full text-amber-200 font-extrabold transition shadow-sm';
+    }
+  }
+  const drawerBtn = document.getElementById('tabDrawerCode');
+  if (drawerBtn) {
+    drawerBtn.textContent = allUnlocked
+      ? '✓ 查看 4 條計數機程式碼'
+      : '🔒 查看 4 條計數機程式碼 ($38/條)';
+  }
+  const statusEl = document.getElementById('unlockStatusBadges');
+  if (statusEl) {
+    statusEl.innerHTML = [1, 2, 3, 4].map(id => {
+      const ok = isCodeUnlocked(id);
+      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${ok ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-slate-100 text-slate-600 border border-slate-300'}">${ok ? '✓' : '🔒'} Prog ${id} 程式碼</span>`;
+    }).join('');
+  }
+  showCodeTab(activeCodeTab || 1);
+}
+
+function openUnlockModal(targetProgId) {
+  const modal = document.getElementById('fpsUnlockModal');
+  if (!modal) return;
+  const sub = document.getElementById('fpsModalSubtitle');
+  if (sub && targetProgId) {
+    sub.textContent = `全套 4 題模擬器免費試用｜解鎖 Prog ${targetProgId}（或全部 P1–P4）實體計數機輸入程式碼`;
+  }
+  const msg = document.getElementById('fpsKeyMsg');
+  if (msg) { msg.textContent = ''; msg.className = 'text-xs mt-1.5 min-h-[1rem]'; }
+  refreshLockBadges();
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  setTimeout(() => {
+    const inp = document.getElementById('fpsKeyInput');
+    if (inp) inp.focus();
+  }, 50);
+}
+
+function closeUnlockModal() {
+  const modal = document.getElementById('fpsUnlockModal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function copyFpsId() {
+  copyTextSafe('3714615');
+  const btn = document.getElementById('btnCopyFpsId');
+  if (btn) {
+    const old = btn.textContent;
+    btn.textContent = '✓ 已複製 3714615';
+    setTimeout(() => { btn.textContent = old; }, 1600);
+  }
+}
+
+function submitLicenseKey() {
+  const inp = document.getElementById('fpsKeyInput');
+  const msg = document.getElementById('fpsKeyMsg');
+  if (!inp || !msg) return;
+  const res = verifyLicenseKey(inp.value);
+  if (!res.valid) {
+    msg.textContent = `❌ ${res.reason}`;
+    msg.className = 'text-xs mt-1.5 font-bold text-rose-600 min-h-[1rem]';
+    return;
+  }
+  saveUnlockedScope(res.scope);
+  inp.value = '';
+  const scopeLabel = (res.scope === 'ALL' || res.scope === 'CON4318') ? '全部 P1–P4 程式碼' : `${res.scope} 程式碼`;
+  msg.textContent = `✅ 解鎖成功！已永久離線開啟 ${scopeLabel}。`;
+  msg.className = 'text-xs mt-1.5 font-bold text-emerald-700 min-h-[1rem]';
+  refreshLockBadges();
+  if (/^PROG([1-4])$/.test(res.scope)) {
+    showCodeTab(parseInt(res.scope.slice(4), 10));
+  }
+}
+
+function dismissPracticeBanner() {
+  practiceBannerDismissed = true;
+  const b = document.getElementById('practiceWelcomeBanner');
+  if (b) b.classList.add('hidden');
+}
+
 
 function pushDispHistory(val, tag) {
   if (!Number.isFinite(val)) return;
@@ -936,11 +956,6 @@ function setDisp(val, label, tag) {
 }
 
 function startProgram(id) {
-  if (!isSimUnlocked(id)) {
-    showToast(`Prog ${id} 需先以轉數快 (HK$38) 解鎖`);
-    openUnlockModal(id);
-    return;
-  }
   shiftOn = false;
   calcState.mode = 'PRGM';
   calcState.progId = id;
@@ -1458,18 +1473,18 @@ function updateCalcUI() {
     document.getElementById(`btnPrg${i}`).classList.toggle('active-prg', calcState.progId === i);
   }
 
-  // Live hint inside calculator (Practice Mode only) — High-visibility card
+  // High-visibility live hint inside calculator (Practice Mode)
   const hintBox = document.getElementById('calcLiveHint');
   if (appMode === 'practice') {
     hintBox.classList.remove('hidden');
     if (calcState.mode === 'PRGM') {
       if (calcState.phase === 'PROMPT') {
-        hintBox.innerHTML = `<span class="inline-block px-1.5 py-0.5 mr-1.5 rounded bg-slate-900 text-amber-300 text-[10px] font-extrabold align-middle">目前提示 ${escapeHtml(calcState.promptVar)}?</span><span class="align-middle">${escapeHtml(calcState.promptHint)}</span>`;
+        hintBox.innerHTML = `<div class="flex items-start gap-2"><span class="shrink-0 px-2 py-0.5 rounded bg-amber-600 text-white text-[11px] font-extrabold tracking-wide shadow-sm">目前提示 ${calcState.promptVar}?</span><span class="text-amber-950 font-extrabold leading-snug">${calcState.promptHint}</span></div>`;
       } else {
-        hintBox.innerHTML = `<span class="inline-block px-1.5 py-0.5 mr-1.5 rounded bg-blue-700 text-white text-[10px] font-extrabold align-middle">目前顯示</span><span class="align-middle">${escapeHtml(calcState.dispLabel)}（可拖拉數值或按 EXE 繼續）</span>`;
+        hintBox.innerHTML = `<div class="flex items-start gap-2"><span class="shrink-0 px-2 py-0.5 rounded bg-emerald-700 text-white text-[11px] font-extrabold tracking-wide shadow-sm">目前顯示</span><span class="text-amber-950 font-extrabold leading-snug">${calcState.dispLabel} — 可拖拉數值到右側或按 EXE 繼續</span></div>`;
       }
     } else {
-      hintBox.innerHTML = `<span class="inline-block px-1.5 py-0.5 mr-1.5 rounded bg-slate-900 text-amber-300 text-[10px] font-extrabold align-middle">練習提示</span><span class="align-middle">請按下方綠色 <b>Prog ${currentTopic}</b> 鍵開始執行，跟著黃色提示逐步輸入！</span>`;
+      hintBox.innerHTML = `<div class="flex items-start gap-2"><span class="shrink-0 px-2 py-0.5 rounded bg-blue-700 text-white text-[11px] font-extrabold tracking-wide shadow-sm">練習提示</span><span class="text-amber-950 font-extrabold leading-snug">按下方藍鍵 <u>Prog ${currentTopic}</u> 啟動本題程式，此處將逐步顯示每個輸入提示！</span></div>`;
     }
   } else {
     hintBox.classList.add('hidden');
@@ -1563,6 +1578,13 @@ function onAnsDrop(e, fieldId, el) {
   const n = parseFloat(raw);
   if (Number.isFinite(n)) fillAnswerField(fieldId, n, false);
 }
+function onSubDrop(e, subId, el) {
+  e.preventDefault();
+  el.classList.remove('drop-hover');
+  const raw = e.dataTransfer.getData('text/plain');
+  const n = parseFloat(raw);
+  if (Number.isFinite(n)) fillSubField(subId, n);
+}
 
 // Mobile Touch Dragging Support
 let touchDragVal = null;
@@ -1587,7 +1609,7 @@ document.addEventListener('touchmove', e => {
   ghost.style.left = t.clientX + 'px';
   ghost.style.top = t.clientY + 'px';
   const el = document.elementFromPoint(t.clientX, t.clientY);
-  const card = el ? el.closest('[data-ans-card]') : null;
+  const card = el ? el.closest('[data-ans-card], [data-sub-card]') : null;
   if (lastTouchHoverEl && lastTouchHoverEl !== card) lastTouchHoverEl.classList.remove('drop-hover');
   if (card) card.classList.add('drop-hover');
   lastTouchHoverEl = card;
@@ -1598,34 +1620,39 @@ document.addEventListener('touchend', () => {
   document.getElementById('touchGhost').style.display = 'none';
   if (lastTouchHoverEl) {
     const fieldId = lastTouchHoverEl.getAttribute('data-ans-card');
+    const subId = lastTouchHoverEl.getAttribute('data-sub-card');
     lastTouchHoverEl.classList.remove('drop-hover');
     if (fieldId) fillAnswerField(fieldId, touchDragVal, false);
+    else if (subId) fillSubField(subId, touchDragVal);
   }
   touchDragVal = null;
   lastTouchHoverEl = null;
 });
 
-function setActiveField(fieldId) {
+function setActiveField(fieldId, type = 'ans') {
   activeFieldId = fieldId;
+  activeTargetType = type;
   document.querySelectorAll('[data-ans-card]').forEach(el => {
-    const isAct = el.getAttribute('data-ans-card') === fieldId;
+    const isAct = type === 'ans' && el.getAttribute('data-ans-card') === fieldId;
     el.classList.toggle('active-target-card', isAct);
     const b = el.querySelector('.active-badge');
     if (b) b.classList.toggle('hidden', !isAct);
   });
-  document.querySelectorAll('[data-eq-wrap]').forEach(el => {
-    const isAct = el.getAttribute('data-eq-wrap') === fieldId;
-    el.classList.toggle('active-formula-wrap', isAct);
+  document.querySelectorAll('[data-sub-card]').forEach(el => {
+    const isAct = type === 'sub' && el.getAttribute('data-sub-card') === fieldId;
+    el.classList.toggle('active-sub-wrap', isAct);
   });
-  highlightQuestionRefs(fieldId);
+  highlightQuestionRefs(fieldId, type);
 }
 
-function highlightQuestionRefs(fieldId) {
+function highlightQuestionRefs(targetId, type = 'ans') {
   const paperEl = document.getElementById('examPaper');
   if (!paperEl) return;
   paperEl.querySelectorAll('.q-ref.q-highlight').forEach(el => el.classList.remove('q-highlight'));
-  if (!refHighlightOn || !fieldId || !currentPaper || !currentPaper.fieldRefs) return;
-  const tags = currentPaper.fieldRefs[fieldId];
+  if (!refHighlightOn || !targetId || !currentPaper) return;
+  const tags = type === 'sub'
+    ? (currentPaper.subSpecs && currentPaper.subSpecs[targetId] ? currentPaper.subSpecs[targetId].refs : null)
+    : (currentPaper.fieldRefs ? currentPaper.fieldRefs[targetId] : null);
   if (!tags || !tags.length) return;
   const tagSet = new Set(tags);
   paperEl.querySelectorAll('[data-qref]').forEach(el => {
@@ -1646,8 +1673,23 @@ function onAnsChange(fieldId, val) {
   userAns[fieldId] = val;
 }
 
-function onEqChange(fieldId, val) {
-  userEq[fieldId] = val;
+function onSubChange(subId, val) {
+  userSub[subId] = val;
+}
+
+function fillSubField(subId, numVal) {
+  const formatted = formatForFill(numVal);
+  userSub[subId] = formatted;
+  const input = document.querySelector(`input[data-sub-input="${subId}"]`);
+  const card = document.querySelector(`[data-sub-card="${subId}"]`);
+  if (input) input.value = formatted;
+  if (card) {
+    card.classList.remove('drop-flash');
+    void card.offsetWidth;
+    card.classList.add('drop-flash');
+  }
+  setActiveField(subId, 'sub');
+  showToast(`已填入列式代入格：${formatted}`);
 }
 
 function fillAnswerField(fieldId, numVal, autoAdvance = false) {
@@ -1676,11 +1718,15 @@ function fillAnswerField(fieldId, numVal, autoAdvance = false) {
       if (nextInp) nextInp.focus();
     }
   } else {
-    setActiveField(fieldId);
+    setActiveField(fieldId, 'ans');
   }
 }
 
 function insertToActiveField(numVal) {
+  if (activeTargetType === 'sub' && activeFieldId && currentPaper && currentPaper.subSpecs && currentPaper.subSpecs[activeFieldId]) {
+    fillSubField(activeFieldId, numVal);
+    return;
+  }
   const activeFields = getActiveFields();
   if (!activeFields.length) return;
   let targetId = activeFieldId;
@@ -1727,7 +1773,7 @@ function saveProgressBackup() {
       paperKey: currentPaperKey,
       ansViewMode,
       userAns,
-      userEq
+      userSub
     };
     localStorage.setItem('con4318_sim_backup_v1', JSON.stringify(payload));
     const randNote = currentPaperKey === 'rand' ? '（隨機題建議另按「💾 備份 HTML」保留題幹）' : '';
@@ -1754,7 +1800,7 @@ function restoreProgressBackup() {
       if (payload.paperKey) loadPaper(payload.paperKey);
     }
     userAns = payload.userAns || {};
-    userEq = payload.userEq || {};
+    userSub = payload.userSub || {};
     gradeState = null;
     renderExamSheet();
     showToast(`已還原作答快照 (${payload.savedAt || ''}) ✓`);
@@ -1777,10 +1823,10 @@ function setAnsViewMode(mode) {
 function renderInlineBlank(id, practiceHint = '數值', widthPx = 74) {
   const g = gradeState ? gradeState[id] : null;
   const cls = g ? (g.ok ? 'ans-ok' : 'ans-err') : '';
-  const isAct = activeFieldId === id;
+  const isAct = activeTargetType === 'ans' && activeFieldId === id;
   const val = escapeHtml(userAns[id] || '');
   // Strictly spoiler-free in Exam Mode; show Disp/step hints only in Practice Mode
-  const ph = appMode === 'practice' ? practiceHint : '數值';
+  const ph = appMode === 'practice' ? practiceHint : '結果';
   const feedback = g
     ? (g.ok
         ? `<span class="text-[11px] font-sans font-extrabold text-green-700 ml-0.5">✓</span>`
@@ -1795,114 +1841,34 @@ function renderInlineBlank(id, practiceHint = '數值', widthPx = 74) {
       class="eq-blank-wrap ${cls} ${isAct ? 'active-target-card' : ''}">
       <input type="number" step="any" data-ans-input="${id}" value="${val}"
         style="width:${widthPx}px"
-        onfocus="setActiveField('${id}')"
+        onfocus="setActiveField('${id}', 'ans')"
         oninput="onAnsChange('${id}', this.value)"
         placeholder="${escapeHtml(ph)}"
         class="eq-blank-input">
     </span>${feedback}`;
 }
 
-// Structured Equation Templates with Hollow Number Slots (列式·中空數字)
-// Token syntax: {slot:hint:size} where size is sm | md | lg
-const EQ_TEMPLATES = {
-  // Topic 1: A1 Concrete Lateral Pressure
-  Q: '{slot:架次:sm} × {slot:m³:sm}',
-  K: '[ 36 ÷ ( {slot:T:sm} + 16 ) ]²',
-  s0_A: '{slot:w:sm} × {slot:L:sm}',
-  s0_R: '{slot:Q:md} ÷ {slot:A:md}',
-
-  // Topic 2: Cofferdam
-  Pao: '{slot:Ka:sm} × {slot:q:sm}',
-  Pac: '{slot:Ka:sm} × ( {slot:q:sm} + {slot:γ:sm} × {slot:H:sm} )',
-  Z: '{slot:Pac:md} ÷ [ {slot:γ:sm} × ( {slot:Kp:sm} − {slot:Ka:sm} ) ]',
-  F1: '{slot:Pao:md} × {slot:H:sm}',
-  y1: '{slot:H:sm}/2 − {slot:hs:sm}',
-  F2: '½ × ( {slot:Pac:md} − {slot:Pao:md} ) × {slot:H:sm}',
-  y2: '⅔ × {slot:H:sm} − {slot:hs:sm}',
-  F3: '½ × {slot:Pac:md} × {slot:Z:md}',
-  y3: '( {slot:H:sm} − {slot:hs:sm} ) + {slot:Z:md}/3',
-  FA: '{slot:F₁:md} + {slot:F₂:md} + {slot:F₃:md}',
-  MA: '{slot:F₁:md}({slot:y₁:sm}) + {slot:F₂:md}({slot:y₂:sm}) + {slot:F₃:md}({slot:y₃:sm})',
-  Bp: '½ × {slot:γ:sm} × ( {slot:Kp:sm} − {slot:Ka:sm} )',
-  Cp: '( {slot:H:sm} − {slot:hs:sm} ) + {slot:Z:md}',
-  X1: "{slot:B':md} X² ( {slot:C':md} + 2X/3 ) = {slot:MA:lg}",
-  FP1: "{slot:B':md} × ( {slot:X:md} )²",
-  Rp: '{slot:FA:md} − {slot:FP:md}',
-  Prop: '{slot:Rp:md} × {slot:S:sm}',
-  MF: '{slot:FoS:sm} × {slot:MA:lg}',
-  Dmin: '{slot:Z:md} + {slot:X:md}',
-
-  // Topic 3A: Wall Formwork Reverse (1A)
-  p_w: '{slot:Pmax:md} × {slot:1.0:sm}',
-  p_L1: '√( {slot:M:sm} ÷ ( {slot:kM:sm} × {slot:w:md} ) )',
-  p_L2: '{slot:V:sm} ÷ ( {slot:kV:sm} × {slot:w:md} )',
-  p_L3: '³√( {slot:EI:md} ÷ ( 360 × {slot:kδ:md} × {slot:w:md} ) )',
-  w_w: '{slot:Pmax:md} × {slot:s:sm}',
-  w_L1: '√( {slot:M:md} ÷ ( {slot:kM:sm} × {slot:w:md} ) )',
-  w_L2: '{slot:V:sm} ÷ ( {slot:kV:sm} × {slot:w:md} )',
-  w_L3: '³√( {slot:EI:md} ÷ ( 360 × {slot:kδ:md} × {slot:w:md} ) )',
-  s_w: '{slot:Pmax:md} × {slot:s:sm}',
-  s_L1: '√( {slot:M:md} ÷ ( {slot:kM:sm} × {slot:w:md} ) )',
-  s_L2: '{slot:V:md} ÷ ( {slot:kV:sm} × {slot:w:md} )',
-  s_L3: '³√( {slot:EI:md} ÷ ( 360 × {slot:kδ:md} × {slot:w:md} ) )',
-  tieF: '{slot:Pmax:md} × {slot:sS:sm} × {slot:sT:sm}',
-
-  // Topic 3B: Soffit Formwork Forward
-  q_sw: '25 × {slot:t:md}',
-  q: '{slot:自重:md} + {slot:活載:sm}',
-  ply_w: '{slot:q:md} × {slot:s:sm}',
-  ply_M: '{slot:kM:sm} × {slot:w:md} × {slot:L:sm}²',
-  ply_V: '{slot:kV:sm} × {slot:w:md} × {slot:L:sm}',
-  ply_allow: '{slot:Lmm:md} ÷ 400',
-  ply_d: '{slot:kδ:md} × ( {slot:w:md} × {slot:L:sm}⁴ ÷ {slot:EI:md} ) × 1000',
-  sec_w: '{slot:q:md} × {slot:s:sm}',
-  sec_M: '{slot:kM:sm} × {slot:w:md} × {slot:L:sm}²',
-  sec_V: '{slot:kV:sm} × {slot:w:md} × {slot:L:sm}',
-  sec_allow: '{slot:Lmm:md} ÷ 400',
-  sec_d: '{slot:kδ:md} × ( {slot:w:md} × {slot:L:sm}⁴ ÷ {slot:EI:md} ) × 1000',
-  pri_w: '{slot:q:md} × {slot:s:sm}',
-  pri_M: '{slot:kM:sm} × {slot:w:md} × {slot:L:sm}²',
-  pri_V: '{slot:kV:sm} × {slot:w:md} × {slot:L:sm}',
-  pri_allow: '{slot:Lmm:md} ÷ 400',
-  pri_d: '{slot:kδ:md} × ( {slot:w:md} × {slot:L:sm}⁴ ÷ {slot:EI:md} ) × 1000',
-
-  // Topic 4: Scaffold Stability
-  sumH: '{slot:H₁:sm} + {slot:H₂:sm} + {slot:H₃:sm} + {slot:H₄:sm} + {slot:H₅:sm} + {slot:H₆:sm}',
-  M: 'Σ( {slot:Hᵢ:sm} × {slot:hᵢ:sm} )',
-  sumL2: '{slot:N:sm} × ({slot:N:sm}+1) × ({slot:N:sm}+2) × {slot:b:sm}² ÷ 12',
-  Vint: '{slot:w:sm} × {slot:b:sm}',
-  Vend: '0.5 × {slot:w:sm} × {slot:b:sm}',
-  theta: 'tan⁻¹( {slot:h:sm} ÷ {slot:b:sm} )',
-  nRaw: '{slot:ΣH:md} ÷ ( 5 × cos {slot:θ°:sm} )',
-  Mself: '( {slot:w:sm} × {slot:W:md} ) × ( {slot:W:md} ÷ 2 )',
-  alpha: 'tan⁻¹( {slot:htie:sm} ÷ {slot:d:sm} )',
-  Tmin: '( 3×{slot:M:md} − {slot:Ms:md} ) ÷ [ ( {slot:W:sm} + {slot:d:sm} ) sin {slot:α°:sm} ]'
-};
-
-function renderEqInput(id, practiceFormula = '自行列式', widthPx = 180) {
-  const isAct = activeFieldId === id;
-  const tpl = EQ_TEMPLATES[id];
-  if (!tpl) {
-    const val = escapeHtml(userEq[id] || '');
-    const ph = appMode === 'practice' ? practiceFormula : '自行列式代入...';
-    return `
-      <span class="eq-formula-wrap ${isAct ? 'active-formula-wrap' : ''}" data-eq-wrap="${id}">
-        <input type="text" data-eq-input="${id}" value="${val}"
-          style="width:${widthPx}px"
-          onfocus="setActiveField('${id}')"
-          oninput="onEqChange('${id}', this.value)"
-          placeholder="${escapeHtml(ph)}"
-          class="eq-formula-input">
-      </span>`;
-  }
-  let slotIdx = 0;
-  const rendered = tpl.replace(/\{slot:([^:}]+):(sm|md|lg)\}/g, (_, hint, sz) => {
-    const key = `${id}__s${slotIdx++}`;
-    const val = escapeHtml(userEq[key] || '');
-    const ph = appMode === 'practice' ? escapeHtml(hint) : '';
-    return `<input type="text" inputmode="decimal" data-eq-slot="${key}" value="${val}" placeholder="${ph}" title="${escapeHtml(hint)}" onfocus="setActiveField('${id}')" oninput="onEqChange('${key}', this.value)" class="eq-num-slot slot-${sz}">`;
-  });
-  return `<span class="eq-template-wrap ${isAct ? 'active-formula-wrap' : ''}" data-eq-wrap="${id}">${rendered}</span>`;
+function renderSubBlank(id, practiceHint = '', widthPx = 48) {
+  const g = (gradeState && gradeState._sub) ? gradeState._sub[id] : null;
+  const cls = g ? (g.ok ? 'ans-ok' : 'ans-err') : '';
+  const isAct = activeTargetType === 'sub' && activeFieldId === id;
+  const val = escapeHtml(userSub[id] || '');
+  const ph = appMode === 'practice' ? practiceHint : '□';
+  const tip = g && !g.ok ? `正確代入值：${Number(g.expected.toFixed(4))}` : '填入或由計數機拖拉數值';
+  return `
+    <span data-sub-card="${id}" title="${escapeHtml(tip)}"
+      ondragover="onAnsDragOver(event)"
+      ondragenter="onAnsDragEnter(event, this)"
+      ondragleave="onAnsDragLeave(event, this)"
+      ondrop="onSubDrop(event, '${id}', this)"
+      class="eq-sub-wrap ${cls} ${isAct ? 'active-sub-wrap' : ''}">
+      <input type="text" inputmode="decimal" data-sub-input="${id}" value="${val}"
+        style="width:${widthPx}px"
+        onfocus="setActiveField('${id}', 'sub')"
+        oninput="onSubChange('${id}', this.value)"
+        placeholder="${escapeHtml(ph)}"
+        class="eq-sub-input">
+    </span>`;
 }
 
 function renderRefEq(refText) {
@@ -1984,7 +1950,7 @@ function buildA1Paper(key) {
     allPts.push({ y, h, w, Asec, R, Dh, Pmax, Pdes: Math.min(Dh, Pmax) });
   }
 
-  const checkYs = H === 8 ? [0, 4, 5, 6, 7, 8] : (H === 10 ? [0, 5, 6, 7, 8, 9, 10] : [0, 4, 7, 9, 10, 11, 12]);
+  const checkYs = Array.from({ length: H + 1 }, (_, i) => i);
 
   // Black-and-white pier elevation SVG (Not To Scale)
   const pierSvg = shape === 'single'
@@ -2087,6 +2053,24 @@ function buildA1Paper(key) {
     fieldRefs[`y_${y}`] = ['D', 'C1', 'C2', 'temp', ...geomTags];
   });
 
+  const subSpecs = {
+    sub_loads: { ans: loadsHr, refs: ['loadsHr'] },
+    sub_vol:   { ans: loadVol, refs: ['loadVol'] },
+    sub_KT:    { ans: Tmin,    refs: ['temp'] },
+    sub_s0w:   { ans: wBot,    refs: ['wBot'] },
+    sub_s0L:   { ans: L,       refs: ['L'] },
+    sub_s0Q:   { ans: Q,       refs: ['loadsHr', 'loadVol'] },
+    sub_s0A:   { ans: pt0.Asec, refs: ['wBot', 'L'] },
+    sub_pD:    { ans: D,       refs: ['D'] },
+    sub_pC1:   { ans: C1,      refs: ['C1'] },
+    sub_pR1:   { ans: pt0.R,   refs: ['loadsHr', 'loadVol', 'wBot', 'L'] },
+    sub_pC2:   { ans: C2,      refs: ['C2'] },
+    sub_pK:    { ans: K,       refs: ['temp'] },
+    sub_pH:    { ans: H,       refs: ['H'] },
+    sub_pC1b:  { ans: C1,      refs: ['C1'] },
+    sub_pR2:   { ans: pt0.R,   refs: ['loadsHr', 'loadVol', 'wBot', 'L'] }
+  };
+
   const renderEqHtml = () => {
     const showHints = appMode === 'practice';
     return `
@@ -2094,40 +2078,49 @@ function buildA1Paper(key) {
         <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1.5">Step 1：基本參數列式（Basic Parameters）</div>
         <div class="eq-line">
           <span>• Pour rate <i>Q</i> =</span>
-          ${renderEqInput('Q', 'skips/hr × vol', 145)}
+          ${renderSubBlank('sub_loads', 'skips', 42)} <span>×</span> ${renderSubBlank('sub_vol', 'vol', 46)}
           <span>=</span>
-          ${renderInlineBlank('Q', 'Q', 72)} <span class="eq-unit">m³/hr</span>
-          ${renderRefEq(`${loadsHr} × ${loadVol}`)}
+          ${renderInlineBlank('Q', 'Q', 70)} <span class="eq-unit">m³/hr</span>
+          ${renderRefEq(`${loadsHr} × ${loadVol} = ${Q.toFixed(2)} m³/hr`)}
         </div>
         <div class="eq-line">
-          <span>• Conservative design temp <i>T</i> =</span>
-          ${renderInlineBlank('Tmin', '最低溫', 66)} <span class="eq-unit">°C</span>
+          <span>• Take minimum temperature <i>T</i> =</span>
+          ${renderInlineBlank('Tmin', '最低溫', 64)} <span class="eq-unit">°C (conservative)</span>
           ${renderRefEq(`Take minimum T = ${Tmin}°C`)}
         </div>
         <div class="eq-line">
-          <span>• <i>K</i> =</span>
-          ${renderEqInput('K', '[36 / (T + 16)]²', 165)}
-          <span>=</span>
-          ${renderInlineBlank('K', 'K', 72)} ${showHints ? '<span class="eq-unit">(Prog 1 B 顯示)</span>' : ''}
-          ${renderRefEq(`[36 / (${Tmin} + 16)]²`)}
+          <span>• <i>K</i> = [ 36 / (<i>T</i> + 16) ]² = [ 36 / (</span>
+          ${renderSubBlank('sub_KT', 'T', 44)}
+          <span>+ 16 ) ]² =</span>
+          ${renderInlineBlank('K', 'K', 70)} ${showHints ? '<span class="eq-unit">(Prog 1 B 顯示)</span>' : ''}
+          ${renderRefEq(`[36 / (${Tmin} + 16)]² = ${K.toFixed(3)}`)}
         </div>
       </div>
 
       <div class="eq-step-card">
         <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1.5">Step 2：示範代入（Sample Calculation at <i>y</i> = 0 m）</div>
         <div class="eq-line">
-          <span>• Area <i>A</i> =</span>
-          ${renderEqInput('s0_A', 'w × L', 120)}
+          <span>• Area <i>A</i> = <i>w</i> × <i>L</i> =</span>
+          ${renderSubBlank('sub_s0w', 'w', 44)} <span>×</span> ${renderSubBlank('sub_s0L', 'L', 44)}
           <span>=</span>
           ${renderInlineBlank('s0_A', 'A', 66)} <span class="eq-unit">m²</span>
-          ${renderRefEq(`${wBot} × ${L}`)}
+          ${renderRefEq(`${wBot} × ${L} = ${pt0.Asec.toFixed(2)} m²`)}
         </div>
         <div class="eq-line">
-          <span>• Rate <i>R</i> =</span>
-          ${renderEqInput('s0_R', 'Q / A', 120)}
+          <span>• Rate <i>R</i> = <i>Q</i> / <i>A</i> =</span>
+          ${renderSubBlank('sub_s0Q', 'Q', 50)} <span>/</span> ${renderSubBlank('sub_s0A', 'A', 50)}
           <span>=</span>
-          ${renderInlineBlank('s0_R', 'R', 68)} <span class="eq-unit">m/hr</span>
-          ${renderRefEq(`${Q.toFixed(2)} / ${pt0.Asec.toFixed(2)}`)}
+          ${renderInlineBlank('s0_R', 'R', 66)} <span class="eq-unit">m/hr</span>
+          ${renderRefEq(`${Q.toFixed(2)} / ${pt0.Asec.toFixed(2)} = ${pt0.R.toFixed(3)} m/hr`)}
+        </div>
+        <div class="eq-line">
+          <span>• <i>P</i><sub>max</sub> = <i>D</i> [ <i>C</i><sub>1</sub>√<i>R</i> + <i>C</i><sub>2</sub><i>K</i> √(<i>H</i> − <i>C</i><sub>1</sub>√<i>R</i>) ] =</span>
+          ${renderSubBlank('sub_pD', 'D', 42)} <span>[</span>
+          ${renderSubBlank('sub_pC1', 'C₁', 38)} <span>√</span>${renderSubBlank('sub_pR1', 'R', 48)}
+          <span>+</span> ${renderSubBlank('sub_pC2', 'C₂', 40)}<span>(</span>${renderSubBlank('sub_pK', 'K', 48)}<span>)</span>
+          <span>√(</span>${renderSubBlank('sub_pH', 'H', 42)} <span>−</span> ${renderSubBlank('sub_pC1b', 'C₁', 38)}<span>√</span>${renderSubBlank('sub_pR2', 'R', 48)}<span>) ]</span>
+          <span class="eq-unit">（數值填於下表 y=0）</span>
+          ${renderRefEq(`${D}[${C1}√${pt0.R.toFixed(3)} + ${C2}(${K.toFixed(3)})√(${H} − ${C1}√${pt0.R.toFixed(3)})] = ${pt0.Pmax.toFixed(2)} kPa`)}
         </div>
       </div>
 
@@ -2180,7 +2173,7 @@ function buildA1Paper(key) {
     </div>
   `;
 
-  return { topic: 1, progId: 1, key, bodyHtml, fields, eqFields, fieldRefs, renderEqHtml, practiceGuide, modelHtml, extra: { type: 'a1plot', allPts, H } };
+  return { topic: 1, progId: 1, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml, extra: { type: 'a1plot', allPts, H } };
 }
 
 // -------------------------------------------------------------------------
@@ -2356,108 +2349,197 @@ function buildCofferdamPaper(key) {
     Dmin: ['FoS', 'hint2', 'Z_diag', 'X_diag', 'D_diag']
   };
 
+  const subSpecs = {
+    sub_pao_ka: { ans: ka, refs: ['ka'] },
+    sub_pao_q:  { ans: q,  refs: ['q'] },
+    sub_pac_ka: { ans: ka, refs: ['ka'] },
+    sub_pac_q:  { ans: q,  refs: ['q'] },
+    sub_pac_g:  { ans: g,  refs: ['g'] },
+    sub_pac_H:  { ans: H,  refs: ['H'] },
+    sub_z_pac:  { ans: Pac, refs: ['ka', 'q', 'g', 'H'] },
+    sub_z_g:    { ans: g,  refs: ['g'] },
+    sub_z_kp:   { ans: kp, refs: ['kp'] },
+    sub_z_ka:   { ans: ka, refs: ['ka'] },
+    sub_f1_pao: { ans: Pao, refs: ['ka', 'q'] },
+    sub_f1_H:   { ans: H,  refs: ['H'] },
+    sub_y1_H:   { ans: H,  refs: ['H'] },
+    sub_y1_hs:  { ans: hs, refs: ['hs'] },
+    sub_f2_pac: { ans: Pac, refs: ['ka', 'q', 'g', 'H'] },
+    sub_f2_pao: { ans: Pao, refs: ['ka', 'q'] },
+    sub_f2_H:   { ans: H,  refs: ['H'] },
+    sub_y2_H:   { ans: H,  refs: ['H'] },
+    sub_y2_hs:  { ans: hs, refs: ['hs'] },
+    sub_f3_pac: { ans: Pac, refs: ['ka', 'q', 'g', 'H'] },
+    sub_f3_Z:   { ans: Z,  refs: ['Z_diag'] },
+    sub_y3_H:   { ans: H,  refs: ['H'] },
+    sub_y3_hs:  { ans: hs, refs: ['hs'] },
+    sub_y3_Z:   { ans: Z,  refs: ['Z_diag'] },
+    sub_fa_1:   { ans: F1, refs: ['H'] },
+    sub_fa_2:   { ans: F2, refs: ['H'] },
+    sub_fa_3:   { ans: F3, refs: ['Z_diag'] },
+    sub_ma_f1:  { ans: F1, refs: ['H'] },
+    sub_ma_y1:  { ans: y1, refs: ['H', 'hs'] },
+    sub_ma_f2:  { ans: F2, refs: ['H'] },
+    sub_ma_y2:  { ans: y2, refs: ['H', 'hs'] },
+    sub_ma_f3:  { ans: F3, refs: ['Z_diag'] },
+    sub_ma_y3:  { ans: y3, refs: ['H', 'hs', 'Z_diag'] },
+    sub_bp_g:   { ans: g,  refs: ['g'] },
+    sub_bp_kp:  { ans: kp, refs: ['kp'] },
+    sub_bp_ka:  { ans: ka, refs: ['ka'] },
+    sub_cp_H:   { ans: H,  refs: ['H'] },
+    sub_cp_hs:  { ans: hs, refs: ['hs'] },
+    sub_cp_Z:   { ans: Z,  refs: ['Z_diag'] },
+    sub_eq_Bp:  { ans: Bp, refs: ['g', 'kp', 'ka'] },
+    sub_eq_Cp:  { ans: Cp, refs: ['H', 'hs', 'Z_diag'] },
+    sub_eq_MA:  { ans: MA, refs: ['hint1'] },
+    sub_fp_Bp:  { ans: Bp, refs: ['g', 'kp', 'ka'] },
+    sub_fp_X:   { ans: X1, refs: ['X_diag'] },
+    sub_rp_FA:  { ans: FA, refs: ['H', 'Z_diag'] },
+    sub_rp_FP:  { ans: FP1, refs: ['X_diag'] },
+    sub_pr_Rp:  { ans: Rp, refs: ['S'] },
+    sub_pr_S:   { ans: S,  refs: ['S'] },
+    sub_mf_fos: { ans: FoS, refs: ['FoS'] },
+    sub_mf_MA:  { ans: MA, refs: ['FoS'] },
+    sub_eq2_Bp: { ans: Bp, refs: ['g', 'kp', 'ka'] },
+    sub_eq2_Cp: { ans: Cp, refs: ['H', 'hs', 'Z_diag'] },
+    sub_eq2_MF: { ans: MF, refs: ['FoS', 'hint2'] },
+    sub_dm_Z:   { ans: Z,  refs: ['Z_diag'] },
+    sub_dm_X:   { ans: XF, refs: ['X_diag', 'D_diag'] }
+  };
+
   const renderEqHtml = () => `
     <div class="eq-step-card">
       <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1">(i) Active Earth Pressures (4 marks)</div>
       <div class="eq-line">
-        <span><i>P</i><sub>ao</sub> =</span>
-        ${renderEqInput('Pao', 'Ka × q', 150)}
+        <span><i>P</i><sub>ao</sub> = <i>K</i><sub>a</sub> × <i>q</i> =</span>
+        ${renderSubBlank('sub_pao_ka', 'Ka', 44)} <span>×</span> ${renderSubBlank('sub_pao_q', 'q', 44)}
         <span>=</span>
-        ${renderInlineBlank('Pao', 'Disp 1', 72)} <span class="eq-unit">kPa</span>
-        ${renderRefEq(`${ka} × ${q}`)}
+        ${renderInlineBlank('Pao', 'Disp 1', 70)} <span class="eq-unit">kPa</span>
+        ${renderRefEq(`${ka} × ${q} = ${Pao.toFixed(2)} kPa`)}
       </div>
       <div class="eq-line">
-        <span><i>P</i><sub>ac</sub> =</span>
-        ${renderEqInput('Pac', 'Ka (q + γH)', 185)}
-        <span>=</span>
-        ${renderInlineBlank('Pac', 'Disp 2', 72)} <span class="eq-unit">kPa</span>
-        ${renderRefEq(`${ka} × (${q} + ${g} × ${H})`)}
+        <span><i>P</i><sub>ac</sub> = <i>K</i><sub>a</sub> (<i>q</i> + γ<i>H</i>) =</span>
+        ${renderSubBlank('sub_pac_ka', 'Ka', 44)} <span>× (</span>
+        ${renderSubBlank('sub_pac_q', 'q', 42)} <span>+</span> ${renderSubBlank('sub_pac_g', 'γ', 42)} <span>×</span> ${renderSubBlank('sub_pac_H', 'H', 42)}
+        <span>) =</span>
+        ${renderInlineBlank('Pac', 'Disp 2', 70)} <span class="eq-unit">kPa</span>
+        ${renderRefEq(`${ka} × (${q} + ${g} × ${H}) = ${Pac.toFixed(2)} kPa`)}
       </div>
     </div>
 
     <div class="eq-step-card">
       <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1">(ii) Depth of Point of Zero Net Earth Pressure <i>Z</i> (3 marks)</div>
       <div class="eq-line">
-        <span><i>Z</i> =</span>
-        ${renderEqInput('Z', 'Pac / [γ(Kp − Ka)]', 195)}
-        <span>=</span>
-        ${renderInlineBlank('Z', 'Disp 3', 72)} <span class="eq-unit">m</span>
-        ${renderRefEq(`${Pac.toFixed(2)} / [${g}(${kp} − ${ka})]`)}
+        <span><i>Z</i> = <i>P</i><sub>ac</sub> / [γ(<i>K</i><sub>p</sub> − <i>K</i><sub>a</sub>)] =</span>
+        ${renderSubBlank('sub_z_pac', 'Pac', 50)} <span>/ [</span>
+        ${renderSubBlank('sub_z_g', 'γ', 42)} <span>(</span> ${renderSubBlank('sub_z_kp', 'Kp', 44)} <span>−</span> ${renderSubBlank('sub_z_ka', 'Ka', 44)} <span>) ] =</span>
+        ${renderInlineBlank('Z', 'Disp 3', 70)} <span class="eq-unit">m</span>
+        ${renderRefEq(`${Pac.toFixed(2)} / [${g}(${kp} − ${ka})] = ${Z.toFixed(3)} m`)}
       </div>
     </div>
 
     <div class="eq-step-card">
       <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1.5">(iii) Strut / Prop Load (15 marks)</div>
       <div class="eq-line">
-        <span>• <i>F</i><sub>1</sub> =</span> ${renderEqInput('F1', 'Pao × H', 115)} <span>=</span> ${renderInlineBlank('F1', 'Disp 4', 66)} <span class="eq-unit">kN/m</span>;
-        <span>&nbsp; <i>y</i><sub>1</sub> =</span> ${renderEqInput('y1', 'H/2 − hs', 105)} <span>=</span> ${renderInlineBlank('y1', 'Disp 7', 60)} <span class="eq-unit">m</span>
-        ${renderRefEq(`F1 = ${Pao.toFixed(2)} × ${H} | y1 = ${H}/2 − ${hs}`)}
+        <span>• <i>F</i><sub>1</sub> = <i>P</i><sub>ao</sub><i>H</i> =</span>
+        ${renderSubBlank('sub_f1_pao', 'Pao', 46)} <span>×</span> ${renderSubBlank('sub_f1_H', 'H', 42)}
+        <span>=</span> ${renderInlineBlank('F1', 'Disp 4', 64)} <span class="eq-unit">kN/m</span>;
+        <span>&nbsp; <i>y</i><sub>1</sub> = <i>H</i>/2 − <i>h</i><sub>s</sub> =</span>
+        ${renderSubBlank('sub_y1_H', 'H', 40)}<span>/2 −</span> ${renderSubBlank('sub_y1_hs', 'hs', 42)}
+        <span>=</span> ${renderInlineBlank('y1', 'Disp 7', 58)} <span class="eq-unit">m</span>
+        ${renderRefEq(`F1 = ${Pao.toFixed(2)} × ${H} = ${F1.toFixed(2)} | y1 = ${H}/2 − ${hs} = ${y1.toFixed(3)}`)}
       </div>
       <div class="eq-line">
-        <span>• <i>F</i><sub>2</sub> =</span> ${renderEqInput('F2', '½(Pac − Pao)H', 135)} <span>=</span> ${renderInlineBlank('F2', 'Disp 5', 66)} <span class="eq-unit">kN/m</span>;
-        <span>&nbsp; <i>y</i><sub>2</sub> =</span> ${renderEqInput('y2', '⅔H − hs', 105)} <span>=</span> ${renderInlineBlank('y2', 'Disp 8', 60)} <span class="eq-unit">m</span>
-        ${renderRefEq(`F2 = 0.5(${Pac.toFixed(2)} − ${Pao.toFixed(2)})(${H}) | y2 = (2/3)(${H}) − ${hs}`)}
+        <span>• <i>F</i><sub>2</sub> = ½(<i>P</i><sub>ac</sub> − <i>P</i><sub>ao</sub>)<i>H</i> = ½(</span>
+        ${renderSubBlank('sub_f2_pac', 'Pac', 48)} <span>−</span> ${renderSubBlank('sub_f2_pao', 'Pao', 46)}
+        <span>)(</span>${renderSubBlank('sub_f2_H', 'H', 40)}<span>) =</span>
+        ${renderInlineBlank('F2', 'Disp 5', 64)} <span class="eq-unit">kN/m</span>;
+        <span>&nbsp; <i>y</i><sub>2</sub> = ⅔<i>H</i> − <i>h</i><sub>s</sub> = ⅔(</span>
+        ${renderSubBlank('sub_y2_H', 'H', 40)}<span>) −</span> ${renderSubBlank('sub_y2_hs', 'hs', 42)}
+        <span>=</span> ${renderInlineBlank('y2', 'Disp 8', 58)} <span class="eq-unit">m</span>
+        ${renderRefEq(`F2 = 0.5(${Pac.toFixed(2)} − ${Pao.toFixed(2)})(${H}) = ${F2.toFixed(2)} | y2 = (2/3)(${H}) − ${hs} = ${y2.toFixed(3)}`)}
       </div>
       <div class="eq-line">
-        <span>• <i>F</i><sub>3</sub> =</span> ${renderEqInput('F3', '½ Pac × Z', 115)} <span>=</span> ${renderInlineBlank('F3', 'Disp 6', 66)} <span class="eq-unit">kN/m</span>;
-        <span>&nbsp; <i>y</i><sub>3</sub> =</span> ${renderEqInput('y3', '(H−hs) + Z/3', 120)} <span>=</span> ${renderInlineBlank('y3', 'Disp 9', 60)} <span class="eq-unit">m</span>
-        ${renderRefEq(`F3 = 0.5(${Pac.toFixed(2)})(${Z.toFixed(3)}) | y3 = (${H} − ${hs}) + ${Z.toFixed(3)}/3`)}
+        <span>• <i>F</i><sub>3</sub> = ½<i>P</i><sub>ac</sub><i>Z</i> = ½(</span>
+        ${renderSubBlank('sub_f3_pac', 'Pac', 48)}<span>)(</span>${renderSubBlank('sub_f3_Z', 'Z', 48)}<span>) =</span>
+        ${renderInlineBlank('F3', 'Disp 6', 64)} <span class="eq-unit">kN/m</span>;
+        <span>&nbsp; <i>y</i><sub>3</sub> = (<i>H</i> − <i>h</i><sub>s</sub>) + <i>Z</i>/3 = (</span>
+        ${renderSubBlank('sub_y3_H', 'H', 40)} <span>−</span> ${renderSubBlank('sub_y3_hs', 'hs', 42)}
+        <span>) +</span> ${renderSubBlank('sub_y3_Z', 'Z', 48)}<span>/3 =</span>
+        ${renderInlineBlank('y3', 'Disp 9', 58)} <span class="eq-unit">m</span>
+        ${renderRefEq(`F3 = 0.5(${Pac.toFixed(2)})(${Z.toFixed(3)}) = ${F3.toFixed(2)} | y3 = (${H} − ${hs}) + ${Z.toFixed(3)}/3 = ${y3.toFixed(3)}`)}
       </div>
       <div class="eq-line mt-1 pt-1 border-t border-slate-200">
-        <span>• Total Active Force <i>F</i><sub>A</sub> =</span>
-        ${renderEqInput('FA', 'F1 + F2 + F3', 155)} <span>=</span>
-        ${renderInlineBlank('FA', 'Disp 11', 72)} <span class="eq-unit">kN/m</span>
-        ${renderRefEq(`${F1.toFixed(2)} + ${F2.toFixed(2)} + ${F3.toFixed(2)}`)}
+        <span>• <i>F</i><sub>A</sub> = <i>F</i><sub>1</sub> + <i>F</i><sub>2</sub> + <i>F</i><sub>3</sub> =</span>
+        ${renderSubBlank('sub_fa_1', 'F1', 50)} <span>+</span> ${renderSubBlank('sub_fa_2', 'F2', 52)} <span>+</span> ${renderSubBlank('sub_fa_3', 'F3', 50)}
+        <span>=</span> ${renderInlineBlank('FA', 'Disp 11', 70)} <span class="eq-unit">kN/m</span>
+        ${renderRefEq(`${F1.toFixed(2)} + ${F2.toFixed(2)} + ${F3.toFixed(2)} = ${FA.toFixed(2)}`)}
       </div>
       <div class="eq-line">
-        <span>• Overturning Moment <i>M</i><sub>A</sub> =</span>
-        ${renderEqInput('MA', 'F1·y1 + F2·y2 + F3·y3', 190)} <span>=</span>
-        ${renderInlineBlank('MA', 'Disp 10', 80)} <span class="eq-unit">kNm/m</span>
-        ${renderRefEq(`${F1.toFixed(2)}(${y1.toFixed(3)}) + ${F2.toFixed(2)}(${y2.toFixed(3)}) + ${F3.toFixed(2)}(${y3.toFixed(3)})`)}
+        <span>• <i>M</i><sub>A</sub> = <i>F</i><sub>1</sub><i>y</i><sub>1</sub> + <i>F</i><sub>2</sub><i>y</i><sub>2</sub> + <i>F</i><sub>3</sub><i>y</i><sub>3</sub> =</span>
+        ${renderSubBlank('sub_ma_f1', 'F1', 48)}<span>(</span>${renderSubBlank('sub_ma_y1', 'y1', 44)}<span>) +</span>
+        ${renderSubBlank('sub_ma_f2', 'F2', 52)}<span>(</span>${renderSubBlank('sub_ma_y2', 'y2', 46)}<span>) +</span>
+        ${renderSubBlank('sub_ma_f3', 'F3', 48)}<span>(</span>${renderSubBlank('sub_ma_y3', 'y3', 46)}<span>) =</span>
+        ${renderInlineBlank('MA', 'Disp 10', 78)} <span class="eq-unit">kNm/m</span>
+        ${renderRefEq(`${F1.toFixed(2)}(${y1.toFixed(3)}) + ${F2.toFixed(2)}(${y2.toFixed(3)}) + ${F3.toFixed(2)}(${y3.toFixed(3)}) = ${MA.toFixed(2)}`)}
       </div>
       <div class="eq-line mt-1 pt-1 border-t border-slate-200">
-        <span>• <i>B'</i> =</span> ${renderEqInput('Bp', '½γ(Kp − Ka)', 130)} <span>=</span> ${renderInlineBlank('Bp', 'Disp 13', 66)};
-        <span>&nbsp; <i>C'</i> =</span> ${renderEqInput('Cp', '(H − hs) + Z', 125)} <span>=</span> ${renderInlineBlank('Cp', 'Disp 12', 66)} <span class="eq-unit">m</span>
-        ${renderRefEq(`B' = 0.5(${g})(${kp} − ${ka}) | C' = (${H} − ${hs}) + ${Z.toFixed(3)}`)}
+        <span>• <i>B'</i> = ½γ(<i>K</i><sub>p</sub> − <i>K</i><sub>a</sub>) = ½(</span>
+        ${renderSubBlank('sub_bp_g', 'γ', 40)}<span>)(</span>${renderSubBlank('sub_bp_kp', 'Kp', 44)} <span>−</span> ${renderSubBlank('sub_bp_ka', 'Ka', 44)}<span>) =</span>
+        ${renderInlineBlank('Bp', 'Disp 13', 64)};
+        <span>&nbsp; <i>C'</i> = (<i>H</i> − <i>h</i><sub>s</sub>) + <i>Z</i> = (</span>
+        ${renderSubBlank('sub_cp_H', 'H', 40)} <span>−</span> ${renderSubBlank('sub_cp_hs', 'hs', 40)}<span>) +</span> ${renderSubBlank('sub_cp_Z', 'Z', 46)}
+        <span>=</span> ${renderInlineBlank('Cp', 'Disp 12', 64)} <span class="eq-unit">m</span>
+        ${renderRefEq(`B' = 0.5(${g})(${kp} − ${ka}) = ${Bp.toFixed(3)} | C' = (${H} − ${hs}) + ${Z.toFixed(3)} = ${Cp.toFixed(3)}`)}
       </div>
       <div class="eq-line">
-        <span>• Moment Equilibrium (<i>M</i><sub>P</sub> = <i>M</i><sub>A</sub>):</span>
-        ${renderEqInput('X1', "B' X² (C' + 2X/3) = MA", 195)}
-        <span>⇒ <i>X</i> =</span> ${renderInlineBlank('X1', 'Disp 15', 68)} <span class="eq-unit">m</span>
-        ${renderRefEq(`${Bp.toFixed(3)} X² (${Cp.toFixed(3)} + 2X/3) = ${MA.toFixed(2)}`)}
+        <span>• <i>M</i><sub>P</sub> = <i>M</i><sub>A</sub> ⇒</span>
+        ${renderSubBlank('sub_eq_Bp', "B'", 52)} <span><i>X</i>² (</span>
+        ${renderSubBlank('sub_eq_Cp', "C'", 50)} <span>+ ⅔<i>X</i> ) =</span>
+        ${renderSubBlank('sub_eq_MA', 'MA', 62)}
+        <span>⇒ <i>X</i> =</span> ${renderInlineBlank('X1', 'Disp 15', 66)} <span class="eq-unit">m</span>
+        ${renderRefEq(`${Bp.toFixed(3)} X² (${Cp.toFixed(3)} + 2X/3) = ${MA.toFixed(2)} ⇒ X = ${X1.toFixed(3)} m`)}
       </div>
       <div class="eq-line">
-        <span>• Passive Force <i>F</i><sub>P</sub> =</span>
-        ${renderEqInput('FP1', "B' × X²", 125)} <span>=</span>
-        ${renderInlineBlank('FP1', 'Disp 17', 70)} <span class="eq-unit">kN/m</span>
-        ${renderRefEq(`${Bp.toFixed(3)} × (${X1.toFixed(3)})²`)}
+        <span>• <i>F</i><sub>P</sub> = <i>B' X</i>² =</span>
+        ${renderSubBlank('sub_fp_Bp', "B'", 52)} <span>× (</span>${renderSubBlank('sub_fp_X', 'X', 48)}<span>)² =</span>
+        ${renderInlineBlank('FP1', 'Disp 17', 68)} <span class="eq-unit">kN/m</span>
+        ${renderRefEq(`${Bp.toFixed(3)} × (${X1.toFixed(3)})² = ${FP1.toFixed(2)}`)}
       </div>
       <div class="eq-line">
-        <span>• Horizontal Equilibrium <i>R</i><sub>p</sub> =</span>
-        ${renderEqInput('Rp', 'F_A − F_P', 135)} <span>=</span>
-        ${renderInlineBlank('Rp', 'Disp 18', 72)} <span class="eq-unit">kN/m</span>
-        ${renderRefEq(`${FA.toFixed(2)} − ${FP1.toFixed(2)}`)}
+        <span>• <i>R</i><sub>p</sub> = <i>F</i><sub>A</sub> − <i>F</i><sub>P</sub> =</span>
+        ${renderSubBlank('sub_rp_FA', 'FA', 54)} <span>−</span> ${renderSubBlank('sub_rp_FP', 'FP', 54)}
+        <span>=</span> ${renderInlineBlank('Rp', 'Disp 18', 70)} <span class="eq-unit">kN/m</span>
+        ${renderRefEq(`${FA.toFixed(2)} − ${FP1.toFixed(2)} = ${Rp.toFixed(2)}`)}
       </div>
       <div class="eq-line font-bold">
-        <span>• Prop Load =</span>
-        ${renderEqInput('Prop', 'R_p × S', 135)} <span>=</span>
-        ${renderInlineBlank('Prop', 'R_p × S', 82)} <span class="eq-unit">kN</span>
-        ${renderRefEq(`${Rp.toFixed(2)} × ${S}`)}
+        <span>• Prop Load = <i>R</i><sub>p</sub> × <i>S</i> =</span>
+        ${renderSubBlank('sub_pr_Rp', 'Rp', 54)} <span>×</span> ${renderSubBlank('sub_pr_S', 'S', 42)}
+        <span>=</span> ${renderInlineBlank('Prop', 'R_p × S', 78)} <span class="eq-unit">kN</span>
+        ${renderRefEq(`${Rp.toFixed(2)} × ${S} = ${propLoad.toFixed(2)} kN`)}
       </div>
     </div>
 
     <div class="eq-step-card">
       <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1">(iv) Minimum Embedment Depth <i>D</i> (3 marks)</div>
       <div class="eq-line">
-        <span>• Required <i>M</i><sub>P</sub> =</span>
-        ${renderEqInput('MF', 'FoS × M_A', 135)} <span>=</span>
-        ${renderInlineBlank('MF', 'Disp 19', 82)} <span class="eq-unit">kNm/m</span>
-        ${renderRefEq(`${FoS.toFixed(1)} × ${MA.toFixed(2)}`)}
+        <span>• Required <i>M</i><sub>P</sub> = FoS × <i>M</i><sub>A</sub> =</span>
+        ${renderSubBlank('sub_mf_fos', 'FoS', 42)} <span>×</span> ${renderSubBlank('sub_mf_MA', 'MA', 62)}
+        <span>=</span> ${renderInlineBlank('MF', 'Disp 19', 78)} <span class="eq-unit">kNm/m</span>
+        ${renderRefEq(`${FoS.toFixed(1)} × ${MA.toFixed(2)} = ${MF.toFixed(2)}`)}
       </div>
       <div class="eq-line">
-        <span>• Solving cubic ⇒ <i>X</i> =</span> ${renderInlineBlank('XF', 'Disp 20', 68)} <span class="eq-unit">m</span>;
-        <span>&nbsp; <i>D</i><sub>min</sub> =</span> ${renderEqInput('Dmin', 'Z + X', 110)} <span>=</span> ${renderInlineBlank('Dmin', 'Disp 21', 72)} <span class="eq-unit">m</span>
-        ${renderRefEq(`D_min = ${Z.toFixed(3)} + ${XF.toFixed(3)}`)}
+        <span>•</span> ${renderSubBlank('sub_eq2_Bp', "B'", 52)} <span><i>X</i>² (</span>
+        ${renderSubBlank('sub_eq2_Cp', "C'", 50)} <span>+ ⅔<i>X</i> ) =</span>
+        ${renderSubBlank('sub_eq2_MF', 'M_req', 66)}
+        <span>⇒ <i>X</i> =</span> ${renderInlineBlank('XF', 'Disp 20', 66)} <span class="eq-unit">m</span>
+        ${renderRefEq(`${Bp.toFixed(3)} X² (${Cp.toFixed(3)} + 2X/3) = ${MF.toFixed(2)} ⇒ X = ${XF.toFixed(3)} m`)}
+      </div>
+      <div class="eq-line font-bold">
+        <span>• <i>D</i><sub>min</sub> = <i>Z</i> + <i>X</i> =</span>
+        ${renderSubBlank('sub_dm_Z', 'Z', 48)} <span>+</span> ${renderSubBlank('sub_dm_X', 'X', 48)}
+        <span>=</span> ${renderInlineBlank('Dmin', 'Disp 21', 70)} <span class="eq-unit">m</span>
+        ${renderRefEq(`${Z.toFixed(3)} + ${XF.toFixed(3)} = ${Dmin.toFixed(2)} m`)}
       </div>
     </div>`;
 
@@ -2480,7 +2562,7 @@ function buildCofferdamPaper(key) {
     </div>
   `;
 
-  return { topic: 2, progId: 2, key, bodyHtml, fields, eqFields, fieldRefs, renderEqHtml, practiceGuide, modelHtml };
+  return { topic: 2, progId: 2, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
 }
 
 // -------------------------------------------------------------------------
@@ -2575,49 +2657,72 @@ function buildFormworkPaper(key) {
       tieF: ['Pmax']
     };
 
+    const revStages = [
+      { id: 'p', title: '1. Plywood Sheeting → 定出 Waling 間距', adoptName: 'Adopt Waling', adoptId: 'sW', s: 1.0, sRef: ['Pmax'], Mp: 0.42, Vp: 6.86, EI: 3.25, kD: 0.007, r: rP },
+      { id: 'w', title: '2. Horizontal Waling → 定出 Soldier 間距', adoptName: 'Adopt Soldier', adoptId: 'sS', s: rP.adopt, sRef: ['round25'], Mp: 2.025, Vp: 9.8, EI: 119.14, kD: 0.004, r: rW },
+      { id: 's', title: '3. Vertical Soldier → 定出 Tie Rod 間距', adoptName: 'Adopt Tie', adoptId: 'sT', s: rW.adopt, sRef: ['round25'], Mp: 10.5, Vp: 45.5, EI: 200.35, kD: 0.004, r: rS }
+    ];
+    const subSpecs = {
+      sub_t_P:  { ans: Pmax,     refs: ['Pmax'] },
+      sub_t_sS: { ans: rW.adopt, refs: ['round25'] },
+      sub_t_sT: { ans: rS.adopt, refs: ['round25'] }
+    };
+    revStages.forEach(st => {
+      subSpecs[`sub_${st.id}_P`]  = { ans: Pmax,   refs: ['Pmax'] };
+      subSpecs[`sub_${st.id}_s`]  = { ans: st.s,   refs: st.sRef };
+      subSpecs[`sub_${st.id}_Mp`] = { ans: st.Mp,  refs: [`${st.id}_Mp`] };
+      subSpecs[`sub_${st.id}_kM`] = { ans: 0.1,    refs: ['kM'] };
+      subSpecs[`sub_${st.id}_w1`] = { ans: st.r.w, refs: ['Pmax'] };
+      subSpecs[`sub_${st.id}_Vp`] = { ans: st.Vp,  refs: [`${st.id}_Vp`] };
+      subSpecs[`sub_${st.id}_kV`] = { ans: 0.6,    refs: ['kV'] };
+      subSpecs[`sub_${st.id}_w2`] = { ans: st.r.w, refs: ['Pmax'] };
+      subSpecs[`sub_${st.id}_EI`] = { ans: st.EI,  refs: [`${st.id}_EI`] };
+      subSpecs[`sub_${st.id}_D`]  = { ans: D,      refs: ['D_lim'] };
+      subSpecs[`sub_${st.id}_kD`] = { ans: st.kD,  refs: [`${st.id}_kD`] };
+      subSpecs[`sub_${st.id}_w3`] = { ans: st.r.w, refs: ['Pmax'] };
+    });
+
     const renderEqHtml = () => `
-      <div class="eq-step-card">
-        <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1">1. Plywood Sheeting → 定出 Waling 間距</div>
-        <div class="eq-line">• <i>w</i> = ${renderEqInput('p_w', 'Pmax × 1.0', 130)} = ${renderInlineBlank('p_w', 'Disp 1', 70)} <span class="eq-unit">kN/m</span> ${renderRefEq('87.206 × 1.0')}</div>
-        <div class="eq-line">• (a) Bending <i>L</i><sub>1</sub> = ${renderEqInput('p_L1', '√(Mres / (kM·w))', 155)} = ${renderInlineBlank('p_L1', 'Disp 2', 66)} <span class="eq-unit">m</span> ${renderRefEq('√(0.42 / (0.1 × 87.21))')}</div>
-        <div class="eq-line">• (b) Shear <i>L</i><sub>2</sub> = ${renderEqInput('p_L2', 'Vres / (kV·w)', 155)} = ${renderInlineBlank('p_L2', 'Disp 3', 66)} <span class="eq-unit">m</span> ${renderRefEq('6.86 / (0.6 × 87.21)')}</div>
-        <div class="eq-line">
-          <span>• (c) Deflection <i>L</i><sub>3</sub> =</span> ${renderEqInput('p_L3', '³√(EI / (360·kδ·w))', 165)} <span>=</span> ${renderInlineBlank('p_L3', 'Disp 4', 66)} <span class="eq-unit">m</span>
-          <span>&nbsp;⇒ <b>Adopt Waling</b> =</span> ${renderInlineBlank('sW', '0.025倍數', 68)} <span class="eq-unit">m</span>
-          ${renderRefEq('³√(3.25 / (360 × 0.007 × 87.21))')}
-        </div>
-      </div>
-
-      <div class="eq-step-card">
-        <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1">2. Horizontal Waling → 定出 Soldier 間距</div>
-        <div class="eq-line">• <i>w</i> = ${renderEqInput('w_w', 'Pmax × s_waling', 140)} = ${renderInlineBlank('w_w', 'Disp 1', 70)} <span class="eq-unit">kN/m</span> ${renderRefEq('87.206 × 0.125')}</div>
-        <div class="eq-line">• (a) Bending <i>L</i><sub>1</sub> = ${renderEqInput('w_L1', '√(Mres / (kM·w))', 155)} = ${renderInlineBlank('w_L1', 'Disp 2', 66)} <span class="eq-unit">m</span> ${renderRefEq('√(2.025 / (0.1 × 10.90))')}</div>
-        <div class="eq-line">• (b) Shear <i>L</i><sub>2</sub> = ${renderEqInput('w_L2', 'Vres / (kV·w)', 155)} = ${renderInlineBlank('w_L2', 'Disp 3', 66)} <span class="eq-unit">m</span> ${renderRefEq('9.80 / (0.6 × 10.90)')}</div>
-        <div class="eq-line">
-          <span>• (c) Deflection <i>L</i><sub>3</sub> =</span> ${renderEqInput('w_L3', '³√(EI / (360·kδ·w))', 165)} <span>=</span> ${renderInlineBlank('w_L3', 'Disp 4', 66)} <span class="eq-unit">m</span>
-          <span>&nbsp;⇒ <b>Adopt Soldier</b> =</span> ${renderInlineBlank('sS', '0.025倍數', 68)} <span class="eq-unit">m</span>
-          ${renderRefEq('³√(119.14 / (360 × 0.004 × 10.90))')}
-        </div>
-      </div>
-
-      <div class="eq-step-card">
-        <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1">3. Vertical Soldier → 定出 Tie Rod 間距</div>
-        <div class="eq-line">• <i>w</i> = ${renderEqInput('s_w', 'Pmax × s_soldier', 140)} = ${renderInlineBlank('s_w', 'Disp 1', 70)} <span class="eq-unit">kN/m</span> ${renderRefEq('87.206 × 1.35')}</div>
-        <div class="eq-line">• (a) Bending <i>L</i><sub>1</sub> = ${renderEqInput('s_L1', '√(Mres / (kM·w))', 155)} = ${renderInlineBlank('s_L1', 'Disp 2', 66)} <span class="eq-unit">m</span> ${renderRefEq('√(10.50 / (0.1 × 117.73))')}</div>
-        <div class="eq-line">• (b) Shear <i>L</i><sub>2</sub> = ${renderEqInput('s_L2', 'Vres / (kV·w)', 155)} = ${renderInlineBlank('s_L2', 'Disp 3', 66)} <span class="eq-unit">m</span> ${renderRefEq('45.50 / (0.6 × 117.73)')}</div>
-        <div class="eq-line">
-          <span>• (c) Deflection <i>L</i><sub>3</sub> =</span> ${renderEqInput('s_L3', '³√(EI / (360·kδ·w))', 165)} <span>=</span> ${renderInlineBlank('s_L3', 'Disp 4', 66)} <span class="eq-unit">m</span>
-          <span>&nbsp;⇒ <b>Adopt Tie</b> =</span> ${renderInlineBlank('sT', '0.025倍數', 68)} <span class="eq-unit">m</span>
-          ${renderRefEq('³√(200.35 / (360 × 0.004 × 117.73))')}
-        </div>
-      </div>
+      ${revStages.map(st => `
+        <div class="eq-step-card">
+          <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1">${st.title}</div>
+          <div class="eq-line">
+            <span>• <i>w</i> = <i>P</i><sub>max</sub> × <i>s</i> =</span>
+            ${renderSubBlank(`sub_${st.id}_P`, 'Pmax', 52)} <span>×</span> ${renderSubBlank(`sub_${st.id}_s`, 's', 48)}
+            <span>=</span> ${renderInlineBlank(`${st.id}_w`, 'Disp 1', 68)} <span class="eq-unit">kN/m</span>
+            ${renderRefEq(`${Pmax} × ${st.s} = ${st.r.w.toFixed(2)} kN/m`)}
+          </div>
+          <div class="eq-line">
+            <span>• (a) Bending <i>L</i><sub>1</sub> = √[ <i>M</i><sub>res</sub> / (<i>k</i><sub>M</sub><i>w</i>) ] = √[</span>
+            ${renderSubBlank(`sub_${st.id}_Mp`, 'Mres', 48)} <span>/ (</span>
+            ${renderSubBlank(`sub_${st.id}_kM`, 'kM', 40)} <span>×</span> ${renderSubBlank(`sub_${st.id}_w1`, 'w', 52)}
+            <span>) ] =</span> ${renderInlineBlank(`${st.id}_L1`, 'Disp 2', 64)} <span class="eq-unit">m</span>
+            ${renderRefEq(`√(${st.Mp} / (0.1 × ${st.r.w.toFixed(2)})) = ${st.r.L1.toFixed(3)} m`)}
+          </div>
+          <div class="eq-line">
+            <span>• (b) Shear <i>L</i><sub>2</sub> = <i>V</i><sub>res</sub> / (<i>k</i><sub>V</sub><i>w</i>) =</span>
+            ${renderSubBlank(`sub_${st.id}_Vp`, 'Vres', 48)} <span>/ (</span>
+            ${renderSubBlank(`sub_${st.id}_kV`, 'kV', 40)} <span>×</span> ${renderSubBlank(`sub_${st.id}_w2`, 'w', 52)}
+            <span>) =</span> ${renderInlineBlank(`${st.id}_L2`, 'Disp 3', 64)} <span class="eq-unit">m</span>
+            ${renderRefEq(`${st.Vp} / (0.6 × ${st.r.w.toFixed(2)}) = ${st.r.L2.toFixed(3)} m`)}
+          </div>
+          <div class="eq-line">
+            <span>• (c) Deflection <i>L</i><sub>3</sub> = ³√[ <i>EI</i> / (<i>D</i>·<i>k</i><sub>δ</sub>·<i>w</i>) ] = ³√[</span>
+            ${renderSubBlank(`sub_${st.id}_EI`, 'EI', 52)} <span>/ (</span>
+            ${renderSubBlank(`sub_${st.id}_D`, '360', 42)} <span>×</span> ${renderSubBlank(`sub_${st.id}_kD`, 'kδ', 48)} <span>×</span> ${renderSubBlank(`sub_${st.id}_w3`, 'w', 52)}
+            <span>) ] =</span> ${renderInlineBlank(`${st.id}_L3`, 'Disp 4', 64)} <span class="eq-unit">m</span>
+            <span>&nbsp;⇒ <b>${st.adoptName}</b> =</span> ${renderInlineBlank(st.adoptId, '0.025倍數', 66)} <span class="eq-unit">m</span>
+            ${renderRefEq(`³√(${st.EI} / (360 × ${st.kD} × ${st.r.w.toFixed(2)})) = ${st.r.L3.toFixed(3)} m → Adopt ${st.r.adopt} m`)}
+          </div>
+        </div>`).join('')}
 
       <div class="eq-step-card">
         <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1">4. Tension in Steel Tie Rod</div>
         <div class="eq-line font-bold">
-          <span><i>F</i> =</span> ${renderEqInput('tieF', 'Pmax × s_soldier × s_tie', 175)} <span>=</span>
-          ${renderInlineBlank('tieF', 'Tie 拉力', 76)} <span class="eq-unit">kN</span>
-          ${renderRefEq('87.206 × 1.35 × 0.625')}
+          <span><i>F</i> = <i>P</i><sub>max</sub> × <i>s</i><sub>soldier</sub> × <i>s</i><sub>tie</sub> =</span>
+          ${renderSubBlank('sub_t_P', 'Pmax', 52)} <span>×</span> ${renderSubBlank('sub_t_sS', 's_sol', 48)} <span>×</span> ${renderSubBlank('sub_t_sT', 's_tie', 48)}
+          <span>=</span> ${renderInlineBlank('tieF', 'Tie 拉力', 74)} <span class="eq-unit">kN</span>
+          ${renderRefEq(`${Pmax} × ${rW.adopt} × ${rS.adopt} = ${tieF.toFixed(2)} kN`)}
         </div>
       </div>`;
 
@@ -2637,7 +2742,7 @@ function buildFormworkPaper(key) {
         <div>4. Tie Tension F = ${Pmax} × ${rW.adopt} × ${rS.adopt} = <b>${tieF.toFixed(2)} kN</b></div>
       </div>`;
 
-    return { topic: 3, progId: 3, key, bodyHtml, fields, eqFields, fieldRefs, renderEqHtml, practiceGuide, modelHtml };
+    return { topic: 3, progId: 3, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
   }
 
   // Soffit Formwork Forward Check Papers
@@ -2760,20 +2865,43 @@ function buildFormworkPaper(key) {
     fieldRefs[`${r.id}_d`] = [`${r.id}_L`, `${r.id}_EI`, `${r.id}_cf`, 'D_lim'];
   });
 
+  const subSpecs = {
+    sub_sw_rho: { ans: 25, refs: ['rho'] },
+    sub_sw_t:   { ans: tmm / 1000, refs: ['tmm'] },
+    sub_q_sw:   { ans: qSw, refs: ['tmm', 'rho'] },
+    sub_q_qc:   { ans: qc, refs: ['qc'] }
+  };
+  results.forEach(r => {
+    subSpecs[`sub_${r.id}_q`]   = { ans: q, refs: ['tmm', 'rho', 'qc'] };
+    subSpecs[`sub_${r.id}_s`]   = { ans: r.s, refs: [`${r.id}_s`] };
+    subSpecs[`sub_${r.id}_kM`]  = { ans: r.kM, refs: [`${r.id}_cf`] };
+    subSpecs[`sub_${r.id}_wM`]  = { ans: r.w, refs: [`${r.id}_s`] };
+    subSpecs[`sub_${r.id}_LM`]  = { ans: r.L, refs: [`${r.id}_L`] };
+    subSpecs[`sub_${r.id}_kV`]  = { ans: r.kV, refs: [`${r.id}_cf`] };
+    subSpecs[`sub_${r.id}_wV`]  = { ans: r.w, refs: [`${r.id}_s`] };
+    subSpecs[`sub_${r.id}_LV`]  = { ans: r.L, refs: [`${r.id}_L`] };
+    subSpecs[`sub_${r.id}_Lmm`] = { ans: r.L * 1000, refs: [`${r.id}_L`] };
+    subSpecs[`sub_${r.id}_D`]   = { ans: D, refs: ['D_lim'] };
+    subSpecs[`sub_${r.id}_kD`]  = { ans: r.kD, refs: [`${r.id}_cf`] };
+    subSpecs[`sub_${r.id}_wD`]  = { ans: r.w, refs: [`${r.id}_s`] };
+    subSpecs[`sub_${r.id}_LD`]  = { ans: r.L, refs: [`${r.id}_L`] };
+    subSpecs[`sub_${r.id}_EI`]  = { ans: r.EI, refs: [`${r.id}_EI`] };
+  });
+
   const renderEqHtml = () => `
     <div class="eq-step-card">
       <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1">Design Loading（共用面荷載）</div>
       <div class="eq-line">
-        <span>• Self-weight =</span>
-        ${renderEqInput('q_sw', '25 × t(m)', 125)} <span>=</span>
-        ${renderInlineBlank('q_sw', '自重', 66)} <span class="eq-unit">kN/m²</span>
-        ${renderRefEq(`25 × ${(tmm / 1000).toFixed(3)}`)}
+        <span>• Self-weight = γ<sub>c</sub> × <i>t</i> =</span>
+        ${renderSubBlank('sub_sw_rho', '25', 42)} <span>×</span> ${renderSubBlank('sub_sw_t', 't(m)', 48)}
+        <span>=</span> ${renderInlineBlank('q_sw', '自重', 64)} <span class="eq-unit">kN/m²</span>
+        ${renderRefEq(`25 × ${(tmm / 1000).toFixed(3)} = ${qSw.toFixed(2)} kN/m²`)}
       </div>
       <div class="eq-line font-bold">
         <span>• Total design UDL, <i>q</i> =</span>
-        ${renderEqInput('q', 'Self-weight + Live load', 155)} <span>=</span>
-        ${renderInlineBlank('q', 'Y 顯示', 72)} <span class="eq-unit">kN/m²</span>
-        ${renderRefEq(`${qSw.toFixed(2)} + ${qc}`)}
+        ${renderSubBlank('sub_q_sw', '自重', 48)} <span>+</span> ${renderSubBlank('sub_q_qc', '活載', 46)}
+        <span>=</span> ${renderInlineBlank('q', 'Y 顯示', 70)} <span class="eq-unit">kN/m²</span>
+        ${renderRefEq(`${qSw.toFixed(2)} + ${qc} = ${q.toFixed(2)} kN/m²`)}
       </div>
     </div>
 
@@ -2783,34 +2911,35 @@ function buildFormworkPaper(key) {
           (${String.fromCharCode(97 + idx)}) ${escapeHtml(r.name)}
         </div>
         <div class="eq-line">
-          <span>1. Design UDL <i>w</i> =</span>
-          ${renderEqInput(`${r.id}_w`, 'q × s', 135)} <span>=</span>
-          ${renderInlineBlank(`${r.id}_w`, 'Disp 1', 72)} <span class="eq-unit">kN/m</span>
-          ${renderRefEq(`${q.toFixed(2)} × ${r.s}`)}
+          <span>1. Design UDL <i>w</i> = <i>q</i> × <i>s</i> =</span>
+          ${renderSubBlank(`sub_${r.id}_q`, 'q', 48)} <span>×</span> ${renderSubBlank(`sub_${r.id}_s`, 's', 44)}
+          <span>=</span> ${renderInlineBlank(`${r.id}_w`, 'Disp 1', 70)} <span class="eq-unit">kN/m</span>
+          ${renderRefEq(`${q.toFixed(2)} × ${r.s} = ${r.w.toFixed(3)} kN/m`)}
         </div>
         <div class="eq-line">
-          <span>2. Bending <i>M</i> =</span>
-          ${renderEqInput(`${r.id}_M`, 'kM × w × L²', 155)} <span>=</span>
-          ${renderInlineBlank(`${r.id}_M`, 'Disp 2', 72)} <span class="eq-unit">${r.unitM} (Perm: ${r.Mp})</span>
-          ${renderRefEq(`${fmtCoeff(r.kM)} × ${r.w.toFixed(3)} × ${r.L}²`)}
+          <span>2. Bending <i>M</i> = <i>k</i><sub>M</sub><i>wL</i>² =</span>
+          ${renderSubBlank(`sub_${r.id}_kM`, 'kM', 48)} <span>×</span> ${renderSubBlank(`sub_${r.id}_wM`, 'w', 50)} <span>× (</span>${renderSubBlank(`sub_${r.id}_LM`, 'L', 42)}<span>)² =</span>
+          ${renderInlineBlank(`${r.id}_M`, 'Disp 2', 70)} <span class="eq-unit">${r.unitM} (Perm: ${r.Mp})</span>
+          ${renderRefEq(`${fmtCoeff(r.kM)} × ${r.w.toFixed(3)} × ${r.L}² = ${r.M.toFixed(3)} ${r.unitM}`)}
         </div>
         <div class="eq-line">
-          <span>3. Shear <i>V</i> =</span>
-          ${renderEqInput(`${r.id}_V`, 'kV × w × L', 155)} <span>=</span>
-          ${renderInlineBlank(`${r.id}_V`, 'Disp 3', 72)} <span class="eq-unit">${r.unitV} (Perm: ${r.Vp})</span>
-          ${renderRefEq(`${fmtCoeff(r.kV)} × ${r.w.toFixed(3)} × ${r.L}`)}
+          <span>3. Shear <i>V</i> = <i>k</i><sub>V</sub><i>wL</i> =</span>
+          ${renderSubBlank(`sub_${r.id}_kV`, 'kV', 44)} <span>×</span> ${renderSubBlank(`sub_${r.id}_wV`, 'w', 50)} <span>×</span> ${renderSubBlank(`sub_${r.id}_LV`, 'L', 42)}
+          <span>=</span> ${renderInlineBlank(`${r.id}_V`, 'Disp 3', 70)} <span class="eq-unit">${r.unitV} (Perm: ${r.Vp})</span>
+          ${renderRefEq(`${fmtCoeff(r.kV)} × ${r.w.toFixed(3)} × ${r.L} = ${r.V.toFixed(3)} ${r.unitV}`)}
         </div>
         <div class="eq-line">
-          <span>4. Allowable <i>δ</i> =</span>
-          ${renderEqInput(`${r.id}_allow`, `L(mm) / ${D}`, 135)} <span>=</span>
-          ${renderInlineBlank(`${r.id}_allow`, 'Disp 4', 66)} <span class="eq-unit">mm</span>
-          ${renderRefEq(`${(r.L * 1000).toFixed(0)} / ${D}`)}
+          <span>4. Allowable <i>δ</i> = <i>L</i> / ${D} =</span>
+          ${renderSubBlank(`sub_${r.id}_Lmm`, 'L(mm)', 52)} <span>/</span> ${renderSubBlank(`sub_${r.id}_D`, String(D), 44)}
+          <span>=</span> ${renderInlineBlank(`${r.id}_allow`, 'Disp 4', 64)} <span class="eq-unit">mm</span>
+          ${renderRefEq(`${(r.L * 1000).toFixed(0)} / ${D} = ${r.allow.toFixed(2)} mm`)}
         </div>
         <div class="eq-line">
-          <span>5. Actual <i>δ</i> =</span>
-          ${renderEqInput(`${r.id}_d`, 'kδ × (wL⁴ / EI) × 1000', 185)} <span>=</span>
-          ${renderInlineBlank(`${r.id}_d`, 'Disp 5', 72)} <span class="eq-unit">mm</span>
-          ${renderRefEq(`${fmtCoeff(r.kD)} × (${r.w.toFixed(3)} × ${r.L}⁴ / ${r.EI}) × 1000`)}
+          <span>5. Actual <i>δ</i> = <i>k</i><sub>δ</sub> (<i>wL</i>⁴ / <i>EI</i>) × 1000 =</span>
+          ${renderSubBlank(`sub_${r.id}_kD`, 'kδ', 56)} <span>× (</span>
+          ${renderSubBlank(`sub_${r.id}_wD`, 'w', 50)} <span>×</span> ${renderSubBlank(`sub_${r.id}_LD`, 'L', 42)}<span>⁴ /</span> ${renderSubBlank(`sub_${r.id}_EI`, 'EI', 50)}
+          <span>) × 1000 =</span> ${renderInlineBlank(`${r.id}_d`, 'Disp 5', 70)} <span class="eq-unit">mm</span>
+          ${renderRefEq(`${fmtCoeff(r.kD)} × (${r.w.toFixed(3)} × ${r.L}⁴ / ${r.EI}) × 1000 = ${r.delta.toFixed(3)} mm`)}
         </div>
       </div>
     `).join('')}`;
@@ -2827,7 +2956,7 @@ function buildFormworkPaper(key) {
       ${results.map(r => `<div>• <b>${r.name}</b>: w=${r.w.toFixed(3)} | M=${r.M.toFixed(3)} ${r.unitM} (${r.M <= r.Mp ? 'OK' : 'FAIL'}) | V=${r.V.toFixed(3)} ${r.unitV} (${r.V <= r.Vp ? 'OK' : 'FAIL'}) | δ=${r.delta.toFixed(3)} mm vs ${r.allow.toFixed(2)} mm (${r.delta <= r.allow ? 'OK' : 'FAIL'})</div>`).join('')}
     </div>`;
 
-  return { topic: 3, progId: 3, key, bodyHtml, fields, eqFields, fieldRefs, renderEqHtml, practiceGuide, modelHtml };
+  return { topic: 3, progId: 3, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
 }
 
 // -------------------------------------------------------------------------
@@ -3005,6 +3134,41 @@ function buildScaffoldPaper(key) {
     ? forces.map((fx, i) => `${fx}(${(H - i * h).toFixed(1)})`).join(' + ')
     : `${Mgiven}`;
 
+  const subSpecs = {
+    sub_sl_N:  { ans: N,     refs: ['N'] },
+    sub_sl_N1: { ans: N + 1, refs: ['N'] },
+    sub_sl_N2: { ans: N + 2, refs: ['N'] },
+    sub_sl_b:  { ans: b,     refs: ['b'] },
+    sub_vi_w:  { ans: w,     refs: ['w'] },
+    sub_vi_b:  { ans: b,     refs: ['b'] },
+    sub_ve_w:  { ans: w,     refs: ['w'] },
+    sub_ve_b:  { ans: b,     refs: ['b'] },
+    sub_bs_le: { ans: h,     refs: ['h'] }
+  };
+  if (Mgiven === 0) {
+    forces.forEach((fx, i) => {
+      const hi = Number((H - i * h).toFixed(1));
+      subSpecs[`sub_h${i}`]  = { ans: fx, refs: ['forces'] };
+      subSpecs[`sub_mF${i}`] = { ans: fx, refs: ['forces'] };
+      subSpecs[`sub_mH${i}`] = { ans: hi, refs: ['H', 'h'] };
+    });
+    subSpecs.sub_th_h  = { ans: h, refs: ['h'] };
+    subSpecs.sub_th_b  = { ans: b, refs: ['b'] };
+    subSpecs.sub_nb_H  = { ans: sumH, refs: ['forces'] };
+    subSpecs.sub_nb_C  = { ans: 5.0, refs: ['coupler'] };
+    subSpecs.sub_nb_th = { ans: theta * 180 / Math.PI, refs: ['h', 'b'] };
+    subSpecs.sub_ms_w  = { ans: w, refs: ['w'] };
+    subSpecs.sub_ms_W1 = { ans: width, refs: ['width'] };
+    subSpecs.sub_ms_W2 = { ans: width, refs: ['width'] };
+    subSpecs.sub_al_ht = { ans: hTie, refs: ['hTie'] };
+    subSpecs.sub_al_da = { ans: dAnc, refs: ['dAnc'] };
+    subSpecs.sub_tm_M  = { ans: M, refs: ['forces', 'H', 'h'] };
+    subSpecs.sub_tm_Ms = { ans: Mself, refs: ['w', 'width'] };
+    subSpecs.sub_tm_W  = { ans: width, refs: ['width'] };
+    subSpecs.sub_tm_da = { ans: dAnc, refs: ['dAnc'] };
+    subSpecs.sub_tm_al = { ans: alpha * 180 / Math.PI, refs: ['hTie', 'dAnc'] };
+  }
+
   const renderEqHtml = () => {
     const showHints = appMode === 'practice';
     return `
@@ -3012,31 +3176,37 @@ function buildScaffoldPaper(key) {
         <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1.5">(a) Overturning Moment &amp; Leg Loads (12 marks)</div>
         ${Mgiven === 0 ? `
           <div class="eq-line">
-            <span>• Total horizontal load Σ<i>H</i> =</span>
-            ${renderEqInput('sumH', 'H1 + H2 + ...', 170)} <span>=</span>
-            ${renderInlineBlank('sumH', 'Disp Y', 68)} <span class="eq-unit">kN</span>
-            ${renderRefEq(forces.join(' + '))}
+            <span>• Σ<i>H</i> =</span>
+            ${forces.map((_, i) => `${i > 0 ? '<span>+</span>' : ''}${renderSubBlank(`sub_h${i}`, `H${i + 1}`, 38)}`).join('')}
+            <span>=</span>
+            ${renderInlineBlank('sumH', 'Disp Y', 64)} <span class="eq-unit">kN</span>
+            ${renderRefEq(`${forces.join(' + ')} = ${sumH.toFixed(1)} kN`)}
           </div>
           <div class="eq-line">
-            <span>• Overturning moment <i>M</i> =</span>
-            ${renderEqInput('M', 'Σ(Hi × hi)', 210)} <span>=</span>
-            ${renderInlineBlank('M', 'Disp M', 76)} <span class="eq-unit">kN-m</span>
-            ${renderRefEq(mTermsRef)}
+            <span>• <i>M</i> = Σ(<i>H</i><sub>i</sub><i>h</i><sub>i</sub>) =</span>
+            ${forces.map((_, i) => `${i > 0 ? '<span>+</span>' : ''}${renderSubBlank(`sub_mF${i}`, `H${i + 1}`, 36)}<span>(</span>${renderSubBlank(`sub_mH${i}`, `h${i + 1}`, 38)}<span>)</span>`).join('')}
+            <span>=</span>
+            ${renderInlineBlank('M', 'Disp M', 72)} <span class="eq-unit">kN-m</span>
+            ${renderRefEq(`${mTermsRef} = ${M.toFixed(2)} kN-m`)}
           </div>` : `
           <div class="eq-line">
             <span>• Given overturning moment <i>M</i> =</span>
             ${renderInlineBlank('M', 'M', 72)} <span class="eq-unit">kN-m</span>
           </div>`}
         <div class="eq-line">
-          <span>• Σ<i>l</i><sub>i</sub>² =</span>
-          ${renderEqInput('sumL2', 'N(N+1)(N+2)b² / 12', 165)} <span>=</span>
-          ${renderInlineBlank('sumL2', 'Disp C', 68)} <span class="eq-unit">m²</span>
-          ${renderRefEq(`${N}×${N + 1}×${N + 2}×${b}² / 12`)}
+          <span>• Σ<i>l</i><sub>i</sub>² = <i>N</i>(<i>N</i>+1)(<i>N</i>+2)<i>b</i>² / 12 =</span>
+          ${renderSubBlank('sub_sl_N', 'N', 36)} <span>×</span> ${renderSubBlank('sub_sl_N1', 'N+1', 36)} <span>×</span> ${renderSubBlank('sub_sl_N2', 'N+2', 36)} <span>× (</span>${renderSubBlank('sub_sl_b', 'b', 40)}<span>)² / 12 =</span>
+          ${renderInlineBlank('sumL2', 'Disp C', 66)} <span class="eq-unit">m²</span>
+          ${renderRefEq(`${N}×${N + 1}×${N + 2}×${b}² / 12 = ${sumL2.toFixed(2)} m²`)}
         </div>
         <div class="eq-line">
-          <span>• Interior <i>V</i><sub>i</sub> =</span> ${renderEqInput('Vint', 'w × b', 100)} <span>=</span> ${renderInlineBlank('Vint', 'V內', 60)} <span class="eq-unit">kN</span>;
-          <span>&nbsp; End <i>V</i><sub>i</sub> =</span> ${renderEqInput('Vend', '0.5 × w × b', 110)} <span>=</span> ${renderInlineBlank('Vend', 'V端', 60)} <span class="eq-unit">kN</span>
-          ${renderRefEq(`V_int = ${w} × ${b} | V_end = 0.5 × ${w} × ${b}`)}
+          <span>• Interior <i>V</i><sub>i</sub> = <i>w</i> × <i>b</i> =</span>
+          ${renderSubBlank('sub_vi_w', 'w', 42)} <span>×</span> ${renderSubBlank('sub_vi_b', 'b', 40)}
+          <span>=</span> ${renderInlineBlank('Vint', 'V內', 58)} <span class="eq-unit">kN</span>;
+          <span>&nbsp; End <i>V</i><sub>i</sub> = 0.5 ×</span>
+          ${renderSubBlank('sub_ve_w', 'w', 42)} <span>×</span> ${renderSubBlank('sub_ve_b', 'b', 40)}
+          <span>=</span> ${renderInlineBlank('Vend', 'V端', 58)} <span class="eq-unit">kN</span>
+          ${renderRefEq(`V_int = ${w} × ${b} = ${Vint.toFixed(2)} | V_end = 0.5 × ${w} × ${b} = ${(0.5 * Vint).toFixed(2)}`)}
         </div>
         <div class="overflow-x-auto mt-2">
           <table class="exam-table text-center text-xs">
@@ -3058,8 +3228,9 @@ function buildScaffoldPaper(key) {
       <div class="eq-step-card">
         <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1">(b) Buckling Check of Scaffold Legs (3 marks)</div>
         <div class="eq-line">
-          <span>• BS 1139 Permissible Load (Used tubes) =</span>
-          ${renderInlineBlank('bsCap', '查表值', 68)} <span class="eq-unit">kN (vs Max Compression)</span>
+          <span>• Lift height <i>L</i><sub>e</sub> =</span> ${renderSubBlank('sub_bs_le', 'h', 42)} <span class="eq-unit">m</span>
+          <span>⇒ BS 1139 Permissible Load (Used tubes) =</span>
+          ${renderInlineBlank('bsCap', '查表值', 66)} <span class="eq-unit">kN (vs Max Compression)</span>
           ${renderRefEq(`Lift height ${h} m → Conservative lookup at ${bsRow.le} mm (Used) = ${bsRow.cap} kN`)}
         </div>
       </div>
@@ -3068,40 +3239,44 @@ function buildScaffoldPaper(key) {
         <div class="eq-step-card">
           <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1">(c) Minimum Number of Diagonal Braces (5 marks)</div>
           <div class="eq-line">
-            <span>• Inclination angle θ =</span>
-            ${renderEqInput('theta', 'tan⁻¹(h / b)', 135)} <span>=</span>
-            ${renderInlineBlank('theta', 'θ°', 66)} <span class="eq-unit">°</span>
-            ${renderRefEq(`tan⁻¹(${h} / ${b})`)}
+            <span>• θ = tan⁻¹(<i>h</i> / <i>b</i>) = tan⁻¹(</span>
+            ${renderSubBlank('sub_th_h', 'h', 42)} <span>/</span> ${renderSubBlank('sub_th_b', 'b', 42)}
+            <span>) =</span> ${renderInlineBlank('theta', 'θ°', 64)} <span class="eq-unit">°</span>
+            ${renderRefEq(`tan⁻¹(${h} / ${b}) = ${(theta * 180 / Math.PI).toFixed(2)}°`)}
           </div>
           <div class="eq-line">
-            <span>• <i>N</i> =</span>
-            ${renderEqInput('nRaw', 'ΣH / (5 cos θ)', 145)} <span>=</span>
-            ${renderInlineBlank('nRaw', '小數', 66)}
+            <span>• <i>N</i> = Σ<i>H</i> / (<i>C</i> cos θ) =</span>
+            ${renderSubBlank('sub_nb_H', 'ΣH', 46)} <span>/ (</span>
+            ${renderSubBlank('sub_nb_C', '5', 38)} <span>cos</span> ${renderSubBlank('sub_nb_th', 'θ°', 48)}<span>° ) =</span>
+            ${renderInlineBlank('nRaw', '小數', 62)}
             <span>⇒ <b>Provide</b></span>
-            ${renderInlineBlank('brace', '進位整數', 62)} <span class="eq-unit">braces</span>
-            ${renderRefEq(`${sumH.toFixed(1)} / (5.0 × cos ${(theta * 180 / Math.PI).toFixed(2)}°)`)}
+            ${renderInlineBlank('brace', '進位整數', 60)} <span class="eq-unit">braces</span>
+            ${renderRefEq(`${sumH.toFixed(1)} / (5.0 × cos ${(theta * 180 / Math.PI).toFixed(2)}°) = ${(sumH / (5 * Math.cos(theta))).toFixed(2)} → ${nBrace} braces`)}
           </div>
         </div>
 
         <div class="eq-step-card">
           <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1">(d) Minimum Tension in Tie for FoS = 3.0 about Leeward Toe (5 marks)</div>
           <div class="eq-line">
-            <span>• <i>M</i><sub>self</sub> =</span>
-            ${renderEqInput('Mself', 'W_total × (Width / 2)', 165)} <span>=</span>
-            ${renderInlineBlank('Mself', 'M_self', 74)} <span class="eq-unit">kN-m</span>
-            ${renderRefEq(`(${w} × ${width.toFixed(1)}) × (${width.toFixed(1)} / 2)`)}
+            <span>• <i>M</i><sub>self</sub> = (<i>w</i> × <i>W</i>) × (<i>W</i> / 2) = (</span>
+            ${renderSubBlank('sub_ms_w', 'w', 42)} <span>×</span> ${renderSubBlank('sub_ms_W1', 'W', 44)}
+            <span>) × (</span> ${renderSubBlank('sub_ms_W2', 'W', 44)} <span>/ 2 ) =</span>
+            ${renderInlineBlank('Mself', 'M_self', 72)} <span class="eq-unit">kN-m</span>
+            ${renderRefEq(`(${w} × ${width.toFixed(1)}) × (${width.toFixed(1)} / 2) = ${Mself.toFixed(2)} kN-m`)}
           </div>
           <div class="eq-line">
-            <span>• Tie angle α =</span>
-            ${renderEqInput('alpha', 'tan⁻¹(h_tie / d_anchor)', 160)} <span>=</span>
-            ${renderInlineBlank('alpha', 'α°', 66)} <span class="eq-unit">°</span>
-            ${renderRefEq(`tan⁻¹(${hTie} / ${dAnc})`)}
+            <span>• α = tan⁻¹(<i>h</i><sub>tie</sub> / <i>d</i>) = tan⁻¹(</span>
+            ${renderSubBlank('sub_al_ht', 'h_tie', 44)} <span>/</span> ${renderSubBlank('sub_al_da', 'd', 44)}
+            <span>) =</span> ${renderInlineBlank('alpha', 'α°', 64)} <span class="eq-unit">°</span>
+            ${renderRefEq(`tan⁻¹(${hTie} / ${dAnc}) = ${(alpha * 180 / Math.PI).toFixed(2)}°`)}
           </div>
           <div class="eq-line font-bold">
-            <span>• <i>T</i><sub>min</sub> =</span>
-            ${renderEqInput('Tmin', '(3M − M_self) / [(W+d) sin α]', 205)} <span>=</span>
-            ${renderInlineBlank('Tmin', 'T_min', 76)} <span class="eq-unit">kN</span>
-            ${renderRefEq(`(3 × ${M.toFixed(2)} − ${Mself.toFixed(2)}) / [(${width.toFixed(1)} + ${dAnc}) × sin ${(alpha * 180 / Math.PI).toFixed(2)}°]`)}
+            <span>• <i>T</i><sub>min</sub> = (3<i>M</i> − <i>M</i><sub>self</sub>) / [(<i>W</i> + <i>d</i>) sin α] = ( 3 ×</span>
+            ${renderSubBlank('sub_tm_M', 'M', 54)} <span>−</span> ${renderSubBlank('sub_tm_Ms', 'Mself', 54)}
+            <span>) / [ (</span> ${renderSubBlank('sub_tm_W', 'W', 44)} <span>+</span> ${renderSubBlank('sub_tm_da', 'd', 42)}
+            <span>) sin</span> ${renderSubBlank('sub_tm_al', 'α°', 48)}<span>° ] =</span>
+            ${renderInlineBlank('Tmin', 'T_min', 74)} <span class="eq-unit">kN</span>
+            ${renderRefEq(`(3 × ${M.toFixed(2)} − ${Mself.toFixed(2)}) / [(${width.toFixed(1)} + ${dAnc}) × sin ${(alpha * 180 / Math.PI).toFixed(2)}°] = ${Tmin.toFixed(2)} kN`)}
           </div>
         </div>` : ''}`;
   };
@@ -3123,50 +3298,40 @@ function buildScaffoldPaper(key) {
       <div>Tie: M_self = ${Mself.toFixed(2)} kN-m, α = ${(alpha * 180 / Math.PI).toFixed(2)}° → <b>T_min = ${Tmin.toFixed(2)} kN</b></div>` : ''}
     </div>`;
 
-  return { topic: 4, progId: 4, key, bodyHtml, fields, eqFields, fieldRefs, renderEqHtml, practiceGuide, modelHtml };
+  return { topic: 4, progId: 4, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
 }
 
 // =========================================================================
 // 7. UI CONTROLLERS, GRADING & A1 GRAPH-PAPER PLOT
 // =========================================================================
-function dismissPracticeBanner() {
-  const b = document.getElementById('practiceWelcomeBanner');
-  if (b) b.classList.add('hidden');
-}
-
-function switchToPracticeFromBanner() {
-  dismissPracticeBanner();
-  setAppMode('practice');
-  showToast('已切換至「📘 練習模式」，跟著黃色提示操作即可 ✓');
-}
-
 function setAppMode(mode) {
   appMode = mode;
-  const b = document.getElementById('practiceWelcomeBanner');
-  if (b && mode === 'practice') b.classList.add('hidden');
   document.getElementById('btnModeExam').className = mode === 'exam'
     ? 'px-3 py-1 rounded-full bg-blue-600 text-white transition'
     : 'px-3 py-1 rounded-full text-slate-200 hover:text-white transition';
   document.getElementById('btnModePractice').className = mode === 'practice'
-    ? 'px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-extrabold shadow transition'
-    : 'px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300 text-amber-200 hover:bg-amber-400/35 practice-cta-pulse transition';
+    ? 'px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-extrabold transition shadow'
+    : 'px-3 py-1 rounded-full practice-cta-pulse transition';
+  const banner = document.getElementById('practiceWelcomeBanner');
+  if (banner) {
+    if (mode === 'practice' || practiceBannerDismissed) {
+      banner.classList.add('hidden');
+    } else {
+      banner.classList.remove('hidden');
+    }
+  }
   updateCalcUI();
   renderHistoryChips();
   renderExamSheet();
 }
 
 function selectTopic(topicId) {
-  if (!isSimUnlocked(topicId)) {
-    showToast(`Prog ${topicId} 需先以轉數快 (HK$38) 解鎖`);
-    openUnlockModal(topicId);
-    return;
-  }
   currentTopic = topicId;
   document.querySelectorAll('#topicButtons button').forEach(btn => {
     const on = Number(btn.dataset.topic) === topicId;
     btn.className = on
-      ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition'
-      : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition';
+      ? 'shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition'
+      : 'shrink-0 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition';
   });
   const papers = TOPIC_PAPERS[topicId];
   document.getElementById('paperButtons').innerHTML = papers.map(p => `
@@ -3191,11 +3356,12 @@ function loadPaper(key) {
   else currentPaper = buildScaffoldPaper(key);
 
   userAns = {};
-  userEq = {};
+  userSub = {};
   gradeState = null;
   showModelSolution = false;
   const fList = getActiveFields();
   activeFieldId = fList.length ? fList[0].id : null;
+  activeTargetType = 'ans';
   renderExamSheet();
 }
 
@@ -3215,30 +3381,51 @@ function toggleDrawer(which) {
 function showCodeTab(id) {
   activeCodeTab = id;
   const p = PROG_CODES.find(x => x.id === id) || PROG_CODES[0];
-  const unlocked = isCodeUnlocked(id);
-  document.getElementById('codeMeta').textContent = unlocked ? p.name : `🔒 ${p.name}（付費解鎖）`;
-  document.getElementById('codePre').textContent = unlocked
-    ? decodeProgCode(p.enc)
-    : `🔒 Prog ${id} 計數機程式碼已鎖定（轉數快 HK$38 / 1 個 Program）。\n\n轉數快識別碼：3714615\n付款後輸入專屬授權碼（如 EC-PROG${id}-XXXX-XXXX 或 EC-ALL-XXXX-XXXX），即可永久解鎖並一鍵複製完整 Casio 程式碼。`;
-  const lockBar = document.getElementById('codeLockAction');
-  if (lockBar) lockBar.classList.toggle('hidden', unlocked);
+  const unlocked = isCodeUnlocked(p.id);
+  const metaEl = document.getElementById('codeMeta');
+  const preEl = document.getElementById('codePre');
+  const unlockInline = document.getElementById('btnCodeUnlockInline');
+  const copyBtn = document.getElementById('btnCodeCopy');
+
+  if (unlocked) {
+    if (metaEl) metaEl.textContent = `${p.name}（✓ 已解鎖）`;
+    if (preEl) {
+      preEl.textContent = decodeProgCode(p);
+      preEl.className = 'text-xs font-mono leading-relaxed overflow-x-auto whitespace-pre text-slate-100 m-0';
+    }
+    if (unlockInline) unlockInline.classList.add('hidden');
+    if (copyBtn) copyBtn.classList.remove('hidden');
+  } else {
+    if (metaEl) metaEl.textContent = `${p.name}（🔒 需解鎖程式碼）`;
+    if (preEl) {
+      preEl.textContent = `🔒 Prog ${p.id} Casio 計數機程式碼已上鎖
+
+• 全套 4 題網頁模擬器免費任用，可直接練習及核對列式。
+• 如欲查看及複製 Prog ${p.id} 實體計數機輸入碼（HK$38 / 條），請點擊上方「🔓 轉數快 $38 解鎖」透過 FPS 3714615 付款並輸入授權碼永久離線解鎖。`;
+      preEl.className = 'text-xs font-sans leading-relaxed whitespace-pre-wrap text-amber-200/95 bg-slate-800/80 border border-amber-400/30 rounded-lg p-3 m-0';
+    }
+    if (unlockInline) unlockInline.classList.remove('hidden');
+    if (copyBtn) copyBtn.classList.add('hidden');
+  }
+
   document.querySelectorAll('.code-tab-btn').forEach((btn, idx) => {
-    const tabId = idx + 1;
-    btn.textContent = (isCodeUnlocked(tabId) ? '' : '🔒 ') + `P${tabId}`;
-    btn.className = tabId === id
-      ? 'code-tab-btn px-2 py-0.5 rounded bg-blue-600 text-[11px] font-bold'
-      : 'code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold';
+    const pid = idx + 1;
+    const isOk = isCodeUnlocked(pid);
+    btn.textContent = `${isOk ? '✓' : '🔒'} P${pid}`;
+    btn.className = pid === id
+      ? 'code-tab-btn px-2 py-0.5 rounded bg-blue-600 text-[11px] font-bold text-white'
+      : 'code-tab-btn px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-[11px] font-bold text-slate-200';
   });
 }
 
 function copyActiveProgCode() {
-  if (!isCodeUnlocked(activeCodeTab)) {
-    showToast(`Prog ${activeCodeTab} 程式碼尚未解鎖（轉數快 HK$38）`);
-    openUnlockModal(activeCodeTab);
+  const p = PROG_CODES.find(x => x.id === activeCodeTab);
+  if (!p) return;
+  if (!isCodeUnlocked(p.id)) {
+    openUnlockModal(p.id);
     return;
   }
-  const p = PROG_CODES.find(x => x.id === activeCodeTab);
-  if (p) copyTextSafe(decodeProgCode(p.enc));
+  copyTextSafe(decodeProgCode(p));
 }
 
 function toggleModelSolution() {
@@ -3249,7 +3436,7 @@ function toggleModelSolution() {
 function gradePaper() {
   const activeFields = getActiveFields();
   let earned = 0, total = 0;
-  gradeState = {};
+  gradeState = { _sub: {} };
   activeFields.forEach(f => {
     total += f.marks;
     const v = parseFloat((userAns[f.id] || '').trim());
@@ -3260,7 +3447,33 @@ function gradePaper() {
     if (ok) earned += f.marks;
     gradeState[f.id] = { ok, expected: f.ans };
   });
-  gradeState._summary = { earned: Math.round(earned * 10) / 10, total: Math.round(total) };
+
+  // Grade hollow substitution blanks in Equation Mode (accepts fractions like 1/8, 5/384)
+  let subOk = 0, subTot = 0;
+  if (ansViewMode === 'eq' && currentPaper && currentPaper.subSpecs) {
+    Object.entries(currentPaper.subSpecs).forEach(([sid, spec]) => {
+      subTot += 1;
+      const raw = (userSub[sid] || '').trim();
+      let v = NaN;
+      if (raw && /^[0-9.\s+\-*/×÷()^²]+$/.test(raw)) {
+        try { v = evalCasioExpr(raw); } catch { v = parseFloat(raw); }
+      }
+      const absA = Math.abs(spec.ans);
+      const tol = absA < 0.1
+        ? Math.max(absA * 0.03, 0.0002)
+        : Math.max(absA * 0.015, absA < 1 ? 0.005 : 0.025);
+      const ok = Number.isFinite(v) && Math.abs(v - spec.ans) <= tol;
+      if (ok) subOk += 1;
+      gradeState._sub[sid] = { ok, expected: spec.ans };
+    });
+  }
+
+  gradeState._summary = {
+    earned: Math.round(earned * 10) / 10,
+    total: Math.round(total * 10) / 10,
+    subOk,
+    subTot
+  };
   renderExamSheet();
 }
 
@@ -3307,17 +3520,24 @@ function renderExamSheet() {
   if (!p) return;
 
   const pgBox = document.getElementById('practiceGuideBox');
-  if (appMode === 'practice') {
-    pgBox.innerHTML = p.practiceGuide;
-    pgBox.classList.remove('hidden');
-  } else {
-    pgBox.classList.add('hidden');
+  const paperEl = document.getElementById('examPaper');
+  if (!paperEl) return;
+  if (pgBox) {
+    if (appMode === 'practice') {
+      pgBox.innerHTML = p.practiceGuide;
+      pgBox.classList.remove('hidden');
+    } else {
+      pgBox.classList.add('hidden');
+    }
   }
 
   const scoreBadge = gradeState
-    ? `<span class="px-3 py-1 rounded-lg text-xs font-extrabold ${gradeState._summary.earned >= gradeState._summary.total - 0.1 ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-900'}">
-        得分：${gradeState._summary.earned} / ${gradeState._summary.total} marks
-       </span>`
+    ? `<div class="flex flex-wrap items-center gap-1.5">
+        <span class="px-3 py-1 rounded-lg text-xs font-extrabold ${gradeState._summary.earned >= gradeState._summary.total - 0.1 ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-900'}">
+          得分：${gradeState._summary.earned} / ${gradeState._summary.total} marks
+        </span>
+        ${gradeState._summary.subTot > 0 ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-900">代入數字：${gradeState._summary.subOk} / ${gradeState._summary.subTot} ✓</span>` : ''}
+       </div>`
     : '';
 
   const a1PlotHtml = (gradeState && p.extra && p.extra.type === 'a1plot')
@@ -3357,7 +3577,7 @@ function renderExamSheet() {
 
   const answerAreaBody = (ansViewMode === 'eq' && p.renderEqHtml) ? p.renderEqHtml() : compactGridHtml;
 
-  document.getElementById('examPaper').innerHTML = `
+  paperEl.innerHTML = `
     ${p.bodyHtml}
 
     <!-- Interactive Answer Box Section -->
@@ -3366,7 +3586,7 @@ function renderExamSheet() {
         <div class="flex flex-wrap items-center gap-2">
           <h3 class="text-sm font-extrabold text-slate-800">答題區</h3>
           <div class="inline-flex bg-slate-200/80 rounded-lg p-0.5 text-[11px] font-bold">
-            <button onclick="setAnsViewMode('eq')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'eq' ? 'bg-blue-800 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">📝 自行列式及填數</button>
+            <button onclick="setAnsViewMode('eq')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'eq' ? 'bg-blue-800 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">📝 列式填空 (中空數字)</button>
             <button onclick="setAnsViewMode('compact')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'compact' ? 'bg-blue-800 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">🔢 精簡數值 (原版)</button>
           </div>
           <button onclick="toggleRefHighlight()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${refHighlightOn ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-slate-100 text-slate-500 border-slate-300'}">
@@ -3391,7 +3611,7 @@ function renderExamSheet() {
         <button onclick="restoreProgressBackup()" class="px-3 py-2 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 text-xs font-bold transition">
           ↩ 還原快照
         </button>
-        <button onclick="userAns={};userEq={};gradeState=null;renderExamSheet();" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
+        <button onclick="userAns={};userSub={};gradeState=null;renderExamSheet();" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
           清空答案
         </button>
       </div>
@@ -3406,16 +3626,97 @@ function renderExamSheet() {
     </div>
   `;
 
-  highlightQuestionRefs(activeFieldId);
+  highlightQuestionRefs(activeFieldId, activeTargetType);
 }
 
 // Initialize on load
+
+// =========================================================================
+// Tablet Ergonomics: Left/Right Handed Swap & Portrait Split/Stack Toggle
+// =========================================================================
+function toggleTabletSwap() {
+  const m = document.getElementById('mainWorkspace');
+  const b = document.getElementById('btnTabletSwap');
+  if (!m) return;
+  const swapped = m.classList.toggle('tablet-swap');
+  try { localStorage.setItem('con4318_tablet_swap', swapped ? '1' : '0'); } catch (e) {}
+  if (b) {
+    b.className = swapped
+      ? 'px-2 py-1 rounded-md bg-sky-600 text-white text-[11px] font-bold transition whitespace-nowrap'
+      : 'px-2 py-1 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] font-bold transition whitespace-nowrap';
+  }
+}
+
+function toggleTabletStack() {
+  const m = document.getElementById('mainWorkspace');
+  const b = document.getElementById('btnTabletStack');
+  if (!m) return;
+  const stacked = m.classList.toggle('tablet-stacked');
+  try { localStorage.setItem('con4318_tablet_stack', stacked ? '1' : '0'); } catch (e) {}
+  if (b) {
+    b.textContent = stacked ? '◫ 左右分欄' : '⛶ 單欄展開';
+    b.className = stacked
+      ? 'lg:hidden px-2 py-1 rounded-md bg-amber-500 text-slate-950 text-[11px] font-extrabold transition whitespace-nowrap'
+      : 'lg:hidden px-2 py-1 rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] font-bold transition whitespace-nowrap';
+  }
+}
+
+function restoreTabletLayoutPrefs() {
+  try {
+    if (localStorage.getItem('con4318_tablet_swap') === '1') toggleTabletSwap();
+    if (localStorage.getItem('con4318_tablet_stack') === '1') toggleTabletStack();
+  } catch (e) {}
+}
+
 window.onload = function () {
+  restoreTabletLayoutPrefs();
   refreshLockBadges();
   showCodeTab(1);
   setAppMode('exam');
   selectTopic(1);
 };
 </script>
+
+<!-- FPS (轉數快 3714615) Code-Only License Unlock Modal -->
+<div id="fpsUnlockModal" onclick="if(event.target===this)closeUnlockModal()" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+    <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+      <div>
+        <h3 class="text-base font-extrabold tracking-tight">🔓 解鎖 Casio 計數機程式碼</h3>
+        <p id="fpsModalSubtitle" class="text-[11px] text-amber-300 mt-0.5">全套 4 題模擬器免費試用｜P1–P4 程式碼 HK$38 / 條</p>
+      </div>
+      <button onclick="closeUnlockModal()" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
+    </div>
+    <div class="p-5 space-y-4 text-sm text-slate-700">
+      <div class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-amber-900">香港轉數快 FPS ID</span>
+          <button id="btnCopyFpsId" onclick="copyFpsId()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition">📋 複製 3714615</button>
+        </div>
+        <div class="text-2xl font-mono font-black tracking-wider text-slate-900">3714615</div>
+        <div class="text-xs text-amber-900 leading-relaxed">
+          • <strong>費用：</strong>HK$38 / 1 條計數機程式碼（支援單條 PROG1–PROG4 或 ALL 全套）<br>
+          • <strong>說明：</strong>4 題網頁計數機模擬器與列式練習<strong>完全免費</strong>；付款後將獲發離線授權碼，永久解鎖對應 Casio fx-50FH / fx-3650P 輸入程式碼。
+        </div>
+      </div>
+
+      <div>
+        <label for="fpsKeyInput" class="block text-xs font-extrabold text-slate-700 mb-1">輸入授權碼（永久離線保存在此瀏覽器）：</label>
+        <div class="flex gap-2">
+          <input id="fpsKeyInput" type="text" placeholder="EC-PROG1-XXXX-XXXX" onkeydown="if(event.key==='Enter')submitLicenseKey()"
+            class="flex-1 px-3 py-2 rounded-lg border-2 border-slate-300 focus:border-blue-600 outline-none font-mono text-sm uppercase tracking-wide" />
+          <button onclick="submitLicenseKey()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs shrink-0 transition">立即解鎖</button>
+        </div>
+        <div id="fpsKeyMsg" class="text-xs mt-1.5 min-h-[1rem]"></div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-200">
+        <div class="text-[11px] font-bold text-slate-500 mb-1.5">目前程式碼解鎖狀態：</div>
+        <div id="unlockStatusBadges" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
