@@ -1,0 +1,160 @@
+name: Auto Sync CON4318 from Google Drive
+
+
+
+on:
+
+  workflow_dispatch:
+
+  schedule:
+
+    - cron: '*/15 * * * *'
+
+
+
+permissions:
+
+  contents: write
+
+
+
+jobs:
+
+  sync-deploy:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+
+        uses: actions/checkout@v4
+
+
+
+      - name: Set up Python
+
+        uses: actions/setup-python@v5
+
+        with:
+
+          python-version: '3.11'
+
+
+
+      - name: Install gdown
+
+        run: pip install --quiet gdown
+
+
+
+      - name: Fetch latest deploy zip from Google Drive Public_Deploy
+
+        env:
+
+          DRIVE_FOLDER_ID: 1iHpjnHkkWWmM_259EX5rmr9sr5mvvwHm
+
+        run: |
+
+          python3 - << 'EOF'
+
+          import os, re, sys, urllib.request, zipfile
+
+          import gdown
+
+
+
+          folder_id = os.environ["DRIVE_FOLDER_ID"]
+
+          url = f"https://drive.google.com/embeddedfolderview?id={folder_id}#list"
+
+          req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+
+          html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", errors="ignore")
+
+
+
+          # Match Google Drive file links and titles inside embeddedfolderview
+
+          pairs = re.findall(
+
+              r'https://drive\.google\.com/file/d/([A-Za-z0-9_-]+)/view[^>]*>[\s\S]*?<div class="flip-entry-title">([^<]+)</div>',
+
+              html
+
+          )
+
+          deploy_zips = [(fid, name.strip()) for fid, name in pairs if re.match(r'^CON4318_DEPLOY_\d{8}_\d{6}\.zip$', name.strip())]
+
+          if not deploy_zips:
+
+              print("No CON4318_DEPLOY_YYYYMMDD_HHMMSS.zip found in Public_Deploy folder (make sure folder is shared as Anyone with the link -> Viewer).")
+
+              sys.exit(1)
+
+
+
+          deploy_zips.sort(key=lambda x: x[1], reverse=True)
+
+          latest_id, latest_name = deploy_zips[0]
+
+          print(f"Latest deploy package: {latest_name} ({latest_id})")
+
+
+
+          out_zip = "deploy_latest.zip"
+
+          gdown.download(id=latest_id, output=out_zip, quiet=False)
+
+
+
+          with zipfile.ZipFile(out_zip, "r") as zf:
+
+              if "index.html" not in zf.namelist():
+
+                  raise RuntimeError("index.html not found inside zip")
+
+              data = zf.read("index.html").decode("utf-8")
+
+
+
+          if "<!DOCTYPE html>" not in data or "</html>" not in data:
+
+              raise RuntimeError("Extracted index.html failed integrity check")
+
+
+
+          with open("index.html", "w", encoding="utf-8") as f:
+
+              f.write(data)
+
+          os.remove(out_zip)
+
+          print(f"Extracted index.html ({len(data)} bytes) from {latest_name}")
+
+          EOF
+
+
+
+      - name: Commit and push if index.html changed
+
+        run: |
+
+          if git diff --quiet index.html; then
+
+            echo "index.html is already up to date. Nothing to commit."
+
+            exit 0
+
+          fi
+
+          git config user.name "github-actions[bot]"
+
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add index.html
+
+          git commit -m "Auto-sync latest CON4318 build from Google Drive"
+
+          git push
+
