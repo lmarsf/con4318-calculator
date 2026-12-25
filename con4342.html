@@ -342,6 +342,28 @@
       display: none !important;
     }
   }
+
+  .mvar-chip {
+    display: inline-block;
+    padding: 0 3px;
+    border-radius: 4px;
+    transition: all 0.18s ease;
+  }
+  .mvar-active {
+    background: rgba(251, 191, 36, 0.28) !important;
+    color: #fef08a !important;
+    box-shadow: 0 0 0 1.5px #fbbf24, 0 0 8px rgba(251, 191, 36, 0.55);
+    font-weight: 800;
+    animation: mvarPulse 1.15s ease-in-out infinite;
+  }
+  .mvar-active code {
+    color: #fde047 !important;
+    font-weight: 900;
+  }
+  @keyframes mvarPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -368,6 +390,7 @@
       </button>
       <button onclick="toggleTabletSwap()" title="左右互換計數機與試卷位置" class="hidden md:inline-flex items-center text-[11px] bg-white/10 hover:bg-white/20 border border-white/20 px-2 py-1 rounded-full text-slate-200 font-bold transition">⇄ 左右互換</button>
       <button id="btnTabletStack" onclick="toggleTabletStack()" title="切換雙欄或單欄檢視" class="hidden md:inline-flex items-center text-[11px] bg-white/10 hover:bg-white/20 border border-white/20 px-2 py-1 rounded-full text-slate-200 font-bold transition">⛶ 單欄展開</button>
+      <button id="btnSpeedDrillHeader" onclick="openMnemonicDrill()" title="60 秒「見字入數」變數與連問防呆速測" class="text-[11px] bg-teal-500/25 hover:bg-teal-500/40 border border-teal-300/60 px-2.5 py-1 rounded-full text-teal-100 font-extrabold transition shadow-sm">⚡ 60秒見字入數速測</button>
       <button id="btnUnlockHeader" onclick="openUnlockModal(activeCodeTab || 1)" class="text-[11px] bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 px-2.5 py-1 rounded-full text-amber-200 font-extrabold transition shadow-sm">🔓 解鎖程式碼 (轉數快 $38)</button>
       <div class="inline-flex bg-white/10 border border-white/20 rounded-full p-0.5 text-xs font-bold">
         <button id="btnModeExam" onclick="setAppMode('exam')" class="px-3 py-1 rounded-full bg-emerald-600 text-white transition">🎓 考試模式</button>
@@ -448,18 +471,56 @@
         <div class="flex items-center justify-between gap-2 mb-1.5">
           <span class="text-[10px] font-bold text-teal-300">近期 Disp 暫存列（拖拉或點擊快填）</span>
           <select id="fillDecimals" onchange="renderHistoryChips()" class="bg-slate-800 text-slate-200 border border-slate-600 rounded px-1.5 py-0.5 text-[10px] font-bold outline-none">
-            <option value="2" selected>2 位小數</option>
+            <option value="lcd" selected>跟隨 LCD</option>
             <option value="3">3 位小數</option>
+            <option value="2">2 位小數</option>
             <option value="raw">原值</option>
           </select>
         </div>
-        <div id="dispHistoryBar" class="flex flex-wrap gap-1.5 min-h-[26px]">
+        <div id="dispHistoryBar" class="flex flex-wrap gap-1.5 min-h-[26px] max-h-[96px] overflow-y-auto pr-1">
           <span class="text-[10px] text-slate-400">執行 Prog 1–4 或按 EXE 計算後，結果會自動出現在此列。</span>
         </div>
       </div>
 
       <!-- Practice Mode Live Hint Banner inside Calc (hidden in Exam Mode) -->
-      <div id="calcLiveHint" class="hidden bg-amber-400/15 border border-amber-400/40 rounded-lg px-2.5 py-1.5 mb-2.5 text-[11px] text-amber-200 leading-snug"></div>
+      <div id="calcLiveHint" class="hidden bg-amber-400/15 border border-amber-400/40 rounded-lg px-2.5 py-1.5 mb-2 text-[11px] text-amber-200 leading-snug"></div>
+
+      <!-- Practice Mode Collapsible 「💡 見字入數」 Variable Mnemonic Table (auto-hidden in Exam Mode) -->
+      <details id="mnemonicCheatBox" class="hidden bg-slate-900/80 border border-teal-500/40 rounded-xl px-2.5 py-1.5 mb-2.5 text-[11px] text-slate-200">
+        <summary class="cursor-pointer select-none font-bold text-teal-300 flex items-center justify-between gap-2">
+          <span>💡「見字入數」變數口訣對照表（即時高亮）</span>
+          <span id="mnemonicActiveTag" class="text-[10px] px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-200 font-mono">Prog 1</span>
+        </summary>
+        <div class="mt-2 pt-2 border-t border-slate-700/80 space-y-1.5 leading-relaxed">
+          <div id="mnemonicUniversal" class="text-[10px] text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded px-2 py-1 flex flex-wrap items-center gap-x-1 gap-y-0.5">
+            <b>通用口訣：</b>
+            <span class="mvar-chip" data-mvar="C"><code>C</code>=c'/c/c<sub>u</sub>/C<sub>c</sub></span>｜
+            <span class="mvar-chip" data-mvar="Y"><code>Y</code>=γ(土重)</span>｜
+            <span class="mvar-chip" data-mvar="B"><code>B</code>=寬B/φ'/α</span>｜
+            <span class="mvar-chip" data-mvar="D"><code>D</code>=D<sub>f</sub>/樁徑D/試算F</span>｜
+            <span class="mvar-chip" data-mvar="A"><code>A</code>=H/傾角α</span>｜
+            <span class="mvar-chip" data-mvar="X"><code>X</code>=q/W/b/ΔL/P</span>
+          </div>
+          <div id="mnemonicRows" class="space-y-1 text-[10px]">
+            <div data-mprog="1" class="rounded px-2 py-1 border border-slate-700/70 bg-slate-800/70">
+              <b class="text-teal-300">Prog 1 擋土牆：</b><span class="mvar-chip" data-mvar="X"><code>X</code>=q</span> ｜ <span class="mvar-chip" data-mvar="A"><code>A</code>=H₁,H₂</span> ｜ <span class="mvar-chip" data-mvar="Y"><code>Y</code>=γ<sub>d1</sub>,γ<sub>sat2</sub></span> ｜ <span class="mvar-chip" data-mvar="C"><code>C</code>=c₁,c₂</span> ｜ <span class="mvar-chip" data-mvar="B"><code>B</code>=φ₁',φ₂'</span>
+            </div>
+            <div data-mprog="2" class="rounded px-2 py-1 border border-slate-700/70 bg-slate-800/70">
+              <b class="text-teal-300">Prog 2 邊坡：</b><span class="mvar-chip" data-mvar="C"><code>C</code>=c'</span> ｜ <span class="mvar-chip" data-mvar="B"><code>B</code>=φ'</span> ｜ <span class="mvar-chip" data-mvar="D"><code>D</code>=0(Fellenius)/試算F</span> ｜ <span class="mvar-chip" data-mvar="A"><code>A</code>=傾角α,水頭h<sub>w</sub></span> ｜ <span class="mvar-chip" data-mvar="X"><code>X</code>=W,b</span>
+            </div>
+            <div data-mprog="3" class="rounded px-2 py-1 border border-slate-700/70 bg-slate-800/70">
+              <b class="text-teal-300">Prog 3 淺基礎：</b><span class="mvar-chip" data-mvar="B"><code>B</code>=寬B,e₀</span> ｜ <span class="mvar-chip" data-mvar="C"><code>C</code>=長L,C<sub>c</sub></span> ｜ <span class="mvar-chip" data-mvar="D"><code>D</code>=D<sub>f</sub>,①μ→②α<sub>r</sub>,H<sub>c</sub></span> ｜ <span class="mvar-chip" data-mvar="Y"><code>Y</code>=①γ<sub>d</sub>→②γ<sub>sat</sub>,γ<sub>sat,c</sub></span> ｜ <span class="mvar-chip" data-mvar="A"><code>A</code>=N<sub>q</sub>,E<sub>s</sub>,H₁</span> ｜ <span class="mvar-chip" data-mvar="X"><code>X</code>=d<sub>w</sub>,k<sub>γ</sub>N<sub>γ</sub>,P,q₀</span>
+            </div>
+            <div data-mprog="4" class="rounded px-2 py-1 border border-slate-700/70 bg-slate-800/70">
+              <b class="text-teal-300">Prog 4 樁基礎：</b><span class="mvar-chip" data-mvar="D"><code>D</code>=樁徑D</span> ｜ <span class="mvar-chip" data-mvar="C"><code>C</code>=0(黏土)/K(砂土),黏土c<sub>u</sub></span> ｜ <span class="mvar-chip" data-mvar="B"><code>B</code>=黏土α/砂土(δ/φ')</span> ｜ <span class="mvar-chip" data-mvar="X"><code>X</code>=ΔL(0完層),N*,FoS</span> ｜ <span class="mvar-chip" data-mvar="Y"><code>Y</code>=砂土①γ'→②φ'</span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[10px] text-slate-400">⚠️ 標註 ①→② 為同字母連續提示防呆</span>
+            <button type="button" onclick="openMnemonicDrill()" class="px-2 py-0.5 rounded bg-teal-600 hover:bg-teal-500 text-white text-[10px] font-bold transition">⚡ 60 秒速測</button>
+          </div>
+        </div>
+      </details>
 
       <!-- Program Quick-Run Row -->
       <div class="grid grid-cols-4 gap-1.5 mb-2">
@@ -653,8 +714,12 @@ function fmtLCD(n) {
 
 function formatForFill(n) {
   const sel = document.getElementById('fillDecimals');
-  const mode = sel ? sel.value : '2';
+  const mode = sel ? sel.value : 'lcd';
   if (!Number.isFinite(n)) return '0';
+  if (mode === 'lcd') {
+    const raw = fmtLCD(n);
+    return (typeof applyLcdNumberFormat === 'function') ? applyLcdNumberFormat(raw, true) : raw;
+  }
   if (mode === 'raw') return fmtLCD(n);
   const d = parseInt(mode, 10);
   return String(Number(n.toFixed(d)));
@@ -881,30 +946,30 @@ function toggleTabletStack() {
 const PROG_CODES = [
   {
     id: 1,
-    name: "Prog 1：Q.1(b) 兩層土 Rankine 擋土牆（COMP + DEG｜~158 B）",
-    enc: 'fK3IpmsLB8/AwhIXDNW3pnQLCs/K3QBxfK3IpncLMlknPnsZBhofAXIY95+uydEPodjsPndpFR8Fstu3G3MY1rCjbM/b7UkTaA4M1rWjYBcCCH4fcNW5rh51HM/K3Q6p1O1EGgYZYQYLeRLPtaV81qGTPxKuydEKeXCssqFzAhKk1sFuCQjTsqR1DycOYnple36ssqFzAlknPnsZBhofAXIY95+uydEPodjsPndpFR8Fstu3G3MY1rCjbM/b7UkPaxdldXEYFR8Fstu3G3MY1rCjbc/b7UlldmcXH2sYec/AwgvPpJU7ABgIBRgNjfGpxd0X1qSTMmBtCHh00aCTPnLTtJaO9qHN0Quso5E7Cm6k2MkFdx7TsqRp17ruRQcKAWQW1rWjdc/R8lkDBh9pH3sYdM/K3Rup1O1EbBho'
+    name: "Prog 1：Q.1(b) 兩層土 Rankine 擋土牆｜見字入數版（COMP + DEG｜~158 B）",
+    enc: 'fK3IpmsLB8/AwhIXDNW3pm8LCs/K3QBxfK3IpnELMlknPnsZBhofAXQY95+uydEJodjsPnFpFR8Fstu3G3UY1rCjcc/b7UkTaA4X1rWjYBcECH4fcNW5rh5zHM/K3Q6p1O1EGgYZfAYLeRLPtaV81qGTPxKuydEKeXCssqFoAhKk1sFuCQjTsqRzDycVYnple36ssqFoAlknPnsZBhofAXQY95+uydEJodjsPnFpFR8Fstu3G3UY1rCjcc/b7UkJaxdldWoYFR8Fstu3G3UY1rCjbc/b7UlldmcKH2sYec/AwgvPpJU7ABgIBRgNjfGpxd0K1qSTMmBtCHhp0aCTPnTTtJaO9qHN0Q2so5E7Cm6k2MkFcR7TsqRp17ruRQEKGmQW1rWjdc/R8lkDBh9pH3sYdM/K3Rup1O1EbBh1'
   },
   {
     id: 2,
-    name: "Prog 2：Q.2 邊坡穩定性 Fellenius / Bishop 二合一（COMP + DEG｜~128 B）",
-    enc: 'ACM8eVZcV18/amzPtaVwDgnTs78OdTcqLWcMHdG3qm98b7GroXMLPnpTWQ18dXypxd0NDgzTvr8eall0GG9CXVgZdgSuydESeUUKCQPTv78BPydCEwYLPlVeRgUPZmg4KiFmdxpz+5oCstW/cNWmljx8HnUOjPQIocnceQk7B8/AwgsXa/SGd9S3p3V2cKHN0Qx0Pn4aYAUHfWoDCwZzdx/Ts78BdUkMLDshFAELMmEkPHMcCXoabHRSWl5kDGqpxd0DDjkO2qvUCGl18IBSW0UZdgSuydETodjsPgzTvr8Fah4Gax9wGQ8fDRwODGqpxd0DDjl9WkFmYml00aCTPnvToo9GAoD8Gq3Zljl2V1kpcGM='
+    name: "Prog 2：Q.2 邊坡穩定性 Fellenius / Bishop 二合一｜見字入數版（COMP + DEG｜~128 B）",
+    enc: 'ACM8eVZcV18/amzPtaVyDgnTs78OdTcqLWcMHdG3qm98b7GroXMLPnpTWQ18dXypxd0PDgzTvr8eall0GG9CXVgZdASuydESeUUKCQPTv78BPydCEwYLPlVeRgUNZmg4KiFmdRpz+5oCstW/ctWmljx8HnUOjPQKocnceQk7B8/AwgsXa/SGddS3p3V2cKHN0Q50Pn4aYAUFfWoDCwZzdR/Ts78BdUkMLDshFAELMmEkPHMcCXoabHRSWl5kDmqpxd0DDjkO2qvUCGl18IBSW0UZdASuydETodjsPgzTvr8Hah4Gax9yGQ8fDRwODmqpxd0DDjl9WkFmYml00aCTPnvToo9GAoD8Gq3Zljl2V1kpcGM='
   },
   {
     id: 3,
-    name: "Prog 3：Q.4 淺基礎承載力與沉降一條龍（COMP｜~222 B）",
-    enc: 'fK3IpnELB8/AwhAXDNW3pnILCs/K3RtxfK3IpnILB8/AwgoXOW4cDRgJBM/K3RpxAhdlbRt1FXVvstW/ftWmljwO16veDnl0ocncbAlzYXWk1sF1CT18dR1p17ruRRoPAmQW1rWjfBcLEXh10bGjdQw7Cs/K3RtxG4z5dvCGe8/AwgvPpJU7dfWGbc/b7UkPodjsPnfyj3Wkx/EnDNW3pm4LCs/K3QJxfK3IpncLMm8eeGIAd/WDHfWGdM/K3QJxSXCssqF1Ahx2YGNsd9WmljwO16veDnl0ocnccAk7dQYfEbGroXoLdR0fAGmuydEKeUUWdnDyjwUEexIE8IAZdx1wHM/K3Rup1O1EC9G3qnR8HXgDBnMZbRsIGxV9ZqHN0QKso5E7B8/AwhIXDNW3pnQLPxx8f3MKB4z5HAIaegSFxz9CVB8ZeR1pHO77Amo='
+    name: "Prog 3：Q.4 淺基礎承載力與沉降一條龍｜見字入數版（COMP｜~226 B）",
+    enc: 'fK3IpnELB8/AwhAXDNW3pnILCs/K3RtxfK3IpmoLYXWk1sFgCQjTsqRoDycVYnple36ssqFoAmBtCXtpHm8Y1rCjeM/b7Ul0ocncdQkO2qvUCGlvam/TsqRpDycBDmgTodjsPmp1eQYestW/dw18dR1p16veDnlBfK3IpmsLYO7xEpCacNW3pm7Too9GDoD8G63Zljl12rrkWhfuhG/To5Q7Cs/K3RtxfK3IpnILB8/AwhcXOXVpHAccce/+ZoD8Aq3IpnILMhKk1sFpCQYBBAZwcc/b7Ul0ocncdQkO2qvUFGknfhxoddS3p2B2DmhldgussqFwAiceEhDuhB9zH3cY9ppkDGgKaq3IpmvTr49Mb7GroW4LeR0fAGlkFm5ybXd/HdG3qmCkx/EnDNW3pnULCs/K3QFxSX5+BANyfO7xeGIGcR7yo1peUgVkAmgTaoz5eRo='
   },
   {
     id: 4,
-    name: "Prog 4：Q.5 樁基礎黏土 α 法 / 砂土 Meyerhof 二合一（COMP + DEG｜~209 B）",
-    enc: 'ACM8eVZcV18/amzPtaV1Dvmxcc/b7UllcXqBtHfzis/R8lkS0bGjdwxyCB2uyNEMLDshFAILMhKk1sFvCT19VloRBRdzrcXZG3UWCQPTv78BPydCEwULPgnTs78VdQJgbXoWbdG3qnR8YgoActW3pncLP+LMCwATGq3IpmsLB8/AwgoXOW9FVVgZd3RlrcXZG63Zljl8E3Wk1sFg0aCTPnFeQUJsf3lBDy0iFAELB8/AwgsXHQUE+7Z1958UrcXZAXVEdXHTvr8FssSPOQIBdkJQWwUVZqHN0Reso5E7exMestS/a9W3pnULP2ojOyxrcHVEeFFdGBx8b7GroW8LbAsB16reCCw/LG96DjkO2qvUCWkS0bGjdgw7+q0IFwESocncbNGmmicLewvPtaV81qGTP2ojOyxrcnVEeFFdGBl8b7GroW8LGgQE+q0IjfETGq3IpnDTr49MHDFBEwQLdx1816veDKHc4UVx1rWjYBcFk+R1'
+    name: "Prog 4：Q.5 樁基礎黏土 α 法 / 砂土 Meyerhof 二合一｜見字入數版（COMP + DEG｜~209 B）",
+    enc: 'ACM8eVZcV18/amzPtaV1Dvmxcc/b7UllcXqBtHfzis/R8lkS0bGjdwxyCB2uyNEMLDshFAILMhKk1sFvCT19VloRBRdzrcXZG3UWCQPTv78BPydCEwULPgnTs78VdQJgbXoWbdG3qnR8YgoActW3pncLP+LMCwATGq3IpmsLB8/AwgoXOW9FVVgZd3RlrcXZG63Zljl8E3Wk1sFg0aCTPnFeQUJsf3lBDy0iFAELB8/AwgsXHQUE+7Z1958UrcXZAXVEdXHTvr8FssSPOQIBdkJQWwUVZqHN0Reso5E7exMestS/a9W3pnULP2ojOyxrcHVEeFFdGBx8b7GroW8LbAsB16reCCw/LG96DjkO2qvUE2kS0bGjdgw7+q0IFwEIocncbNGmmicLewvPtaV81qGTP2ojOyxrcnVEeFFdGBl8b7GroW8LGgQE+q0IjfETAK3IpnDTr49MHDFBEwQLdx1816veDKHc4UVx1rWjYBcFk+R1'
   }
 ];
 
 function pushDispHistory(val, tag) {
   if (!Number.isFinite(val)) return;
   dispHistory.unshift({ val, tag });
-  if (dispHistory.length > 8) dispHistory.pop();
+  if (dispHistory.length > 24) dispHistory.pop();
   renderHistoryChips();
 }
 
@@ -940,11 +1005,12 @@ function startProgram(id) {
   calcState.p4 = { layer: 1 };
   showCodeTab(id);
 
+  if (typeof updateMnemonicCheatBox === 'function') updateMnemonicCheatBox(id);
   if (id === 1) {
     setPrompt('X', '輸入地表附加載重 Surcharge q (kN/m²)');
   } else if (id === 2) {
     REG.A = REG.B = REG.C = REG.D = REG.X = REG.Y = REG.M = 0;
-    setPrompt('A', "輸入土壤凝聚力 c' (kN/m²)");
+    setPrompt('C', "輸入土壤凝聚力 c' (kN/m²)");
   } else if (id === 3) {
     setPrompt('B', '輸入基礎寬度 B (m)');
   } else if (id === 4) {
@@ -968,80 +1034,80 @@ function advanceProgram(inputVal) {
   }
 }
 
-// --- PROG 1: 2-LAYER RANKINE RETAINING WALL ---
+// --- PROG 1: 2-LAYER RANKINE RETAINING WALL (見字入數版: X=q, A=H, Y=γ, C=c, B=φ') ---
 function runProg1Step(val) {
   const s = calcState.step;
   if (s === 0) { REG.X = val; calcState.step = 1; setPrompt('A', '輸入 Soil 1 層厚 H₁ (m)'); }
-  else if (s === 1) { REG.A = val; calcState.step = 2; setPrompt('B', '輸入 Soil 1 乾重 γ_d1 (kN/m³)'); }
-  else if (s === 2) { REG.B = val; calcState.step = 3; setPrompt('C', '輸入 Soil 1 凝聚力 c₁ (kPa)'); }
-  else if (s === 3) { REG.C = val; calcState.step = 4; setPrompt('D', "輸入 Soil 1 摩擦角 φ₁' (°)"); }
+  else if (s === 1) { REG.A = val; calcState.step = 2; setPrompt('Y', '輸入 Soil 1 乾重 γ_d1 (kN/m³)'); }
+  else if (s === 2) { REG.Y = val; calcState.step = 3; setPrompt('C', '輸入 Soil 1 凝聚力 c₁ (kPa)'); }
+  else if (s === 3) { REG.C = val; calcState.step = 4; setPrompt('B', "輸入 Soil 1 摩擦角 φ₁' (°)"); }
   else if (s === 4) {
-    REG.D = Math.pow(Math.tan((45 - 0.5 * val) * DEG2RAD), 2);
+    REG.B = Math.pow(Math.tan((45 - 0.5 * val) * DEG2RAD), 2);
     calcState.step = 5;
-    setDisp(REG.D, 'Disp 1: Ka₁', 'Ka1');
+    setDisp(REG.B, 'Disp 1: Ka₁', 'Ka1');
   }
   else if (s === 5) {
-    REG.Y = REG.D * REG.X - 2 * REG.C * Math.sqrt(REG.D);
+    REG.D = REG.B * REG.X - 2 * REG.C * Math.sqrt(REG.B);
     calcState.step = 6;
-    setDisp(REG.Y, "Disp 2: σ'ha(0) 頂部主動土壓", 'σha0');
+    setDisp(REG.D, "Disp 2: σ'ha(0) 頂部主動土壓", 'σha0');
   }
   else if (s === 6) {
-    REG.X = REG.X + REG.A * REG.B;
-    REG.M = REG.D * REG.X - 2 * REG.C * Math.sqrt(REG.D);
+    REG.X = REG.X + REG.A * REG.Y;
+    REG.M = REG.B * REG.X - 2 * REG.C * Math.sqrt(REG.B);
     calcState.step = 7;
     setDisp(REG.M, "Disp 3: σ'ha(H₁⁻) 上層底土壓", 'σha1-');
   }
   else if (s === 7) {
-    REG.M = 0.5 * (REG.Y + REG.M) * REG.A;
+    REG.M = 0.5 * (REG.D + REG.M) * REG.A;
     calcState.step = 8;
     setDisp(REG.M, 'Disp 4: Soil 1 主動推力 Pa₁ (kN/m)', 'Pa1');
   }
   else if (s === 8) { calcState.step = 9; setPrompt('A', '輸入 Soil 2 層厚 H₂ (m)'); }
-  else if (s === 9) { REG.A = val; calcState.step = 10; setPrompt('B', '輸入 Soil 2 飽和重 γ_sat2 (直接照抄，會自減 9.81)'); }
-  else if (s === 10) { REG.B = val; calcState.step = 11; setPrompt('C', '輸入 Soil 2 凝聚力 c₂ (kPa)'); }
-  else if (s === 11) { REG.C = val; calcState.step = 12; setPrompt('D', "輸入 Soil 2 摩擦角 φ₂' (°)"); }
+  else if (s === 9) { REG.A = val; calcState.step = 10; setPrompt('Y', '輸入 Soil 2 飽和重 γ_sat2 (直接照抄，會自減 9.81)'); }
+  else if (s === 10) { REG.Y = val; calcState.step = 11; setPrompt('C', '輸入 Soil 2 凝聚力 c₂ (kPa)'); }
+  else if (s === 11) { REG.C = val; calcState.step = 12; setPrompt('B', "輸入 Soil 2 摩擦角 φ₂' (°)"); }
   else if (s === 12) {
-    REG.B = REG.B - GW;
-    REG.D = Math.pow(Math.tan((45 - 0.5 * val) * DEG2RAD), 2);
+    REG.Y = REG.Y - GW;
+    REG.B = Math.pow(Math.tan((45 - 0.5 * val) * DEG2RAD), 2);
     calcState.step = 13;
-    setDisp(REG.D, 'Disp 5: Ka₂', 'Ka2');
+    setDisp(REG.B, 'Disp 5: Ka₂', 'Ka2');
   }
   else if (s === 13) {
-    REG.Y = REG.D * REG.X - 2 * REG.C * Math.sqrt(REG.D);
+    REG.D = REG.B * REG.X - 2 * REG.C * Math.sqrt(REG.B);
     calcState.step = 14;
-    setDisp(REG.Y, "Disp 6: σ'ha(H₁⁺) 下層頂土壓", 'σha1+');
+    setDisp(REG.D, "Disp 6: σ'ha(H₁⁺) 下層頂土壓", 'σha1+');
   }
   else if (s === 14) {
-    REG.X = REG.D * (REG.X + REG.A * REG.B) - 2 * REG.C * Math.sqrt(REG.D);
+    REG.X = REG.B * (REG.X + REG.A * REG.Y) - 2 * REG.C * Math.sqrt(REG.B);
     calcState.step = 15;
     setDisp(REG.X, "Disp 7: σ'ha(底) 底部主動土壓", 'σha2');
   }
   else if (s === 15) {
-    REG.X = 0.5 * (REG.Y + REG.X) * REG.A;
+    REG.X = 0.5 * (REG.D + REG.X) * REG.A;
     calcState.step = 16;
     setDisp(REG.X, 'Disp 8: Soil 2 主動推力 Pa₂ (kN/m)', 'Pa2');
   }
   else if (s === 16) {
-    REG.Y = 0.5 * GW * REG.A * REG.A;
+    REG.D = 0.5 * GW * REG.A * REG.A;
     calcState.step = 17;
-    setDisp(REG.Y, 'Disp 9: 靜水壓總推力 Pw (kN/m)', 'Pw');
+    setDisp(REG.D, 'Disp 9: 靜水壓總推力 Pw (kN/m)', 'Pw');
   }
   else if (s === 17) {
     calcState.step = 18;
-    setDisp(REG.M + REG.X + REG.Y, 'Disp 10: (i) 主動側總推力 Pa_tot', 'Pa_tot');
+    setDisp(REG.M + REG.X + REG.D, 'Disp 10: (i) 主動側總推力 Pa_tot', 'Pa_tot');
   }
   else if (s === 18) {
-    REG.D = 1 / REG.D;
+    REG.B = 1 / REG.B;
     calcState.step = 19;
-    setDisp(REG.D, 'Disp 11: Soil 2 被動係數 Kp₂', 'Kp2');
+    setDisp(REG.B, 'Disp 11: Soil 2 被動係數 Kp₂', 'Kp2');
   }
   else if (s === 19) {
-    REG.X = 2 * REG.C * Math.sqrt(REG.D);
+    REG.X = 2 * REG.C * Math.sqrt(REG.B);
     calcState.step = 20;
     setDisp(REG.X, "Disp 12: σ'hp(0) 被動頂部土壓", 'σhp0');
   }
   else if (s === 20) {
-    REG.M = REG.D * REG.A * REG.B + REG.X;
+    REG.M = REG.B * REG.A * REG.Y + REG.X;
     calcState.step = 21;
     setDisp(REG.M, "Disp 13: σ'hp(H₂) 被動底部土壓", 'σhp2');
   }
@@ -1051,15 +1117,15 @@ function runProg1Step(val) {
     setDisp(REG.X, 'Disp 14: 被動土推力 Pp (kN/m)', 'Pp');
   }
   else if (s === 22) {
-    setDisp(REG.X + REG.Y, 'Disp 15: (ii) 被動側總推力 Pp_tot', 'Pp_tot', true);
+    setDisp(REG.X + REG.D, 'Disp 15: (ii) 被動側總推力 Pp_tot', 'Pp_tot', true);
   }
 }
 
-// --- PROG 2: SLOPE STABILITY (FELLENIUS + SIMPLIFIED BISHOP) ---
+// --- PROG 2: SLOPE STABILITY (見字入數版: C=c', B=φ', D=0/試算F, A=α/hw, X=W/b) ---
 function runProg2Step(val) {
   const s = calcState.step;
   const p = calcState.p2;
-  if (s === 0) { REG.A = val; calcState.step = 1; setPrompt('B', "輸入內摩擦角 φ' (°)"); }
+  if (s === 0) { REG.C = val; calcState.step = 1; setPrompt('B', "輸入內摩擦角 φ' (°)"); }
   else if (s === 1) {
     REG.B = Math.tan(val * DEG2RAD);
     calcState.step = 2;
@@ -1069,16 +1135,16 @@ function runProg2Step(val) {
     REG.D = val;
     p.slice = 1;
     calcState.step = 3;
-    setPrompt('C', `【Slice ${p.slice}】輸入底傾角 α (°，負角按 (-))`);
+    setPrompt('A', `【Slice ${p.slice}】輸入底傾角 α (°，負角按 (-))`);
   }
   else if (s === 3) {
-    REG.C = val;
+    REG.A = val;
     calcState.step = 4;
     setPrompt('X', `【Slice ${p.slice}】輸入條片重 W (kN/m，可打 γ×b×h+q×b)`);
   }
   else if (s === 4) {
     REG.X = val;
-    const rad = REG.C * DEG2RAD;
+    const rad = REG.A * DEG2RAD;
     REG.Y = REG.Y + REG.X * Math.sin(rad);
     if (REG.D === 0) {
       // Fellenius branch
@@ -1088,35 +1154,35 @@ function runProg2Step(val) {
     } else {
       // Bishop branch
       const ma = Math.cos(rad) + (Math.sin(rad) * REG.B) / REG.D;
-      REG.C = ma;
-      REG.M = REG.M + (REG.X * REG.B) / REG.C;
+      REG.A = ma;
+      REG.M = REG.M + (REG.X * REG.B) / REG.A;
       calcState.step = 5;
-      setDisp(REG.C, `Slice ${p.slice} Disp 1: m_α`, `S${p.slice}:mα`);
+      setDisp(REG.A, `Slice ${p.slice} Disp 1: m_α`, `S${p.slice}:mα`);
     }
   }
   // Bishop continuation
   else if (s === 5) { calcState.step = 6; setPrompt('X', `【Slice ${p.slice}】輸入條片寬 b (m)`); }
   else if (s === 6) {
-    REG.X = val / REG.C;
+    REG.X = val / REG.A;
     calcState.step = 7;
-    setPrompt('C', `【Slice ${p.slice}】輸入水頭高度 h_w (m)`);
+    setPrompt('A', `【Slice ${p.slice}】輸入水頭高度 h_w (m)`);
   }
   else if (s === 7) {
-    REG.C = val;
-    REG.M = REG.M + REG.X * (REG.A - GW * REG.B * REG.C);
+    REG.A = val;
+    REG.M = REG.M + REG.X * (REG.C - GW * REG.B * REG.A);
     calcState.step = 20;
     setDisp(REG.Y, `Slice ${p.slice} Disp 2: Σ(W sinα)`, `ΣWs`);
   }
   // Fellenius continuation
   else if (s === 10) {
-    REG.X = val / Math.cos(REG.C * DEG2RAD);
+    REG.X = val / Math.cos(REG.A * DEG2RAD);
     calcState.step = 11;
     setDisp(REG.X, `Slice ${p.slice} Disp 1: 底長 l = b/cosα`, `S${p.slice}:l`);
   }
-  else if (s === 11) { calcState.step = 12; setPrompt('C', `【Slice ${p.slice}】輸入水頭高度 h_w (m)`); }
+  else if (s === 11) { calcState.step = 12; setPrompt('A', `【Slice ${p.slice}】輸入水頭高度 h_w (m)`); }
   else if (s === 12) {
-    REG.C = val;
-    REG.M = REG.M + REG.X * (REG.A - GW * REG.B * REG.C);
+    REG.A = val;
+    REG.M = REG.M + REG.X * (REG.C - GW * REG.B * REG.A);
     calcState.step = 20;
     setDisp(REG.Y, `Slice ${p.slice} Disp 2: Σ(W sinα)`, `ΣWs`);
   }
@@ -1133,21 +1199,26 @@ function runProg2Step(val) {
   else if (s === 22) {
     p.slice += 1;
     calcState.step = 3;
-    setPrompt('C', `【Slice ${p.slice}】輸入傾角 α (°)，全部完成請按 AC`);
+    setPrompt('A', `【Slice ${p.slice}】輸入傾角 α (°)，全部完成請按 AC`);
   }
 }
 
-// --- PROG 3: SHALLOW FOUNDATION (TERZAGHI + SETTLEMENTS) ---
+// --- PROG 3: SHALLOW FOUNDATION (見字入數版: B=B/e0, C=L/Cc, D=Df/μ/αr/Hc, Y=γd/γsat/γsat_c, A=Nq/Es/H1, X=dw/kγNγ/P/q0) ---
 function runProg3Step(val) {
   const s = calcState.step;
   if (s === 0) { REG.B = val; calcState.step = 1; setPrompt('C', '輸入基礎長度 L (m)'); }
   else if (s === 1) { REG.C = val; calcState.step = 2; setPrompt('D', '輸入埋置深度 D_f (m)'); }
   else if (s === 2) { REG.D = val; calcState.step = 3; setPrompt('X', '輸入地下水位深度 d_w (m)'); }
-  else if (s === 3) { REG.X = val; calcState.step = 4; setPrompt('A', '輸入上層土乾重 γ_d (kN/m³)'); }
-  else if (s === 4) { REG.A = val; calcState.step = 5; setPrompt('Y', '輸入上層土飽和重 γ_sat (kN/m³)'); }
+  else if (s === 3) { REG.X = val; calcState.step = 4; setPrompt('Y', '[①/② 連問] 輸入上層土乾重 γ_d (kN/m³)（先乾後飽！）'); }
+  else if (s === 4) {
+    REG.Y = val;
+    REG.M = REG.Y * REG.X;
+    calcState.step = 5;
+    setPrompt('Y', '[②/② 連問] 輸入上層土飽和重 γ_sat (kN/m³)（直接照抄，會自減 9.81）');
+  }
   else if (s === 5) {
     REG.Y = val - GW;
-    REG.M = REG.A * REG.X + REG.Y * (REG.D - REG.X);
+    REG.M = REG.M + REG.Y * (REG.D - REG.X);
     calcState.step = 6;
     setDisp(REG.M, 'Disp 1: 基底有效覆土壓 q (kPa)', 'q');
   }
@@ -1181,12 +1252,12 @@ function runProg3Step(val) {
   }
   else if (s === 14) { calcState.step = 15; setPrompt('X', '【Part b】輸入均佈基底荷載 q₀ (kPa)'); }
   else if (s === 15) { REG.X = val; calcState.step = 16; setPrompt('A', '輸入上層彈性模量 E_s (kN/m²)'); }
-  else if (s === 16) { REG.A = val; calcState.step = 17; setPrompt('D', '輸入泊松比 μ_s'); }
+  else if (s === 16) { REG.A = val; calcState.step = 17; setPrompt('D', '[①/② 連問] 輸入泊松比 μ_s（先 μ_s 後 α_r！）'); }
   else if (s === 17) {
     REG.D = val;
     REG.A = REG.B * REG.X * (1 - REG.D * REG.D) / REG.A;
     calcState.step = 18;
-    setPrompt('D', '輸入查 Fig. Q.4(b) 剛性基礎係數 α_r');
+    setPrompt('D', '[②/② 連問] 輸入查 Fig. Q.4(b) 剛性基礎係數 α_r');
   }
   else if (s === 18) {
     REG.D = val;
@@ -1210,16 +1281,16 @@ function runProg3Step(val) {
     calcState.step = 24;
     setDisp(REG.M, "Disp 9: 黏土中點原有效應力 p₀' (kPa)", "p0'");
   }
-  else if (s === 24) { calcState.step = 25; setPrompt('A', '輸入黏土壓縮指數 C_c'); }
-  else if (s === 25) { REG.A = val; calcState.step = 26; setPrompt('B', '輸入初始孔隙比 e₀'); }
+  else if (s === 24) { calcState.step = 25; setPrompt('C', '輸入黏土壓縮指數 C_c'); }
+  else if (s === 25) { REG.C = val; calcState.step = 26; setPrompt('B', '輸入初始孔隙比 e₀'); }
   else if (s === 26) {
     REG.B = val;
-    const sc = 1000 * REG.A * REG.D / (1 + REG.B) * Math.log10((REG.M + REG.X) / REG.M);
+    const sc = 1000 * REG.C * REG.D / (1 + REG.B) * Math.log10((REG.M + REG.X) / REG.M);
     setDisp(sc, 'Disp 10: (b)(ii) 最終固結沉降 S_c (mm)', 'Sc(mm)', true);
   }
 }
 
-// --- PROG 4: PILE FOUNDATION (CLAY α-METHOD & SAND MEYERHOF) ---
+// --- PROG 4: PILE FOUNDATION (見字入數版: D=樁徑, C=0黏土/K砂土 & 黏土cu, B=α/(δ/φ'), X=ΔL/N*/FoS, Y=砂土γ'/φ') ---
 function runProg4Step(val) {
   const s = calcState.step;
   const p = calcState.p4;
@@ -1260,7 +1331,7 @@ function runProg4Step(val) {
       setPrompt('X', '輸入端承係數 N_q* (如 150)');
     } else {
       calcState.step = 12;
-      setPrompt('Y', `【砂土第 ${p.layer} 層】輸入有效土重 γ (kN/m³)`);
+      setPrompt('Y', `[①/② 連問] 【砂土第 ${p.layer} 層】輸入有效土重 γ' (kN/m³)（先土重後摩擦角！）`);
     }
   }
   else if (s === 12) {
@@ -1268,7 +1339,7 @@ function runProg4Step(val) {
     REG.A = 2 * REG.Y - REG.A;         // bottom-of-layer effective stress
     REG.X = Math.PI * REG.D * REG.C * REG.X * REG.Y;
     calcState.step = 13;
-    setPrompt('Y', `【砂土第 ${p.layer} 層】輸入內摩擦角 φ' (°)`);
+    setPrompt('Y', `[②/② 連問] 【砂土第 ${p.layer} 層】輸入內摩擦角 φ' (°)`);
   }
   else if (s === 13) {
     REG.Y = val;
@@ -1298,7 +1369,7 @@ function runProg4Step(val) {
     calcState.step = 40;
     setDisp(REG.X, '極限端承力 q_l·A_p (已自動取小值)', 'Qp_lim');
   }
-  // Clay branch
+  // Clay branch (見字入數: C = cu, B = α)
   else if (s === 30) {
     REG.X = val;
     if (REG.X === 0) {
@@ -1306,17 +1377,17 @@ function runProg4Step(val) {
       setPrompt('X', '輸入端承係數 N_c* (查 Chart Q.5，通常為 9)');
     } else {
       calcState.step = 31;
-      setPrompt('Y', `【黏土第 ${p.layer} 層】輸入不排水剪力強度 c_u (kPa)`);
+      setPrompt('C', `【黏土第 ${p.layer} 層】輸入不排水剪力強度 c_u (kPa)`);
     }
   }
   else if (s === 31) {
-    REG.Y = val;
+    REG.C = val;
     calcState.step = 32;
     setPrompt('B', `【黏土第 ${p.layer} 層】輸入黏附係數 α`);
   }
   else if (s === 32) {
     REG.B = val;
-    REG.X = Math.PI * REG.D * REG.X * REG.B * REG.Y;
+    REG.X = Math.PI * REG.D * REG.X * REG.B * REG.C;
     calcState.step = 33;
     setDisp(REG.X, `黏土第 ${p.layer} 層摩阻 Q_s${p.layer} (kN)`, `Qs${p.layer}`);
   }
@@ -1331,7 +1402,7 @@ function runProg4Step(val) {
     setPrompt('X', `【黏土第 ${p.layer} 層】輸入層厚 ΔL (m)，完層輸 0`);
   }
   else if (s === 35) {
-    REG.C = 0.25 * Math.PI * REG.D * REG.D * val * REG.Y;
+    REG.C = 0.25 * Math.PI * REG.D * REG.D * val * REG.C;
     calcState.step = 40;
     setDisp(REG.C, '端承力 Q_p = c_u N_c* A_p (kN)', 'Qp');
   }
@@ -1499,7 +1570,16 @@ function updateCalcUI() {
   if (appMode === 'practice' && calcState.mode === 'PRGM') {
     hintBox.classList.remove('hidden');
     if (calcState.phase === 'PROMPT') {
-      hintBox.textContent = `👉 目前提示 ${calcState.promptVar}?：${calcState.promptHint}`;
+      const h = String(calcState.promptHint || '');
+      if (h.startsWith('[①/② 連問]')) {
+        const rest = h.replace('[①/② 連問]', '').trim();
+        hintBox.innerHTML = `<span class="inline-block px-1.5 py-0.5 mr-1 rounded bg-rose-500 text-white text-[10px] font-extrabold">①/② 連問防呆</span>👉 <b>${escapeHtml(calcState.promptVar)}?</b>：${escapeHtml(rest)}`;
+      } else if (h.startsWith('[②/② 連問]')) {
+        const rest = h.replace('[②/② 連問]', '').trim();
+        hintBox.innerHTML = `<span class="inline-block px-1.5 py-0.5 mr-1 rounded bg-amber-400 text-slate-950 text-[10px] font-extrabold">②/② 連問防呆</span>👉 <b>${escapeHtml(calcState.promptVar)}?</b>：${escapeHtml(rest)}`;
+      } else {
+        hintBox.textContent = `👉 目前提示 ${calcState.promptVar}?：${h}`;
+      }
     } else if (calcState.phase === 'END') {
       hintBox.textContent = `✅ 程式執行完畢（${calcState.dispLabel}）！可拖拉結果，按 EXE 重跑或 AC 切回手算。`;
     } else {
@@ -1519,6 +1599,15 @@ function updateCalcUI() {
 }
 
 document.addEventListener('keydown', e => {
+  const drillModal = document.getElementById('mnemonicDrillModal');
+  if (drillModal && !drillModal.classList.contains('hidden')) {
+    if (e.key === 'Escape') { closeMnemonicDrill(); return; }
+    if (['1', '2', '3', '4'].includes(e.key) && typeof answerMnemonicDrillByKey === 'function') {
+      e.preventDefault();
+      answerMnemonicDrillByKey(Number(e.key) - 1);
+    }
+    return;
+  }
   const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
   if (e.key >= '0' && e.key <= '9') { pressKey(e.key); }
@@ -2107,8 +2196,8 @@ function buildRankinePaper(key) {
 
   const practiceGuide = `
     <b>📘 練習指引（按 Prog 1）：</b><br>
-    1. Soil 1 輸入 5 數：<code>q=${q}</code> → <code>H₁=${H1}</code> → <code>γd₁=${gd1}</code> → <code>c₁=${c1}</code> → <code>φ₁'=${phi1}</code> → 抄 <b>Disp 1–4</b>。<br>
-    2. Soil 2 輸入 4 數：<code>H₂=${H2}</code> → <code>γsat₂=${gsat2}</code>（直接照抄，會自減 9.81）→ <code>c₂=${c2}</code> → <code>φ₂'=${phi2}</code> → 連按 <code>EXE</code> 直出 <b>Disp 5–15</b>（主動＋被動一次過完成）。
+    1. Soil 1 見字入數：<code>X?(q=${q})</code> → <code>A?(H₁=${H1})</code> → <code>Y?(γd₁=${gd1})</code> → <code>C?(c₁=${c1})</code> → <code>B?(φ₁'=${phi1})</code> → 抄 <b>Disp 1–4</b>。<br>
+    2. Soil 2 見字入數：<code>A?(H₂=${H2})</code> → <code>Y?(γsat₂=${gsat2}，會自減 9.81)</code> → <code>C?(c₂=${c2})</code> → <code>B?(φ₂'=${phi2})</code> → 連按 <code>EXE</code> 直出 <b>Disp 5–15</b>（主動＋被動一次過完成）。
   `;
 
   const modelHtml = `
@@ -2397,13 +2486,13 @@ function buildSlopePaper(key) {
 
   const practiceGuide = method === 'bishop'
     ? `<b>📘 練習指引（按 Prog 2 — Bishop 模式）：</b><br>
-       1. 開頭輸 <code>A=${c}</code> → <code>B=${phi}</code> → <code>D=${targetF}</code>（試算 F）。<br>
-       2. 逐片輸 <code>C?(α)</code> → <code>X?(W=${g}×b×h)</code> → 抄 <b>m_α</b> → <code>X?(b)</code> → <code>C?(hw)</code> → 第 5 片抄 <b>ΣWsinα, ΣRi, F</b>。<br>
+       1. 開頭見字入數：<code>C?(c'=${c})</code> → <code>B?(φ'=${phi})</code> → <code>D?=${targetF}</code>（試算 F）。<br>
+       2. 逐片輸 <code>A?(α)</code> → <code>X?(W=${g}×b×h)</code> → 抄 <b>m_α</b> → <code>X?(b)</code> → <code>A?(hw)</code> → 第 5 片抄 <b>ΣWsinα, ΣRi, F</b>。<br>
        3. 把算出的 F 代回 <code>D?</code> 重跑收斂；Part(b) 輸 <code>D=1</code> 取 <b>ΣRi(F=1)</b> 後切回 <code>AC</code> 解 ΔW₅。`
     : `<b>📘 練習指引（按 Prog 2 — Fellenius 模式）：</b><br>
-       1. 開頭輸 <code>A=${c}</code> → <code>B=${phi}</code> → <code>D=0</code>（Fellenius 模式）。<br>
-       2. 逐片輸 <code>C?(α)</code> → <code>X?(W)</code>（第 5 片打 <code>${g}×${slices[4].b}×${slices[4].h}+${q5}×${slices[4].b}</code>）→ <code>X?(b)</code> → 抄 <b>l</b> → <code>C?(hw)</code> → 第 5 片抄 <b>ΣWsinα, ΣRi, F</b>。<br>
-       3. Part(b) 重跑並將 5 片 <code>C?(hw)</code> 改輸表中的 <code>h</code> 即可。`;
+       1. 開頭見字入數：<code>C?(c'=${c})</code> → <code>B?(φ'=${phi})</code> → <code>D?=0</code>（Fellenius 模式）。<br>
+       2. 逐片輸 <code>A?(α)</code> → <code>X?(W)</code>（第 5 片打 <code>${g}×${slices[4].b}×${slices[4].h}+${q5}×${slices[4].b}</code>）→ <code>X?(b)</code> → 抄 <b>l</b> → <code>A?(hw)</code> → 第 5 片抄 <b>ΣWsinα, ΣRi, F</b>。<br>
+       3. Part(b) 重跑並將 5 片 <code>A?(hw)</code> 改輸表中的 <code>h</code> 即可。`;
 
   const modelHtml = `
     <div class="text-xs font-mono space-y-1">
@@ -2617,9 +2706,9 @@ function buildFoundationPaper(key) {
 
   const practiceGuide = `
     <b>📘 練習指引（按 Prog 3 一條龍）：</b><br>
-    1. 開頭 6 數：<code>B=${B}</code>, <code>L=${L}</code>, <code>Df=${Df}</code>, <code>dw=${dw}</code>, <code>γd=${gd}</code>, <code>γsat=${gsat}</code> → 出 <b>Disp 1 (q)</b>。<br>
-    2. 輸 <code>Nq=${Nq}</code>, <code>X=0.5×${Ng}</code> → 出 <b>Disp 2 (qu1)</b>；輸 <code>P=${P}</code> → 連出 <b>Disp 3–6 (q_app, FoS1, qu2, FoS2)</b>。<br>
-    3. 輸 <code>q0=${q0}</code>, <code>Es=${Es}</code>, <code>μ=${mu}</code>, <code>αr=${alphaR}</code> → 出 <b>Disp 7 (Se mm)</b>；輸 <code>H1=${H1}</code>, <code>Hc=${Hc}</code> → 出 <b>Disp 8 (Δp')</b>；輸 <code>γsat_c=${gsatC}</code> → 出 <b>Disp 9 (p0')</b>；輸 <code>Cc=${Cc}</code>, <code>e0=${e0}</code> → 出 <b>Disp 10 (Sc mm)</b>。
+    1. 開頭 6 數（見字入數）：<code>B?=${B}</code>, <code>C?(L=${L})</code>, <code>D?(Df=${Df})</code>, <code>X?(dw=${dw})</code>, <code>Y?(γd=${gd})</code>, <code>Y?(γsat=${gsat})</code> → 出 <b>Disp 1 (q)</b>。<br>
+    2. 輸 <code>A?(Nq=${Nq})</code>, <code>X?=0.5×${Ng}</code> → 出 <b>Disp 2 (qu1)</b>；輸 <code>X?(P=${P})</code> → 連出 <b>Disp 3–6 (q_app, FoS1, qu2, FoS2)</b>。<br>
+    3. 輸 <code>X?(q0=${q0})</code>, <code>A?(Es=${Es})</code>, <code>D?(μ=${mu})</code>, <code>D?(αr=${alphaR})</code> → 出 <b>Disp 7 (Se mm)</b>；輸 <code>A?(H1=${H1})</code>, <code>D?(Hc=${Hc})</code> → 出 <b>Disp 8 (Δp')</b>；輸 <code>Y?(γsat_c=${gsatC})</code> → 出 <b>Disp 9 (p0')</b>；輸 <code>C?(Cc=${Cc})</code>, <code>B?(e0=${e0})</code> → 出 <b>Disp 10 (Sc mm)</b>。
   `;
 
   const modelHtml = `
@@ -2835,7 +2924,7 @@ function buildPilePaper(key) {
   const practiceGuide = soilType === 'clay'
     ? `<b>📘 練習指引（按 Prog 4 — 黏土 α 法）：</b><br>
        1. <code>D=${D}</code> → 抄 <b>p, Ap</b> → <code>C=0</code>（選黏土分支）。<br>
-       2. 第 1 層輸 <code>${layers[0].L}, ${layers[0].cu}, ${layers[0].alpha}</code>；第 2 層輸 <code>${layers[1].L}, ${layers[1].cu}, ${layers[1].alpha}</code>。<br>
+       2. 第 1 層輸 <code>X?(ΔL=${layers[0].L}), C?(cu=${layers[0].cu}), B?(α=${layers[0].alpha})</code>；第 2 層輸 <code>${layers[1].L}, ${layers[1].cu}, ${layers[1].alpha}</code>。<br>
        3. 下一個 <code>X?</code> 輸 <b><code>0</code></b> 完層 → 輸 <code>Nc*=${Nstar}</code> → 出 <b>Qp → Qu</b> → 輸 <code>FoS=${FoS}</code> → 出 <b>Qall</b>。`
     : `<b>📘 練習指引（按 Prog 4 — 砂土 Meyerhof 法）：</b><br>
        1. <code>D=${D}</code> → 抄 <b>p, Ap</b> → <code>C=${K}</code> → <code>B=${dRatio}</code>。<br>
@@ -3135,8 +3224,8 @@ window.onload = function () {
 // - Tap-to-Show Casio Keypress Guide, 360B/680B Capacity Meter, LCD Format & Web Audio
 // =========================================================================
 const UPGRADE_SUBJ = 'CON4342';
-const PROG_BYTES_MAP = [158, 128, 222, 209];
-const PROG_BYTES_TOTAL = 717;
+const PROG_BYTES_MAP = [158, 128, 226, 209];
+const PROG_BYTES_TOTAL = 721;
 const MISTAKE_STORAGE_KEY = 'examcalc_mistakes_' + UPGRADE_SUBJ;
 const AUTOSAVE_PREFIX = 'examcalc_autosave_' + UPGRADE_SUBJ + '_';
 
@@ -3172,7 +3261,8 @@ function cycleLcdFormat() {
   try { localStorage.setItem('examcalc_lcd_fmt', lcdFormatMode); } catch (e) {}
   updateLcdFormatUI();
   if (typeof updateCalcUI === 'function') updateCalcUI();
-  if (typeof showToast === 'function') showToast('LCD 顯示格式：' + lcdFormatMode);
+  if (typeof renderHistoryChips === 'function') renderHistoryChips();
+  if (typeof showToast === 'function') showToast('LCD 與暫存列表格式：' + lcdFormatMode);
 }
 
 function toggleCalcSound() {
@@ -3190,12 +3280,12 @@ function updateLcdFormatUI() {
   if (sndBtn) sndBtn.textContent = calcSoundEnabled ? '🔊' : '🔇';
 }
 
-function applyLcdNumberFormat(rawStr) {
+function applyLcdNumberFormat(rawStr, force = false) {
   if (lcdFormatMode === 'Norm1') return rawStr;
   const s = String(rawStr || '').trim();
   if (!/^-?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(s)) return rawStr;
-  // Don't reformat while user is actively typing input
-  if (typeof calcState !== 'undefined' && calcState.phase !== 'DISP' && calcState.phase !== 'END') return rawStr;
+  // Don't reformat while user is actively typing input (unless forced for history chips)
+  if (!force && typeof calcState !== 'undefined' && calcState.phase !== 'DISP' && calcState.phase !== 'END') return rawStr;
   const n = Number(s);
   if (!Number.isFinite(n)) return rawStr;
   return lcdFormatMode === 'Fix2' ? n.toFixed(2) : n.toFixed(3);
@@ -3211,6 +3301,7 @@ if (typeof updateCalcUI === 'function') {
       bot.textContent = applyLcdNumberFormat(bot.textContent);
     }
     updateLcdFormatUI();
+    if (typeof updateMnemonicCheatBox === 'function') updateMnemonicCheatBox();
   };
 }
 
@@ -3309,6 +3400,52 @@ if (typeof showCodeTab === 'function') {
   };
 }
 
+// --- Practice Mode Collapsible 「💡 見字入數」 Mnemonic Box Controller ---
+function updateMnemonicCheatBox(activeProgId) {
+  const box = document.getElementById('mnemonicCheatBox');
+  if (!box) return;
+  if (appMode === 'practice') {
+    box.classList.remove('hidden');
+  } else {
+    box.classList.add('hidden');
+    box.removeAttribute('open');
+  }
+  const pid = activeProgId || (calcState && calcState.progId) || currentTopic || 1;
+  const activeVar = (calcState && calcState.mode === 'PRGM' && calcState.phase === 'PROMPT') ? calcState.promptVar : null;
+  const tag = document.getElementById('mnemonicActiveTag');
+  if (tag) {
+    if (activeVar) {
+      tag.textContent = `Prog ${pid} · ${activeVar}?`;
+      tag.className = 'text-[10px] px-1.5 py-0.5 rounded bg-amber-400/25 border border-amber-300/70 text-amber-200 font-mono font-extrabold';
+    } else {
+      tag.textContent = `Prog ${pid}`;
+      tag.className = 'text-[10px] px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-200 font-mono';
+    }
+  }
+  document.querySelectorAll('#mnemonicRows [data-mprog]').forEach(row => {
+    const isAct = Number(row.dataset.mprog) === pid;
+    row.className = isAct
+      ? 'rounded px-2 py-1 border border-teal-400/80 bg-teal-500/20 text-teal-100'
+      : 'rounded px-2 py-1 border border-slate-700/70 bg-slate-800/70 text-slate-300';
+    row.querySelectorAll('.mvar-chip').forEach(chip => {
+      const hit = isAct && activeVar && chip.dataset.mvar === activeVar;
+      chip.classList.toggle('mvar-active', !!hit);
+    });
+  });
+  document.querySelectorAll('#mnemonicUniversal .mvar-chip').forEach(chip => {
+    const hit = !!(activeVar && chip.dataset.mvar === activeVar);
+    chip.classList.toggle('mvar-active', hit);
+  });
+}
+
+if (typeof selectTopic === 'function') {
+  const _origSelectTopicMnemonic = selectTopic;
+  selectTopic = function (topicId) {
+    _origSelectTopicMnemonic(topicId);
+    updateMnemonicCheatBox(topicId);
+  };
+}
+
 // --- Step 3a: Strict Anti-Spoiler Exam Mode Lock ---
 if (typeof setAppMode === 'function') {
   const _origSetAppMode = setAppMode;
@@ -3317,6 +3454,7 @@ if (typeof setAppMode === 'function') {
       showModelSolution = false;
     }
     _origSetAppMode(mode);
+    updateMnemonicCheatBox();
   };
 }
 
@@ -3872,5 +4010,256 @@ window.addEventListener('load', () => {
 })();
 </script>
 
+
+<!-- ========================================================================= -->
+<!-- 60-SECOND 「見字入數」 SPEED DRILL MODAL (CON4342)                         -->
+<!-- ========================================================================= -->
+<div id="mnemonicDrillModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-slate-900 border border-teal-500/50 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden text-slate-100">
+    <!-- Header -->
+    <div class="bg-slate-800/90 border-b border-slate-700 px-4 py-3 flex items-center justify-between">
+      <div>
+        <div class="text-sm font-extrabold text-teal-300">⚡ CON4342 見字入數 60 秒速測</div>
+        <div class="text-[11px] text-slate-400">考前特訓：Prog 1–4 變數口訣＋同字母連問 ①/② 防呆＋單位陷阱</div>
+      </div>
+      <button onclick="closeMnemonicDrill()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-slate-200">✕ 關閉</button>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="grid grid-cols-4 gap-2 px-4 py-2.5 bg-slate-950/60 border-b border-slate-800 text-center">
+      <div class="bg-slate-800/70 rounded-lg py-1.5">
+        <div class="text-[10px] text-slate-400">剩餘時間</div>
+        <div id="drillTimer" class="text-base font-mono font-extrabold text-amber-300">60s</div>
+      </div>
+      <div class="bg-slate-800/70 rounded-lg py-1.5">
+        <div class="text-[10px] text-slate-400">得分</div>
+        <div id="drillScore" class="text-base font-mono font-extrabold text-emerald-400">0</div>
+      </div>
+      <div class="bg-slate-800/70 rounded-lg py-1.5">
+        <div class="text-[10px] text-slate-400">連對</div>
+        <div id="drillStreak" class="text-base font-mono font-extrabold text-sky-300">0</div>
+      </div>
+      <div class="bg-slate-800/70 rounded-lg py-1.5">
+        <div class="text-[10px] text-slate-400">最高紀錄</div>
+        <div id="drillBest" class="text-base font-mono font-extrabold text-purple-300">0</div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div id="drillBody" class="p-4 space-y-3">
+      <!-- Dynamic Question or Summary -->
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================================
+// CON4342 「見字入數」 60-SECOND SPEED DRILL ENGINE
+// =========================================================================
+const DRILL_BANK_4342 = [
+  { prog: 'Prog 1 擋土牆', lcd: 'Y?', q: 'Soil 1 彈出 Y? 時，應輸入哪一個參數？', opts: ['上層乾重 γ_d1 (kN/m³)', '上層層厚 H₁ (m)', '上層凝聚力 c₁ (kPa)', '上層摩擦角 φ₁\' (°)'], ans: 0, exp: '見 Y 入 γ（土重），Soil 1 先入 γ_d1，Soil 2 再入 γ_sat2。' },
+  { prog: 'Prog 1 擋土牆', lcd: 'Y?', q: 'Soil 2（地下水位以下）彈出 Y? 時，應該怎樣輸入？', opts: ['直接照抄 γ_sat2，程式會自動減 9.81', '自己先手算 γ_sat2 − 9.81 再輸入', '輸入水的單位重 9.81', '輸入主動土壓係數 Ka₂'], ans: 0, exp: 'Prog 1 內建 Y-9.81→Y，照抄題目 γ_sat2 即可，切勿重複減 9.81！' },
+  { prog: 'Prog 1 擋土牆', lcd: 'B?', q: 'Prog 1 最後彈出 B? 時，應輸入什麼？', opts: ['摩擦角 φ\' (°)', '基礎寬度 B (m)', '凝聚力 c (kPa)', '地表載重 q (kPa)'], ans: 0, exp: '擋土牆與邊坡統一「見 B 入 φ\'」，C 入 c、Y 入 γ。' },
+  { prog: 'Prog 1 擋土牆', lcd: 'X?', q: '按下 Prog 1 第一個彈出的 X? 是什麼？', opts: ['地表附加載重 Surcharge q (kN/m²)', 'Soil 1 層厚 H₁ (m)', '靜水壓推力 Pw', '被動係數 Kp₂'], ans: 0, exp: 'Prog 1 順序：X(q) → A(H₁) → Y(γ_d1) → C(c₁) → B(φ₁\')。' },
+  { prog: 'Prog 2 邊坡穩定', lcd: 'C?', q: '按下 Prog 2 第一個彈出的 C? 應輸入什麼？', opts: ['土壤凝聚力 c\' (kN/m²)', '條片傾角 α (°)', '水頭高度 h_w (m)', '內摩擦角 φ\' (°)'], ans: 0, exp: '見字入數重構後，Prog 2 開頭直接 C?(c\') → B?(φ\') → D?(模式/試算F)。' },
+  { prog: 'Prog 2 邊坡穩定', lcd: 'D?', q: '使用 Prog 2 計算 Fellenius Method 時，D? 應輸入多少？', opts: ['0', '1.0', '1.2', '9.81'], ans: 0, exp: 'D=0 進入 Fellenius 分支；D>0 則為 Simplified Bishop 試算 F 值。' },
+  { prog: 'Prog 2 邊坡穩定', lcd: 'A?', q: '每片條片迴圈剛開始彈出 A?，應輸入哪個參數？', opts: ['條片底傾角 α (°，負角按 (-))', '條片面積 A (m²)', '凝聚力 c\' (kPa)', '條片寬度 b (m)'], ans: 0, exp: '見 A 入 Angle（傾角 α），同一片結尾的 A? 再輸入水頭 h_w。' },
+  { prog: 'Prog 2 邊坡穩定', lcd: 'A?', q: '同一條片輸入完條片寬 b 後，再次彈出 A? 應輸入什麼？', opts: ['水頭高度 h_w (m)', '再輸一次傾角 α', '條片重 W (kN/m)', '試算安全係數 F'], ans: 0, exp: '每片輸入順序：A?(α) → X?(W) → X?(b) → A?(h_w)。' },
+  { prog: 'Prog 3 淺基礎', lcd: 'Y? ①/②', q: '【連問防呆】開頭連續出現兩次 Y?，第 1 次 Y? 應輸入？', opts: ['上層土乾重 γ_d（先乾後飽）', '上層土飽和重 γ_sat（先飽後乾）', '下層黏土飽和重 γ_sat,clay', '有效土重 γ\''], ans: 0, exp: '口訣「先乾後飽」：① Y? = γ_d，② Y? = γ_sat（程式自動減 9.81）。' },
+  { prog: 'Prog 3 淺基礎', lcd: 'Y? ②/②', q: '【連問防呆】開頭第 2 次 Y? 應輸入？', opts: ['上層土飽和重 γ_sat (kN/m³)', '上層土乾重 γ_d (kN/m³)', '水頭高度 d_w (m)', 'Terzaghi 係數 N_q'], ans: 0, exp: '緊接 γ_d 之後的第 2 個 Y? 是上層土飽和重 γ_sat。' },
+  { prog: 'Prog 3 淺基礎', lcd: 'D? ①/②', q: '【連問防呆】Part (b) 立即沉降中連續兩次 D?，第 1 次 D? 應輸入？', opts: ['泊松比 μ_s（先 μ_s 後 α_r）', '剛性基礎係數 α_r（先 α_r 後 μ_s）', '埋置深度 D_f', '黏土層厚 H_c'], ans: 0, exp: '口訣「先 μ 後 α」：① D? = μ_s（算 1−μ²），② D? = α_r（查圖表係數）。' },
+  { prog: 'Prog 3 淺基礎', lcd: 'D? ②/②', q: '【連問防呆】Part (b) 立即沉降第 2 次 D? 應輸入？', opts: ['查 Fig. Q.4(b) 剛性基礎係數 α_r', '泊松比 μ_s', '彈性模量 E_s', '均佈荷載 q₀'], ans: 0, exp: '輸入 α_r 後按 EXE 即直接輸出立即沉降 S_e (mm)。' },
+  { prog: 'Prog 3 淺基礎', lcd: 'C?', q: 'Prog 3 結尾固結沉降階段彈出 C? 時，應輸入什麼？', opts: ['黏土壓縮指數 C_c', '基礎長度 L (m)', '凝聚力 c\' (kPa)', '初始孔隙比 e₀'], ans: 0, exp: '見 C 入 C_c！結尾最後兩數是 C?(C_c) → B?(e₀)，輸出 S_c (mm)。' },
+  { prog: 'Prog 3 淺基礎', lcd: 'X?', q: 'Prog 3 計算承載力時，緊接 N_q 後彈出 X? 應輸入？', opts: ['k_γ × N_γ（直接打 0.5×Nγ 或 0.4×Nγ）', '柱軸力 P (kN)', '地下水位深度 d_w (m)', '均佈荷載 q₀ (kPa)'], ans: 0, exp: '條形基礎打 0.5×Nγ，方形基礎打 0.4×Nγ，計數機可直接輸入算式。' },
+  { prog: 'Prog 4 樁基礎', lcd: 'D?', q: '題目給出圓樁直徑 610 mm，Prog 4 彈出 D? 時應輸入？', opts: ['0.61（必須轉成米 m）', '610（直接輸毫米）', '0.305（輸半徑）', '1.916（輸周長）'], ans: 0, exp: '見 D 入直徑 D，所有長度單位必須統一為米 (m)，610 mm 輸 0.61。' },
+  { prog: 'Prog 4 樁基礎', lcd: 'C?', q: 'Prog 4 顯示完 p 與 Ap 後彈出 C?，若題目是黏土 α 法應輸入？', opts: ['0（C=0 代表 Clay 黏土分支）', '1.1（輸入 K 值）', '9（輸入 Nc*）', '直接輸入第一層 c_u'], ans: 0, exp: '見 C=0 入 Clay！若為砂土 Meyerhof 法則直接輸入 K 值（如 1.1）。' },
+  { prog: 'Prog 4 樁基礎', lcd: 'C?', q: '進入 Prog 4 黏土層迴圈後，輸完層厚 ΔL 接著彈出 C? 應輸入？', opts: ['該層不排水剪力強度 c_u (kPa)', '黏附係數 α', '端承係數 N_c*', '安全係數 FoS'], ans: 0, exp: '黏土每層「見字入數」順序：X?(ΔL) → C?(c_u) → B?(α)。' },
+  { prog: 'Prog 4 樁基礎', lcd: 'Y? ①/②', q: '【連問防呆】Prog 4 砂土層迴圈連續兩次 Y?，第 1 次 Y? 應輸入？', opts: ['該層有效土重 γ\' (kN/m³)（先土重後摩擦角）', '該層內摩擦角 φ\' (°)', '界面摩擦比 δ/φ\'', '層厚 ΔL (m)'], ans: 0, exp: '砂土每層口訣「先 γ\' 後 φ\'」：① Y? = 有效土重 γ\'，② Y? = 內摩擦角 φ\'。' },
+  { prog: 'Prog 4 樁基礎', lcd: 'Y? ②/②', q: '【連問防呆】Prog 4 砂土層迴圈第 2 次 Y? 應輸入？', opts: ['該層內摩擦角 φ\' (°)', '該層有效土重 γ\' (kN/m³)', '側向土壓係數 K', '端承係數 N_q*'], ans: 0, exp: '末層輸入的 φ\' 亦會自動留存，供後續計算極限端承力 q_l = 50 N_q* tanφ\'。' },
+  { prog: 'Prog 4 樁基礎', lcd: 'X?', q: '所有土層的側摩阻力都算完後，下一個 X? 應輸入什麼進入端承力計算？', opts: ['0（完層結束迴圈）', '9 或 150（直接輸 N*）', '3（直接輸 FoS）', '按 AC 結束'], ans: 0, exp: '見 X?=0 完層跳出迴圈，緊接下一個 X? 才輸入 N_c* 或 N_q*。' }
+];
+
+const DRILL_BEST_KEY = 'con4342_drill_best_v1';
+let drillState = { active: false, timeLeft: 60, score: 0, streak: 0, total: 0, timerId: null, cur: null, locked: false, missed: [], queue: [] };
+
+function getDrillBest() {
+  try { return parseInt(localStorage.getItem(DRILL_BEST_KEY) || '0', 10) || 0; } catch (e) { return 0; }
+}
+function saveDrillBest(v) {
+  try { localStorage.setItem(DRILL_BEST_KEY, String(v)); } catch (e) {}
+}
+
+function shuffleArr(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function openMnemonicDrill() {
+  const modal = document.getElementById('mnemonicDrillModal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  startMnemonicDrill();
+}
+
+function closeMnemonicDrill() {
+  const modal = document.getElementById('mnemonicDrillModal');
+  if (modal) modal.classList.add('hidden');
+  if (drillState.timerId) { clearInterval(drillState.timerId); drillState.timerId = null; }
+  drillState.active = false;
+}
+
+function startMnemonicDrill() {
+  if (drillState.timerId) clearInterval(drillState.timerId);
+  drillState = {
+    active: true,
+    timeLeft: 60,
+    score: 0,
+    streak: 0,
+    total: 0,
+    timerId: null,
+    cur: null,
+    locked: false,
+    missed: [],
+    queue: shuffleArr(DRILL_BANK_4342)
+  };
+  updateDrillStatsUI();
+  nextMnemonicDrillQ();
+  drillState.timerId = setInterval(() => {
+    drillState.timeLeft -= 1;
+    updateDrillStatsUI();
+    if (drillState.timeLeft <= 0) {
+      finishMnemonicDrill();
+    }
+  }, 1000);
+}
+
+function updateDrillStatsUI() {
+  const t = document.getElementById('drillTimer');
+  const s = document.getElementById('drillScore');
+  const st = document.getElementById('drillStreak');
+  const b = document.getElementById('drillBest');
+  if (t) {
+    t.textContent = `${Math.max(0, drillState.timeLeft)}s`;
+    t.className = drillState.timeLeft <= 10
+      ? 'text-base font-mono font-extrabold text-rose-400 animate-pulse'
+      : 'text-base font-mono font-extrabold text-amber-300';
+  }
+  if (s) s.textContent = String(drillState.score);
+  if (st) st.textContent = drillState.streak >= 3 ? `🔥${drillState.streak}` : String(drillState.streak);
+  if (b) b.textContent = String(Math.max(getDrillBest(), drillState.score));
+}
+
+function nextMnemonicDrillQ() {
+  if (!drillState.active) return;
+  if (!drillState.queue.length) drillState.queue = shuffleArr(DRILL_BANK_4342);
+  const raw = drillState.queue.pop();
+  const indexed = raw.opts.map((text, idx) => ({ text, isCorrect: idx === raw.ans }));
+  const shuffledOpts = shuffleArr(indexed);
+  drillState.cur = { ...raw, shuffledOpts };
+  drillState.locked = false;
+
+  const body = document.getElementById('drillBody');
+  if (!body) return;
+  body.innerHTML = `
+    <div class="flex items-center justify-between gap-2">
+      <span class="px-2 py-0.5 rounded-md bg-teal-500/20 border border-teal-400/50 text-teal-200 text-xs font-bold">${escapeHtml(raw.prog)}</span>
+      <span class="px-2.5 py-0.5 rounded-md bg-[#b7cba6] text-[#111c11] font-mono text-xs font-extrabold border border-slate-500">LCD: ${escapeHtml(raw.lcd)}</span>
+    </div>
+    <div class="text-sm font-bold text-slate-100 leading-snug">${escapeHtml(raw.q)}</div>
+    <div id="drillOpts" class="space-y-2">
+      ${shuffledOpts.map((o, i) => `
+        <button type="button" onclick="answerMnemonicDrill(${i})"
+          class="drill-opt-btn w-full text-left px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-100 transition flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-slate-700 text-[10px] font-mono text-teal-300 shrink-0">${i + 1}</span>
+          <span>${escapeHtml(o.text)}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div id="drillFeedback" class="hidden rounded-xl px-3 py-2 text-xs leading-relaxed"></div>
+    <div class="text-[10px] text-slate-400 text-right">支援鍵盤 1–4 快捷作答 · Esc 關閉</div>
+  `;
+}
+
+function answerMnemonicDrillByKey(idx) {
+  if (!drillState.active || drillState.locked) return;
+  answerMnemonicDrill(idx);
+}
+
+function answerMnemonicDrill(idx) {
+  if (!drillState.active || drillState.locked || !drillState.cur) return;
+  drillState.locked = true;
+  drillState.total += 1;
+  const chosen = drillState.cur.shuffledOpts[idx];
+  const btns = document.querySelectorAll('#drillOpts .drill-opt-btn');
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (drillState.cur.shuffledOpts[i].isCorrect) {
+      btn.className = 'drill-opt-btn w-full text-left px-3 py-2.5 rounded-xl bg-emerald-600/30 border border-emerald-400 text-xs font-bold text-emerald-100 flex items-center gap-2';
+    } else if (i === idx) {
+      btn.className = 'drill-opt-btn w-full text-left px-3 py-2.5 rounded-xl bg-rose-600/30 border border-rose-400 text-xs font-bold text-rose-100 flex items-center gap-2';
+    }
+  });
+
+  const fb = document.getElementById('drillFeedback');
+  if (chosen && chosen.isCorrect) {
+    drillState.score += 1;
+    drillState.streak += 1;
+    if (drillState.score > getDrillBest()) saveDrillBest(drillState.score);
+    if (typeof playKeyClickSound === 'function') playKeyClickSound();
+    if (fb) {
+      fb.className = 'rounded-xl px-3 py-2 text-xs leading-relaxed bg-emerald-500/15 border border-emerald-400/40 text-emerald-200';
+      fb.innerHTML = `✅ <b>正確！</b>${escapeHtml(drillState.cur.exp)}`;
+    }
+    updateDrillStatsUI();
+    setTimeout(() => { if (drillState.active) nextMnemonicDrillQ(); }, 650);
+  } else {
+    drillState.streak = 0;
+    const correctOpt = drillState.cur.shuffledOpts.find(o => o.isCorrect);
+    drillState.missed.push({ prog: drillState.cur.prog, lcd: drillState.cur.lcd, q: drillState.cur.q, ans: correctOpt ? correctOpt.text : '', exp: drillState.cur.exp });
+    if (fb) {
+      fb.className = 'rounded-xl px-3 py-2 text-xs leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200';
+      fb.innerHTML = `❌ <b>答錯！</b>${escapeHtml(drillState.cur.exp)}`;
+    }
+    updateDrillStatsUI();
+    setTimeout(() => { if (drillState.active) nextMnemonicDrillQ(); }, 1350);
+  }
+}
+
+function finishMnemonicDrill() {
+  if (drillState.timerId) { clearInterval(drillState.timerId); drillState.timerId = null; }
+  drillState.active = false;
+  if (drillState.score > getDrillBest()) saveDrillBest(drillState.score);
+  updateDrillStatsUI();
+  const acc = drillState.total > 0 ? Math.round((drillState.score / drillState.total) * 100) : 0;
+  const body = document.getElementById('drillBody');
+  if (!body) return;
+  body.innerHTML = `
+    <div class="text-center py-2 space-y-1">
+      <div class="text-2xl font-extrabold text-amber-300">🏁 時間到！答對 ${drillState.score} / ${drillState.total} 題（${acc}%）</div>
+      <div class="text-xs text-slate-300">歷史最高紀錄：<b class="text-purple-300">${getDrillBest()} 分</b></div>
+    </div>
+    ${drillState.missed.length ? `
+      <div class="bg-slate-800/80 border border-rose-400/40 rounded-xl p-3 max-h-48 overflow-y-auto space-y-2">
+        <div class="text-xs font-bold text-rose-300">📌 本輪易錯點速溫（${drillState.missed.length} 題）：</div>
+        ${drillState.missed.map(m => `
+          <div class="text-[11px] border-t border-slate-700 pt-1.5">
+            <div class="font-bold text-teal-200">${escapeHtml(m.prog)} [${escapeHtml(m.lcd)}]：${escapeHtml(m.q)}</div>
+            <div class="text-emerald-300">✓ 正解：${escapeHtml(m.ans)}</div>
+            <div class="text-slate-400">${escapeHtml(m.exp)}</div>
+          </div>
+        `).join('')}
+      </div>
+    ` : `<div class="bg-emerald-500/15 border border-emerald-400/40 rounded-xl p-3 text-center text-xs font-bold text-emerald-200">🎯 本輪零失誤！考場見字入數已經穩如泰山！</div>`}
+    <div class="flex gap-2 pt-1">
+      <button onclick="startMnemonicDrill()" class="flex-1 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold transition">🔁 再戰 60 秒</button>
+      <button onclick="closeMnemonicDrill()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold transition">返回練習</button>
+    </div>
+  `;
+}
+</script>
 </body>
 </html>
