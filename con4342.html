@@ -2268,12 +2268,12 @@ function buildSlopePaper(key) {
         const l = sl.b / Math.cos(rad);
         const Ri = W * Math.cos(rad) * tanP + l * (c - GW * tanP * hw);
         sumR += Ri;
-        return { ...sl, W, hw, ws, l, Ri };
+        return { ...sl, W, hw, ws, l, Ri, cumWs: sumWs, cumR: sumR };
       } else {
         const ma = Math.cos(rad) + (Math.sin(rad) * tanP) / useF;
         const Ri = (W * tanP + sl.b * (c - GW * tanP * hw)) / ma;
         sumR += Ri;
-        return { ...sl, W, hw, ws, ma, Ri };
+        return { ...sl, W, hw, ws, ma, Ri, cumWs: sumWs, cumR: sumR };
       }
     });
     return { sumWs, sumR, F: sumR / sumWs, rows };
@@ -2410,8 +2410,62 @@ function buildSlopePaper(key) {
 
   const subSpecs = {
     sub_c:   { ans: c, refs: ['c'] },
-    sub_phi: { ans: phi, refs: ['phi'] },
-    sub_W5:  { ans: resA.rows[4].W, refs: ['g', 's5_b', 's5_h', 'q5'] }
+    sub_phi: { ans: phi, refs: ['phi'] }
+  };
+
+  const refRowsA = method === 'bishop' ? resA.trial1.rows : resA.rows;
+  refRowsA.forEach(r => {
+    const baseRefs = ['g', `s${r.no}_b`, `s${r.no}_h`];
+    if (r.no === 5 && q5 > 0) baseRefs.push('q5');
+    subSpecs[`s${r.no}_W`] = { ans: r.W, refs: baseRefs };
+    if (method === 'fellenius') {
+      subSpecs[`s${r.no}_l`] = { ans: r.l, refs: [`s${r.no}_b`, `s${r.no}_a`] };
+    } else {
+      subSpecs[`s${r.no}_ma`] = { ans: r.ma, refs: ['phi', `s${r.no}_a`] };
+    }
+    subSpecs[`s${r.no}_cWs`] = { ans: r.cumWs, refs: [...baseRefs, `s${r.no}_a`] };
+    subSpecs[`s${r.no}_cR`]  = { ans: r.cumR,  refs: [...baseRefs, 'c', 'phi', `s${r.no}_hw`, `s${r.no}_a`] };
+  });
+
+  if (method === 'fellenius') {
+    resB.rows.forEach(r => {
+      const bRefs = ['g', 'c', 'phi', `s${r.no}_b`, `s${r.no}_h`, `s${r.no}_a`];
+      if (r.no === 5 && q5 > 0) bRefs.push('q5');
+      subSpecs[`sb${r.no}_cR`] = { ans: r.cumR, refs: bRefs };
+    });
+  }
+
+  const renderSliceRefTable = (rows, isFellenius, titleLabel) => {
+    if (!gradeState) return '';
+    return `
+      <div class="w-full mt-2 bg-slate-50 border border-slate-200 rounded-lg p-2 overflow-x-auto">
+        <div class="text-[11px] font-bold text-slate-700 mb-1">📋 ${titleLabel} — 每片標準計算核對表（單片值 ＋ 計數機累計 Disp）</div>
+        <table class="w-full text-[11px] font-mono text-center border-collapse">
+          <thead>
+            <tr class="bg-slate-200/80 text-slate-700">
+              <th class="border border-slate-300 px-1.5 py-0.5">Slice</th>
+              <th class="border border-slate-300 px-1.5 py-0.5">Wᵢ (kN/m)</th>
+              <th class="border border-slate-300 px-1.5 py-0.5">${isFellenius ? 'lᵢ (Disp 1)' : 'm_α (Disp 1)'}</th>
+              <th class="border border-slate-300 px-1.5 py-0.5">單片 Wᵢsinα</th>
+              <th class="border border-slate-300 px-1.5 py-0.5">累計 ΣWsinα (Disp 2)</th>
+              <th class="border border-slate-300 px-1.5 py-0.5">單片 Rᵢ</th>
+              <th class="border border-slate-300 px-1.5 py-0.5">累計 ΣRᵢ (Disp 3)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr class="bg-white">
+                <td class="border border-slate-300 px-1.5 py-0.5 font-bold">${r.no}</td>
+                <td class="border border-slate-300 px-1.5 py-0.5">${r.W.toFixed(2)}</td>
+                <td class="border border-slate-300 px-1.5 py-0.5">${(isFellenius ? r.l : r.ma).toFixed(3)}</td>
+                <td class="border border-slate-300 px-1.5 py-0.5">${r.ws.toFixed(3)}</td>
+                <td class="border border-slate-300 px-1.5 py-0.5 font-bold text-sky-800">${r.cumWs.toFixed(3)}</td>
+                <td class="border border-slate-300 px-1.5 py-0.5">${r.Ri.toFixed(3)}</td>
+                <td class="border border-slate-300 px-1.5 py-0.5 font-bold text-emerald-800">${r.cumR.toFixed(3)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
   };
 
   const renderEqHtml = () => method === 'bishop'
@@ -2419,10 +2473,34 @@ function buildSlopePaper(key) {
       <div class="eq-step-card">
         <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(a) Simplified Bishop Iteration (21 marks)</div>
         <div class="eq-line">
-          <span>• Parameters: <i>c'</i> =</span> ${renderSubBlank('sub_c', "c'", 40)} <span class="eq-unit">kPa</span>,
-          <span>φ' =</span> ${renderSubBlank('sub_phi', "φ'", 40)} <span class="eq-unit">°</span>,
-          <span>Slice 5 weight <i>W</i><sub>5</sub> =</span> ${renderSubBlank('sub_W5', 'W₅', 52)} <span class="eq-unit">kN/m</span>
-          ${renderRefEq(`c'=${c}, φ'=${phi}°, W5 = ${g}×${slices[4].b}×${slices[4].h} = ${resA.rows[4].W.toFixed(1)} kN/m`)}
+          <span>• Parameters: <i>c'</i> =</span> ${renderSubBlank('sub_c', "c'", 44)} <span class="eq-unit">kPa</span>,
+          <span>φ' =</span> ${renderSubBlank('sub_phi', "φ'", 44)} <span class="eq-unit">°</span>,
+          <span>Trial 1 <i>F</i><sub>trial</sub> = <b>${targetF}</b></span>
+          ${renderRefEq(`c'=${c} kPa, φ'=${phi}°, D=${targetF}`)}
+        </div>
+        <div class="overflow-x-auto my-2">
+          <table class="exam-table text-xs text-center">
+            <thead>
+              <tr>
+                <th>Slice</th>
+                <th><i>W</i><sub>i</sub> (kN/m)</th>
+                <th><i>m</i><sub>α</sub> (Disp 1)</th>
+                <th>累計 Σ(<i>W</i>sinα) (Disp 2)</th>
+                <th>累計 Σ<i>R</i><sub>i</sub> (Disp 3)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${resA.trial1.rows.map(r => `
+                <tr>
+                  <td class="font-bold">Slice ${r.no}</td>
+                  <td>${renderSubBlank(`s${r.no}_W`, `W${r.no}`, 62)}</td>
+                  <td>${renderSubBlank(`s${r.no}_ma`, `mα${r.no}`, 62)}</td>
+                  <td>${renderSubBlank(`s${r.no}_cWs`, `ΣWs`, 68)}</td>
+                  <td>${renderSubBlank(`s${r.no}_cR`, `ΣRi`, 68)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+          ${renderSliceRefTable(resA.trial1.rows, false, `Trial 1 (F = ${targetF})`)}
         </div>
         <div class="eq-line">
           <span>• Driving sum Σ(<i>W</i> sinα) =</span> ${renderInlineBlank('sumWs', 'Disp 2', 74)} <span class="eq-unit">kN/m</span>
@@ -2458,10 +2536,34 @@ function buildSlopePaper(key) {
       <div class="eq-step-card">
         <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(a) Fellenius Method — Original G.W.L. (16 marks)</div>
         <div class="eq-line">
-          <span>• Parameters: <i>c'</i> =</span> ${renderSubBlank('sub_c', "c'", 40)} <span class="eq-unit">kPa</span>,
-          <span>φ' =</span> ${renderSubBlank('sub_phi', "φ'", 40)} <span class="eq-unit">°</span>,
-          <span>Slice 5 total <i>W</i><sub>5</sub> (incl. surcharge) =</span> ${renderSubBlank('sub_W5', 'W₅', 52)} <span class="eq-unit">kN/m</span>
-          ${renderRefEq(`W5 = ${g}×${slices[4].b}×${slices[4].h} + ${q5}×${slices[4].b} = ${resA.rows[4].W.toFixed(1)} kN/m`)}
+          <span>• Parameters: <i>c'</i> =</span> ${renderSubBlank('sub_c', "c'", 44)} <span class="eq-unit">kPa</span>,
+          <span>φ' =</span> ${renderSubBlank('sub_phi', "φ'", 44)} <span class="eq-unit">°</span>,
+          <span>Mode <i>D</i> = <b>0</b> (Fellenius)</span>
+          ${renderRefEq(`c'=${c} kPa, φ'=${phi}°, W5 = ${g}×${slices[4].b}×${slices[4].h} + ${q5}×${slices[4].b} = ${resA.rows[4].W.toFixed(1)} kN/m`)}
+        </div>
+        <div class="overflow-x-auto my-2">
+          <table class="exam-table text-xs text-center">
+            <thead>
+              <tr>
+                <th>Slice</th>
+                <th><i>W</i><sub>i</sub> (kN/m)</th>
+                <th><i>l</i><sub>i</sub> = <i>b</i>/cosα (Disp 1)</th>
+                <th>累計 Σ(<i>W</i>sinα) (Disp 2)</th>
+                <th>累計 Σ<i>R</i><sub>i</sub> (Disp 3)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${resA.rows.map(r => `
+                <tr>
+                  <td class="font-bold">Slice ${r.no}${r.no === 5 && q5 > 0 ? ' (+q)' : ''}</td>
+                  <td>${renderSubBlank(`s${r.no}_W`, `W${r.no}`, 62)}</td>
+                  <td>${renderSubBlank(`s${r.no}_l`, `l${r.no}`, 62)}</td>
+                  <td>${renderSubBlank(`s${r.no}_cWs`, `ΣWs`, 68)}</td>
+                  <td>${renderSubBlank(`s${r.no}_cR`, `ΣRi`, 68)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+          ${renderSliceRefTable(resA.rows, true, '(a) Original G.W.L.')}
         </div>
         <div class="eq-line">
           <span>• Σ(<i>W</i> sinα) =</span> ${renderInlineBlank('sumWs', 'Disp 2', 74)} <span class="eq-unit">kN/m</span>;
@@ -2476,6 +2578,26 @@ function buildSlopePaper(key) {
 
       <div class="eq-step-card">
         <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(b) G.W.L. Rises to Surface Level (<i>h</i><sub>w</sub> = <i>h</i>) (9 marks)</div>
+        <div class="overflow-x-auto my-2">
+          <table class="exam-table text-xs text-center">
+            <thead>
+              <tr>
+                <th>Slice</th>
+                <th><i>h</i><sub>w</sub> = <i>h</i> (m)</th>
+                <th>累計 Σ<i>R</i><sub>i</sub> (Disp 3)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${resB.rows.map(r => `
+                <tr>
+                  <td class="font-bold">Slice ${r.no}</td>
+                  <td>${r.hw.toFixed(1)}</td>
+                  <td>${renderSubBlank(`sb${r.no}_cR`, `ΣRi`, 74)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+          ${renderSliceRefTable(resB.rows, true, '(b) G.W.L. at Surface (hw = h)')}
+        </div>
         <div class="eq-line font-bold">
           <span>• Re-run Prog 2 with <i>h</i><sub>w</sub> = [${slices.map(s => s.h).join(', ')}]: Σ<i>R</i><sub>i</sub> =</span>
           ${renderInlineBlank('sumRb', 'Disp 3', 74)} <span class="eq-unit">kN/m</span>
@@ -2487,20 +2609,53 @@ function buildSlopePaper(key) {
   const practiceGuide = method === 'bishop'
     ? `<b>📘 練習指引（按 Prog 2 — Bishop 模式）：</b><br>
        1. 開頭見字入數：<code>C?(c'=${c})</code> → <code>B?(φ'=${phi})</code> → <code>D?=${targetF}</code>（試算 F）。<br>
-       2. 逐片輸 <code>A?(α)</code> → <code>X?(W=${g}×b×h)</code> → 抄 <b>m_α</b> → <code>X?(b)</code> → <code>A?(hw)</code> → 第 5 片抄 <b>ΣWsinα, ΣRi, F</b>。<br>
+       2. 逐片輸 <code>A?(α)</code> → <code>X?(W=${g}×b×h)</code> → 抄 <b>m_α</b>（填入每片表格）→ <code>X?(b)</code> → <code>A?(hw)</code> → 逐片核對 <b>ΣWsinα, ΣRi</b>，第 5 片抄 <b>F</b>。<br>
        3. 把算出的 F 代回 <code>D?</code> 重跑收斂；Part(b) 輸 <code>D=1</code> 取 <b>ΣRi(F=1)</b> 後切回 <code>AC</code> 解 ΔW₅。`
     : `<b>📘 練習指引（按 Prog 2 — Fellenius 模式）：</b><br>
        1. 開頭見字入數：<code>C?(c'=${c})</code> → <code>B?(φ'=${phi})</code> → <code>D?=0</code>（Fellenius 模式）。<br>
-       2. 逐片輸 <code>A?(α)</code> → <code>X?(W)</code>（第 5 片打 <code>${g}×${slices[4].b}×${slices[4].h}+${q5}×${slices[4].b}</code>）→ <code>X?(b)</code> → 抄 <b>l</b> → <code>A?(hw)</code> → 第 5 片抄 <b>ΣWsinα, ΣRi, F</b>。<br>
-       3. Part(b) 重跑並將 5 片 <code>A?(hw)</code> 改輸表中的 <code>h</code> 即可。`;
+       2. 逐片輸 <code>A?(α)</code> → <code>X?(W)</code>（第 5 片打 <code>${g}×${slices[4].b}×${slices[4].h}+${q5}×${slices[4].b}</code>）→ <code>X?(b)</code> → 抄 <b>l</b>（填入每片表格）→ <code>A?(hw)</code> → 逐片核對 <b>ΣWsinα, ΣRi</b>，第 5 片抄 <b>F</b>。<br>
+       3. Part(b) 重跑並將 5 片 <code>A?(hw)</code> 改輸表中的 <code>h</code>，逐片核對累計 <b>ΣRi</b> 即可。`;
+
+  const buildModelSliceTable = (rows, isFellenius, heading) => `
+    <div class="mt-2 overflow-x-auto">
+      <div class="font-bold text-slate-700 mb-0.5">${heading}</div>
+      <table class="w-full text-[11px] font-mono text-center border-collapse">
+        <thead>
+          <tr class="bg-slate-200/80">
+            <th class="border border-slate-300 px-1 py-0.5">Slice</th>
+            <th class="border border-slate-300 px-1 py-0.5">Wᵢ</th>
+            <th class="border border-slate-300 px-1 py-0.5">${isFellenius ? 'lᵢ' : 'm_α'}</th>
+            <th class="border border-slate-300 px-1 py-0.5">Wᵢsinα</th>
+            <th class="border border-slate-300 px-1 py-0.5">累計 ΣWsinα</th>
+            <th class="border border-slate-300 px-1 py-0.5">Rᵢ</th>
+            <th class="border border-slate-300 px-1 py-0.5">累計 ΣRᵢ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(r => `
+            <tr class="bg-white">
+              <td class="border border-slate-300 px-1 py-0.5 font-bold">${r.no}</td>
+              <td class="border border-slate-300 px-1 py-0.5">${r.W.toFixed(2)}</td>
+              <td class="border border-slate-300 px-1 py-0.5">${(isFellenius ? r.l : r.ma).toFixed(3)}</td>
+              <td class="border border-slate-300 px-1 py-0.5">${r.ws.toFixed(3)}</td>
+              <td class="border border-slate-300 px-1 py-0.5 font-bold">${r.cumWs.toFixed(3)}</td>
+              <td class="border border-slate-300 px-1 py-0.5">${r.Ri.toFixed(3)}</td>
+              <td class="border border-slate-300 px-1 py-0.5 font-bold">${r.cumR.toFixed(3)}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
 
   const modelHtml = `
     <div class="text-xs font-mono space-y-1">
       <div>(a) Σ(W sinα) = <b>${resA.sumWs.toFixed(3)} kN/m</b> | ΣRᵢ = <b>${resA.sumR.toFixed(3)} kN/m</b> ⇒ <b>F = ${resA.F.toFixed(3)}</b> (${resA.F > targetF ? 'Exceeds' : 'Does NOT exceed'} ${targetF})</div>
       ${method === 'bishop'
         ? `<div>&nbsp;&nbsp;&nbsp; (Trial 1 at F=${targetF}: ΣRᵢ = ${resA.trial1.sumR.toFixed(3)}, F = ${resA.trial1.F.toFixed(3)})</div>
-           <div>(b) At F=1.0: ΣRᵢ = ${extraAns.sumR_F1.toFixed(3)}, m_α5 = ${extraAns.ma5.toFixed(4)} ⇒ ΔW₅ = <b>${extraAns.dW5.toFixed(2)} kN/m</b> ⇒ q_max = <b>${extraAns.qMax.toFixed(2)} kN/m²</b></div>`
-        : `<div>(b) GWL at surface (hw = h): ΣRᵢ = <b>${resB.sumR.toFixed(3)} kN/m</b> ⇒ <b>F = ${resB.F.toFixed(3)}</b> (${resB.F > targetF ? 'Exceeds' : 'Does NOT exceed'} ${targetF})</div>`}
+           ${buildModelSliceTable(resA.trial1.rows, false, `Trial 1 (F = ${targetF}) 逐片明細：`)}
+           <div class="pt-1">(b) At F=1.0: ΣRᵢ = ${extraAns.sumR_F1.toFixed(3)}, m_α5 = ${extraAns.ma5.toFixed(4)} ⇒ ΔW₅ = <b>${extraAns.dW5.toFixed(2)} kN/m</b> ⇒ q_max = <b>${extraAns.qMax.toFixed(2)} kN/m²</b></div>`
+        : `${buildModelSliceTable(resA.rows, true, '(a) Original G.W.L. 逐片明細：')}
+           <div class="pt-1">(b) GWL at surface (hw = h): ΣRᵢ = <b>${resB.sumR.toFixed(3)} kN/m</b> ⇒ <b>F = ${resB.F.toFixed(3)}</b> (${resB.F > targetF ? 'Exceeds' : 'Does NOT exceed'} ${targetF})</div>
+           ${buildModelSliceTable(resB.rows, true, '(b) G.W.L. at Surface (hw = h) 逐片明細：')}`}
     </div>`;
 
   return { topic: 2, progId: 2, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
