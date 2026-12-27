@@ -1186,7 +1186,7 @@ function runProg2Step(val) {
   else if (s === 3) {
     REG.A = val;
     calcState.step = 4;
-    setPrompt('X', `【Slice ${p.slice}】輸入條片重 W (kN/m，可打 γ×b×h+q×b)`);
+    setPrompt('X', p.slice === 5 ? `【Slice 5 (坡頂)】輸入條片重 W₅ (kN/m，有超載才加：γ×b×h+q×b)` : `【Slice ${p.slice}】輸入條片重 W (kN/m，打 γ×b×h，此片無超載)`);
   }
   else if (s === 4) {
     REG.X = val;
@@ -2609,7 +2609,7 @@ function buildSlopePaper(key) {
       ]);
 
   const fieldRefs = {
-    sumWs: ['g', 'q5', 's1_b', 's1_h', 's1_a', 's5_b', 's5_h', 's5_a'],
+    sumWs: ['g'],
     sumR1: ['c', 'phi', 's1_hw', 's5_hw'],
     F1: ['c', 'phi'],
     sumRfin: ['c', 'phi'],
