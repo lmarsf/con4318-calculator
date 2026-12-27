@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>IVE HD 土木工程 Casio 計數機實戰模擬器｜CON4318・CON4342・CON4334</title>
+<title>IVE HD 土木工程 Casio 計數機實戰模擬器｜CON4318・CON4342・CON4334・CON4388</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -103,7 +103,7 @@
     </div>
   </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
     <!-- Card 1: CON4318 -->
     <article class="subject-card bg-white rounded-2xl border-2 border-blue-200 shadow-sm overflow-hidden flex flex-col">
       <div class="bg-gradient-to-r from-blue-700 to-blue-600 px-5 py-4 text-white">
@@ -181,6 +181,31 @@
         </a>
       </div>
     </article>
+    <!-- Card 4: CON4388 -->
+    <article class="subject-card bg-white rounded-2xl border-2 border-sky-200 shadow-sm overflow-hidden flex flex-col">
+      <div class="bg-gradient-to-r from-sky-700 to-cyan-600 px-5 py-4 text-white">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold tracking-wide">CON4388</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold">🆕 新增科目</span>
+        </div>
+        <h3 class="text-lg font-black leading-snug">公路與交通工程<br><span class="text-xs font-semibold text-sky-100">Highway &amp; Transportation</span></h3>
+      </div>
+      <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+        <div class="space-y-3 text-xs sm:text-sm text-slate-600">
+          <p>純 COMP 全套 4 條（<strong>490 / 680 B</strong> 單機 fx-50FH 裝滿），收錄 AY 22/23–24/25 三屆試題與自動批改。</p>
+          <ul class="space-y-1 text-xs text-slate-700">
+            <li>• <strong>P1</strong> B1 交通年增長率與時空軌跡圖</li>
+            <li>• <strong>P2</strong> B2 停車視距 SSD / 水平淨空 &amp; 豎曲線</li>
+            <li>• <strong>P3</strong> B3 路面設計荷載 HyD RD/GN042</li>
+            <li>• <strong>P4</strong> B4(b) 排水管流量 Colebrook-White</li>
+          </ul>
+          <div id="status4388" class="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5"></div>
+        </div>
+        <a href="./con4388.html" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm text-center shadow-sm transition">
+          進入 CON4388 模擬器 →
+        </a>
+      </div>
+    </article>
   </div>
 
   <!-- Pricing & FPS Transparency Section -->
@@ -211,7 +236,7 @@
 </main>
 
 <footer class="bg-slate-900 text-slate-400 text-xs py-4 px-4 text-center">
-  IVE HD 土木工程 Casio 計數機實戰模擬器｜CON4318・CON4342・CON4334｜純靜態離線運行
+  IVE HD 土木工程 Casio 計數機實戰模擬器｜CON4318・CON4342・CON4334・CON4388｜純靜態離線運行
 </footer>
 
 <!-- Unified FPS Unlock Modal -->
@@ -220,7 +245,7 @@
     <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
       <div>
         <h3 class="text-base font-extrabold tracking-tight">🔓 統一授權碼解鎖中心</h3>
-        <p class="text-[11px] text-amber-300 mt-0.5">支援 CON4318・CON4342・CON4334 全站自動同步</p>
+        <p class="text-[11px] text-amber-300 mt-0.5">支援 CON4318・CON4342・CON4334・CON4388 全站自動同步</p>
       </div>
       <button onclick="closeUnlockModal()" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
     </div>
@@ -329,7 +354,7 @@
 <script>
 const LICENSE_SALT = 'EC-A7227BF7393B79B4';
 const LIC_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const VALID_SCOPES = ['PROG1', 'PROG2', 'PROG3', 'PROG4', 'CON4318', '4342P1', '4342P2', '4342P3', '4342P4', 'CON4342', '4334P1', '4334P2A', '4334P2B', '4334P3', '4334P4', 'CON4334', 'ALL'];
+const VALID_SCOPES = ['PROG1', 'PROG2', 'PROG3', 'PROG4', 'CON4318', '4342P1', '4342P2', '4342P3', '4342P4', 'CON4342', '4334P1', '4334P2A', '4334P2B', '4334P3', '4334P4', 'CON4334', '4388P1', '4388P2', '4388P3', '4388P4', 'CON4388', 'ALL'];
 const STORAGE_KEY = 'examcalc_unlocked_scopes_v1';
 
 function computeChecksum(scope, code) {

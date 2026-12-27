@@ -1,0 +1,3608 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CON4342 Casio fx-50FH / fx-3650P 岩土與基礎試卷實戰計數機模擬器</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --lcd-bg: #c9d8b6;
+    --lcd-ink: #142214;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+    background: #eef2f6;
+    color: #0f172a;
+    margin: 0;
+  }
+
+  /* Authentic Exam Paper Typography */
+  .exam-paper {
+    font-family: "Times New Roman", Georgia, "Noto Serif TC", serif;
+    color: #111827;
+    line-height: 1.55;
+  }
+  .sans-ui {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+  }
+  .exam-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0;
+  }
+  .exam-table th, .exam-table td {
+    border: 1px solid #334155;
+    padding: 5px 7px;
+  }
+  .exam-table th {
+    background: #f1f5f9;
+    font-weight: 700;
+  }
+
+  /* Casio fx-50FH / fx-3650P Styling */
+  .calc-shell {
+    background: linear-gradient(165deg, #273345 0%, #16202e 55%, #0f172a 100%);
+    border: 2px solid #374151;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+  .solar-panel {
+    background: repeating-linear-gradient(90deg, #3b261d 0px, #3b261d 14px, #5c3b2c 14px, #5c3b2c 15px);
+    border: 1px solid #1f2937;
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6);
+  }
+  .lcd-screen {
+    background: linear-gradient(180deg, #c2d3ae 0%, #cfdeb9 100%);
+    color: var(--lcd-ink);
+    border: 3px solid #0f172a;
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.25);
+    font-family: "Consolas", "SFMono-Regular", Menlo, monospace;
+  }
+  .key-btn {
+    border-radius: 7px;
+    font-weight: 700;
+    transition: transform 0.06s ease, filter 0.1s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+  .key-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+  }
+  .key-num { background: linear-gradient(180deg, #4b5563 0%, #374151 100%); color: #f9fafb; }
+  .key-op  { background: linear-gradient(180deg, #334155 0%, #1e293b 100%); color: #e2e8f0; }
+  .key-fn  { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); color: #cbd5e1; font-size: 0.72rem; }
+  .key-ac  { background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%); color: #fff; }
+  .key-exe { background: linear-gradient(180deg, #059669 0%, #047857 100%); color: #fff; }
+  .key-shf { background: linear-gradient(180deg, #d97706 0%, #b45309 100%); color: #fff; }
+  .key-prg { background: linear-gradient(180deg, #0f766e 0%, #115e59 100%); color: #f0fdfa; }
+  .key-prg.active-prg { outline: 2px solid #5eead4; filter: brightness(1.18); }
+
+  /* Drag-and-Drop & Active Field Highlights */
+  .drag-chip {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .drag-chip:active { cursor: grabbing; }
+  .drop-hover {
+    border-color: #059669 !important;
+    background-color: #d1fae5 !important;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.25) !important;
+  }
+  .active-target-card {
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.28);
+  }
+  .ans-ok {
+    border-color: #16a34a !important;
+    background-color: #f0fdf4 !important;
+  }
+  .ans-err {
+    border-color: #dc2626 !important;
+    background-color: #fef2f2 !important;
+  }
+  @keyframes dropFlash {
+    0% { background-color: #bbf7d0; border-color: #16a34a; }
+    100% { background-color: #ffffff; }
+  }
+  .drop-flash { animation: dropFlash 0.65s ease-out; }
+
+  /* Step-by-Step Equation Write-up Blanks */
+  .eq-step-card {
+    background: #fffdf7;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .eq-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    line-height: 2;
+    font-size: 0.94rem;
+    font-family: "Times New Roman", Georgia, "Noto Serif TC", serif;
+  }
+  .eq-blank-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 4px;
+    border-radius: 6px;
+    border: 1.5px solid #0d9488;
+    background: #f0fdfa;
+    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    vertical-align: middle;
+  }
+  .eq-blank-input {
+    font-family: "Consolas", monospace;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #0f172a;
+    background: transparent;
+    border: none;
+    outline: none;
+    text-align: center;
+  }
+  .eq-unit {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 0.75rem;
+    color: #475569;
+  }
+
+  /* Hollow Substitution Number Slot inside Equation */
+  .eq-sub-wrap {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 3px;
+    border-radius: 5px;
+    border: 1.5px dashed #94a3b8;
+    background: #ffffff;
+    transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    vertical-align: middle;
+  }
+  .eq-sub-wrap.active-sub-wrap {
+    border-style: solid;
+    border-color: #d97706;
+    background: #fffbeb;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.28);
+  }
+  .eq-sub-input {
+    font-family: "Consolas", "SFMono-Regular", Menlo, monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #1e293b;
+    background: transparent;
+    border: none;
+    outline: none;
+    text-align: center;
+  }
+
+  /* Dynamic Question Number Highlighting */
+  @keyframes qRefPulse {
+    0% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.55); }
+    100% { box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.9); }
+  }
+  .q-ref {
+    transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    border-radius: 4px;
+    padding: 0 2px;
+  }
+  span.q-ref.q-highlight, b.q-ref.q-highlight {
+    background-color: #fef08a !important;
+    color: #b91c1c !important;
+    font-weight: 800 !important;
+    box-shadow: 0 0 0 2px #f59e0b;
+    animation: qRefPulse 0.45s ease-out;
+  }
+  td.q-ref.q-highlight, th.q-ref.q-highlight {
+    background-color: #fef08a !important;
+    color: #b91c1c !important;
+    font-weight: 800 !important;
+    box-shadow: inset 0 0 0 2px #f59e0b;
+  }
+  svg text.q-ref {
+    transition: fill 0.18s ease, filter 0.18s ease;
+  }
+  svg text.q-ref.q-highlight {
+    fill: #dc2626 !important;
+    font-weight: 900 !important;
+    filter: drop-shadow(0 0 3px #fde047) drop-shadow(0 0 2px #facc15);
+  }
+
+  /* Touch Drag Floating Ghost */
+  #touchGhost {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    display: none;
+    background: #0f172a;
+    color: #5eead4;
+    border: 2px solid #14b8a6;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-family: "Consolas", monospace;
+    font-weight: 800;
+    font-size: 0.9rem;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.45);
+    transform: translate(-50%, -120%);
+  }
+
+  /* Custom Toast Notification */
+  #toastBox {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  #toastBox.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Tablet & Touch Adaptation (iPad / Android Tablet) */
+  #examPaper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #examPaper svg {
+    max-width: 100%;
+    height: auto;
+  }
+  @media (pointer: coarse) {
+    .eq-blank-input, .eq-sub-input, #fpsKeyInput {
+      font-size: 16px !important;
+    }
+    .eq-blank-wrap { min-height: 36px; padding: 2px 6px; }
+    .eq-sub-wrap { min-height: 34px; padding: 1px 5px; }
+    .key-btn { min-height: 40px; }
+    .code-tab-btn { padding: 4px 10px !important; font-size: 12px !important; }
+  }
+  @media (min-width: 768px) and (max-height: 860px) {
+    .calc-shell { padding: 0.65rem !important; }
+    .lcd-screen { padding: 0.45rem 0.65rem !important; margin-bottom: 0.45rem !important; }
+    .key-btn { min-height: 35px; padding-top: 0.3rem !important; padding-bottom: 0.3rem !important; }
+  }
+  main.tablet-stacked {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  main.tablet-stacked > aside {
+    position: static !important;
+    max-height: none !important;
+    overflow-y: visible !important;
+  }
+  main.tablet-swapped > aside { order: 2; }
+  main.tablet-swapped > section { order: 1; }
+
+  /* Step 3 & 4: Print Styling, Casio Token Hints & LCD Controls */
+  .casio-tok {
+    display: inline;
+    border-radius: 3px;
+    padding: 0 2px;
+    cursor: pointer;
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+    border-bottom: 1px dotted rgba(125, 211, 252, 0.7);
+    transition: background 0.12s ease;
+  }
+  .casio-tok:hover, .casio-tok.tok-active {
+    background: rgba(251, 191, 36, 0.35);
+    color: #fef08a;
+  }
+  .lcd-pill-btn {
+    cursor: pointer;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: rgba(20, 34, 20, 0.12);
+    border: 1px solid rgba(20, 34, 20, 0.22);
+    font-weight: 800;
+    line-height: 1.3;
+    transition: background 0.12s ease;
+  }
+  .lcd-pill-btn:hover {
+    background: rgba(20, 34, 20, 0.24);
+  }
+  @media print {
+    header, #betaNoticeBar, #examToolsBar, aside, #practiceGuideBox,
+    #fpsUnlockModal, #mistakeModal, #touchGhost, #toastBox, .no-print {
+      display: none !important;
+    }
+    body {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+    main {
+      display: block !important;
+      max-width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    section {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    #examPaper {
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+    #examPaper button {
+      display: none !important;
+    }
+  }
+
+  .mvar-chip {
+    display: inline-block;
+    padding: 0 3px;
+    border-radius: 4px;
+    transition: all 0.18s ease;
+  }
+  .mvar-active {
+    background: rgba(251, 191, 36, 0.28) !important;
+    color: #fef08a !important;
+    box-shadow: 0 0 0 1.5px #fbbf24, 0 0 8px rgba(251, 191, 36, 0.55);
+    font-weight: 800;
+    animation: mvarPulse 1.15s ease-in-out infinite;
+  }
+  .mvar-active code {
+    color: #fde047 !important;
+    font-weight: 900;
+  }
+  @keyframes mvarPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- Top Navigation & Mode Bar -->
+<header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40">
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+    <div class="flex items-center gap-2.5">
+      <a href="./index.html" title="返回科目主頁" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-extrabold text-slate-100 transition shrink-0">← 主頁</a>
+      <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-extrabold text-sm shadow shrink-0">42</div>
+      <div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight">CON4342 岩土與基礎試卷實戰計數機模擬器</h1>
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200">🧪 測試版 BETA</span>
+        </div>
+        <p class="text-[11px] text-slate-300 leading-tight">Casio fx-50FH / fx-3650P（純 COMP + DEG｜Q1b・Q2・Q4・Q5 全套 4 程式）</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button onclick="downloadHtmlBackup()" title="將目前整份網頁下載成離線 HTML 備份檔"
+        class="text-[11px] bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 px-2.5 py-1 rounded-full text-emerald-200 font-bold transition">
+        💾 備份 HTML
+      </button>
+      <button onclick="toggleTabletSwap()" title="左右互換計數機與試卷位置" class="hidden md:inline-flex items-center text-[11px] bg-white/10 hover:bg-white/20 border border-white/20 px-2 py-1 rounded-full text-slate-200 font-bold transition">⇄ 左右互換</button>
+      <button id="btnTabletStack" onclick="toggleTabletStack()" title="切換雙欄或單欄檢視" class="hidden md:inline-flex items-center text-[11px] bg-white/10 hover:bg-white/20 border border-white/20 px-2 py-1 rounded-full text-slate-200 font-bold transition">⛶ 單欄展開</button>
+      <button id="btnSpeedDrillHeader" onclick="openMnemonicDrill()" title="60 秒「見字入數」變數與連問防呆速測" class="text-[11px] bg-teal-500/25 hover:bg-teal-500/40 border border-teal-300/60 px-2.5 py-1 rounded-full text-teal-100 font-extrabold transition shadow-sm">⚡ 60秒見字入數速測</button>
+      <button id="btnUnlockHeader" onclick="openUnlockModal(activeCodeTab || 1)" class="text-[11px] bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 px-2.5 py-1 rounded-full text-amber-200 font-extrabold transition shadow-sm">🔓 解鎖程式碼 (轉數快 $38)</button>
+      <div class="inline-flex bg-white/10 border border-white/20 rounded-full p-0.5 text-xs font-bold">
+        <button id="btnModeExam" onclick="setAppMode('exam')" class="px-3 py-1 rounded-full bg-emerald-600 text-white transition">🎓 考試模式</button>
+        <button id="btnModePractice" onclick="setAppMode('practice')" class="px-3 py-1 rounded-full text-slate-200 hover:text-white transition">📘 練習模式</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Topic & Paper Selector Bar -->
+  <div class="bg-slate-800 border-t border-slate-700/80">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap gap-1.5" id="topicButtons">
+        <button data-topic="1" onclick="selectTopic(1)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition">B1 交通增長與時空圖 (Prog 1)</button>
+        <button data-topic="2" onclick="selectTopic(2)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">B2 視距與豎曲線 (Prog 2)</button>
+        <button data-topic="3" onclick="selectTopic(3)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">B3 路面設計 RD/GN042 (Prog 3)</button>
+        <button data-topic="4" onclick="selectTopic(4)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">B4 排水管流量 (Prog 4)</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5" id="paperButtons"></div>
+    </div>
+  </div>
+</header>
+
+<!-- Main Split Workspace -->
+<div id="betaNoticeBar" class="bg-amber-50 border-b border-amber-200 text-amber-950 text-xs px-3 sm:px-5 py-1.5">
+  <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+    <span><strong>🧪 CON4388 測試版 (BETA)：</strong>全套 4 題網頁模擬器與列式練習完全免費；實體 Casio fx-50FH / fx-3650P 程式碼可透過轉數快 <strong>3714615</strong> 解鎖。</span>
+    <button onclick="document.getElementById('betaNoticeBar').classList.add('hidden')" class="text-amber-800 hover:text-amber-950 font-bold">收起 ✕</button>
+  </div>
+</div>
+<main id="mainGrid" class="max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4 flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+
+  <!-- LEFT COLUMN: Casio fx-50FH / fx-3650P Simulator -->
+  <aside class="md:col-span-5 xl:col-span-4 md:sticky md:top-[108px] md:max-h-[calc(100vh-120px)] md:overflow-y-auto space-y-3">
+    <div class="calc-shell rounded-2xl p-3.5 text-white">
+      <!-- Brand + Solar -->
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <div class="text-xs font-extrabold tracking-widest text-slate-200">CASIO <span class="text-emerald-400">fx-50FH</span> <span class="text-[10px] font-normal text-slate-400">/ 3650P</span></div>
+          <div class="text-[10px] text-slate-400">CON4342 GEOTECHNICAL · TWO-WAY POWER</div>
+        </div>
+        <div class="solar-panel w-20 h-5 rounded"></div>
+      </div>
+
+      <!-- 2-Line LCD Screen -->
+      <div class="lcd-screen rounded-xl p-2.5 mb-2.5">
+        <div class="flex items-center justify-between text-[10px] font-bold opacity-80 border-b border-black/15 pb-1 mb-1">
+          <div class="flex items-center gap-1.5">
+            <span id="indShift" class="px-1 rounded bg-black/80 text-[#cfdeb9] hidden">S</span>
+            <span>DEG</span>
+            <span>COMP</span>
+            <button id="btnLcdFmt" type="button" onclick="cycleLcdFormat()" title="切換 LCD 顯示格式 (Norm1 / Fix2 / Fix3)" class="lcd-pill-btn text-[10px]">Norm1</button>
+            <button id="btnCalcSound" type="button" onclick="toggleCalcSound()" title="開關按鍵音效" class="lcd-pill-btn text-[10px]">🔇</button>
+            <span id="indPrgm" class="px-1 rounded bg-black/15 hidden">PRGM</span>
+          </div>
+          <span id="indDisp" class="font-extrabold hidden">Disp ◢</span>
+        </div>
+        <!-- Line 1: Prompt / Expression -->
+        <div id="lcdTop" class="text-xs sm:text-sm min-h-[20px] truncate opacity-90">COMP Mode</div>
+        <!-- Line 2: Draggable Result / Input -->
+        <div class="flex items-center justify-between gap-2 mt-0.5">
+          <div id="lcdMainDrag" draggable="true"
+            ondragstart="onLCDDragStart(event)"
+            ontouchstart="onTouchDragStart(event, 'LCD')"
+            title="按住拖拉至右側答題框"
+            class="drag-chip flex-1 flex items-center justify-between bg-black/5 hover:bg-black/10 rounded px-1.5 py-0.5 min-h-[34px]">
+            <span class="text-xs opacity-50 mr-1">⠿</span>
+            <span id="lcdBottom" class="text-xl sm:text-2xl font-extrabold tracking-tight text-right truncate">0</span>
+          </div>
+          <button onclick="insertCurrentLCD()" title="直接填入目前選中的答題框並跳下一格"
+            class="sans-ui shrink-0 px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-800 text-white text-[11px] font-bold shadow transition">
+            填入 ➔
+          </button>
+        </div>
+      </div>
+
+      <!-- Recent Disp Draggable Strip & Decimal Setting -->
+      <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-2 mb-2.5">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[10px] font-bold text-teal-300">近期 Disp 暫存列（拖拉或點擊快填）</span>
+          <select id="fillDecimals" onchange="renderHistoryChips()" class="bg-slate-800 text-slate-200 border border-slate-600 rounded px-1.5 py-0.5 text-[10px] font-bold outline-none">
+            <option value="lcd" selected>跟隨 LCD</option>
+            <option value="3">3 位小數</option>
+            <option value="2">2 位小數</option>
+            <option value="raw">原值</option>
+          </select>
+        </div>
+        <div id="dispHistoryBar" class="flex flex-wrap gap-1.5 min-h-[26px] max-h-[96px] overflow-y-auto pr-1">
+          <span class="text-[10px] text-slate-400">執行 Prog 1–4 或按 EXE 計算後，結果會自動出現在此列。</span>
+        </div>
+      </div>
+
+      <!-- Practice Mode Live Hint Banner inside Calc (hidden in Exam Mode) -->
+      <div id="calcLiveHint" class="hidden bg-amber-400/15 border border-amber-400/40 rounded-lg px-2.5 py-1.5 mb-2 text-[11px] text-amber-200 leading-snug"></div>
+
+      <!-- Practice Mode Collapsible 「💡 見字入數」 Variable Mnemonic Table (auto-hidden in Exam Mode) -->
+      <details id="mnemonicCheatBox" class="hidden bg-slate-900/80 border border-teal-500/40 rounded-xl px-2.5 py-1.5 mb-2.5 text-[11px] text-slate-200">
+        <summary class="cursor-pointer select-none font-bold text-teal-300 flex items-center justify-between gap-2">
+          <span>💡「見字入數」變數口訣對照表（即時高亮）</span>
+          <span id="mnemonicActiveTag" class="text-[10px] px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-200 font-mono">Prog 1</span>
+        </summary>
+        <div class="mt-2 pt-2 border-t border-slate-700/80 space-y-1.5 leading-relaxed">
+          <div id="mnemonicUniversal" class="text-[10px] text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded px-2 py-1 flex flex-wrap items-center gap-x-1 gap-y-0.5">
+            <b>通用口訣：</b>
+            <span class="mvar-chip" data-mvar="C"><code>C</code>=c'/c/c<sub>u</sub>/C<sub>c</sub></span>｜
+            <span class="mvar-chip" data-mvar="Y"><code>Y</code>=γ(土重)</span>｜
+            <span class="mvar-chip" data-mvar="B"><code>B</code>=寬B/φ'/α</span>｜
+            <span class="mvar-chip" data-mvar="D"><code>D</code>=D<sub>f</sub>/樁徑D/試算F</span>｜
+            <span class="mvar-chip" data-mvar="A"><code>A</code>=H/傾角α</span>｜
+            <span class="mvar-chip" data-mvar="X"><code>X</code>=q/W/b/ΔL/P</span>
+          </div>
+          <div id="mnemonicRows" class="space-y-1 text-[10px]">
+            <div data-mprog="1" class="rounded px-2 py-1 border border-slate-700/70 bg-slate-800/70">
+              <b class="text-teal-300">Prog 1 交通/時空：</b><span class="mvar-chip" data-mvar="A"><code>A</code>=1(增長率)/2(時空圖)</span> ｜ <code>B,C,D</code>=AADT₁,AADT₂,年數n ｜ <code>X</code>=各車速(0完)
+            </div>
+            <div data-mprog="2" class="rounded px-2 py-1 border border-slate-700/70 bg-slate-800/70">
+              <b class="text-teal-300">Prog 2 視距/豎曲：</b><span class="mvar-chip" data-mvar="A"><code>A</code>=1(SSD+淨空)/2(豎曲線)</span> ｜ <code>B,C,D</code>=g₁,g₂,K 或 v,t,f ｜ <code>X,Y</code>=PI里程,高程
+            </div>
+            <div data-mprog="3" class="rounded px-2 py-1 border border-slate-700/70 bg-slate-800/70">
+              <b class="text-teal-300">Prog 3 路面荷載：</b><span class="mvar-chip" data-mvar="A"><code>A</code>=AADT_b</span> ｜ <code>B</code>=增長率r(%) ｜ <code>C</code>=年數m,年期n ｜ <code>D,X,Y</code>=P_s,P_v(%),D_s → CVDF,W_f
+            </div>
+            <div data-mprog="4" class="rounded px-2 py-1 border border-slate-700/70 bg-slate-800/70">
+              <b class="text-teal-300">Prog 4 排水管：</b><span class="mvar-chip" data-mvar="A"><code>A</code>=粗糙度k_s(m)</span> ｜ <code>B</code>=黏度ν ｜ <code>D</code>=管徑(mm,0完) ｜ <code>X</code>=坡度(%)
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[10px] text-slate-400">⚠️ 標註 ①→② 為同字母連續提示防呆</span>
+            <button type="button" onclick="openMnemonicDrill()" class="px-2 py-0.5 rounded bg-teal-600 hover:bg-teal-500 text-white text-[10px] font-bold transition">⚡ 60 秒速測</button>
+          </div>
+        </div>
+      </details>
+
+      <!-- Program Quick-Run Row -->
+      <div class="grid grid-cols-4 gap-1.5 mb-2">
+        <button id="btnPrg1" onclick="startProgram(1)" class="key-btn key-prg py-1.5 text-xs">Prog 1<span class="block text-[9px] font-normal opacity-80">交通/時空</span></button>
+        <button id="btnPrg2" onclick="startProgram(2)" class="key-btn key-prg py-1.5 text-xs">Prog 2<span class="block text-[9px] font-normal opacity-80">視距/豎曲</span></button>
+        <button id="btnPrg3" onclick="startProgram(3)" class="key-btn key-prg py-1.5 text-xs">Prog 3<span class="block text-[9px] font-normal opacity-80">路面荷載</span></button>
+        <button id="btnPrg4" onclick="startProgram(4)" class="key-btn key-prg py-1.5 text-xs">Prog 4<span class="block text-[9px] font-normal opacity-80">排水管</span></button>
+      </div>
+
+      <!-- Scientific Function Rows -->
+      <div class="grid grid-cols-5 gap-1.5 mb-2">
+        <button onclick="toggleShift()" id="btnShift" class="key-btn key-shf py-1.5 text-[11px]">SHIFT</button>
+        <button onclick="pressKey('(')" class="key-btn key-fn py-1.5">(</button>
+        <button onclick="pressKey(')')" class="key-btn key-fn py-1.5">)</button>
+        <button onclick="pressFn('sqrt')" class="key-btn key-fn py-1.5" id="keySqrt">√(</button>
+        <button onclick="pressFn('sq')" class="key-btn key-fn py-1.5" id="keySq">x²</button>
+
+        <button onclick="pressFn('sin')" class="key-btn key-fn py-1.5" id="keySin">sin</button>
+        <button onclick="pressFn('cos')" class="key-btn key-fn py-1.5" id="keyCos">cos</button>
+        <button onclick="pressFn('tan')" class="key-btn key-fn py-1.5" id="keyTan">tan</button>
+        <button onclick="pressFn('log')" class="key-btn key-fn py-1.5" id="keyLog">log</button>
+        <button onclick="pressKey('Ans')" class="key-btn key-fn py-1.5">Ans</button>
+      </div>
+
+      <!-- Main Numeric Keypad -->
+      <div class="grid grid-cols-5 gap-1.5">
+        <button onclick="pressKey('7')" class="key-btn key-num py-2.5 text-base">7</button>
+        <button onclick="pressKey('8')" class="key-btn key-num py-2.5 text-base">8</button>
+        <button onclick="pressKey('9')" class="key-btn key-num py-2.5 text-base">9</button>
+        <button onclick="pressDel()" class="key-btn key-ac py-2.5 text-xs">DEL</button>
+        <button onclick="pressAC()" class="key-btn key-ac py-2.5 text-xs">AC</button>
+
+        <button onclick="pressKey('4')" class="key-btn key-num py-2.5 text-base">4</button>
+        <button onclick="pressKey('5')" class="key-btn key-num py-2.5 text-base">5</button>
+        <button onclick="pressKey('6')" class="key-btn key-num py-2.5 text-base">6</button>
+        <button onclick="pressKey('×')" class="key-btn key-op py-2.5 text-base">×</button>
+        <button onclick="pressKey('÷')" class="key-btn key-op py-2.5 text-base">÷</button>
+
+        <button onclick="pressKey('1')" class="key-btn key-num py-2.5 text-base">1</button>
+        <button onclick="pressKey('2')" class="key-btn key-num py-2.5 text-base">2</button>
+        <button onclick="pressKey('3')" class="key-btn key-num py-2.5 text-base">3</button>
+        <button onclick="pressKey('+')" class="key-btn key-op py-2.5 text-base">+</button>
+        <button onclick="pressKey('-')" class="key-btn key-op py-2.5 text-base">−</button>
+
+        <button onclick="pressKey('0')" class="key-btn key-num py-2.5 text-base">0</button>
+        <button onclick="pressKey('.')" class="key-btn key-num py-2.5 text-base">.</button>
+        <button onclick="pressKey('(-)')" class="key-btn key-op py-2.5 text-xs">(-)</button>
+        <button onclick="pressEXE()" class="key-btn key-exe col-span-2 py-2.5 text-sm tracking-wider">EXE</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Register Inspector & Casio Code Drawer -->
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+      <div class="flex border-b border-slate-200 text-xs font-bold">
+        <button onclick="toggleDrawer('reg')" id="tabDrawerReg" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">記憶體暫存器 (A–M)</button>
+        <button onclick="toggleDrawer('code')" id="tabDrawerCode" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-slate-100 text-slate-700 border-l border-slate-200 transition">查看 4 條計數機程式碼</button>
+      </div>
+      <div id="drawerReg" class="hidden p-3 bg-slate-50/70">
+        <div id="regGrid" class="grid grid-cols-4 gap-1.5 text-xs font-mono"></div>
+      </div>
+      <div id="drawerCode" class="hidden p-3 bg-slate-900 text-slate-100">
+        <div class="flex items-center justify-between gap-1.5 mb-2">
+          <div class="flex gap-1">
+            <button onclick="showCodeTab(1)" class="code-tab-btn px-2 py-0.5 rounded bg-emerald-600 text-[11px] font-bold">P1</button>
+            <button onclick="showCodeTab(2)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P2</button>
+            <button onclick="showCodeTab(3)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P3</button>
+            <button onclick="showCodeTab(4)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P4</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnCodeUnlockInline" onclick="openUnlockModal(activeCodeTab || 1)" class="px-2.5 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold transition">🔓 轉數快 $38 解鎖</button>
+            <button id="btnCodeCopy" onclick="copyActiveProgCode()" class="hidden px-2.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold">複製程式碼</button>
+          </div>
+        </div>
+        <div id="codeCapacityMeter" class="mb-2 p-2 rounded-lg bg-slate-800/90 border border-slate-700/80"></div>
+        <div id="codeMeta" class="text-[10px] text-teal-300 mb-1"></div>
+        <pre id="codePre" class="text-xs font-mono leading-relaxed overflow-x-auto whitespace-pre text-slate-100 m-0"></pre>
+        <div id="casioKeyHintBox" class="hidden mt-2 p-2 rounded-lg bg-slate-800 border border-sky-400/40 text-[11px] text-slate-100 leading-relaxed"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT COLUMN: Authentic Exam Paper & Interactive Answer Area -->
+  <section class="md:col-span-7 xl:col-span-8 space-y-3">
+    <!-- Practice Mode Guide Banner (hidden in Exam Mode) -->
+    <div id="practiceGuideBox" class="hidden bg-amber-50 border border-amber-300 text-amber-950 rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed shadow-sm"></div>
+
+    <!-- Authentic Exam Paper & Answer Sheet -->
+        <!-- Step 3: Exam Timer, Mistake Log, Auto-Save & Print Bar -->
+    <div id="examToolsBar" class="no-print bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="font-extrabold text-slate-700">⏱ 倒數計時</span>
+        <select id="timerPreset" onchange="resetExamTimer()" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-700 text-xs">
+          <option value="30">30 分鐘</option>
+          <option value="60" selected>60 分鐘</option>
+          <option value="120">120 分鐘</option>
+        </select>
+        <span id="examTimerDisplay" class="font-mono font-black text-sm px-2.5 py-0.5 rounded-lg bg-slate-900 text-emerald-300 tracking-wider">60:00</span>
+        <button id="btnTimerToggle" onclick="toggleExamTimer()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold transition">▶ 開始</button>
+        <button onclick="resetExamTimer()" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">↺ 重設</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span id="autoSaveBadge" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">💾 自動存檔就緒</span>
+        <button id="btnMistakeLog" onclick="openMistakeModal()" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold transition">📒 錯題本 (0)</button>
+        <button onclick="window.print()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold transition">🖨 列印試卷</button>
+      </div>
+    </div>
+
+    <article id="examPaper" class="exam-paper bg-white border border-slate-300 rounded-2xl p-4 sm:p-6 shadow-sm"></article>
+  </section>
+</main>
+
+<!-- Floating Ghost for Touch Dragging & Custom Toast -->
+<div id="touchGhost">0</div>
+<div id="toastBox" class="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl border border-slate-700"></div>
+
+<script>
+// =========================================================================
+// 0. GLOBAL STATE, UTILITIES & CLIPBOARD
+// =========================================================================
+const REG = { A: 0, B: 0, C: 0, D: 0, X: 0, Y: 0, M: 0, Ans: 0 };
+const GW = 9.81;
+const DEG2RAD = Math.PI / 180;
+let appMode = 'exam';        // 'exam' (default, spoiler-free) | 'practice'
+let ansViewMode = 'eq';      // 'eq' (列式填空) | 'compact' (精簡數值)
+let shiftOn = false;
+let currentTopic = 1;
+let currentPaperKey = '2425';
+let currentPaper = null;
+let userAns = {};
+let userSub = {};
+let activeTargetType = 'ans'; // 'ans' | 'sub'
+let refHighlightOn = true;
+let gradeState = null;
+let showModelSolution = false;
+let activeFieldId = null;
+let dispHistory = [];        // [{ val: number, tag: string }]
+let activeCodeTab = 1;
+
+// Calculator Engine State
+let calcState = {
+  mode: 'COMP',              // 'COMP' | 'PRGM'
+  progId: null,
+  phase: 'IDLE',             // 'IDLE' | 'PROMPT' | 'DISP' | 'END'
+  inputBuf: '',
+  topLine: 'COMP Mode',
+  bottomLine: '0',
+  lastNumber: 0,
+  promptVar: null,
+  promptHint: '',
+  dispLabel: '',
+  step: 0,
+  p2: {},
+  p4: {}
+};
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toastBox');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function copyTextSafe(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('已複製至剪貼簿 ✓');
+  } catch {
+    showToast('複製失敗，請手動選取複製');
+  }
+}
+
+function fmtLCD(n) {
+  if (!Number.isFinite(n)) return 'Math ERROR';
+  if (Math.abs(n) < 1e-11) return '0';
+  const rounded = Number(n.toPrecision(10));
+  return String(rounded);
+}
+
+function formatForFill(n) {
+  const sel = document.getElementById('fillDecimals');
+  const mode = sel ? sel.value : 'lcd';
+  if (!Number.isFinite(n)) return '0';
+  if (mode === 'lcd') {
+    const raw = fmtLCD(n);
+    return (typeof applyLcdNumberFormat === 'function') ? applyLcdNumberFormat(raw, true) : raw;
+  }
+  if (mode === 'raw') return fmtLCD(n);
+  const d = parseInt(mode, 10);
+  return String(Number(n.toFixed(d)));
+}
+
+// =========================================================================
+// 1. CASIO EXPRESSION EVALUATOR (DEG + log10 + x⁻¹ + Variables + Ans)
+// =========================================================================
+function evalCasioExpr(raw) {
+  let s = String(raw || '').trim();
+  if (!s) return null;
+  s = s.replace(/×/g, '*')
+       .replace(/÷/g, '/')
+       .replace(/−/g, '-')
+       .replace(/\(\-\)/g, '-')
+       .replace(/⁻¹/g, '**(-1)')
+       .replace(/²/g, '**2')
+       .replace(/\^/g, '**')
+       .replace(/π/g, 'Math.PI')
+       .replace(/log\(/g, 'Math.log10(')
+       .replace(/sin⁻¹\(/g, '__asin(')
+       .replace(/cos⁻¹\(/g, '__acos(')
+       .replace(/tan⁻¹\(/g, '__atan(')
+       .replace(/sin\(/g, '__sin(')
+       .replace(/cos\(/g, '__cos(')
+       .replace(/tan\(/g, '__tan(')
+       .replace(/³√\(/g, 'Math.cbrt(')
+       .replace(/√\(/g, 'Math.sqrt(')
+       .replace(/Ans/g, `(${REG.Ans})`);
+
+  s = s.replace(/\b([ABCDXYM])\b/g, (_, v) => `(${REG[v]})`);
+  s = s.replace(/(\d|\))\s*\(/g, '$1*(');
+  const opens = (s.match(/\(/g) || []).length;
+  const closes = (s.match(/\)/g) || []).length;
+  if (opens > closes) s += ')'.repeat(opens - closes);
+
+  const __sin = x => Math.sin(x * DEG2RAD);
+  const __cos = x => Math.cos(x * DEG2RAD);
+  const __tan = x => Math.tan(x * DEG2RAD);
+  const __asin = x => Math.asin(x) / DEG2RAD;
+  const __acos = x => Math.acos(x) / DEG2RAD;
+  const __atan = x => Math.atan(x) / DEG2RAD;
+
+  const fn = new Function('__sin', '__cos', '__tan', '__asin', '__acos', '__atan', `return (${s});`);
+  const res = fn(__sin, __cos, __tan, __asin, __acos, __atan);
+  if (typeof res !== 'number' || !Number.isFinite(res)) throw new Error('Math ERROR');
+  return res;
+}
+
+// =========================================================================
+// 2. CASIO fx-50FH / fx-3650P 4-PROGRAM STATE MACHINE (CON4342)
+// =========================================================================
+// =========================================================================
+// Code-Only FPS (轉數快 3714615) Offline License & XOR/Base64 Obfuscation
+// All 4 CON4342 Topics & Simulator Programs remain 100% FREE; ONLY Casio P1-P4 codes are locked.
+// =========================================================================
+const LICENSE_SALT = 'EC-A7227BF7393B79B4';
+const LIC_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const VALID_SCOPES = ['PROG1', 'PROG2', 'PROG3', 'PROG4', 'CON4318', '4342P1', '4342P2', '4342P3', '4342P4', '4342P5', '4342P6', '4342P7', 'CON4342', '4388P1', '4388P2', '4388P3', '4388P4', 'CON4388', '4334P1', '4334P2A', '4334P2B', '4334P3', '4334P4', 'CON4334', 'ALL'];
+const STORAGE_KEY = 'examcalc_unlocked_scopes_v1';
+const CODE_XOR_KEY = 'CON4318-FPS-3714615-LOCK';
+
+function computeChecksum(scope, code) {
+  const input = `EC:${scope}:${code}:${LICENSE_SALT}`;
+  let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input.charCodeAt(i);
+    h1 ^= ch; h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 ^= ch + i; h2 = Math.imul(h2, 0x85ebca6b) >>> 0;
+  }
+  const combined = (h1 ^ h2) >>> 0;
+  let out = '', n = combined;
+  for (let i = 0; i < 4; i++) {
+    out += LIC_ALPHABET[n % LIC_ALPHABET.length];
+    n = Math.floor(n / LIC_ALPHABET.length) + ((h1 >>> (i * 5)) & 0x1f);
+  }
+  return out;
+}
+
+function verifyLicenseKey(raw) {
+  const cleaned = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+  const parts = cleaned.split('-');
+  if (parts.length !== 4 || parts[0] !== 'EC') return { valid: false, reason: '格式錯誤（應為 EC-4388P1-XXXX-XXXX 或 EC-CON4388-XXXX-XXXX）' };
+  const [, scope, code, chk] = parts;
+  if (!VALID_SCOPES.includes(scope)) return { valid: false, reason: '無效的解鎖範圍' };
+  if (code.length !== 4 || chk.length !== 4) return { valid: false, reason: '授權碼長度錯誤' };
+  for (const ch of code + chk) {
+    if (!LIC_ALPHABET.includes(ch)) return { valid: false, reason: '包含無效字元' };
+  }
+  if (computeChecksum(scope, code) !== chk) return { valid: false, reason: '授權碼核驗失敗，請檢查有否打錯字' };
+  return { valid: true, scope, normalized: cleaned };
+}
+
+function getUnlockedScopes() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveUnlockedScope(scope) {
+  const cur = getUnlockedScopes();
+  if (!cur.includes(scope)) {
+    cur.push(scope);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cur)); } catch (e) {}
+  }
+  return cur;
+}
+
+function isCodeUnlocked(progId) {
+  const scopes = getUnlockedScopes();
+  return scopes.includes('ALL') || scopes.includes('CON4388') || scopes.includes(`4388P${progId}`);
+}
+
+function decodeProgCode(p) {
+  if (!p || !p.enc) return '';
+  const binStr = atob(p.enc);
+  const bytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) {
+    bytes[i] = binStr.charCodeAt(i) ^ CODE_XOR_KEY.charCodeAt(i % CODE_XOR_KEY.length);
+  }
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
+function openUnlockModal(progId) {
+  const modal = document.getElementById('fpsUnlockModal');
+  if (!modal) return;
+  const sub = document.getElementById('fpsModalSubtitle');
+  if (sub && progId) {
+    sub.textContent = `目前檢視：CON4388 Prog ${progId}｜轉數快 3714615（HK$38 / 條）`;
+  }
+  const msg = document.getElementById('fpsKeyMsg');
+  if (msg) msg.textContent = '';
+  renderUnlockStatusBadges();
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  setTimeout(() => {
+    const inp = document.getElementById('fpsKeyInput');
+    if (inp) inp.focus();
+  }, 60);
+}
+
+function closeUnlockModal() {
+  const modal = document.getElementById('fpsUnlockModal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function copyFpsId() {
+  copyTextSafe('3714615');
+  const btn = document.getElementById('btnCopyFpsId');
+  if (btn) {
+    const old = btn.textContent;
+    btn.textContent = '✓ 已複製 3714615';
+    setTimeout(() => { btn.textContent = old; }, 1500);
+  }
+}
+
+function renderUnlockStatusBadges() {
+  const wrap = document.getElementById('unlockStatusBadges');
+  if (!wrap) return;
+  wrap.innerHTML = [1, 2, 3, 4].map(id => {
+    const ok = isCodeUnlocked(id);
+    return ok
+      ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold">✓ 4342 P${id} 已解鎖</span>`
+      : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-300 text-[11px] font-bold">🔒 4342 P${id} 未解鎖</span>`;
+  }).join('');
+}
+
+function updateUnlockUI() {
+  const cnt = [1, 2, 3, 4].filter(id => isCodeUnlocked(id)).length;
+  const hdrBtn = document.getElementById('btnUnlockHeader');
+  if (hdrBtn) {
+    if (cnt === 4) {
+      hdrBtn.textContent = '✓ CON4342 程式碼全解鎖';
+      hdrBtn.className = 'text-[11px] bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/60 px-2.5 py-1 rounded-full text-emerald-200 font-extrabold transition shadow-sm';
+    } else if (cnt > 0) {
+      hdrBtn.textContent = `🔓 已解鎖 ${cnt}/4 程式碼`;
+      hdrBtn.className = 'text-[11px] bg-amber-400/25 hover:bg-amber-400/35 border border-amber-300/60 px-2.5 py-1 rounded-full text-amber-200 font-extrabold transition shadow-sm';
+    } else {
+      hdrBtn.textContent = '🔓 解鎖程式碼 (轉數快 $38)';
+      hdrBtn.className = 'text-[11px] bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 px-2.5 py-1 rounded-full text-amber-200 font-extrabold transition shadow-sm';
+    }
+  }
+  renderUnlockStatusBadges();
+  showCodeTab(activeCodeTab || 1);
+}
+
+function submitLicenseKey() {
+  const inp = document.getElementById('fpsKeyInput');
+  const msg = document.getElementById('fpsKeyMsg');
+  if (!inp || !msg) return;
+  const res = verifyLicenseKey(inp.value);
+  if (!res.valid) {
+    msg.className = 'text-xs mt-1.5 min-h-[1rem] text-rose-600 font-bold';
+    msg.textContent = '✕ ' + res.reason;
+    return;
+  }
+  saveUnlockedScope(res.scope);
+  inp.value = '';
+  msg.className = 'text-xs mt-1.5 min-h-[1rem] text-emerald-700 font-bold';
+  msg.textContent = `✓ 已永久解鎖範圍：${res.scope}（跨頁面通用）`;
+  updateUnlockUI();
+  if (typeof showToast === 'function') showToast(`✓ 已解鎖 ${res.scope} 程式碼`);
+}
+
+function toggleTabletSwap() {
+  const g = document.getElementById('mainGrid');
+  if (g) g.classList.toggle('tablet-swapped');
+}
+
+function toggleTabletStack() {
+  const g = document.getElementById('mainGrid');
+  const b = document.getElementById('btnTabletStack');
+  if (!g) return;
+  const stacked = g.classList.toggle('tablet-stacked');
+  if (b) b.textContent = stacked ? '◫ 雙欄對照' : '⛶ 單欄展開';
+}
+
+const PROG_CODES = [
+  {
+    id: 1,
+    name: "Prog 1：B1 交通年增長率 r & 時空軌跡圖 (Ut, Us, Flow, Density)｜純 COMP｜~124 B",
+    enc: 'fK3IpnILeRB0stS/dFhFWxYADxKuydEJeXCssqFyAhKk1sFpCQYBBB4Zdu77DWoVB63Pj/GIFRykx/EndFhFWxYFDycALS9rcnV+1rWjehd2stW/cA0B1rCjeBdGAyEnY310C9G3qnV8CG4d0bCjc1lFWg1/dQFgG63IpnELewYestKW8Y7TsqRyDxwBZHkMLDshFAELMmEkPHMeCXXyg3vToo9GAoD8AK3ZljkCDh12k+QS0aCTPgcBBR2P+HxBDy0iFAc='
+  },
+  {
+    id: 2,
+    name: "Prog 2：B2 停車視距 SSD / 水平淨空 Ms & 豎曲線 Crest Curve 一條龍｜COMP + DEG｜~162 B",
+    enc: 'fK3IpnILeRB0stS/dFhFWxYADxKuydEJeXCssqFyAhKk1sFpCQjTsqRpDycODID8cGF4H3Hziu7xeGEYBx91H27Ts78BrdTpSXCssqFoAnR7YLGqoXBeQFkRBxcVZ3JmICA9HAEJFhtzHZCaatWmljx2Wlkjb3FxSQMsWBMAAhKk1sFvCQjTsqRyDxKuydEPeXCssqFpAhKk1sF0CT11HHQcds/K3Q6p1O1EbB4fDWCk1sFs0aCTPm8cd+7bYXYGgPh/BAPTvr8CssSPOW8aGgN817ruRRpgAIzZGgZ8+5p3YGPPpJU7dnvyggUOYgCpxd0W1qSTMmxtCLG6kT11H3Rp9pp+f3Op1O1EC9G3qmx8b7GroW8LC9S3p3R2fXN7a63GrhtwEQak2MkFax4Y9oTTs78IdUljAWINHWrziu7xFLG6kT0DbRt19ppkDW4ISQMsWBMD'
+  },
+  {
+    id: 3,
+    name: "Prog 3：B3 路面設計交通荷載 HyD RD/GN042 (AADT_d, Ce, Cv, Cn)｜純 COMP｜~112 B",
+    enc: 'fK3IpnILB8/AwhEXDNW3pnULd+77fnN7ocncdgk7eQV3exEEbXTTsqRw17ruRXypxd0KDgzTvr8eamzPtaVoDjxwcXUVjPR6c3+ssqF12rrkWmzPtaVyDgUHAGlkZ3JgAWYQdx4AEe7xErGroXrTo5Q7Cs/K3RtxfK3IpmoLdXUfk+QcAwcBBAYB'
+  },
+  {
+    id: 4,
+    name: "Prog 4：B4(b) 排水管流量計算 Colebrook-White (R, √32gRS, V, Q)｜純 COMP｜~92 B",
+    enc: 'fK3IpnILB8/AwhEXOXtTWBYADxKuydEPeQtzBNG2qmopJDwNAQ0O1rCjbRdGC4D8d39+BNG3qnSkx/En0b+rHAUD9rp1YXt6GheNgwIBCM/Awh7PpJU7GXtdWkpkDoD8a356GgtoEQZ3fmEYBnXygx5oeM/K3QCp1O1Ed/yxfO/0k+QZAwcB1qGTP2ojOyxrcnVEeFFdGB8='
+  }
+];
+
+function pushDispHistory(val, tag) {
+  if (!Number.isFinite(val)) return;
+  dispHistory.unshift({ val, tag });
+  if (dispHistory.length > 24) dispHistory.pop();
+  renderHistoryChips();
+}
+
+function setPrompt(varName, hint) {
+  calcState.phase = 'PROMPT';
+  calcState.promptVar = varName;
+  calcState.promptHint = hint;
+  calcState.inputBuf = '';
+  calcState.topLine = `${varName}?`;
+  calcState.bottomLine = fmtLCD(REG[varName]);
+  calcState.lastNumber = REG[varName];
+  updateCalcUI();
+}
+
+function setDisp(val, label, tag, isFinal = false) {
+  REG.Ans = val;
+  calcState.phase = isFinal ? 'END' : 'DISP';
+  calcState.dispLabel = label;
+  calcState.topLine = appMode === 'practice' ? label : `P${calcState.progId} ${isFinal ? 'Result' : 'Disp'}`;
+  calcState.bottomLine = fmtLCD(val);
+  calcState.lastNumber = val;
+  pushDispHistory(val, tag || label);
+  updateCalcUI();
+}
+
+function startProgram(id) {
+  shiftOn = false;
+  calcState.mode = 'PRGM';
+  calcState.progId = id;
+  calcState.step = 0;
+  calcState.inputBuf = '';
+  calcState.p1 = { idx: 1 };
+  calcState.p4 = { idx: 1 };
+  showCodeTab(id);
+  if (typeof updateMnemonicCheatBox === 'function') updateMnemonicCheatBox(id);
+
+  if (id === 1) {
+    REG.A = REG.B = REG.C = REG.D = REG.X = REG.Y = REG.M = 0;
+    setPrompt('A', '選擇模式：1 = 年增長率 r (%)，2 = 時空圖 (Ut, Us, Flow, Density)');
+  } else if (id === 2) {
+    REG.A = REG.B = REG.C = REG.D = REG.X = REG.Y = REG.M = 0;
+    setPrompt('A', '選擇模式：1 = 停車視距 SSD / 水平淨空 Ms，2 = 凸形豎曲線 Crest Curve');
+  } else if (id === 3) {
+    REG.A = REG.B = REG.C = REG.D = REG.X = REG.Y = REG.M = 0;
+    setPrompt('A', '輸入基準年雙向總 AADT_b（如 37470+38290）');
+  } else if (id === 4) {
+    REG.A = REG.B = REG.C = REG.D = REG.X = REG.Y = REG.M = 0;
+    setPrompt('A', '輸入管道粗糙度 k_s (m，PVC=0.00006，Concrete=0.0006)');
+  }
+}
+
+function advanceProgram(inputVal) {
+  const id = calcState.progId;
+  try {
+    if (id === 1) runProg1Step(inputVal);
+    else if (id === 2) runProg2Step(inputVal);
+    else if (id === 3) runProg3Step(inputVal);
+    else if (id === 4) runProg4Step(inputVal);
+  } catch {
+    calcState.topLine = 'Math ERROR';
+    calcState.bottomLine = 'Press AC';
+    calcState.phase = 'END';
+    updateCalcUI();
+  }
+}
+
+// --- PROG 1: B1 TRAFFIC GROWTH RATE & TIME-SPACE DIAGRAM ---
+function runProg1Step(val) {
+  const s = calcState.step;
+  if (s === 0) {
+    REG.A = val;
+    if (val === 2) {
+      REG.B = 0; REG.C = 0; REG.M = 0;
+      calcState.step = 10;
+      setPrompt('X', '車輛 #1 車速 u₁ (km/h，輸入完所有車輛後輸 0 結算)');
+    } else {
+      calcState.step = 1;
+      setPrompt('B', '輸入起始年 AADT₁ (veh/day)');
+    }
+  } else if (s === 1) { REG.B = val; calcState.step = 2; setPrompt('C', '輸入目標年 AADT₂ (veh/day)'); }
+  else if (s === 2) { REG.C = val; calcState.step = 3; setPrompt('D', '輸入相隔年數 n（如 2022→2023 輸 1，2004→2023 輸 19）'); }
+  else if (s === 3) {
+    REG.D = val;
+    const r = 100 * (Math.pow(REG.C / REG.B, 1 / REG.D) - 1);
+    setDisp(r, 'Disp 1: 年交通增長率 r (%)', 'r%', true);
+  } else if (s === 10) {
+    if (val === 0) {
+      if (REG.M < 1) throw new Error('No vehicles');
+      calcState.step = 11;
+      setDisp(REG.B / REG.M, 'Disp 1: 時間平均車速 U_t (km/h)', 'U_t');
+      return;
+    }
+    REG.B += val;
+    REG.C += 1 / val;
+    REG.M += 1;
+    calcState.p1.idx += 1;
+    setPrompt('X', `車輛 #${calcState.p1.idx} 車速 u (km/h，輸入完輸 0 結算)`);
+  } else if (s === 11) {
+    calcState.step = 12;
+    setDisp(REG.M / REG.C, 'Disp 2: 空間平均車速 U_s (km/h)', 'U_s');
+  } else if (s === 12) {
+    calcState.step = 13;
+    setPrompt('?', '輸入平均車頭時距 Headway h̄ (s)');
+  } else if (s === 13) {
+    calcState.step = 14;
+    setDisp(3600 / val, 'Disp 3: 交通流量 Flow q (veh/hr)', 'Flow');
+  } else if (s === 14) {
+    calcState.step = 15;
+    setPrompt('?', '輸入平均車頭間距 Spacing s̄ (m)');
+  } else if (s === 15) {
+    setDisp(1000 / val, 'Disp 4: 交通密度 Density k (veh/km)', 'Density', true);
+  }
+}
+
+// --- PROG 2: B2 SSD / HORIZONTAL OFFSET & CREST VERTICAL CURVE ---
+function runProg2Step(val) {
+  const s = calcState.step;
+  if (s === 0) {
+    REG.A = val;
+    if (val === 2) {
+      calcState.step = 10;
+      setPrompt('B', '輸入起始坡度 g₁ (%)（如 +3% 輸 3）');
+    } else {
+      calcState.step = 1;
+      setPrompt('B', '輸入車速 v (km/h，如 50)');
+    }
+  } else if (s === 1) { REG.B = val; calcState.step = 2; setPrompt('C', '輸入反應時間 t (s，如 0.5 或 2.5)'); }
+  else if (s === 2) { REG.C = val; calcState.step = 3; setPrompt('D', '輸入摩擦係數 f (如 0.4)'); }
+  else if (s === 3) { REG.D = val; calcState.step = 4; setPrompt('X', '輸入坡度 G（小數：平路輸 0，下坡 3% 輸 -0.03）'); }
+  else if (s === 4) {
+    REG.X = val;
+    REG.M = (REG.B * REG.C) / 3.6 + (REG.B * REG.B) / (254 * (REG.D + REG.X));
+    calcState.step = 5;
+    setDisp(REG.M, 'Disp 1: 停車視距 SSD (m)', 'SSD');
+  } else if (s === 5) {
+    calcState.step = 6;
+    setPrompt('Y', '輸入內車道中心線半徑 R_v (m，不需計水平淨空輸 0 結束)');
+  } else if (s === 6) {
+    if (val === 0) { setDisp(REG.M, '結束（SSD）', 'SSD', true); return; }
+    const ms = val * (1 - Math.cos((28.65 * REG.M / val) * DEG2RAD));
+    setDisp(ms, 'Disp 2: 最小水平淨空 M_s (m)', 'M_s', true);
+  } else if (s === 10) { REG.B = val; calcState.step = 11; setPrompt('C', '輸入終止坡度 g₂ (%)（如 -4% 輸 -4）'); }
+  else if (s === 11) { REG.C = val; calcState.step = 12; setPrompt('D', '輸入 K-value（如 30）'); }
+  else if (s === 12) { REG.D = val; calcState.step = 13; setPrompt('X', '輸入 PI 里程 CH (m，如 CH 0+950 輸 950)'); }
+  else if (s === 13) { REG.X = val; calcState.step = 14; setPrompt('Y', '輸入 PI 高程 EL (m，如 20.0)'); }
+  else if (s === 14) {
+    REG.Y = val;
+    REG.M = REG.D * (REG.B - REG.C); // Lv
+    calcState.step = 15;
+    setDisp(REG.M, 'Disp 1: 豎曲線長度 L_v (m)', 'L_v');
+  } else if (s === 15) {
+    REG.A = REG.X - 0.5 * REG.M; // CH_BVC
+    calcState.step = 16;
+    setDisp(REG.A, 'Disp 2: BVC 里程 (m)', 'CH_BVC');
+  } else if (s === 16) {
+    REG.D = REG.Y - REG.B * 0.5 * REG.M / 100; // EL_BVC
+    calcState.step = 17;
+    setDisp(REG.D, 'Disp 3: BVC 高程 (m)', 'EL_BVC');
+  } else if (s === 17) {
+    calcState.step = 18;
+    setDisp(REG.X + 0.5 * REG.M, 'Disp 4: EVC 里程 (m)', 'CH_EVC');
+  } else if (s === 18) {
+    calcState.step = 19;
+    setDisp(REG.Y + REG.C * 0.5 * REG.M / 100, 'Disp 5: EVC 高程 (m)', 'EL_EVC');
+  } else if (s === 19) {
+    REG.X = (REG.B * REG.M) / (REG.B - REG.C); // x_m
+    calcState.step = 20;
+    setDisp(REG.X, 'Disp 6: 最高點距 BVC 距離 x_m (m)', 'x_m');
+  } else if (s === 20) {
+    calcState.step = 21;
+    setDisp(REG.A + REG.X, 'Disp 7: 最高點里程 CH_max (m)', 'CH_max');
+  } else if (s === 21) {
+    calcState.step = 22;
+    setDisp(REG.D + REG.B * REG.X / 200, 'Disp 8: 最高點高程 EL_max (m)', 'EL_max');
+  } else if (s === 22) {
+    calcState.step = 23;
+    setPrompt('A', '(iv) 輸入司機視線高 h₁ (m，如 1.1)');
+  } else if (s === 23) { REG.A = val; calcState.step = 24; setPrompt('X', '輸入障礙物高度 h₂ (m，如 0.65)'); }
+  else if (s === 24) { REG.X = val; calcState.step = 25; setPrompt('Y', '輸入要求停車視距 S (m，如 90)'); }
+  else if (s === 25) {
+    REG.Y = val;
+    REG.D = 200 * Math.pow(Math.sqrt(REG.A) + Math.sqrt(REG.X), 2);
+    const lMin1 = (REG.B - REG.C) * REG.Y * REG.Y / REG.D;
+    calcState.step = 26;
+    setDisp(lMin1, 'Disp 9: 最小曲線長 L_min (若 S < L_v) (m)', 'L_min(S<L)');
+  } else if (s === 26) {
+    const lMin2 = 2 * REG.Y - REG.D / (REG.B - REG.C);
+    setDisp(lMin2, 'Disp 10: 最小曲線長 L_min (若 S > L_v) (m)', 'L_min(S>L)', true);
+  }
+}
+
+// --- PROG 3: B3 PAVEMENT DESIGN TRAFFIC LOAD (HyD RD/GN042) ---
+function runProg3Step(val) {
+  const s = calcState.step;
+  if (s === 0) { REG.A = val; calcState.step = 1; setPrompt('B', '輸入年增長率 r (%)（如 1.107）'); }
+  else if (s === 1) { REG.B = val / 100; calcState.step = 2; setPrompt('C', '輸入基準年至開通年數 m（如 2028-2023 = 5）'); }
+  else if (s === 2) {
+    REG.C = val;
+    REG.A = REG.A * Math.pow(1 + REG.B, REG.C);
+    calcState.step = 3;
+    setDisp(REG.A, 'Disp 1: 設計初期雙向 AADT_d (veh/day)', 'AADT_d');
+  } else if (s === 3) { calcState.step = 4; setPrompt('D', '輸入慢線分配係數 P_s（1 線輸 1，2+ 線輸 0.65）'); }
+  else if (s === 4) { REG.D = val; calcState.step = 5; setPrompt('X', '輸入商用車比例 P_v (%)（如 6.2）'); }
+  else if (s === 5) { REG.X = val; calcState.step = 6; setPrompt('Y', '輸入方向分配係數 D_s（雙向輸 0.55，單向輸 1）'); }
+  else if (s === 6) {
+    REG.Y = val;
+    REG.D = REG.A * REG.D * (REG.X / 100) * REG.Y;
+    calcState.step = 7;
+    setDisp(REG.D, 'Disp 2: 初始慢線日商用車數 C_e (veh/day)', 'C_e');
+  } else if (s === 7) { calcState.step = 8; setPrompt('C', '輸入設計年期 n（年，柔性 20 年，剛性 40 年）'); }
+  else if (s === 8) {
+    REG.C = val;
+    REG.M = 365 * REG.D * (Math.pow(1 + REG.B, REG.C) - 1) / REG.B;
+    calcState.step = 9;
+    setDisp(REG.M, 'Disp 3: 累積商用車數 C_v (veh)', 'C_v');
+  } else if (s === 9) { calcState.step = 10; setPrompt('X', '輸入商用車破壞係數 CVDF（如 2.0 或依表加權）'); }
+  else if (s === 10) { REG.X = val; calcState.step = 11; setPrompt('Y', '輸入橫向偏移係數 W_f（柔性 0.9，剛性 1）'); }
+  else if (s === 11) {
+    REG.Y = val;
+    const cn = REG.M * REG.X * REG.Y / 1e6;
+    setDisp(cn, 'Disp 4: 設計交通荷載 C_n (msa)', 'C_n', true);
+  }
+}
+
+// --- PROG 4: B4(b) COLEBROOK-WHITE PIPE FLOW CAPACITY ---
+function runProg4Step(val) {
+  const s = calcState.step;
+  if (s === 0) { REG.A = val; calcState.step = 1; setPrompt('B', '輸入運動黏度 ν (m²/s，通常輸 1E-6)'); }
+  else if (s === 1) { REG.B = val; calcState.step = 2; setPrompt('D', 'Pipe #1：輸入管徑 D (mm，如 225，輸 0 結束)'); }
+  else if (s === 2) {
+    if (val === 0) { setDisp(REG.Ans || 0, '計算完成', 'Done', true); return; }
+    REG.D = val;
+    calcState.step = 3;
+    setPrompt('X', `Pipe #${calcState.p4.idx}：輸入坡度 Gradient (%)（如 4% 輸 4）`);
+  } else if (s === 3) {
+    REG.X = val;
+    REG.Y = REG.D / 4000;
+    calcState.step = 4;
+    setDisp(REG.Y, `Pipe #${calcState.p4.idx} Disp 1: 水力半徑 R (m)`, `R${calcState.p4.idx}`);
+  } else if (s === 4) {
+    REG.M = Math.sqrt(32 * GW * REG.Y * (REG.X / 100));
+    calcState.step = 5;
+    setDisp(REG.M, `Pipe #${calcState.p4.idx} Disp 2: √(32gRS_f)`, `ff${calcState.p4.idx}`);
+  } else if (s === 5) {
+    REG.C = -REG.M * Math.log10(REG.A / (14.8 * REG.Y) + (1.255 * REG.B) / (REG.Y * REG.M));
+    calcState.step = 6;
+    setDisp(REG.C, `Pipe #${calcState.p4.idx} Disp 3: 流速 V (m/s)`, `V${calcState.p4.idx}`);
+  } else if (s === 6) {
+    const qLs = REG.C * Math.PI * REG.D * REG.D / 4000;
+    calcState.step = 7;
+    setDisp(qLs, `Pipe #${calcState.p4.idx} Disp 4: 滿管流量 Q (L/s)`, `Q${calcState.p4.idx}`);
+  } else if (s === 7) {
+    calcState.p4.idx += 1;
+    calcState.step = 2;
+    setPrompt('D', `Pipe #${calcState.p4.idx}：輸入管徑 D (mm，輸 0 結束)`);
+  }
+}
+
+// =========================================================================
+// 3. CALCULATOR KEYPAD & UI RENDERING
+// =========================================================================
+function toggleShift() {
+  shiftOn = !shiftOn;
+  document.getElementById('indShift').classList.toggle('hidden', !shiftOn);
+  document.getElementById('keySqrt').textContent = shiftOn ? '³√(' : '√(';
+  document.getElementById('keySq').textContent = shiftOn ? 'π' : 'x²';
+  document.getElementById('keySin').textContent = shiftOn ? 'sin⁻¹' : 'sin';
+  document.getElementById('keyCos').textContent = shiftOn ? 'cos⁻¹' : 'cos';
+  document.getElementById('keyTan').textContent = shiftOn ? 'tan⁻¹' : 'tan';
+  document.getElementById('keyLog').textContent = shiftOn ? 'x⁻¹' : 'log';
+}
+
+function pressFn(fn) {
+  let tok = '';
+  if (fn === 'sqrt') tok = shiftOn ? '³√(' : '√(';
+  else if (fn === 'sq') tok = shiftOn ? 'π' : '²';
+  else if (fn === 'sin') tok = shiftOn ? 'sin⁻¹(' : 'sin(';
+  else if (fn === 'cos') tok = shiftOn ? 'cos⁻¹(' : 'cos(';
+  else if (fn === 'tan') tok = shiftOn ? 'tan⁻¹(' : 'tan(';
+  else if (fn === 'log') tok = shiftOn ? '⁻¹' : 'log(';
+  if (shiftOn) toggleShift();
+  pressKey(tok);
+}
+
+function pressKey(ch) {
+  if (calcState.mode === 'PRGM' && calcState.phase === 'DISP') return;
+  if (calcState.mode === 'PRGM' && calcState.phase === 'END') pressAC();
+  if (ch === '(-)') ch = '-';
+  if (calcState.mode === 'COMP' && calcState.phase === 'DISP') {
+    if (['+', '-', '×', '÷', '^', '²', '⁻¹'].includes(ch)) {
+      calcState.inputBuf = 'Ans' + ch;
+    } else {
+      calcState.inputBuf = ch;
+    }
+    calcState.phase = 'IDLE';
+  } else {
+    calcState.inputBuf += ch;
+  }
+  if (calcState.mode === 'PRGM') {
+    calcState.bottomLine = calcState.inputBuf || fmtLCD(REG[calcState.promptVar]);
+  } else {
+    calcState.topLine = calcState.inputBuf || '0';
+  }
+  updateCalcUI();
+}
+
+function pressDel() {
+  if (!calcState.inputBuf) return;
+  const multi = ['sin⁻¹(', 'cos⁻¹(', 'tan⁻¹(', 'sin(', 'cos(', 'tan(', 'log(', '³√(', '√(', '⁻¹', 'Ans'];
+  const hit = multi.find(t => calcState.inputBuf.endsWith(t));
+  calcState.inputBuf = hit
+    ? calcState.inputBuf.slice(0, -hit.length)
+    : calcState.inputBuf.slice(0, -1);
+  if (calcState.mode === 'PRGM' && calcState.phase === 'PROMPT') {
+    calcState.bottomLine = calcState.inputBuf || fmtLCD(REG[calcState.promptVar]);
+  } else if (calcState.mode === 'COMP') {
+    calcState.topLine = calcState.inputBuf || '0';
+  }
+  updateCalcUI();
+}
+
+function pressAC() {
+  shiftOn = false;
+  document.getElementById('indShift').classList.add('hidden');
+  document.getElementById('keySqrt').textContent = '√(';
+  document.getElementById('keySq').textContent = 'x²';
+  document.getElementById('keySin').textContent = 'sin';
+  document.getElementById('keyCos').textContent = 'cos';
+  document.getElementById('keyTan').textContent = 'tan';
+  document.getElementById('keyLog').textContent = 'log';
+
+  calcState.mode = 'COMP';
+  calcState.progId = null;
+  calcState.phase = 'IDLE';
+  calcState.inputBuf = '';
+  calcState.topLine = 'COMP Mode';
+  calcState.bottomLine = '0';
+  calcState.lastNumber = 0;
+  calcState.promptHint = '';
+  updateCalcUI();
+}
+
+function pressEXE() {
+  if (calcState.mode === 'PRGM') {
+    if (calcState.phase === 'PROMPT') {
+      let val;
+      if (calcState.inputBuf.trim() === '') {
+        val = REG[calcState.promptVar];
+      } else {
+        try {
+          val = evalCasioExpr(calcState.inputBuf);
+        } catch {
+          calcState.topLine = 'Syntax ERROR';
+          calcState.bottomLine = 'Re-enter';
+          calcState.inputBuf = '';
+          updateCalcUI();
+          return;
+        }
+      }
+      calcState.inputBuf = '';
+      advanceProgram(val);
+    } else if (calcState.phase === 'DISP') {
+      advanceProgram(null);
+    } else if (calcState.phase === 'END') {
+      startProgram(calcState.progId);
+    }
+    return;
+  }
+
+  if (!calcState.inputBuf.trim()) return;
+  try {
+    const res = evalCasioExpr(calcState.inputBuf);
+    REG.Ans = res;
+    calcState.topLine = calcState.inputBuf;
+    calcState.bottomLine = fmtLCD(res);
+    calcState.lastNumber = res;
+    calcState.phase = 'DISP';
+    pushDispHistory(res, 'COMP');
+  } catch {
+    calcState.topLine = 'Syntax ERROR';
+    calcState.bottomLine = '0';
+    calcState.phase = 'IDLE';
+  }
+  updateCalcUI();
+}
+
+function updateCalcUI() {
+  document.getElementById('lcdTop').textContent = calcState.topLine;
+  document.getElementById('lcdBottom').textContent = calcState.bottomLine;
+
+  const indPrgm = document.getElementById('indPrgm');
+  if (calcState.mode === 'PRGM') {
+    indPrgm.textContent = `PRGM P${calcState.progId}`;
+    indPrgm.classList.remove('hidden');
+  } else {
+    indPrgm.classList.add('hidden');
+  }
+  document.getElementById('indDisp').classList.toggle('hidden', !(calcState.mode === 'PRGM' && calcState.phase === 'DISP'));
+
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById(`btnPrg${i}`).classList.toggle('active-prg', calcState.progId === i);
+  }
+
+  const hintBox = document.getElementById('calcLiveHint');
+  if (appMode === 'practice' && calcState.mode === 'PRGM') {
+    hintBox.classList.remove('hidden');
+    if (calcState.phase === 'PROMPT') {
+      const h = String(calcState.promptHint || '');
+      if (h.startsWith('[①/② 連問]')) {
+        const rest = h.replace('[①/② 連問]', '').trim();
+        hintBox.innerHTML = `<span class="inline-block px-1.5 py-0.5 mr-1 rounded bg-rose-500 text-white text-[10px] font-extrabold">①/② 連問防呆</span>👉 <b>${escapeHtml(calcState.promptVar)}?</b>：${escapeHtml(rest)}`;
+      } else if (h.startsWith('[②/② 連問]')) {
+        const rest = h.replace('[②/② 連問]', '').trim();
+        hintBox.innerHTML = `<span class="inline-block px-1.5 py-0.5 mr-1 rounded bg-amber-400 text-slate-950 text-[10px] font-extrabold">②/② 連問防呆</span>👉 <b>${escapeHtml(calcState.promptVar)}?</b>：${escapeHtml(rest)}`;
+      } else {
+        hintBox.textContent = `👉 目前提示 ${calcState.promptVar}?：${h}`;
+      }
+    } else if (calcState.phase === 'END') {
+      hintBox.textContent = `✅ 程式執行完畢（${calcState.dispLabel}）！可拖拉結果，按 EXE 重跑或 AC 切回手算。`;
+    } else {
+      hintBox.textContent = `📺 顯示中（${calcState.dispLabel}）：可拖拉數值或按 EXE 繼續`;
+    }
+  } else {
+    hintBox.classList.add('hidden');
+  }
+
+  const keys = ['A', 'B', 'C', 'D', 'X', 'Y', 'M', 'Ans'];
+  document.getElementById('regGrid').innerHTML = keys.map(k => `
+    <div class="bg-white border border-slate-200 rounded px-2 py-1 flex justify-between items-center">
+      <span class="font-bold text-emerald-800">${k}</span>
+      <span class="text-slate-700 truncate ml-1" title="${REG[k]}">${Number(REG[k].toFixed(4))}</span>
+    </div>
+  `).join('');
+}
+
+document.addEventListener('keydown', e => {
+  const drillModal = document.getElementById('mnemonicDrillModal');
+  if (drillModal && !drillModal.classList.contains('hidden')) {
+    if (e.key === 'Escape') { closeMnemonicDrill(); return; }
+    if (['1', '2', '3', '4'].includes(e.key) && typeof answerMnemonicDrillByKey === 'function') {
+      e.preventDefault();
+      answerMnemonicDrillByKey(Number(e.key) - 1);
+    }
+    return;
+  }
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.key >= '0' && e.key <= '9') { pressKey(e.key); }
+  else if (e.key === '.') { pressKey('.'); }
+  else if (e.key === '+') { pressKey('+'); }
+  else if (e.key === '-') { pressKey('-'); }
+  else if (e.key === '*') { pressKey('×'); }
+  else if (e.key === '/') { e.preventDefault(); pressKey('÷'); }
+  else if (e.key === '(' || e.key === ')') { pressKey(e.key); }
+  else if (e.key === '^') { pressKey('^'); }
+  else if (e.key === 'Enter') { e.preventDefault(); pressEXE(); }
+  else if (e.key === 'Backspace') { e.preventDefault(); pressDel(); }
+  else if (e.key === 'Escape') { pressAC(); }
+});
+
+// =========================================================================
+// 4. DRAG-AND-DROP, TOUCH DRAG & CLICK-TO-FILL SYSTEM
+// =========================================================================
+function getCurrentLCDNumber() {
+  const n = parseFloat(calcState.bottomLine);
+  return Number.isFinite(n) ? n : null;
+}
+
+function renderHistoryChips() {
+  const bar = document.getElementById('dispHistoryBar');
+  if (!dispHistory.length) {
+    bar.innerHTML = `<span class="text-[10px] text-slate-400">執行 Prog 1–4 或按 EXE 計算後，結果會自動出現在此列。</span>`;
+    return;
+  }
+  bar.innerHTML = dispHistory.map((item, idx) => {
+    const shown = formatForFill(item.val);
+    const label = appMode === 'practice' ? `<span class="text-slate-400 mr-1">${escapeHtml(item.tag)}:</span>` : '';
+    return `
+      <span draggable="true"
+        ondragstart="onChipDragStart(event, ${idx})"
+        ontouchstart="onTouchDragStart(event, ${idx})"
+        onclick="insertToActiveField(${item.val})"
+        title="點擊直接填入選中格，或按住拖拉至任意答題框"
+        class="drag-chip inline-flex items-center px-2 py-0.5 rounded-md bg-slate-800 hover:bg-emerald-700 border border-slate-600 text-[11px] font-mono font-bold text-teal-300 transition">
+        <span class="opacity-50 mr-1">⠿</span>${label}${escapeHtml(shown)}
+      </span>`;
+  }).join('');
+}
+
+function onLCDDragStart(e) {
+  const n = getCurrentLCDNumber();
+  if (n === null) { e.preventDefault(); return; }
+  e.dataTransfer.setData('text/plain', String(n));
+  e.dataTransfer.effectAllowed = 'copy';
+}
+function onChipDragStart(e, idx) {
+  const item = dispHistory[idx];
+  if (!item) { e.preventDefault(); return; }
+  e.dataTransfer.setData('text/plain', String(item.val));
+  e.dataTransfer.effectAllowed = 'copy';
+}
+function onAnsDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; }
+function onAnsDragEnter(e, el) { e.preventDefault(); el.classList.add('drop-hover'); }
+function onAnsDragLeave(e, el) { el.classList.remove('drop-hover'); }
+function onAnsDrop(e, fieldId, el) {
+  e.preventDefault();
+  el.classList.remove('drop-hover');
+  const n = parseFloat(e.dataTransfer.getData('text/plain'));
+  if (Number.isFinite(n)) fillAnswerField(fieldId, n, false);
+}
+function onSubDrop(e, subId, el) {
+  e.preventDefault();
+  el.classList.remove('drop-hover');
+  const n = parseFloat(e.dataTransfer.getData('text/plain'));
+  if (Number.isFinite(n)) fillSubField(subId, n);
+}
+
+let touchDragVal = null;
+let lastTouchHoverEl = null;
+
+function onTouchDragStart(e, source) {
+  const n = source === 'LCD' ? getCurrentLCDNumber() : (dispHistory[source] ? dispHistory[source].val : null);
+  if (n === null) return;
+  touchDragVal = n;
+  const ghost = document.getElementById('touchGhost');
+  const t = e.touches[0];
+  ghost.textContent = formatForFill(n);
+  ghost.style.left = t.clientX + 'px';
+  ghost.style.top = t.clientY + 'px';
+  ghost.style.display = 'block';
+}
+document.addEventListener('touchmove', e => {
+  if (touchDragVal === null) return;
+  const t = e.touches[0];
+  const ghost = document.getElementById('touchGhost');
+  ghost.style.left = t.clientX + 'px';
+  ghost.style.top = t.clientY + 'px';
+  const el = document.elementFromPoint(t.clientX, t.clientY);
+  const card = el ? el.closest('[data-ans-card], [data-sub-card]') : null;
+  if (lastTouchHoverEl && lastTouchHoverEl !== card) lastTouchHoverEl.classList.remove('drop-hover');
+  if (card) card.classList.add('drop-hover');
+  lastTouchHoverEl = card;
+}, { passive: true });
+document.addEventListener('touchend', () => {
+  if (touchDragVal === null) return;
+  document.getElementById('touchGhost').style.display = 'none';
+  if (lastTouchHoverEl) {
+    const fieldId = lastTouchHoverEl.getAttribute('data-ans-card');
+    const subId = lastTouchHoverEl.getAttribute('data-sub-card');
+    lastTouchHoverEl.classList.remove('drop-hover');
+    if (fieldId) fillAnswerField(fieldId, touchDragVal, false);
+    else if (subId) fillSubField(subId, touchDragVal);
+  }
+  touchDragVal = null;
+  lastTouchHoverEl = null;
+});
+
+function setActiveField(fieldId, type = 'ans') {
+  activeFieldId = fieldId;
+  activeTargetType = type;
+  document.querySelectorAll('[data-ans-card]').forEach(el => {
+    const isAct = type === 'ans' && el.getAttribute('data-ans-card') === fieldId;
+    el.classList.toggle('active-target-card', isAct);
+    const b = el.querySelector('.active-badge');
+    if (b) b.classList.toggle('hidden', !isAct);
+  });
+  document.querySelectorAll('[data-sub-card]').forEach(el => {
+    const isAct = type === 'sub' && el.getAttribute('data-sub-card') === fieldId;
+    el.classList.toggle('active-sub-wrap', isAct);
+  });
+  highlightQuestionRefs(fieldId, type);
+}
+
+function highlightQuestionRefs(targetId, type = 'ans') {
+  const paperEl = document.getElementById('examPaper');
+  if (!paperEl) return;
+  paperEl.querySelectorAll('.q-ref.q-highlight').forEach(el => el.classList.remove('q-highlight'));
+  if (!refHighlightOn || !targetId || !currentPaper) return;
+  const tags = type === 'sub'
+    ? (currentPaper.subSpecs && currentPaper.subSpecs[targetId] ? currentPaper.subSpecs[targetId].refs : null)
+    : (currentPaper.fieldRefs ? currentPaper.fieldRefs[targetId] : null);
+  if (!tags || !tags.length) return;
+  const tagSet = new Set(tags);
+  paperEl.querySelectorAll('[data-qref]').forEach(el => {
+    const tokens = (el.getAttribute('data-qref') || '').split(/\s+/).filter(Boolean);
+    if (tokens.some(t => tagSet.has(t))) el.classList.add('q-highlight');
+  });
+}
+
+function toggleRefHighlight() {
+  refHighlightOn = !refHighlightOn;
+  renderExamSheet();
+  showToast(refHighlightOn ? '已開啟：聚焦空格自動變色題目數字' : '已關閉題目數字聯動變色');
+}
+
+function onAnsChange(fieldId, val) { userAns[fieldId] = val; }
+function onSubChange(subId, val) { userSub[subId] = val; }
+
+function fillSubField(subId, numVal) {
+  const formatted = formatForFill(numVal);
+  userSub[subId] = formatted;
+  const input = document.querySelector(`input[data-sub-input="${subId}"]`);
+  const card = document.querySelector(`[data-sub-card="${subId}"]`);
+  if (input) input.value = formatted;
+  if (card) { card.classList.remove('drop-flash'); void card.offsetWidth; card.classList.add('drop-flash'); }
+  setActiveField(subId, 'sub');
+  showToast(`已填入列式代入格：${formatted}`);
+}
+
+function fillAnswerField(fieldId, numVal, autoAdvance = false) {
+  const formatted = formatForFill(numVal);
+  userAns[fieldId] = formatted;
+  const input = document.querySelector(`input[data-ans-input="${fieldId}"]`);
+  const card = document.querySelector(`[data-ans-card="${fieldId}"]`);
+  if (input) input.value = formatted;
+  if (card) { card.classList.remove('drop-flash'); void card.offsetWidth; card.classList.add('drop-flash'); }
+  const activeFields = getActiveFields();
+  const fMeta = activeFields.find(f => f.id === fieldId);
+  showToast(`已填入 ${formatted}${fMeta ? ` → ${fMeta.label}` : ''}`);
+
+  if (autoAdvance && activeFields.length) {
+    const ids = activeFields.map(f => f.id);
+    const curIdx = ids.indexOf(fieldId);
+    const nextEmpty = ids.slice(curIdx + 1).find(id => !(userAns[id] || '').trim())
+      || ids.find(id => !(userAns[id] || '').trim());
+    if (nextEmpty) {
+      setActiveField(nextEmpty);
+      const nextInp = document.querySelector(`input[data-ans-input="${nextEmpty}"]`);
+      if (nextInp) nextInp.focus();
+    }
+  } else {
+    setActiveField(fieldId, 'ans');
+  }
+}
+
+function insertToActiveField(numVal) {
+  if (activeTargetType === 'sub' && activeFieldId && currentPaper && currentPaper.subSpecs && currentPaper.subSpecs[activeFieldId]) {
+    fillSubField(activeFieldId, numVal);
+    return;
+  }
+  const activeFields = getActiveFields();
+  if (!activeFields.length) return;
+  let targetId = activeFieldId;
+  if (!targetId || !activeFields.some(f => f.id === targetId)) {
+    const firstEmpty = activeFields.find(f => !(userAns[f.id] || '').trim());
+    targetId = firstEmpty ? firstEmpty.id : activeFields[0].id;
+  }
+  fillAnswerField(targetId, numVal, true);
+}
+
+function insertCurrentLCD() {
+  const n = getCurrentLCDNumber();
+  if (n === null) { showToast('目前 LCD 沒有可填入的數值'); return; }
+  insertToActiveField(n);
+}
+
+// =========================================================================
+// 5. BACKUP, RESTORE & INLINE BLANK RENDERER
+// =========================================================================
+function downloadHtmlBackup() {
+  try {
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
+    const htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `CON4342_Simulator_Backup_${stamp}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('已下載完整 HTML 備份檔 ✓');
+  } catch {
+    showToast('備份下載失敗，請改用瀏覽器「另存網頁」');
+  }
+}
+
+function saveProgressBackup() {
+  try {
+    const payload = {
+      savedAt: new Date().toLocaleString('zh-HK'),
+      topic: currentTopic,
+      paperKey: currentPaperKey,
+      ansViewMode,
+      userAns,
+      userSub
+    };
+    localStorage.setItem('con4342_sim_backup_v1', JSON.stringify(payload));
+    showToast(`已備份目前作答快照 (${payload.savedAt}) ✓`);
+  } catch {
+    showToast('瀏覽器禁止本地儲存，無法建立快照');
+  }
+}
+
+function restoreProgressBackup() {
+  try {
+    const raw = localStorage.getItem('con4342_sim_backup_v1');
+    if (!raw) { showToast('尚未找到任何已儲存的作答快照'); return; }
+    const payload = JSON.parse(raw);
+    const sameRand = payload.paperKey === 'rand' && currentPaperKey === 'rand' && currentTopic === (payload.topic || 1);
+    if (payload.paperKey === 'rand' && !sameRand) {
+      showToast('該快照屬舊版隨機新題，已取消套用以防數值錯配');
+      return;
+    }
+    currentTopic = payload.topic || 1;
+    ansViewMode = payload.ansViewMode || 'eq';
+    if (!sameRand) {
+      selectTopic(currentTopic);
+      if (payload.paperKey) loadPaper(payload.paperKey);
+    }
+    userAns = payload.userAns || {};
+    userSub = payload.userSub || {};
+    gradeState = null;
+    renderExamSheet();
+    showToast(`已還原作答快照 (${payload.savedAt || ''}) ✓`);
+  } catch {
+    showToast('還原快照失敗');
+  }
+}
+
+function getActiveFields() {
+  if (!currentPaper) return [];
+  return (ansViewMode === 'eq' && currentPaper.eqFields) ? currentPaper.eqFields : currentPaper.fields;
+}
+
+function setAnsViewMode(mode) {
+  ansViewMode = mode;
+  gradeState = null;
+  renderExamSheet();
+}
+
+function renderInlineBlank(id, practiceHint = '數值', widthPx = 74) {
+  const g = gradeState ? gradeState[id] : null;
+  const cls = g ? (g.ok ? 'ans-ok' : 'ans-err') : '';
+  const isAct = activeTargetType === 'ans' && activeFieldId === id;
+  const val = escapeHtml(userAns[id] || '');
+  const ph = appMode === 'practice' ? practiceHint : '結果';
+  const feedback = g
+    ? (g.ok
+        ? `<span class="text-[11px] font-sans font-extrabold text-green-700 ml-0.5">✓</span>`
+        : `<span class="text-[10px] font-sans font-bold text-red-700 bg-red-50 border border-red-200 rounded px-1 ml-0.5 whitespace-nowrap">正:${Number(g.expected.toFixed(3))}</span>`)
+    : '';
+  return `
+    <span data-ans-card="${id}"
+      ondragover="onAnsDragOver(event)"
+      ondragenter="onAnsDragEnter(event, this)"
+      ondragleave="onAnsDragLeave(event, this)"
+      ondrop="onAnsDrop(event, '${id}', this)"
+      class="eq-blank-wrap ${cls} ${isAct ? 'active-target-card' : ''}">
+      <input type="number" step="any" data-ans-input="${id}" value="${val}"
+        style="width:${widthPx}px"
+        onfocus="setActiveField('${id}', 'ans')"
+        oninput="onAnsChange('${id}', this.value)"
+        placeholder="${escapeHtml(ph)}"
+        class="eq-blank-input">
+    </span>${feedback}`;
+}
+
+function renderSubBlank(id, practiceHint = '', widthPx = 48) {
+  const g = (gradeState && gradeState._sub) ? gradeState._sub[id] : null;
+  const cls = g ? (g.ok ? 'ans-ok' : 'ans-err') : '';
+  const isAct = activeTargetType === 'sub' && activeFieldId === id;
+  const val = escapeHtml(userSub[id] || '');
+  const ph = appMode === 'practice' ? practiceHint : '□';
+  const tip = g && !g.ok ? `正確代入值：${Number(g.expected.toFixed(4))}` : '填入或由計數機拖拉數值';
+  return `
+    <span data-sub-card="${id}" title="${escapeHtml(tip)}"
+      ondragover="onAnsDragOver(event)"
+      ondragenter="onAnsDragEnter(event, this)"
+      ondragleave="onAnsDragLeave(event, this)"
+      ondrop="onSubDrop(event, '${id}', this)"
+      class="eq-sub-wrap ${cls} ${isAct ? 'active-sub-wrap' : ''}">
+      <input type="text" inputmode="decimal" data-sub-input="${id}" value="${val}"
+        style="width:${widthPx}px"
+        onfocus="setActiveField('${id}', 'sub')"
+        oninput="onSubChange('${id}', this.value)"
+        placeholder="${escapeHtml(ph)}"
+        class="eq-sub-input">
+    </span>`;
+}
+
+function renderRefEq(refText) {
+  if (!gradeState || !refText) return '';
+  return `<div class="w-full text-[11px] font-sans text-slate-600 bg-slate-100/90 border border-slate-200 rounded px-2 py-0.5 mt-0.5 leading-normal">參考列式：<span class="font-mono font-bold text-slate-800">${escapeHtml(refText)}</span></div>`;
+}
+
+// =========================================================================
+// 6. EXAM PAPER DATA & GENERATORS (CON4388)
+// =========================================================================
+const TOPIC_PAPERS = {
+  1: [
+    { key: '2425', label: 'AY 24/25 B1 (Harcourt Rd)' },
+    { key: '2324', label: 'AY 23/24 B1 (Sha Tin Rd)' },
+    { key: '2223', label: 'AY 22/23 B1 (Castle Peak Rd)' },
+    { key: 'rand', label: '🎲 隨機仿試卷新題' }
+  ],
+  2: [
+    { key: '2425', label: 'AY 24/25 B2 (SSD + Crest)' },
+    { key: '2324', label: 'AY 23/24 B2 (Ms + Crest)' },
+    { key: '2223', label: 'AY 22/23 B2 (Crest +5/-4%)' },
+    { key: 'rand', label: '🎲 隨機仿試卷新題' }
+  ],
+  3: [
+    { key: '2425', label: 'AY 24/25 B3 (東隧 柔性)' },
+    { key: '2324', label: 'AY 23/24 B3 (大潭道 剛性)' },
+    { key: '2223', label: 'AY 22/23 B3 (連城道 柔性)' },
+    { key: 'rand', label: '🎲 隨機仿試卷新題' }
+  ],
+  4: [
+    { key: '2425', label: 'AY 24/25 B4(b) (PVC 管)' },
+    { key: '2324', label: 'AY 23/24 B4(b) (混凝土管)' },
+    { key: 'rand', label: '🎲 隨機仿試卷新題' }
+  ]
+};
+
+function randPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+// -------------------------------------------------------------------------
+// TOPIC 1: B1 — TRAFFIC GROWTH RATE & TIME-SPACE TRAJECTORY (19 MARKS)
+// -------------------------------------------------------------------------
+function buildTrafficPaper(key) {
+  let title, road, yr1, yr2, aadt1, aadt2, speeds, hAvg, sAvg;
+  if (key === '2425') {
+    title = 'B1 — Traffic Growth & Time-Space Diagram (AY 2024/25 · 19 marks)';
+    road = 'Harcourt Rd (Stn. 1001)'; yr1 = 2022; yr2 = 2023; aadt1 = 105180; aadt2 = 114500;
+    speeds = [54, 60, 66, 72, 60]; hAvg = 4.2; sAvg = 74.0;
+  } else if (key === '2324') {
+    title = 'B1 — Traffic Growth & Time-Space Diagram (AY 2023/24 · 19 marks)';
+    road = 'Sha Tin Rd (Stn. 5606)'; yr1 = 2021; yr2 = 2022; aadt1 = 39200; aadt2 = 36740;
+    speeds = [50, 58, 64, 70, 62]; hAvg = 4.5; sAvg = 76.0;
+  } else if (key === '2223') {
+    title = 'B1 — Traffic Growth & Time-Space Diagram (AY 2022/23 · 19 marks)';
+    road = 'Castle Peak Rd - Tsuen Wan (Stn. 5409)'; yr1 = 2019; yr2 = 2020; aadt1 = 31620; aadt2 = 28220;
+    speeds = [48, 56, 62, 68, 58]; hAvg = 4.8; sAvg = 78.0;
+  } else {
+    title = 'B1 — Traffic Growth & Time-Space Diagram (Simulated · 19 marks)';
+    road = 'Simulated Trunk Road'; yr1 = 2023; yr2 = 2024;
+    aadt1 = randPick([42000, 65000, 88000]);
+    aadt2 = Math.round(aadt1 * randPick([0.94, 1.05, 1.08]));
+    speeds = [52, 58, 64, 70, 60]; hAvg = randPick([3.8, 4.2, 4.6]); sAvg = randPick([68, 72, 78]);
+  }
+
+  const rPct = 100 * ((aadt2 / aadt1) - 1);
+  const Ut = speeds.reduce((a, b) => a + b, 0) / speeds.length;
+  const Us = speeds.length / speeds.reduce((a, b) => a + 1 / b, 0);
+  const flow = 3600 / hAvg;
+  const density = 1000 / sAvg;
+
+  const bodyHtml = `
+    <div class="border-b-2 border-slate-900 pb-2 mb-3 flex flex-wrap justify-between items-baseline gap-2">
+      <h2 class="text-base font-bold">${title}</h2>
+      <span class="text-xs font-bold">(19 marks)</span>
+    </div>
+    <p class="text-sm mb-2">
+      <b>(a)(ii)</b> From the Annual Traffic Census for <b>${road}</b>, AADT in ${yr1} = <b class="q-ref" data-qref="a1">${aadt1}</b> veh/day and AADT in ${yr2} = <b class="q-ref" data-qref="a2">${aadt2}</b> veh/day. Determine the annual traffic growth rate <i>r</i> (%). <span class="font-bold text-xs">(4 marks)</span>
+    </p>
+    <p class="text-sm mb-2">
+      <b>(c)</b> From a highway time-space trajectory diagram (speed limit 80 km/h), 5 vehicle speeds measured across the reference line are
+      <b class="q-ref" data-qref="sp">[${speeds.join(', ')}] km/h</b>, with average headway <b class="q-ref" data-qref="h">${hAvg} s</b> and average spacing <b class="q-ref" data-qref="s">${sAvg} m</b>.
+      Determine the Time Mean Speed (<i>Ū</i><sub>t</sub>), Space Mean Speed (<i>Ū</i><sub>s</sub>), Flow (<i>q</i>) and Density (<i>k</i>). <span class="font-bold text-xs">(15 marks)</span>
+    </p>
+  `;
+
+  const fields = [
+    { id: 'rPct', label: '(a) Annual growth rate r', unit: '%', ans: rPct, marks: 4 },
+    { id: 'Ut', label: '(c) Time Mean Speed U_t', unit: 'km/h', ans: Ut, marks: 4 },
+    { id: 'Us', label: '(c) Space Mean Speed U_s', unit: 'km/h', ans: Us, marks: 4 },
+    { id: 'flow', label: '(c) Flow q', unit: 'veh/hr', ans: flow, marks: 3.5 },
+    { id: 'density', label: '(c) Density k', unit: 'veh/km', ans: density, marks: 3.5 }
+  ];
+  const eqFields = fields;
+  const fieldRefs = { rPct: ['a1', 'a2'], Ut: ['sp'], Us: ['sp'], flow: ['h'], density: ['s'] };
+  const subSpecs = {};
+
+  const renderEqHtml = () => `
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(a) Annual Traffic Growth Rate (Prog 1 Mode A=1)</div>
+      <div class="eq-line font-bold">
+        <span>• <i>r</i> = [(${aadt2} / ${aadt1}) - 1] × 100% =</span> ${renderInlineBlank('rPct', 'Disp 1', 74)} <span class="eq-unit">%</span>
+        ${renderRefEq(`r = ${rPct.toFixed(2)}%`)}
+      </div>
+    </div>
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(c) Time-Space Diagram Parameters (Prog 1 Mode A=2)</div>
+      <div class="eq-line font-bold">
+        <span>• Ū<sub>t</sub> =</span> ${renderInlineBlank('Ut', 'Disp 1', 70)} <span class="eq-unit">km/h</span> ;
+        <span>Ū<sub>s</sub> =</span> ${renderInlineBlank('Us', 'Disp 2', 70)} <span class="eq-unit">km/h</span>
+        ${renderRefEq(`Ut = ${Ut.toFixed(2)} km/h | Us = ${Us.toFixed(2)} km/h`)}
+      </div>
+      <div class="eq-line font-bold">
+        <span>• Flow <i>q</i> = 3600 / ${hAvg} =</span> ${renderInlineBlank('flow', 'Disp 3', 76)} <span class="eq-unit">veh/hr</span> ;
+        <span>Density <i>k</i> = 1000 / ${sAvg} =</span> ${renderInlineBlank('density', 'Disp 4', 76)} <span class="eq-unit">veh/km</span>
+        ${renderRefEq(`q = ${flow.toFixed(1)} veh/hr | k = ${density.toFixed(1)} veh/km`)}
+      </div>
+    </div>`;
+
+  const practiceGuide = `<b>📘 練習指引（按 Prog 1）：</b><br>
+    1. <b>Mode A=1</b>：輸入 <code>B=${aadt1}</code> → <code>C=${aadt2}</code> → <code>D=1</code> ⇒ 抄 <b>r (%)</b>。<br>
+    2. <b>Mode A=2</b>：逐架輸入車速 <code>${speeds.join(' → ')}</code> → 輸 <b>0</b> ⇒ 依序抄 <b>U_t, U_s</b>，再輸 <code>h̄=${hAvg}</code> 與 <code>s̄=${sAvg}</code> ⇒ 抄 <b>Flow, Density</b>。`;
+
+  const modelHtml = `
+    <div class="text-xs font-mono space-y-1">
+      <div>(a) r = (${aadt2}/${aadt1} - 1) × 100% = <b>${rPct.toFixed(2)}%</b></div>
+      <div>(c) Ū_t = <b>${Ut.toFixed(2)} km/h</b> | Ū_s = <b>${Us.toFixed(2)} km/h</b></div>
+      <div>&nbsp;&nbsp;&nbsp; Flow q = 3600/${hAvg} = <b>${flow.toFixed(1)} veh/hr</b> | Density k = 1000/${sAvg} = <b>${density.toFixed(1)} veh/km</b></div>
+    </div>`;
+
+  return { topic: 1, progId: 1, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
+}
+
+// -------------------------------------------------------------------------
+// TOPIC 2: B2 — SSD / HORIZONTAL CLEARANCE & CREST VERTICAL CURVE (25 MARKS)
+// -------------------------------------------------------------------------
+function buildCurvePaper(key) {
+  let title, hasMs, v, t, f, G2, Rv, g1, g2, K, piCh, piEl, h1, h2, Sreq;
+  if (key === '2425') {
+    title = 'B2 — Stopping Sight Distance & Crest Vertical Curve (AY 2024/25 · 25 marks)';
+    hasMs = false; v = 50; t = 0.5; f = 0.4; G2 = -0.03; Rv = 0;
+    g1 = 3; g2 = -4; K = 30; piCh = 950; piEl = 20.0; h1 = 1.1; h2 = 0.65; Sreq = 90;
+  } else if (key === '2324') {
+    title = 'B2 — Horizontal Offset Clearance & Crest Vertical Curve (AY 2023/24 · 25 marks)';
+    hasMs = true; v = 30; t = 2.5; f = 0.4; G2 = 0; Rv = 38.5;
+    g1 = 5; g2 = -3; K = 30; piCh = 950; piEl = 20.0; h1 = 1.1; h2 = 0.65; Sreq = 90;
+  } else if (key === '2223') {
+    title = 'B2 — Crest Vertical Curve Design (AY 2022/23 · 25 marks)';
+    hasMs = false; v = 50; t = 2.0; f = 0.4; G2 = -0.04; Rv = 0;
+    g1 = 5; g2 = -4; K = 30; piCh = 900; piEl = 19.7; h1 = 1.07; h2 = 0.61; Sreq = 80;
+  } else {
+    title = 'B2 — SSD & Crest Vertical Curve (Simulated · 25 marks)';
+    hasMs = false; v = randPick([40, 50, 60]); t = 1.5; f = 0.4; G2 = -0.03; Rv = 0;
+    g1 = randPick([3, 4, 5]); g2 = randPick([-3, -4]); K = randPick([25, 30, 35]);
+    piCh = 950; piEl = 22.0; h1 = 1.1; h2 = 0.65; Sreq = 90;
+  }
+
+  const ssd1 = (v * t) / 3.6 + (v * v) / (254 * f);
+  const ssd2 = (v * t) / 3.6 + (v * v) / (254 * (f + G2));
+  const Ms = hasMs ? Rv * (1 - Math.cos((28.65 * ssd1 / Rv) * DEG2RAD)) : 0;
+
+  const A = g1 - g2;
+  const Lv = K * A;
+  const chBVC = piCh - Lv / 2;
+  const elBVC = piEl - g1 * (Lv / 2) / 100;
+  const chEVC = piCh + Lv / 2;
+  const elEVC = piEl + g2 * (Lv / 2) / 100;
+  const xm = (g1 * Lv) / A;
+  const chMax = chBVC + xm;
+  const elMax = elBVC + (g1 * xm) / 200;
+  const denom = 200 * Math.pow(Math.sqrt(h1) + Math.sqrt(h2), 2);
+  const Lmin = (A * Sreq * Sreq) / denom;
+
+  const bodyHtml = `
+    <div class="border-b-2 border-slate-900 pb-2 mb-3 flex flex-wrap justify-between items-baseline gap-2">
+      <h2 class="text-base font-bold">${title}</h2>
+      <span class="text-xs font-bold">(25 marks)</span>
+    </div>
+    <p class="text-sm mb-2">
+      <b>(a)</b> ${hasMs
+        ? `Horizontal curve radius <i>R</i> = 40 m (inside lane 3 m ⇒ <i>R</i><sub>v</sub> = <b>${Rv} m</b>), speed <b>${v} km/h</b>, <i>f</i> = ${f}, <i>t</i> = ${t} s. Determine SSD and minimum offset clearance <i>M</i><sub>s</sub>.`
+        : `Car driving at <b>${v} km/h</b> with <i>f</i> = ${f}, <i>t</i> = ${t} s. Determine shortest stopping distance on (i) flat road (<i>G</i> = 0) and (ii) downhill grade (<i>G</i> = ${(G2*100).toFixed(0)}%).`}
+      <span class="font-bold text-xs">(5 marks)</span>
+    </p>
+    <p class="text-sm mb-2">
+      <b>(b)</b> Crest vertical curve with grades <b>+${g1}%</b> and <b>${g2}%</b>, <b>K = ${K}</b>, PI at <b>CH 0+${piCh}</b> (EL = <b>${piEl.toFixed(1)} m</b>).
+      Eye height <i>h</i><sub>1</sub> = ${h1} m, object height <i>h</i><sub>2</sub> = ${h2} m, required sight distance <i>S</i> = ${Sreq} m.
+      Determine <i>L</i><sub>v</sub>, BVC/EVC chainages &amp; elevations, highest point, and check <i>L</i><sub>min</sub>. <span class="font-bold text-xs">(20 marks)</span>
+    </p>
+  `;
+
+  const fields = [
+    { id: 'partA1', label: '(a) Flat SSD', unit: 'm', ans: ssd1, marks: 3 },
+    hasMs
+      ? { id: 'partA2', label: '(a) Horizontal Offset M_s', unit: 'm', ans: Ms, marks: 2 }
+      : { id: 'partA2', label: '(a) Downhill SSD', unit: 'm', ans: ssd2, marks: 2 },
+    { id: 'Lv', label: '(b)(i) Curve Length L_v', unit: 'm', ans: Lv, marks: 2 },
+    { id: 'chBVC', label: '(b)(ii) BVC Chainage', unit: 'm', ans: chBVC, marks: 1.5 },
+    { id: 'elBVC', label: '(b)(ii) BVC Elevation', unit: 'm', ans: elBVC, marks: 1.5 },
+    { id: 'elEVC', label: '(b)(ii) EVC Elevation', unit: 'm', ans: elEVC, marks: 2 },
+    { id: 'chMax', label: '(b)(iii) Highest Pt Chainage', unit: 'm', ans: chMax, marks: 3 },
+    { id: 'elMax', label: '(b)(iii) Highest Pt Elevation', unit: 'm', ans: elMax, marks: 3 },
+    { id: 'Lmin', label: '(b)(iv) Required L_min (S<Lv)', unit: 'm', ans: Lmin, marks: 7 }
+  ];
+  const eqFields = fields;
+  const fieldRefs = {};
+  const subSpecs = {};
+
+  const renderEqHtml = () => `
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(a) Stopping Sight Distance${hasMs ? ' &amp; Offset Clearance' : ''} (Prog 2 Mode A=1)</div>
+      <div class="eq-line font-bold">
+        <span>• Flat SSD =</span> ${renderInlineBlank('partA1', 'Disp 1', 70)} <span class="eq-unit">m</span> ;
+        <span>${hasMs ? 'Offset M_s =' : 'Downhill SSD ='}</span> ${renderInlineBlank('partA2', hasMs ? 'Disp 2' : 'Disp 1', 70)} <span class="eq-unit">m</span>
+        ${renderRefEq(hasMs ? `SSD = ${ssd1.toFixed(2)} m | Ms = ${Ms.toFixed(2)} m` : `Flat = ${ssd1.toFixed(2)} m | Downhill = ${ssd2.toFixed(2)} m`)}
+      </div>
+    </div>
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(b) Crest Vertical Curve (Prog 2 Mode A=2)</div>
+      <div class="eq-line">
+        <span>• L_v =</span> ${renderInlineBlank('Lv', 'Disp 1', 64)} <span class="eq-unit">m</span> ;
+        <span>BVC CH =</span> ${renderInlineBlank('chBVC', 'Disp 2', 66)} <span class="eq-unit">m</span> ;
+        <span>BVC EL =</span> ${renderInlineBlank('elBVC', 'Disp 3', 66)} <span class="eq-unit">m</span> ;
+        <span>EVC EL =</span> ${renderInlineBlank('elEVC', 'Disp 5', 66)} <span class="eq-unit">m</span>
+        ${renderRefEq(`Lv=${Lv}m | BVC=(${chBVC}m, ${elBVC.toFixed(2)}m) | EVC=(${chEVC}m, ${elEVC.toFixed(2)}m)`)}
+      </div>
+      <div class="eq-line font-bold">
+        <span>• Highest Pt CH =</span> ${renderInlineBlank('chMax', 'Disp 7', 68)} <span class="eq-unit">m</span> ;
+        <span>EL_max =</span> ${renderInlineBlank('elMax', 'Disp 8', 68)} <span class="eq-unit">m</span> ;
+        <span>L_min (S=${Sreq}m) =</span> ${renderInlineBlank('Lmin', 'Disp 9', 70)} <span class="eq-unit">m</span>
+        ${renderRefEq(`xm=${xm.toFixed(2)}m ⇒ CH_max=${chMax.toFixed(2)}m, EL_max=${elMax.toFixed(3)}m | L_min=${Lmin.toFixed(2)}m (${Lv >= Lmin ? 'SATISFIED' : 'NOT satisfied'})`)}
+      </div>
+    </div>`;
+
+  const practiceGuide = `<b>📘 練習指引（按 Prog 2）：</b><br>
+    1. <b>Mode A=1</b>：輸入 <code>v=${v}, t=${t}, f=${f}, G=0</code> 抄 Flat SSD${hasMs ? `，再輸 <code>R_v=${Rv}</code> 抄 M_s` : `；重跑輸 <code>G=${G2}</code> 抄下坡 SSD`}。<br>
+    2. <b>Mode A=2</b>：輸入 <code>g₁=${g1}, g₂=${g2}, K=${K}, PI=${piCh}, EL=${piEl}</code> 連續吐出 <b>L_v, BVC, EVC, 最高點</b>，再輸 <code>h₁=${h1}, h₂=${h2}, S=${Sreq}</code> 抄 <b>L_min</b>。`;
+
+  const modelHtml = `
+    <div class="text-xs font-mono space-y-1">
+      <div>(a) SSD(flat) = <b>${ssd1.toFixed(2)} m</b> | ${hasMs ? `M_s (R_v=${Rv}m) = <b>${Ms.toFixed(2)} m</b>` : `SSD(G=${G2}) = <b>${ssd2.toFixed(2)} m</b>`}</div>
+      <div>(b)(i) L_v = ${K} × |${g1} - (${g2})| = <b>${Lv.toFixed(1)} m</b></div>
+      <div>(b)(ii) BVC: CH 0+${chBVC.toFixed(1)}, EL = <b>${elBVC.toFixed(3)} m</b> | EVC: CH ${chEVC >= 1000 ? '1+' + (chEVC-1000).toFixed(1) : '0+' + chEVC.toFixed(1)}, EL = <b>${elEVC.toFixed(3)} m</b></div>
+      <div>(b)(iii) x_m = ${xm.toFixed(2)} m ⇒ CH_max = <b>${chMax.toFixed(2)} m</b>, EL_max = <b>${elMax.toFixed(3)} m</b></div>
+      <div>(b)(iv) L_min = <b>${Lmin.toFixed(2)} m</b> (${Lv >= Lmin ? '≤ L_v ⇒ Satisfies SSD requirement' : '> L_v ⇒ Does NOT satisfy'})</div>
+    </div>`;
+
+  return { topic: 2, progId: 2, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
+}
+
+// -------------------------------------------------------------------------
+// TOPIC 3: B3 — PAVEMENT DESIGN TRAFFIC LOAD (HyD RD/GN042, 19 MARKS)
+// -------------------------------------------------------------------------
+function buildPavementPaper(key) {
+  let title, road, pType, aadtB, rPct, mYrs, Ps, Pv, Ds, nLife, cvdf, Wf;
+  if (key === '2425') {
+    title = 'B3(b) — Flexible Pavement Design Traffic Load (AY 2024/25 EHC · 19 marks)';
+    road = 'Eastern Harbour Crossing (2023→2028)'; pType = 'Flexible';
+    aadtB = 75760; rPct = 1.107; mYrs = 5; Ps = 0.65; Pv = 6.2; Ds = 0.55; nLife = 20; cvdf = 2.0; Wf = 0.9;
+  } else if (key === '2324') {
+    title = 'B3(b) — Rigid Pavement Design Traffic Load (AY 2023/24 Tai Tam Rd · 19 marks)';
+    road = 'Tai Tam Road (2022→2028)'; pType = 'Rigid';
+    aadtB = 10440; rPct = 0.882; mYrs = 6; Ps = 1.0; Pv = 7.65; Ds = 0.55; nLife = 40; cvdf = 2.0; Wf = 1.0;
+  } else if (key === '2223') {
+    title = 'B3(b) — Flexible Pavement Design Traffic Load (AY 2022/23 Lin Shing Rd · 19 marks)';
+    road = 'Lin Shing Road (2017→2041)'; pType = 'Flexible';
+    aadtB = 2770; rPct = 0.53; mYrs = 24; Ps = 1.0; Pv = 8.55; Ds = 0.55; nLife = 20; cvdf = 2.0; Wf = 0.9;
+  } else {
+    title = 'B3(b) — Pavement Design Traffic Load RD/GN042 (Simulated · 19 marks)';
+    road = 'Simulated Urban Trunk Road'; pType = randPick(['Flexible', 'Rigid']);
+    aadtB = randPick([24000, 48000, 62000]); rPct = randPick([0.85, 1.05, 1.25]); mYrs = 5;
+    Ps = 0.65; Pv = randPick([5.8, 6.5, 7.2]); Ds = 0.55;
+    nLife = pType === 'Flexible' ? 20 : 40; cvdf = 2.0; Wf = pType === 'Flexible' ? 0.9 : 1.0;
+  }
+
+  const r = rPct / 100;
+  const aadtD = aadtB * Math.pow(1 + r, mYrs);
+  const Ce = aadtD * Ps * (Pv / 100) * Ds;
+  const Cv = 365 * Ce * (Math.pow(1 + r, nLife) - 1) / r;
+  const Cn = Cv * cvdf * Wf / 1e6;
+
+  const bodyHtml = `
+    <div class="border-b-2 border-slate-900 pb-2 mb-3 flex flex-wrap justify-between items-baseline gap-2">
+      <h2 class="text-base font-bold">${title}</h2>
+      <span class="text-xs font-bold">(19 marks)</span>
+    </div>
+    <p class="text-sm mb-2">
+      Design a new <b>${pType}</b> pavement for <b>${road}</b> following HyD <b>RD/GN042</b>:
+      Base AADT<sub>b</sub> = <b>${aadtB} veh/day</b>, annual growth rate <b>r = ${rPct}%</b>, span <b>m = ${mYrs} years</b>,
+      slow-lane factor <b>P<sub>s</sub> = ${Ps}</b>, commercial vehicle proportion <b>P<sub>v</sub> = ${Pv}%</b>, directional split <b>D<sub>s</sub> = ${Ds}</b>,
+      design life <b>n = ${nLife} years</b>, CVDF = <b>${cvdf}</b>, lateral wander <b>W<sub>f</sub> = ${Wf}</b>.
+    </p>
+    <ol class="list-[lower-roman] pl-6 text-sm space-y-1">
+      <li>Determine the design initial AADT (AADT<sub>d</sub>) and initial daily commercial vehicles in slow lane (<i>C</i><sub>e</sub>). <span class="float-right text-xs font-bold">(5 marks)</span></li>
+      <li>Determine the cumulative commercial vehicles (<i>C</i><sub>v</sub>) during the ${nLife}-year design life. <span class="float-right text-xs font-bold">(7 marks)</span></li>
+      <li>Determine the design traffic load (<i>C</i><sub>n</sub>, in msa). <span class="float-right text-xs font-bold">(7 marks)</span></li>
+    </ol>
+  `;
+
+  const fields = [
+    { id: 'aadtD', label: '(i) Design Initial AADT_d', unit: 'veh/day', ans: aadtD, marks: 2.5 },
+    { id: 'Ce', label: '(i) Initial Daily Commercial Veh C_e', unit: 'veh/day', ans: Ce, marks: 2.5 },
+    { id: 'Cv', label: '(ii) Cumulative Commercial Veh C_v', unit: 'veh', ans: Cv, marks: 7 },
+    { id: 'Cn', label: '(iii) Design Traffic Load C_n', unit: 'msa', ans: Cn, marks: 7 }
+  ];
+  const eqFields = fields;
+  const fieldRefs = {};
+  const subSpecs = {};
+
+  const renderEqHtml = () => `
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">HyD RD/GN042 Traffic Loading (Prog 3 一條龍)</div>
+      <div class="eq-line font-bold">
+        <span>• AADT<sub>d</sub> =</span> ${renderInlineBlank('aadtD', 'Disp 1', 78)} <span class="eq-unit">veh/day</span> ;
+        <span>C<sub>e</sub> =</span> ${renderInlineBlank('Ce', 'Disp 2', 74)} <span class="eq-unit">veh/day</span>
+        ${renderRefEq(`AADT_d = ${aadtD.toFixed(1)} | Ce = ${Ce.toFixed(1)}`)}
+      </div>
+      <div class="eq-line font-bold">
+        <span>• C<sub>v</sub> (${nLife} yrs) =</span> ${renderInlineBlank('Cv', 'Disp 3', 96)} <span class="eq-unit">veh</span> ;
+        <span>C<sub>n</sub> =</span> ${renderInlineBlank('Cn', 'Disp 4', 72)} <span class="eq-unit">msa</span>
+        ${renderRefEq(`Cv = ${Cv.toFixed(0)} (${(Cv/1e6).toFixed(3)}M) ⇒ Cn = ${Cn.toFixed(2)} msa`)}
+      </div>
+    </div>`;
+
+  const practiceGuide = `<b>📘 練習指引（按 Prog 3 — RD/GN042）：</b><br>
+    依序輸入 <code>A(AADT_b)=${aadtB}</code> → <code>B(r%)=${rPct}</code> → <code>C(m)=${mYrs}</code> ⇒ 抄 <b>AADT_d</b>；
+    續輸 <code>D(P_s)=${Ps}</code> → <code>X(P_v%)=${Pv}</code> → <code>Y(D_s)=${Ds}</code> ⇒ 抄 <b>C_e</b>；
+    再輸 <code>C(n)=${nLife}</code> ⇒ 抄 <b>C_v</b>；最後輸 <code>X(CVDF)=${cvdf}</code> → <code>Y(W_f)=${Wf}</code> ⇒ 抄 <b>C_n (msa)</b>。`;
+
+  const modelHtml = `
+    <div class="text-xs font-mono space-y-1">
+      <div>(i) AADT_d = ${aadtB}×(1+${rPct}%)^${mYrs} = <b>${aadtD.toFixed(1)} veh/day</b> | C_e = <b>${Ce.toFixed(1)} veh/day</b></div>
+      <div>(ii) C_v = 365 × ${Ce.toFixed(1)} × [(1+${rPct}%)^${nLife}-1]/${rPct}% = <b>${Cv.toFixed(0)} veh</b> (${(Cv/1e6).toFixed(3)} million)</div>
+      <div>(iii) C_n = C_v × ${cvdf} × ${Wf} / 10⁶ = <b>${Cn.toFixed(2)} msa</b></div>
+    </div>`;
+
+  return { topic: 3, progId: 3, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
+}
+
+// -------------------------------------------------------------------------
+// TOPIC 4: B4(b) — COLEBROOK-WHITE PIPE FLOW CAPACITY TABLE (10 MARKS)
+// -------------------------------------------------------------------------
+function buildDrainagePaper(key) {
+  let title, mat, ks, nu, pipes;
+  nu = 1e-6;
+  if (key === '2425') {
+    title = 'B4(b) — Pipe Flow Capacity Calculation Table (AY 2024/25 PVC · 10 marks)';
+    mat = 'PVC'; ks = 0.00006;
+    pipes = [
+      { no: '1.1', L: 100, grad: 4, D: 225 },
+      { no: '2.1', L: 130, grad: 5, D: 225 },
+      { no: '3.1', L: 80,  grad: 4, D: 150 },
+      { no: '1.2', L: 100, grad: 3, D: 300 }
+    ];
+  } else if (key === '2324') {
+    title = 'B4(b) — Pipe Flow Capacity Calculation Table (AY 2023/24 Concrete · 10 marks)';
+    mat = 'Concrete'; ks = 0.0006;
+    pipes = [
+      { no: '1.1', L: 100, grad: 4, D: 150 },
+      { no: '2.1', L: 100, grad: 5, D: 225 },
+      { no: '3.1', L: 80,  grad: 4, D: 150 },
+      { no: '1.2', L: 20,  grad: 5, D: 300 }
+    ];
+  } else {
+    mat = randPick(['PVC', 'Concrete']);
+    ks = mat === 'PVC' ? 0.00006 : 0.0006;
+    title = `B4(b) — Pipe Flow Capacity Table (Simulated ${mat} · 10 marks)`;
+    pipes = [
+      { no: '1.1', L: 100, grad: randPick([3, 4, 5]), D: randPick([150, 225]) },
+      { no: '2.1', L: 120, grad: randPick([4, 5]),    D: 225 },
+      { no: '3.1', L: 80,  grad: randPick([3, 4]),    D: 150 },
+      { no: '1.2', L: 90,  grad: randPick([2, 3, 4]), D: 300 }
+    ];
+  }
+
+  const rows = pipes.map((p, idx) => {
+    const R = p.D / 4000;
+    const ff = Math.sqrt(32 * GW * R * (p.grad / 100));
+    const V = -ff * Math.log10(ks / (14.8 * R) + (1.255 * nu) / (R * ff));
+    const Q = V * Math.PI * p.D * p.D / 4000;
+    return { ...p, idx: idx + 1, R, ff, V, Q };
+  });
+
+  const bodyHtml = `
+    <div class="border-b-2 border-slate-900 pb-2 mb-3 flex flex-wrap justify-between items-baseline gap-2">
+      <h2 class="text-base font-bold">${title}</h2>
+      <span class="text-xs font-bold">(10 marks)</span>
+    </div>
+    <p class="text-sm mb-2">
+      Calculate the hydraulic radius <i>R</i>, friction factor √(32<i>gRS</i><sub>f</sub>), flow velocity <i>V</i> (m/s) and full-bore capacity <i>Q</i> (L/s) for each <b>${mat}</b> pipe using Colebrook-White equation
+      (<i>ν</i> = 1×10⁻⁶ m²/s, <b><i>k</i><sub>s</sub> = ${ks} m</b>, <i>g</i> = 9.81 m/s²):
+    </p>
+    <div class="overflow-x-auto my-2">
+      <table class="exam-table text-xs text-center">
+        <thead><tr><th>Pipe No.</th><th>Length (m)</th><th>Gradient (%)</th><th>Pipe Size (mm)</th><th>Material</th></tr></thead>
+        <tbody>
+          ${rows.map(r => `<tr><td class="font-bold">${r.no}</td><td>${r.L}</td><td>${r.grad}</td><td>${r.D}</td><td>${mat}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  const fields = rows.map(r => ({ id: `Q${r.idx}`, label: `Pipe ${r.no} Capacity Q`, unit: 'L/s', ans: r.Q, marks: 2.5 }));
+  const eqFields = fields;
+  const fieldRefs = {};
+  const subSpecs = {};
+  rows.forEach(r => {
+    subSpecs[`R${r.idx}`] = { ans: r.R, refs: [] };
+    subSpecs[`ff${r.idx}`] = { ans: r.ff, refs: [] };
+    subSpecs[`V${r.idx}`] = { ans: r.V, refs: [] };
+  });
+
+  const renderEqHtml = () => `
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">B4(b) Flow Capacity Calculation Table (Prog 4 逐管連算)</div>
+      <div class="overflow-x-auto my-2">
+        <table class="exam-table text-xs text-center">
+          <thead>
+            <tr>
+              <th>Pipe</th>
+              <th>R (Disp 1, m)</th>
+              <th>√32gRS_f (Disp 2)</th>
+              <th>V (Disp 3, m/s)</th>
+              <th>Capacity Q (Disp 4, L/s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td class="font-bold">${r.no}</td>
+                <td>${renderSubBlank(`R${r.idx}`, `R`, 62)}</td>
+                <td>${renderSubBlank(`ff${r.idx}`, `ff`, 64)}</td>
+                <td>${renderSubBlank(`V${r.idx}`, `V`, 62)}</td>
+                <td>${renderInlineBlank(`Q${r.idx}`, `Q`, 68)}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+
+  const practiceGuide = `<b>📘 練習指引（按 Prog 4 — Colebrook-White 迴圈）：</b><br>
+    1. 開頭輸一次 <code>A(k_s)=${ks}</code> → <code>B(ν)=1E-6</code>。<br>
+    2. 逐管輸入 <code>D(管徑 mm)</code> → <code>X(坡度 %)</code>，即自動連續吐出 <b>R → √32gRS_f → V → Q (L/s)</b>，按 EXE 直接入下一條管，全部算完輸 <b>0</b> 結束。`;
+
+  const modelHtml = `
+    <div class="text-xs font-mono space-y-1">
+      ${rows.map(r => `<div>Pipe ${r.no} (D=${r.D}mm, S=${r.grad}%): R=<b>${r.R.toFixed(4)}m</b> | √32gRS=<b>${r.ff.toFixed(4)}</b> | V=<b>${r.V.toFixed(3)} m/s</b> | Q=<b>${r.Q.toFixed(2)} L/s</b></div>`).join('')}
+    </div>`;
+
+  return { topic: 4, progId: 4, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
+}
+
+// =========================================================================
+// 7. UI CONTROLLERS & GRADING
+// =========================================================================
+function setAppMode(mode) {
+  appMode = mode;
+  document.getElementById('btnModeExam').className = mode === 'exam'
+    ? 'px-3 py-1 rounded-full bg-emerald-600 text-white transition'
+    : 'px-3 py-1 rounded-full text-slate-200 hover:text-white transition';
+  document.getElementById('btnModePractice').className = mode === 'practice'
+    ? 'px-3 py-1 rounded-full bg-amber-500 text-slate-950 transition'
+    : 'px-3 py-1 rounded-full text-slate-200 hover:text-white transition';
+  updateCalcUI();
+  renderHistoryChips();
+  renderExamSheet();
+}
+
+function selectTopic(topicId) {
+  currentTopic = topicId;
+  document.querySelectorAll('#topicButtons button').forEach(btn => {
+    const on = Number(btn.dataset.topic) === topicId;
+    btn.className = on
+      ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition'
+      : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition';
+  });
+  const papers = TOPIC_PAPERS[topicId];
+  document.getElementById('paperButtons').innerHTML = papers.map(p => `
+    <button data-paper="${p.key}" onclick="loadPaper('${p.key}')"
+      class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">${escapeHtml(p.label)}</button>
+  `).join('');
+  loadPaper(papers[0].key);
+}
+
+function loadPaper(key) {
+  currentPaperKey = key;
+  document.querySelectorAll('#paperButtons button').forEach(btn => {
+    const on = btn.dataset.paper === key;
+    btn.className = on
+      ? 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-teal-400 text-slate-950 shadow transition'
+      : 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition';
+  });
+
+  if (currentTopic === 1) currentPaper = buildTrafficPaper(key);
+  else if (currentTopic === 2) currentPaper = buildCurvePaper(key);
+  else if (currentTopic === 3) currentPaper = buildPavementPaper(key);
+  else currentPaper = buildDrainagePaper(key);
+
+  userAns = {};
+  userSub = {};
+  gradeState = null;
+  showModelSolution = false;
+  const fList = getActiveFields();
+  activeFieldId = fList.length ? fList[0].id : null;
+  activeTargetType = 'ans';
+  renderExamSheet();
+}
+
+function toggleDrawer(which) {
+  const r = document.getElementById('drawerReg');
+  const c = document.getElementById('drawerCode');
+  if (which === 'reg') { r.classList.toggle('hidden'); c.classList.add('hidden'); }
+  else { c.classList.toggle('hidden'); r.classList.add('hidden'); showCodeTab(activeCodeTab); }
+}
+
+function showCodeTab(id) {
+  activeCodeTab = id;
+  const p = PROG_CODES.find(x => x.id === id) || PROG_CODES[0];
+  const unlocked = isCodeUnlocked(p.id);
+  const metaEl = document.getElementById('codeMeta');
+  const preEl = document.getElementById('codePre');
+  const unlockInline = document.getElementById('btnCodeUnlockInline');
+  const copyBtn = document.getElementById('btnCodeCopy');
+
+  if (unlocked) {
+    if (metaEl) metaEl.textContent = `${p.name}（✓ 已解鎖）`;
+    if (preEl) {
+      preEl.textContent = decodeProgCode(p);
+      preEl.className = 'text-xs font-mono leading-relaxed overflow-x-auto whitespace-pre text-slate-100 m-0';
+    }
+    if (unlockInline) unlockInline.classList.add('hidden');
+    if (copyBtn) copyBtn.classList.remove('hidden');
+  } else {
+    if (metaEl) metaEl.textContent = `${p.name}（🔒 需解鎖程式碼）`;
+    if (preEl) {
+      preEl.textContent = `🔒 CON4342 Prog ${p.id} Casio 計數機程式碼已上鎖
+
+• 全套 4 題網頁模擬器免費任用，可直接練習及核對列式。
+• 如欲查看及複製 Prog ${p.id} 實體計數機輸入碼（HK$38 / 條），請點擊上方「🔓 轉數快 $38 解鎖」透過 FPS 3714615 付款並輸入授權碼永久離線解鎖。`;
+      preEl.className = 'text-xs font-sans leading-relaxed whitespace-pre-wrap text-amber-200/95 bg-slate-800/80 border border-amber-400/30 rounded-lg p-3 m-0';
+    }
+    if (unlockInline) unlockInline.classList.remove('hidden');
+    if (copyBtn) copyBtn.classList.add('hidden');
+  }
+
+  document.querySelectorAll('.code-tab-btn').forEach((btn, idx) => {
+    const pid = idx + 1;
+    const isOk = isCodeUnlocked(pid);
+    btn.textContent = `${isOk ? '✓' : '🔒'} P${pid}`;
+    btn.className = pid === id
+      ? 'code-tab-btn px-2 py-0.5 rounded bg-emerald-600 text-[11px] font-bold text-white'
+      : 'code-tab-btn px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-[11px] font-bold text-slate-200';
+  });
+}
+
+function copyActiveProgCode() {
+  const p = PROG_CODES.find(x => x.id === activeCodeTab);
+  if (!p) return;
+  if (!isCodeUnlocked(p.id)) {
+    openUnlockModal(p.id);
+    return;
+  }
+  copyTextSafe(decodeProgCode(p));
+}
+
+function toggleModelSolution() {
+  showModelSolution = !showModelSolution;
+  renderExamSheet();
+}
+
+function gradePaper() {
+  const activeFields = getActiveFields();
+  let earned = 0, total = 0;
+  gradeState = { _sub: {} };
+  activeFields.forEach(f => {
+    total += f.marks;
+    const v = parseFloat((userAns[f.id] || '').trim());
+    const tol = f.tol !== undefined
+      ? f.tol
+      : Math.max(Math.abs(f.ans) * 0.015, Math.abs(f.ans) < 1 ? 0.008 : 0.03);
+    const ok = !isNaN(v) && Math.abs(v - f.ans) <= tol;
+    if (ok) earned += f.marks;
+    gradeState[f.id] = { ok, expected: f.ans };
+  });
+
+  let subOk = 0, subTot = 0;
+  if (ansViewMode === 'eq' && currentPaper && currentPaper.subSpecs) {
+    Object.entries(currentPaper.subSpecs).forEach(([sid, spec]) => {
+      subTot += 1;
+      const raw = (userSub[sid] || '').trim();
+      let v = NaN;
+      if (raw && /^[0-9.\s+\-*/×÷()^²]+$/.test(raw)) {
+        try { v = evalCasioExpr(raw); } catch { v = parseFloat(raw); }
+      }
+      const absA = Math.abs(spec.ans);
+      const tol = absA < 0.1
+        ? Math.max(absA * 0.03, 0.0005)
+        : Math.max(absA * 0.015, absA < 1 ? 0.005 : 0.03);
+      const ok = Number.isFinite(v) && Math.abs(v - spec.ans) <= tol;
+      if (ok) subOk += 1;
+      gradeState._sub[sid] = { ok, expected: spec.ans };
+    });
+  }
+
+  gradeState._summary = {
+    earned: Math.round(earned * 10) / 10,
+    total: Math.round(total * 10) / 10,
+    subOk,
+    subTot
+  };
+  renderExamSheet();
+}
+
+function renderExamSheet() {
+  const p = currentPaper;
+  if (!p) return;
+
+  const pgBox = document.getElementById('practiceGuideBox');
+  const paperEl = document.getElementById('examPaper');
+  if (!paperEl) return;
+  if (pgBox) {
+    if (appMode === 'practice') {
+      pgBox.innerHTML = p.practiceGuide;
+      pgBox.classList.remove('hidden');
+    } else {
+      pgBox.classList.add('hidden');
+    }
+  }
+
+  const scoreBadge = gradeState
+    ? `<div class="flex flex-wrap items-center gap-1.5">
+        <span class="px-3 py-1 rounded-lg text-xs font-extrabold ${gradeState._summary.earned >= gradeState._summary.total - 0.1 ? 'bg-green-100 text-green-800' : 'bg-emerald-100 text-emerald-900'}">
+          得分：${gradeState._summary.earned} / ${gradeState._summary.total} marks
+        </span>
+        ${gradeState._summary.subTot > 0 ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-900">代入數字：${gradeState._summary.subOk} / ${gradeState._summary.subTot} ✓</span>` : ''}
+       </div>`
+    : '';
+
+  const compactGridHtml = `
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 mb-4">
+      ${p.fields.map(f => {
+        const g = gradeState ? gradeState[f.id] : null;
+        const cls = g ? (g.ok ? 'ans-ok' : 'ans-err') : '';
+        const isAct = activeFieldId === f.id;
+        return `
+          <div data-ans-card="${f.id}"
+            ondragover="onAnsDragOver(event)"
+            ondragenter="onAnsDragEnter(event, this)"
+            ondragleave="onAnsDragLeave(event, this)"
+            ondrop="onAnsDrop(event, '${f.id}', this)"
+            class="bg-white border border-slate-300 rounded-lg p-2 transition ${cls} ${isAct ? 'active-target-card' : ''}">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <label class="block text-[11px] font-bold text-slate-700">${escapeHtml(f.label)}</label>
+              <span class="active-badge ${isAct ? '' : 'hidden'} text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">目前填答格</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input type="number" step="any" data-ans-input="${f.id}" value="${escapeHtml(userAns[f.id] || '')}"
+                onfocus="setActiveField('${f.id}')"
+                oninput="onAnsChange('${f.id}', this.value)" placeholder="輸入或拖拉數值至此"
+                class="w-full px-2 py-1 text-sm font-mono font-bold border border-slate-300 rounded focus:outline-none focus:border-emerald-600">
+              <span class="text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(f.unit)}</span>
+            </div>
+            ${g ? `<div class="mt-1 text-[11px] font-bold ${g.ok ? 'text-green-700' : 'text-red-700'}">
+              ${g.ok ? '✓ 正確' : `✗ 標準答案：${Number(g.expected.toFixed(3))}`}
+            </div>` : ''}
+          </div>`;
+      }).join('')}
+    </div>`;
+
+  const answerAreaBody = (ansViewMode === 'eq' && p.renderEqHtml) ? p.renderEqHtml() : compactGridHtml;
+
+  paperEl.innerHTML = `
+    ${p.bodyHtml}
+
+    <!-- Interactive Answer Box Section -->
+    <div class="sans-ui mt-6 pt-4 border-t-2 border-dashed border-slate-300">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <h3 class="text-sm font-extrabold text-slate-800">答題區</h3>
+          <div class="inline-flex bg-slate-200/80 rounded-lg p-0.5 text-[11px] font-bold">
+            <button onclick="setAnsViewMode('eq')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'eq' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">📝 列式填空 (中空數字)</button>
+            <button onclick="setAnsViewMode('compact')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'compact' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">🔢 精簡數值</button>
+          </div>
+          <button onclick="toggleRefHighlight()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${refHighlightOn ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-slate-100 text-slate-500 border-slate-300'}">
+            🔦 聯動亮題：${refHighlightOn ? '開' : '關'}
+          </button>
+        </div>
+        ${scoreBadge}
+      </div>
+
+      ${answerAreaBody}
+
+      <div class="flex flex-wrap items-center gap-2 mt-4">
+        <button onclick="gradePaper()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          批改對答案 (Grade)
+        </button>
+        <button onclick="toggleModelSolution()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold transition">
+          ${showModelSolution ? '隱藏滿分答題簿書寫範本' : '顯示滿分答題簿書寫範本'}
+        </button>
+        <button onclick="saveProgressBackup()" class="px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition">
+          📌 暫存作答
+        </button>
+        <button onclick="restoreProgressBackup()" class="px-3 py-2 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-900 border border-teal-300 text-xs font-bold transition">
+          ↩ 還原快照
+        </button>
+        <button onclick="userAns={};userSub={};gradeState=null;renderExamSheet();" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
+          清空答案
+        </button>
+      </div>
+
+      ${showModelSolution ? `
+        <div class="mt-4 p-4 bg-amber-50/60 border border-amber-300 rounded-xl">
+          <div class="text-xs font-extrabold text-amber-900 mb-2">滿分答題簿書寫範本 (Model Exam Write-up)</div>
+          ${p.modelHtml}
+        </div>` : ''}
+    </div>
+  `;
+
+  highlightQuestionRefs(activeFieldId, activeTargetType);
+}
+
+// Initialize on load
+window.onload = function () {
+  updateUnlockUI();
+  updateCalcUI();
+  selectTopic(1);
+};
+
+// =========================================================================
+// Step 3 & Step 4 Upgrades:
+// - Anti-Spoiler Exam Mode Lock, 30/60/120m Timer, Mistake Log & Auto-Save
+// - Tap-to-Show Casio Keypress Guide, 360B/680B Capacity Meter, LCD Format & Web Audio
+// =========================================================================
+const UPGRADE_SUBJ = 'CON4388';
+const PROG_BYTES_MAP = [124, 162, 112, 92];
+const PROG_BYTES_TOTAL = 490;
+const MISTAKE_STORAGE_KEY = 'examcalc_mistakes_' + UPGRADE_SUBJ;
+const AUTOSAVE_PREFIX = 'examcalc_autosave_' + UPGRADE_SUBJ + '_';
+
+// --- Step 4a: LCD Display Format (Norm1 / Fix2 / Fix3) & Web Audio Click ---
+let lcdFormatMode = localStorage.getItem('examcalc_lcd_fmt') || 'Norm1';
+let calcSoundEnabled = localStorage.getItem('examcalc_sound') === '1';
+let _audioCtx = null;
+
+function playKeyClickSound() {
+  if (!calcSoundEnabled) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!_audioCtx) _audioCtx = new Ctx();
+    if (_audioCtx.state === 'suspended') _audioCtx.resume();
+    const osc = _audioCtx.createOscillator();
+    const gain = _audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(920, _audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(280, _audioCtx.currentTime + 0.028);
+    gain.gain.setValueAtTime(0.06, _audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, _audioCtx.currentTime + 0.03);
+    osc.connect(gain);
+    gain.connect(_audioCtx.destination);
+    osc.start();
+    osc.stop(_audioCtx.currentTime + 0.032);
+  } catch (e) {}
+}
+
+function cycleLcdFormat() {
+  const modes = ['Norm1', 'Fix2', 'Fix3'];
+  lcdFormatMode = modes[(modes.indexOf(lcdFormatMode) + 1) % modes.length];
+  try { localStorage.setItem('examcalc_lcd_fmt', lcdFormatMode); } catch (e) {}
+  updateLcdFormatUI();
+  if (typeof updateCalcUI === 'function') updateCalcUI();
+  if (typeof renderHistoryChips === 'function') renderHistoryChips();
+  if (typeof showToast === 'function') showToast('LCD 與暫存列表格式：' + lcdFormatMode);
+}
+
+function toggleCalcSound() {
+  calcSoundEnabled = !calcSoundEnabled;
+  try { localStorage.setItem('examcalc_sound', calcSoundEnabled ? '1' : '0'); } catch (e) {}
+  updateLcdFormatUI();
+  if (calcSoundEnabled) playKeyClickSound();
+  if (typeof showToast === 'function') showToast(calcSoundEnabled ? '🔊 按鍵音效已開啟' : '🔇 按鍵音效已靜音');
+}
+
+function updateLcdFormatUI() {
+  const fmtBtn = document.getElementById('btnLcdFmt');
+  if (fmtBtn) fmtBtn.textContent = lcdFormatMode;
+  const sndBtn = document.getElementById('btnCalcSound');
+  if (sndBtn) sndBtn.textContent = calcSoundEnabled ? '🔊' : '🔇';
+}
+
+function applyLcdNumberFormat(rawStr, force = false) {
+  if (lcdFormatMode === 'Norm1') return rawStr;
+  const s = String(rawStr || '').trim();
+  if (!/^-?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(s)) return rawStr;
+  // Don't reformat while user is actively typing input (unless forced for history chips)
+  if (!force && typeof calcState !== 'undefined' && calcState.phase !== 'DISP' && calcState.phase !== 'END') return rawStr;
+  const n = Number(s);
+  if (!Number.isFinite(n)) return rawStr;
+  return lcdFormatMode === 'Fix2' ? n.toFixed(2) : n.toFixed(3);
+}
+
+// Wrap updateCalcUI to apply Norm1/Fix2/Fix3 formatting on displayed numeric results
+if (typeof updateCalcUI === 'function') {
+  const _origUpdateCalcUI = updateCalcUI;
+  updateCalcUI = function () {
+    _origUpdateCalcUI();
+    const bot = document.getElementById('lcdBottom');
+    if (bot) {
+      bot.textContent = applyLcdNumberFormat(bot.textContent);
+    }
+    updateLcdFormatUI();
+    if (typeof updateMnemonicCheatBox === 'function') updateMnemonicCheatBox();
+  };
+}
+
+// Delegate soft key-click sound on calculator shell buttons
+document.addEventListener('click', (e) => {
+  if (e.target && e.target.closest && e.target.closest('.key-btn')) {
+    playKeyClickSound();
+  }
+});
+
+// --- Step 4b: Tap-to-Show Casio Keypress Guide & 360B/680B Capacity Meter ---
+const CASIO_KEY_GUIDE = {
+  'ClrMemory': '清除全部變數：[SHIFT] → [9] (CLR) → [1] (Mcl) → [EXE]',
+  'Pol(': '直角轉極座標：[Pol(] 鍵（或 [SHIFT] [+]）',
+  'Rec(': '極座標轉直角：[SHIFT] [-] (Rec()',
+  'Lbl ': '標籤位置：[SHIFT] [3] (PROG) → [►] → [1] (Lbl)',
+  'Goto ': '跳轉標籤：[SHIFT] [3] (PROG) → [►] → [2] (Goto)',
+  '→': '存入變數：[SHIFT] [RCL] (STO) → [A/B/C/D/X/Y/M]（程式編輯中為 [SHIFT] [3] → [2]）',
+  '◢': '顯示結果並暫停：[SHIFT] [3] (PROG) → [5] (◢)',
+  '⇒': '條件成立執行：[SHIFT] [3] (PROG) → [3] (⇒)',
+  '?': '等待輸入數值：[SHIFT] [3] (PROG) → [1] (?)',
+  '⁻¹': '倒數鍵：直接按 [x⁻¹]',
+  '²': '平方鍵：直接按 [x²]',
+  '√(': '開方鍵：直接按 [√]',
+  'π': '圓周率：[SHIFT] [EXP] (π)',
+  'tan⁻¹(': '反正切：[SHIFT] [tan] (tan⁻¹)',
+  'sin⁻¹(': '反正弦：[SHIFT] [sin] (sin⁻¹)',
+  'tan(': '正切：直接按 [tan]',
+  'sin(': '正弦：直接按 [sin]',
+  'cos(': '餘弦：直接按 [cos]',
+  'log(': '常用對數：直接按 [log]',
+  '÷': '除號：直接按 [÷]',
+  '×': '乘號：直接按 [×]',
+  'M+': '累加至 M：直接按 [M+]',
+  'Ans': '上次答案：直接按 [Ans]'
+};
+
+function escapeHtmlLite(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function renderInteractiveCasioCode(codeText) {
+  const tokens = Object.keys(CASIO_KEY_GUIDE).sort((a, b) => b.length - a.length);
+  const esc = tokens.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const re = new RegExp('(' + esc.join('|') + ')', 'g');
+  return escapeHtmlLite(codeText).replace(re, (m) => {
+    const encoded = encodeURIComponent(m);
+    return `<span class="casio-tok" onclick="showCasioKeyHint(decodeURIComponent('${encoded}'), this)" title="點擊查看 Casio 按鍵方法">${m}</span>`;
+  });
+}
+
+function showCasioKeyHint(tok, el) {
+  const box = document.getElementById('casioKeyHintBox');
+  if (!box) return;
+  document.querySelectorAll('#codePre .casio-tok.tok-active').forEach(n => n.classList.remove('tok-active'));
+  if (el) el.classList.add('tok-active');
+  const guide = CASIO_KEY_GUIDE[tok] || '直接於計數機按對應按鍵輸入';
+  box.innerHTML = `<span class="font-mono font-black text-amber-300 mr-1.5">[${escapeHtmlLite(tok.trim())}]</span><span>${escapeHtmlLite(guide)}</span>`;
+  box.classList.remove('hidden');
+}
+
+function renderCapacityMeter(activeProgId) {
+  const el = document.getElementById('codeCapacityMeter');
+  if (!el) return;
+  const curB = PROG_BYTES_MAP[(activeProgId || 1) - 1] || 0;
+  const pct680 = Math.min(100, Math.round((PROG_BYTES_TOTAL / 680) * 100));
+  const pct360 = Math.min(100, Math.round((curB / 360) * 100));
+  const over680 = PROG_BYTES_TOTAL > 680;
+  el.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-300 mb-1">
+      <span>💾 目前 P${activeProgId}：約 <strong class="text-white">${curB} B</strong>（fx-3650P 單機上限 360 B：${pct360}%）</span>
+      <span>全套 4 程式：<strong class="${over680 ? 'text-amber-300' : 'text-emerald-300'}">${PROG_BYTES_TOTAL} / 680 B</strong> (fx-50FH)</span>
+    </div>
+    <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+      <div class="h-full ${over680 ? 'bg-amber-400' : 'bg-emerald-400'}" style="width:${pct680}%"></div>
+    </div>
+    ${over680 ? '<div class="text-[10px] text-amber-300/90 mt-1">⚠ 4 程式總容量略超單部 fx-50FH (680 B)，建議拆入兩部計數機或按選考題目入機。</div>' : ''}
+  `;
+}
+
+// Wrap showCodeTab to render interactive Casio tokens (when unlocked) & capacity meter
+if (typeof showCodeTab === 'function') {
+  const _origShowCodeTab = showCodeTab;
+  showCodeTab = function (id) {
+    _origShowCodeTab(id);
+    renderCapacityMeter(id);
+    const hintBox = document.getElementById('casioKeyHintBox');
+    if (hintBox) hintBox.classList.add('hidden');
+    const p = PROG_CODES.find(x => x.id === id) || PROG_CODES[0];
+    const preEl = document.getElementById('codePre');
+    if (preEl && isCodeUnlocked(p.id)) {
+      preEl.innerHTML = renderInteractiveCasioCode(decodeProgCode(p));
+      if (hintBox) {
+        hintBox.innerHTML = '<span class="text-sky-300">💡 提示：點擊上方藍色高亮符號（如 ?、→、◢、⇒），即時顯示 Casio fx-50FH / fx-3650P 按鍵步驟。</span>';
+        hintBox.classList.remove('hidden');
+      }
+    }
+  };
+}
+
+// --- Practice Mode Collapsible 「💡 見字入數」 Mnemonic Box Controller ---
+function updateMnemonicCheatBox(activeProgId) {
+  const box = document.getElementById('mnemonicCheatBox');
+  if (!box) return;
+  if (appMode === 'practice') {
+    box.classList.remove('hidden');
+  } else {
+    box.classList.add('hidden');
+    box.removeAttribute('open');
+  }
+  const pid = activeProgId || (calcState && calcState.progId) || currentTopic || 1;
+  const activeVar = (calcState && calcState.mode === 'PRGM' && calcState.phase === 'PROMPT') ? calcState.promptVar : null;
+  const tag = document.getElementById('mnemonicActiveTag');
+  if (tag) {
+    if (activeVar) {
+      tag.textContent = `Prog ${pid} · ${activeVar}?`;
+      tag.className = 'text-[10px] px-1.5 py-0.5 rounded bg-amber-400/25 border border-amber-300/70 text-amber-200 font-mono font-extrabold';
+    } else {
+      tag.textContent = `Prog ${pid}`;
+      tag.className = 'text-[10px] px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-200 font-mono';
+    }
+  }
+  document.querySelectorAll('#mnemonicRows [data-mprog]').forEach(row => {
+    const isAct = Number(row.dataset.mprog) === pid;
+    row.className = isAct
+      ? 'rounded px-2 py-1 border border-teal-400/80 bg-teal-500/20 text-teal-100'
+      : 'rounded px-2 py-1 border border-slate-700/70 bg-slate-800/70 text-slate-300';
+    row.querySelectorAll('.mvar-chip').forEach(chip => {
+      const hit = isAct && activeVar && chip.dataset.mvar === activeVar;
+      chip.classList.toggle('mvar-active', !!hit);
+    });
+  });
+  document.querySelectorAll('#mnemonicUniversal .mvar-chip').forEach(chip => {
+    const hit = !!(activeVar && chip.dataset.mvar === activeVar);
+    chip.classList.toggle('mvar-active', hit);
+  });
+}
+
+if (typeof selectTopic === 'function') {
+  const _origSelectTopicMnemonic = selectTopic;
+  selectTopic = function (topicId) {
+    _origSelectTopicMnemonic(topicId);
+    updateMnemonicCheatBox(topicId);
+  };
+}
+
+// --- Step 3a: Strict Anti-Spoiler Exam Mode Lock ---
+if (typeof setAppMode === 'function') {
+  const _origSetAppMode = setAppMode;
+  setAppMode = function (mode) {
+    if (mode === 'exam') {
+      showModelSolution = false;
+    }
+    _origSetAppMode(mode);
+    updateMnemonicCheatBox();
+  };
+}
+
+if (typeof toggleModelSolution === 'function') {
+  const _origToggleModelSolution = toggleModelSolution;
+  toggleModelSolution = function () {
+    if (appMode === 'exam' && !gradeState && !showModelSolution) {
+      if (typeof showToast === 'function') {
+        showToast('🔒 考試模式防劇透：請先按「提交評分」或切換至「練習模式」才可查看滿分範本');
+      }
+      return;
+    }
+    _origToggleModelSolution();
+  };
+}
+
+// --- Step 3b: Exam Countdown Timer (30 / 60 / 120 min) ---
+let examTimerSec = 3600;
+let examTimerInterval = null;
+
+function formatTimerMMSS(sec) {
+  const m = Math.floor(Math.max(0, sec) / 60);
+  const s = Math.max(0, sec) % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function updateExamTimerUI() {
+  const disp = document.getElementById('examTimerDisplay');
+  const btn = document.getElementById('btnTimerToggle');
+  if (disp) {
+    disp.textContent = formatTimerMMSS(examTimerSec);
+    if (examTimerSec <= 300) {
+      disp.className = 'font-mono font-black text-sm px-2.5 py-0.5 rounded-lg bg-rose-700 text-white tracking-wider animate-pulse';
+    } else if (examTimerSec <= 600) {
+      disp.className = 'font-mono font-black text-sm px-2.5 py-0.5 rounded-lg bg-amber-600 text-white tracking-wider';
+    } else {
+      disp.className = 'font-mono font-black text-sm px-2.5 py-0.5 rounded-lg bg-slate-900 text-emerald-300 tracking-wider';
+    }
+  }
+  if (btn) {
+    btn.textContent = examTimerInterval ? '⏸ 暫停' : '▶ 開始';
+  }
+}
+
+function toggleExamTimer() {
+  if (examTimerInterval) {
+    clearInterval(examTimerInterval);
+    examTimerInterval = null;
+    updateExamTimerUI();
+    return;
+  }
+  if (examTimerSec <= 0) resetExamTimer();
+  examTimerInterval = setInterval(() => {
+    examTimerSec -= 1;
+    updateExamTimerUI();
+    if (examTimerSec <= 0) {
+      clearInterval(examTimerInterval);
+      examTimerInterval = null;
+      updateExamTimerUI();
+      if (typeof gradePaper === 'function') gradePaper();
+      if (typeof showToast === 'function') showToast('⏰ 考試時間到！系統已自動為你評分。');
+    }
+  }, 1000);
+  updateExamTimerUI();
+}
+
+function resetExamTimer() {
+  if (examTimerInterval) {
+    clearInterval(examTimerInterval);
+    examTimerInterval = null;
+  }
+  const sel = document.getElementById('timerPreset');
+  const mins = sel ? parseInt(sel.value, 10) || 60 : 60;
+  examTimerSec = mins * 60;
+  updateExamTimerUI();
+}
+
+// --- Step 3c: Auto-Save Answers & Mistake Log (錯題本) ---
+function getCurrentPaperAutoSaveKey() {
+  if (typeof currentPaper === 'undefined' || !currentPaper) return null;
+  return AUTOSAVE_PREFIX + (currentPaper.id || (currentTopic + '_' + currentPaperIdx));
+}
+
+function saveCurrentAnswersAuto() {
+  const k = getCurrentPaperAutoSaveKey();
+  if (!k) return;
+  try {
+    localStorage.setItem(k, JSON.stringify({
+      userAns: typeof userAns !== 'undefined' ? userAns : {},
+      userSub: typeof userSub !== 'undefined' ? userSub : {},
+      ts: Date.now()
+    }));
+    const badge = document.getElementById('autoSaveBadge');
+    if (badge) {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      badge.textContent = `💾 已自動存檔 ${hh}:${mm}`;
+    }
+  } catch (e) {}
+}
+
+function loadCurrentAnswersAuto() {
+  const k = getCurrentPaperAutoSaveKey();
+  if (!k) return;
+  try {
+    const raw = localStorage.getItem(k);
+    if (!raw) return;
+    const obj = JSON.parse(raw);
+    if (obj && obj.userAns && Object.keys(obj.userAns).length > 0) {
+      userAns = obj.userAns;
+      if (obj.userSub && typeof userSub !== 'undefined') userSub = obj.userSub;
+      const badge = document.getElementById('autoSaveBadge');
+      if (badge) badge.textContent = '💾 已載入上次作答';
+    }
+  } catch (e) {}
+}
+
+// Listen to input changes inside #examPaper for automatic saving
+document.addEventListener('input', (e) => {
+  if (e.target && e.target.closest && e.target.closest('#examPaper')) {
+    setTimeout(saveCurrentAnswersAuto, 50);
+  }
+});
+
+// Also hook selectPaper so saved progress restores seamlessly on paper switch
+if (typeof selectPaper === 'function') {
+  const _origSelectPaper = selectPaper;
+  selectPaper = function (idx) {
+    _origSelectPaper(idx);
+    loadCurrentAnswersAuto();
+    if (typeof renderExamSheet === 'function') renderExamSheet();
+  };
+}
+
+function getMistakes() {
+  try {
+    const raw = localStorage.getItem(MISTAKE_STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+
+function saveMistakes(arr) {
+  try { localStorage.setItem(MISTAKE_STORAGE_KEY, JSON.stringify(arr.slice(0, 80))); } catch (e) {}
+  updateMistakeBadge();
+}
+
+function updateMistakeBadge() {
+  const btn = document.getElementById('btnMistakeLog');
+  if (btn) btn.textContent = `📒 錯題本 (${getMistakes().length})`;
+}
+
+if (typeof gradePaper === 'function') {
+  const _origGradePaper = gradePaper;
+  gradePaper = function () {
+    _origGradePaper();
+    saveCurrentAnswersAuto();
+    try {
+      const activeFields = typeof getActiveFields === 'function' ? getActiveFields() : [];
+      const curList = getMistakes();
+      const nowStr = new Date().toLocaleString('zh-HK', { hour12: false });
+      let added = 0;
+      activeFields.forEach(f => {
+        const st = gradeState && gradeState[f.id];
+        if (st && !st.ok) {
+          const key = `${currentTopic}_${currentPaperIdx}_${f.id}`;
+          const idx = curList.findIndex(m => m.key === key);
+          const rec = {
+            key,
+            topic: currentTopic,
+            paperIdx: currentPaperIdx,
+            paperTitle: (currentPaper && (currentPaper.shortTitle || currentPaper.title)) || ('Topic ' + currentTopic),
+            fieldLabel: f.label || f.id,
+            got: (userAns[f.id] || '').trim() || '(未填)',
+            expected: String(f.ans),
+            time: nowStr
+          };
+          if (idx >= 0) curList[idx] = rec;
+          else { curList.unshift(rec); added++; }
+        }
+      });
+      saveMistakes(curList);
+    } catch (e) {}
+  };
+}
+
+function openMistakeModal() {
+  const modal = document.getElementById('mistakeModal');
+  const body = document.getElementById('mistakeListBody');
+  if (!modal || !body) return;
+  const list = getMistakes();
+  if (!list.length) {
+    body.innerHTML = '<div class="text-center py-8 text-slate-400 font-bold">🎉 目前未有錯題記錄！提交評分後答錯的欄位會自動收錄於此。</div>';
+  } else {
+    body.innerHTML = list.map((m, i) => `
+      <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-2 shadow-sm">
+        <div class="space-y-0.5">
+          <div class="font-extrabold text-slate-800">${escapeHtmlLite(m.paperTitle)} · <span class="text-rose-700">${escapeHtmlLite(m.fieldLabel)}</span></div>
+          <div class="text-slate-600">你的答案：<span class="font-mono font-bold text-rose-600">${escapeHtmlLite(m.got)}</span> ｜ 正確答案：<span class="font-mono font-bold text-emerald-700">${escapeHtmlLite(m.expected)}</span></div>
+          <div class="text-[10px] text-slate-400">記錄時間：${escapeHtmlLite(m.time)}</div>
+        </div>
+        <button onclick="jumpToMistake(${m.topic}, ${m.paperIdx})" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white font-bold text-[11px] shrink-0">前往該題 →</button>
+      </div>
+    `).join('');
+  }
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeMistakeModal() {
+  const modal = document.getElementById('mistakeModal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function jumpToMistake(topic, paperIdx) {
+  closeMistakeModal();
+  if (typeof selectTopic === 'function') selectTopic(topic);
+  if (typeof selectPaper === 'function') selectPaper(paperIdx);
+}
+
+function clearMistakeLog() {
+  saveMistakes([]);
+  openMistakeModal();
+}
+
+// Initialize Step 3 & 4 UI once DOM/window loads
+window.addEventListener('load', () => {
+  updateLcdFormatUI();
+  updateExamTimerUI();
+  updateMistakeBadge();
+  renderCapacityMeter(typeof activeCodeTab !== 'undefined' ? activeCodeTab : 1);
+  if (typeof showCodeTab === 'function') showCodeTab(typeof activeCodeTab !== 'undefined' ? activeCodeTab : 1);
+});
+
+</script>
+
+<!-- FPS (轉數快 3714615) Code-Only License Unlock Modal -->
+<div id="fpsUnlockModal" onclick="if(event.target===this)closeUnlockModal()" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+    <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+      <div>
+        <h3 class="text-base font-extrabold tracking-tight">🔓 解鎖 CON4342 計數機程式碼</h3>
+        <p id="fpsModalSubtitle" class="text-[11px] text-amber-300 mt-0.5">全套 4 題模擬器免費試用｜P1–P4 程式碼 HK$38 / 條</p>
+      </div>
+      <button onclick="closeUnlockModal()" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
+    </div>
+    <div class="p-5 space-y-4 text-sm text-slate-700 max-h-[82vh] overflow-y-auto">
+      <div class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-amber-900">香港轉數快 FPS ID</span>
+          <button id="btnCopyFpsId" onclick="copyFpsId()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition">📋 複製 3714615</button>
+        </div>
+        <div class="text-2xl font-mono font-black tracking-wider text-slate-900">3714615</div>
+        <div class="text-xs text-amber-900 leading-relaxed">
+          • <strong>費用：</strong>HK$38 / 1 條計數機程式碼（支援 4342P1–4342P4、CON4342 或 ALL 全科）<br>
+          • <strong>說明：</strong>4 題網頁計數機模擬器與列式練習<strong>完全免費</strong>；付款後獲發離線授權碼，永久解鎖對應 Casio fx-50FH / fx-3650P 程式碼，並跨科目主頁自動同步。
+        </div>
+      </div>
+
+
+      <!-- 2-Tab Switcher: Enter Key vs Upload FPS Receipt -->
+      <div class="flex gap-2 bg-slate-100 p-1 rounded-xl">
+        <button id="fpsTabKeyBtn" type="button" class="tw-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold transition bg-slate-900 text-white shadow-sm">🔑 輸入授權碼</button>
+        <button id="fpsTabReceiptBtn" type="button" class="tw-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold transition bg-slate-100 text-slate-600 hover:bg-slate-200">📤 上傳轉數快收據</button>
+      </div>
+
+      <div id="fpsPaneKey" class="space-y-4">
+      <div>
+        <label for="fpsKeyInput" class="block text-xs font-extrabold text-slate-700 mb-1">輸入授權碼（永久離線保存在此瀏覽器）：</label>
+        <div class="flex gap-2">
+          <input id="fpsKeyInput" type="text" placeholder="EC-4388P1-XXXX-XXXX" onkeydown="if(event.key==='Enter')submitLicenseKey()"
+            class="flex-1 px-3 py-2 rounded-lg border-2 border-slate-300 focus:border-emerald-600 outline-none font-mono text-sm uppercase tracking-wide" />
+          <button onclick="submitLicenseKey()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shrink-0 transition">立即解鎖</button>
+        </div>
+        <div id="fpsKeyMsg" class="text-xs mt-1.5 min-h-[1rem]"></div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-200">
+        <div class="text-[11px] font-bold text-slate-500 mb-1.5">目前 CON4342 程式碼解鎖狀態：</div>
+        <div id="unlockStatusBadges" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    
+      </div>
+
+      <div id="fpsPaneReceipt" style="display:none;" class="space-y-3">
+        <div class="text-xs text-slate-600 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+          無需登入 Google 帳號。付款至 FPS <strong>3714615</strong> 後直接上傳截圖，核對後系統會自動將永久離線授權碼電郵給您。<br><span style="color:#b45309;font-weight:700;">⚠️ 提示：收碼電郵有機會被分類到「垃圾郵件夾（Spam）」或「最新動態」，核對後請一併檢查。</span>
+        </div>
+        <div>
+          <label for="fpsReceiptScope" class="block text-xs font-extrabold text-slate-700 mb-1">1. 選擇購買的程式碼範圍：</label>
+          <select id="fpsReceiptScope" class="w-full px-3 py-2 text-xs font-bold border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
+
+            <optgroup label="CON4318 臨時工程（HK$38 / 條）">
+              <option value="PROG1">PROG1 — CON4318 Q1 擋土牆支撐</option>
+              <option value="PROG2">PROG2 — CON4318 Q2 臨時模板設計</option>
+              <option value="PROG3">PROG3 — CON4318 Q3 腳手架與支撐</option>
+              <option value="PROG4">PROG4 — CON4318 Q4 承台與斜撐</option>
+            </optgroup>
+            <optgroup label="CON4342 岩土工程（HK$38 / 條）">
+              <option value="4342P1">4342P1 — CON4342 Q1 擋土牆抗滑抗傾</option>
+              <option value="4342P2">4342P2 — CON4342 Q2 淺基礎承載力</option>
+              <option value="4342P3">4342P3 — CON4342 Q3 樁基礎承載力</option>
+              <option value="4342P4">4342P4 — CON4342 Q4 固結沉降計算</option>
+              <option value="CON4342">CON4342 — CON4342 全套 4 條（HK$152）</option>
+            </optgroup>
+            <optgroup label="CON4334 鋼結構設計（HK$38 / 條）">
+              <option value="4334P1">4334P1 — CON4334 AQ.1 簡支鋼樑全套</option>
+              <option value="4334P2A">4334P2A — CON4334 BQ.2A 軸壓鋼柱</option>
+              <option value="4334P2B">4334P2B — CON4334 BQ.2B 壓彎構件</option>
+              <option value="4334P3">4334P3 — CON4334 BQ.3 螺栓群連接</option>
+              <option value="4334P4">4334P4 — CON4334 BQ.4 焊縫群連接</option>
+              <option value="CON4334">CON4334 — CON4334 全套 5 條（HK$190）</option>
+            </optgroup>
+            <optgroup label="全站通用（三科全解鎖）">
+              <optgroup label="CON4388 公路與交通工程（HK$38 / 條）">
+                  <option value="4388P1">4388P1 — CON4388 B1 交通增長與時空圖</option>
+                  <option value="4388P2">4388P2 — CON4388 B2 視距與豎曲線</option>
+                  <option value="4388P3">4388P3 — CON4388 B3 路面設計 RD/GN042</option>
+                  <option value="4388P4">4388P4 — CON4388 B4 排水管流量計算</option>
+                  <option value="CON4388">CON4388 — CON4388 全套 4 條（HK$152）</option>
+                </optgroup>
+                <option value="ALL">ALL — 全站四科永久解鎖</option>
+            </optgroup>
+
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="fpsReceiptEmail" class="block text-xs font-extrabold text-slate-700 mb-1">2. 收碼電郵（Email）：</label>
+            <input id="fpsReceiptEmail" type="email" placeholder="name@example.com" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400">
+          </div>
+          <div>
+            <label for="fpsReceiptRef" class="block text-xs font-extrabold text-slate-700 mb-1">3. FPS 參考號（後 4–6 位）：</label>
+            <input id="fpsReceiptRef" type="text" placeholder="例如：839201" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400">
+          </div>
+        </div>
+        <div>
+          <label for="fpsReceiptFile" class="block text-xs font-extrabold text-slate-700 mb-1">4. 上傳轉數快付款截圖（JPG / PNG）：</label>
+          <input id="fpsReceiptFile" type="file" accept="image/*" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-900 hover:file:bg-amber-200 border border-slate-300 rounded-lg p-1">
+          <div id="fpsReceiptPreviewWrap" style="display:none;" class="mt-2 items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-lg p-2">
+            <img id="fpsReceiptPreviewImg" alt="收據預覽" class="w-12 h-12 object-cover rounded border border-slate-300">
+            <span id="fpsReceiptFileInfo" class="text-[11px] font-semibold text-slate-600"></span>
+          </div>
+        </div>
+        <div>
+          <label for="fpsReceiptNote" class="block text-xs font-extrabold text-slate-700 mb-1">5. 備註（選填）：</label>
+          <input id="fpsReceiptNote" type="text" placeholder="選填：其他聯絡方式或備註" class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400">
+        </div>
+        <button id="btnSubmitFpsReceipt" type="button" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs shadow-sm transition">📤 提交收據等待核對發碼</button>
+        <div id="fpsReceiptMsg" class="text-xs font-bold min-h-[18px]"></div>
+      </div>
+</div>
+  </div>
+</div>
+
+<!-- Step 3: Mistake Log Modal -->
+<div id="mistakeModal" onclick="if(event.target===this)closeMistakeModal()" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[82vh] flex flex-col overflow-hidden border border-slate-200">
+    <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+      <div>
+        <h3 class="text-base font-extrabold tracking-tight">📒 錯題本（本機自動記錄）</h3>
+        <p class="text-[11px] text-rose-300 mt-0.5">每次評分自動收錄答錯欄位，方便考前重溫</p>
+      </div>
+      <button onclick="closeMistakeModal()" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
+    </div>
+    <div id="mistakeListBody" class="p-4 overflow-y-auto space-y-2.5 text-xs flex-1 bg-slate-50"></div>
+    <div class="px-4 py-3 bg-white border-t border-slate-200 flex items-center justify-between">
+      <button onclick="clearMistakeLog()" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs transition">🗑 清空錯題本</button>
+      <button onclick="closeMistakeModal()" class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">關閉</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- FPS Receipt Upload Module (Plan A: No-Login Upload -> Private Google Sheet Review -> 1-Click Auto-Dispatch) -->
+<script>
+(function() {
+  if (window.__fpsReceiptModuleLoaded) return;
+  window.__fpsReceiptModuleLoaded = true;
+
+  // 部署完 Google Apps Script 後，將 Web App URL（結尾為 /exec）填入此處即可即時啟用線上收據上傳
+  window.RECEIPT_API_URL = 'https://script.google.com/macros/s/AKfycbyaA2y1WZRbjiUqrXOHCsh2Hy9mT6a5W6_1suJi9BLJMskMgv8ljQu_Iaf5L2fjxl5y/exec';
+
+  const DEFAULT_SCOPE = '4388P1';
+  let compressedDataUrl = '';
+  let compressedMime = 'image/jpeg';
+  let compressedFileName = 'receipt.jpg';
+
+  function initReceiptUI() {
+    const scopeEl = document.getElementById('fpsReceiptScope');
+    if (scopeEl && DEFAULT_SCOPE) {
+      scopeEl.value = DEFAULT_SCOPE;
+    }
+
+    const tabKey = document.getElementById('fpsTabKeyBtn');
+    const tabRec = document.getElementById('fpsTabReceiptBtn');
+    const paneKey = document.getElementById('fpsPaneKey');
+    const paneRec = document.getElementById('fpsPaneReceipt');
+    if (tabKey && tabRec && paneKey && paneRec) {
+      function setTab(mode) {
+        const isRec = mode === 'receipt';
+        paneKey.style.display = isRec ? 'none' : '';
+        paneRec.style.display = isRec ? '' : 'none';
+        tabKey.setAttribute('data-active', isRec ? '0' : '1');
+        tabRec.setAttribute('data-active', isRec ? '1' : '0');
+        if (tabKey.classList.contains('tw-tab')) {
+          tabKey.className = isRec
+            ? 'tw-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold transition bg-slate-100 text-slate-600 hover:bg-slate-200'
+            : 'tw-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold transition bg-slate-900 text-white shadow-sm';
+          tabRec.className = isRec
+            ? 'tw-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold transition bg-amber-500 text-slate-950 shadow-sm'
+            : 'tw-tab flex-1 py-2 px-3 rounded-lg text-xs font-extrabold transition bg-slate-100 text-slate-600 hover:bg-slate-200';
+        } else {
+          tabKey.style.background = isRec ? '#f1f5f9' : '#0f172a';
+          tabKey.style.color = isRec ? '#475569' : '#ffffff';
+          tabRec.style.background = isRec ? '#f59e0b' : '#f1f5f9';
+          tabRec.style.color = isRec ? '#0f172a' : '#475569';
+        }
+      }
+      tabKey.addEventListener('click', function() { setTab('key'); });
+      tabRec.addEventListener('click', function() { setTab('receipt'); });
+      setTab('key');
+    }
+
+    const fileInput = document.getElementById('fpsReceiptFile');
+    const previewWrap = document.getElementById('fpsReceiptPreviewWrap');
+    const previewImg = document.getElementById('fpsReceiptPreviewImg');
+    const fileInfo = document.getElementById('fpsReceiptFileInfo');
+
+    if (fileInput) {
+      fileInput.addEventListener('change', function(e) {
+        const file = e.target.files && e.target.files[0];
+        compressedDataUrl = '';
+        if (!file) {
+          if (previewWrap) previewWrap.style.display = 'none';
+          return;
+        }
+        if (!file.type.startsWith('image/')) {
+          setMsg('請選擇 JPG / PNG 圖片格式的轉數快收據截圖。', true);
+          fileInput.value = '';
+          return;
+        }
+        if (fileInfo) fileInfo.textContent = '正在壓縮收據圖片...';
+        if (previewWrap) previewWrap.style.display = 'flex';
+
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const img = new Image();
+          img.onload = function() {
+            const MAX_DIM = 1200;
+            let w = img.width, h = img.height;
+            if (w > MAX_DIM || h > MAX_DIM) {
+              if (w >= h) { h = Math.round(h * MAX_DIM / w); w = MAX_DIM; }
+              else { w = Math.round(w * MAX_DIM / h); h = MAX_DIM; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            compressedMime = 'image/jpeg';
+            compressedDataUrl = canvas.toDataURL('image/jpeg', 0.75);
+            compressedFileName = (file.name || 'receipt').replace(/\.[^.]+$/, '') + '.jpg';
+            const kb = Math.round((compressedDataUrl.length * 3) / 4 / 1024);
+            if (previewImg) previewImg.src = compressedDataUrl;
+            if (fileInfo) fileInfo.textContent = '已準備好上傳（約 ' + kb + ' KB・' + w + '×' + h + '）';
+            setMsg('', false);
+          };
+          img.onerror = function() {
+            setMsg('無法讀取該圖片，請重新截圖後再試。', true);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const submitBtn = document.getElementById('btnSubmitFpsReceipt');
+    if (submitBtn) {
+      submitBtn.addEventListener('click', submitReceipt);
+    }
+  }
+
+  function setMsg(text, isErr) {
+    const el = document.getElementById('fpsReceiptMsg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.style.color = isErr ? '#dc2626' : '#059669';
+  }
+
+  async function submitReceipt() {
+    const scope = (document.getElementById('fpsReceiptScope')?.value || '').trim();
+    const email = (document.getElementById('fpsReceiptEmail')?.value || '').trim();
+    const fpsRef = (document.getElementById('fpsReceiptRef')?.value || '').trim();
+    const note = (document.getElementById('fpsReceiptNote')?.value || '').trim();
+    const btn = document.getElementById('btnSubmitFpsReceipt');
+
+    if (!scope) return setMsg('請選擇需要解鎖的計數機程式碼。', true);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setMsg('請輸入有效的收碼電郵地址。', true);
+    if (fpsRef.length < 3) return setMsg('請輸入轉數快參考編號（後 4–6 位）。', true);
+    if (!compressedDataUrl) return setMsg('請先選擇並上傳轉數快付款收據截圖。', true);
+
+    if (!window.RECEIPT_API_URL) {
+      return setMsg('⚠️ 收據上傳後端尚未完成連線設定（管理員請於網站填入 Apps Script /exec 網址）。', true);
+    }
+
+    const origText = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ 正在安全上傳收據...'; }
+    setMsg('正在傳送收據至審核系統，請稍候...', false);
+
+    try {
+      const payload = {
+        scope: scope,
+        email: email,
+        fpsRef: fpsRef,
+        note: note,
+        fileName: compressedFileName,
+        mimeType: compressedMime,
+        fileBase64: compressedDataUrl
+      };
+
+      const res = await fetch(window.RECEIPT_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      let data = null;
+      try { data = await res.json(); } catch (_) {}
+
+      if (data && data.ok) {
+        setMsg('✅ ' + (data.message || ('已收到您的收據！訂單編號：' + data.orderId + '，核對後將電郵發放永久授權碼。')) + ' ⚠️ 提示：如收件匣未見授權碼，請檢查「垃圾郵件夾（Spam）」或「最新動態」分頁。', false);
+        const fEl = document.getElementById('fpsReceiptFile');
+        if (fEl) fEl.value = '';
+        compressedDataUrl = '';
+        const pw = document.getElementById('fpsReceiptPreviewWrap');
+        if (pw) pw.style.display = 'none';
+      } else if (data && data.error) {
+        setMsg('❌ ' + data.error, true);
+      } else {
+        setMsg('✅ 收據已傳送！管理員核對後會將永久授權碼電郵至 ' + email + '。⚠️ 提示：如收件匣未見授權碼，請檢查「垃圾郵件夾（Spam）」或「最新動態」分頁。', false);
+      }
+    } catch (err) {
+      setMsg('❌ 網絡傳送失敗，請檢查連線後再試（' + (err && err.message ? err.message : 'Network Error') + '）。', true);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = origText; }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initReceiptUI);
+  } else {
+    initReceiptUI();
+  }
+})();
+</script>
+
+
+<!-- ========================================================================= -->
+<!-- 60-SECOND 「見字入數」 SPEED DRILL MODAL (CON4342)                         -->
+<!-- ========================================================================= -->
+<div id="mnemonicDrillModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+  <div class="bg-slate-900 border border-teal-500/50 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden text-slate-100">
+    <!-- Header -->
+    <div class="bg-slate-800/90 border-b border-slate-700 px-4 py-3 flex items-center justify-between">
+      <div>
+        <div class="text-sm font-extrabold text-teal-300">⚡ CON4342 見字入數 60 秒速測</div>
+        <div class="text-[11px] text-slate-400">考前特訓：Prog 1–4 變數口訣＋同字母連問 ①/② 防呆＋單位陷阱</div>
+      </div>
+      <button onclick="closeMnemonicDrill()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-slate-200">✕ 關閉</button>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="grid grid-cols-4 gap-2 px-4 py-2.5 bg-slate-950/60 border-b border-slate-800 text-center">
+      <div class="bg-slate-800/70 rounded-lg py-1.5">
+        <div class="text-[10px] text-slate-400">剩餘時間</div>
+        <div id="drillTimer" class="text-base font-mono font-extrabold text-amber-300">60s</div>
+      </div>
+      <div class="bg-slate-800/70 rounded-lg py-1.5">
+        <div class="text-[10px] text-slate-400">得分</div>
+        <div id="drillScore" class="text-base font-mono font-extrabold text-emerald-400">0</div>
+      </div>
+      <div class="bg-slate-800/70 rounded-lg py-1.5">
+        <div class="text-[10px] text-slate-400">連對</div>
+        <div id="drillStreak" class="text-base font-mono font-extrabold text-sky-300">0</div>
+      </div>
+      <div class="bg-slate-800/70 rounded-lg py-1.5">
+        <div class="text-[10px] text-slate-400">最高紀錄</div>
+        <div id="drillBest" class="text-base font-mono font-extrabold text-purple-300">0</div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div id="drillBody" class="p-4 space-y-3">
+      <!-- Dynamic Question or Summary -->
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================================
+// CON4342 「見字入數」 60-SECOND SPEED DRILL ENGINE
+// =========================================================================
+const DRILL_BANK_4342 = [
+  { prog: 'Prog 1 擋土牆', lcd: 'Y?', q: 'Soil 1 彈出 Y? 時，應輸入哪一個參數？', opts: ['上層乾重 γ_d1 (kN/m³)', '上層層厚 H₁ (m)', '上層凝聚力 c₁ (kPa)', '上層摩擦角 φ₁\' (°)'], ans: 0, exp: '見 Y 入 γ（土重），Soil 1 先入 γ_d1，Soil 2 再入 γ_sat2。' },
+  { prog: 'Prog 1 擋土牆', lcd: 'Y?', q: 'Soil 2（地下水位以下）彈出 Y? 時，應該怎樣輸入？', opts: ['直接照抄 γ_sat2，程式會自動減 9.81', '自己先手算 γ_sat2 − 9.81 再輸入', '輸入水的單位重 9.81', '輸入主動土壓係數 Ka₂'], ans: 0, exp: 'Prog 1 內建 Y-9.81→Y，照抄題目 γ_sat2 即可，切勿重複減 9.81！' },
+  { prog: 'Prog 1 擋土牆', lcd: 'B?', q: 'Prog 1 最後彈出 B? 時，應輸入什麼？', opts: ['摩擦角 φ\' (°)', '基礎寬度 B (m)', '凝聚力 c (kPa)', '地表載重 q (kPa)'], ans: 0, exp: '擋土牆與邊坡統一「見 B 入 φ\'」，C 入 c、Y 入 γ。' },
+  { prog: 'Prog 1 擋土牆', lcd: 'X?', q: '按下 Prog 1 第一個彈出的 X? 是什麼？', opts: ['地表附加載重 Surcharge q (kN/m²)', 'Soil 1 層厚 H₁ (m)', '靜水壓推力 Pw', '被動係數 Kp₂'], ans: 0, exp: 'Prog 1 順序：X(q) → A(H₁) → Y(γ_d1) → C(c₁) → B(φ₁\')。' },
+  { prog: 'Prog 2 邊坡穩定', lcd: 'C?', q: '按下 Prog 2 第一個彈出的 C? 應輸入什麼？', opts: ['土壤凝聚力 c\' (kN/m²)', '條片傾角 α (°)', '水頭高度 h_w (m)', '內摩擦角 φ\' (°)'], ans: 0, exp: '見字入數重構後，Prog 2 開頭直接 C?(c\') → B?(φ\') → D?(模式/試算F)。' },
+  { prog: 'Prog 2 邊坡穩定', lcd: 'D?', q: '使用 Prog 2 計算 Fellenius Method 時，D? 應輸入多少？', opts: ['0', '1.0', '1.2', '9.81'], ans: 0, exp: 'D=0 進入 Fellenius 分支；D>0 則為 Simplified Bishop 試算 F 值。' },
+  { prog: 'Prog 2 邊坡穩定', lcd: 'A?', q: '每片條片迴圈剛開始彈出 A?，應輸入哪個參數？', opts: ['條片底傾角 α (°，負角按 (-))', '條片面積 A (m²)', '凝聚力 c\' (kPa)', '條片寬度 b (m)'], ans: 0, exp: '見 A 入 Angle（傾角 α），同一片結尾的 A? 再輸入水頭 h_w。' },
+  { prog: 'Prog 2 邊坡穩定', lcd: 'A?', q: '同一條片輸入完條片寬 b 後，再次彈出 A? 應輸入什麼？', opts: ['水頭高度 h_w (m)', '再輸一次傾角 α', '條片重 W (kN/m)', '試算安全係數 F'], ans: 0, exp: '每片輸入順序：A?(α) → X?(W) → X?(b) → A?(h_w)。' },
+  { prog: 'Prog 3 淺基礎', lcd: 'Y? ①/②', q: '【連問防呆】開頭連續出現兩次 Y?，第 1 次 Y? 應輸入？', opts: ['上層土乾重 γ_d（先乾後飽）', '上層土飽和重 γ_sat（先飽後乾）', '下層黏土飽和重 γ_sat,clay', '有效土重 γ\''], ans: 0, exp: '口訣「先乾後飽」：① Y? = γ_d，② Y? = γ_sat（程式自動減 9.81）。' },
+  { prog: 'Prog 3 淺基礎', lcd: 'Y? ②/②', q: '【連問防呆】開頭第 2 次 Y? 應輸入？', opts: ['上層土飽和重 γ_sat (kN/m³)', '上層土乾重 γ_d (kN/m³)', '水頭高度 d_w (m)', 'Terzaghi 係數 N_q'], ans: 0, exp: '緊接 γ_d 之後的第 2 個 Y? 是上層土飽和重 γ_sat。' },
+  { prog: 'Prog 3 淺基礎', lcd: 'D? ①/②', q: '【連問防呆】Part (b) 立即沉降中連續兩次 D?，第 1 次 D? 應輸入？', opts: ['泊松比 μ_s（先 μ_s 後 α_r）', '剛性基礎係數 α_r（先 α_r 後 μ_s）', '埋置深度 D_f', '黏土層厚 H_c'], ans: 0, exp: '口訣「先 μ 後 α」：① D? = μ_s（算 1−μ²），② D? = α_r（查圖表係數）。' },
+  { prog: 'Prog 3 淺基礎', lcd: 'D? ②/②', q: '【連問防呆】Part (b) 立即沉降第 2 次 D? 應輸入？', opts: ['查 Fig. Q.4(b) 剛性基礎係數 α_r', '泊松比 μ_s', '彈性模量 E_s', '均佈荷載 q₀'], ans: 0, exp: '輸入 α_r 後按 EXE 即直接輸出立即沉降 S_e (mm)。' },
+  { prog: 'Prog 3 淺基礎', lcd: 'C?', q: 'Prog 3 結尾固結沉降階段彈出 C? 時，應輸入什麼？', opts: ['黏土壓縮指數 C_c', '基礎長度 L (m)', '凝聚力 c\' (kPa)', '初始孔隙比 e₀'], ans: 0, exp: '見 C 入 C_c！結尾最後兩數是 C?(C_c) → B?(e₀)，輸出 S_c (mm)。' },
+  { prog: 'Prog 3 淺基礎', lcd: 'X?', q: 'Prog 3 計算承載力時，緊接 N_q 後彈出 X? 應輸入？', opts: ['k_γ × N_γ（直接打 0.5×Nγ 或 0.4×Nγ）', '柱軸力 P (kN)', '地下水位深度 d_w (m)', '均佈荷載 q₀ (kPa)'], ans: 0, exp: '條形基礎打 0.5×Nγ，方形基礎打 0.4×Nγ，計數機可直接輸入算式。' },
+  { prog: 'Prog 4 樁基礎', lcd: 'D?', q: '題目給出圓樁直徑 610 mm，Prog 4 彈出 D? 時應輸入？', opts: ['0.61（必須轉成米 m）', '610（直接輸毫米）', '0.305（輸半徑）', '1.916（輸周長）'], ans: 0, exp: '見 D 入直徑 D，所有長度單位必須統一為米 (m)，610 mm 輸 0.61。' },
+  { prog: 'Prog 4 樁基礎', lcd: 'C?', q: 'Prog 4 顯示完 p 與 Ap 後彈出 C?，若題目是黏土 α 法應輸入？', opts: ['0（C=0 代表 Clay 黏土分支）', '1.1（輸入 K 值）', '9（輸入 Nc*）', '直接輸入第一層 c_u'], ans: 0, exp: '見 C=0 入 Clay！若為砂土 Meyerhof 法則直接輸入 K 值（如 1.1）。' },
+  { prog: 'Prog 4 樁基礎', lcd: 'C?', q: '進入 Prog 4 黏土層迴圈後，輸完層厚 ΔL 接著彈出 C? 應輸入？', opts: ['該層不排水剪力強度 c_u (kPa)', '黏附係數 α', '端承係數 N_c*', '安全係數 FoS'], ans: 0, exp: '黏土每層「見字入數」順序：X?(ΔL) → C?(c_u) → B?(α)。' },
+  { prog: 'Prog 4 樁基礎', lcd: 'Y? ①/②', q: '【連問防呆】Prog 4 砂土層迴圈連續兩次 Y?，第 1 次 Y? 應輸入？', opts: ['該層有效土重 γ\' (kN/m³)（先土重後摩擦角）', '該層內摩擦角 φ\' (°)', '界面摩擦比 δ/φ\'', '層厚 ΔL (m)'], ans: 0, exp: '砂土每層口訣「先 γ\' 後 φ\'」：① Y? = 有效土重 γ\'，② Y? = 內摩擦角 φ\'。' },
+  { prog: 'Prog 4 樁基礎', lcd: 'Y? ②/②', q: '【連問防呆】Prog 4 砂土層迴圈第 2 次 Y? 應輸入？', opts: ['該層內摩擦角 φ\' (°)', '該層有效土重 γ\' (kN/m³)', '側向土壓係數 K', '端承係數 N_q*'], ans: 0, exp: '末層輸入的 φ\' 亦會自動留存，供後續計算極限端承力 q_l = 50 N_q* tanφ\'。' },
+  { prog: 'Prog 4 樁基礎', lcd: 'X?', q: '所有土層的側摩阻力都算完後，下一個 X? 應輸入什麼進入端承力計算？', opts: ['0（完層結束迴圈）', '9 或 150（直接輸 N*）', '3（直接輸 FoS）', '按 AC 結束'], ans: 0, exp: '見 X?=0 完層跳出迴圈，緊接下一個 X? 才輸入 N_c* 或 N_q*。' }
+];
+
+const DRILL_BEST_KEY = 'con4342_drill_best_v1';
+let drillState = { active: false, timeLeft: 60, score: 0, streak: 0, total: 0, timerId: null, cur: null, locked: false, missed: [], queue: [] };
+
+function getDrillBest() {
+  try { return parseInt(localStorage.getItem(DRILL_BEST_KEY) || '0', 10) || 0; } catch (e) { return 0; }
+}
+function saveDrillBest(v) {
+  try { localStorage.setItem(DRILL_BEST_KEY, String(v)); } catch (e) {}
+}
+
+function shuffleArr(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function openMnemonicDrill() {
+  const modal = document.getElementById('mnemonicDrillModal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  startMnemonicDrill();
+}
+
+function closeMnemonicDrill() {
+  const modal = document.getElementById('mnemonicDrillModal');
+  if (modal) modal.classList.add('hidden');
+  if (drillState.timerId) { clearInterval(drillState.timerId); drillState.timerId = null; }
+  drillState.active = false;
+}
+
+function startMnemonicDrill() {
+  if (drillState.timerId) clearInterval(drillState.timerId);
+  drillState = {
+    active: true,
+    timeLeft: 60,
+    score: 0,
+    streak: 0,
+    total: 0,
+    timerId: null,
+    cur: null,
+    locked: false,
+    missed: [],
+    queue: shuffleArr(DRILL_BANK_4342)
+  };
+  updateDrillStatsUI();
+  nextMnemonicDrillQ();
+  drillState.timerId = setInterval(() => {
+    drillState.timeLeft -= 1;
+    updateDrillStatsUI();
+    if (drillState.timeLeft <= 0) {
+      finishMnemonicDrill();
+    }
+  }, 1000);
+}
+
+function updateDrillStatsUI() {
+  const t = document.getElementById('drillTimer');
+  const s = document.getElementById('drillScore');
+  const st = document.getElementById('drillStreak');
+  const b = document.getElementById('drillBest');
+  if (t) {
+    t.textContent = `${Math.max(0, drillState.timeLeft)}s`;
+    t.className = drillState.timeLeft <= 10
+      ? 'text-base font-mono font-extrabold text-rose-400 animate-pulse'
+      : 'text-base font-mono font-extrabold text-amber-300';
+  }
+  if (s) s.textContent = String(drillState.score);
+  if (st) st.textContent = drillState.streak >= 3 ? `🔥${drillState.streak}` : String(drillState.streak);
+  if (b) b.textContent = String(Math.max(getDrillBest(), drillState.score));
+}
+
+function nextMnemonicDrillQ() {
+  if (!drillState.active) return;
+  if (!drillState.queue.length) drillState.queue = shuffleArr(DRILL_BANK_4342);
+  const raw = drillState.queue.pop();
+  const indexed = raw.opts.map((text, idx) => ({ text, isCorrect: idx === raw.ans }));
+  const shuffledOpts = shuffleArr(indexed);
+  drillState.cur = { ...raw, shuffledOpts };
+  drillState.locked = false;
+
+  const body = document.getElementById('drillBody');
+  if (!body) return;
+  body.innerHTML = `
+    <div class="flex items-center justify-between gap-2">
+      <span class="px-2 py-0.5 rounded-md bg-teal-500/20 border border-teal-400/50 text-teal-200 text-xs font-bold">${escapeHtml(raw.prog)}</span>
+      <span class="px-2.5 py-0.5 rounded-md bg-[#b7cba6] text-[#111c11] font-mono text-xs font-extrabold border border-slate-500">LCD: ${escapeHtml(raw.lcd)}</span>
+    </div>
+    <div class="text-sm font-bold text-slate-100 leading-snug">${escapeHtml(raw.q)}</div>
+    <div id="drillOpts" class="space-y-2">
+      ${shuffledOpts.map((o, i) => `
+        <button type="button" onclick="answerMnemonicDrill(${i})"
+          class="drill-opt-btn w-full text-left px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-100 transition flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-slate-700 text-[10px] font-mono text-teal-300 shrink-0">${i + 1}</span>
+          <span>${escapeHtml(o.text)}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div id="drillFeedback" class="hidden rounded-xl px-3 py-2 text-xs leading-relaxed"></div>
+    <div class="text-[10px] text-slate-400 text-right">支援鍵盤 1–4 快捷作答 · Esc 關閉</div>
+  `;
+}
+
+function answerMnemonicDrillByKey(idx) {
+  if (!drillState.active || drillState.locked) return;
+  answerMnemonicDrill(idx);
+}
+
+function answerMnemonicDrill(idx) {
+  if (!drillState.active || drillState.locked || !drillState.cur) return;
+  drillState.locked = true;
+  drillState.total += 1;
+  const chosen = drillState.cur.shuffledOpts[idx];
+  const btns = document.querySelectorAll('#drillOpts .drill-opt-btn');
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (drillState.cur.shuffledOpts[i].isCorrect) {
+      btn.className = 'drill-opt-btn w-full text-left px-3 py-2.5 rounded-xl bg-emerald-600/30 border border-emerald-400 text-xs font-bold text-emerald-100 flex items-center gap-2';
+    } else if (i === idx) {
+      btn.className = 'drill-opt-btn w-full text-left px-3 py-2.5 rounded-xl bg-rose-600/30 border border-rose-400 text-xs font-bold text-rose-100 flex items-center gap-2';
+    }
+  });
+
+  const fb = document.getElementById('drillFeedback');
+  if (chosen && chosen.isCorrect) {
+    drillState.score += 1;
+    drillState.streak += 1;
+    if (drillState.score > getDrillBest()) saveDrillBest(drillState.score);
+    if (typeof playKeyClickSound === 'function') playKeyClickSound();
+    if (fb) {
+      fb.className = 'rounded-xl px-3 py-2 text-xs leading-relaxed bg-emerald-500/15 border border-emerald-400/40 text-emerald-200';
+      fb.innerHTML = `✅ <b>正確！</b>${escapeHtml(drillState.cur.exp)}`;
+    }
+    updateDrillStatsUI();
+    setTimeout(() => { if (drillState.active) nextMnemonicDrillQ(); }, 650);
+  } else {
+    drillState.streak = 0;
+    const correctOpt = drillState.cur.shuffledOpts.find(o => o.isCorrect);
+    drillState.missed.push({ prog: drillState.cur.prog, lcd: drillState.cur.lcd, q: drillState.cur.q, ans: correctOpt ? correctOpt.text : '', exp: drillState.cur.exp });
+    if (fb) {
+      fb.className = 'rounded-xl px-3 py-2 text-xs leading-relaxed bg-rose-500/15 border border-rose-400/40 text-rose-200';
+      fb.innerHTML = `❌ <b>答錯！</b>${escapeHtml(drillState.cur.exp)}`;
+    }
+    updateDrillStatsUI();
+    setTimeout(() => { if (drillState.active) nextMnemonicDrillQ(); }, 1350);
+  }
+}
+
+function finishMnemonicDrill() {
+  if (drillState.timerId) { clearInterval(drillState.timerId); drillState.timerId = null; }
+  drillState.active = false;
+  if (drillState.score > getDrillBest()) saveDrillBest(drillState.score);
+  updateDrillStatsUI();
+  const acc = drillState.total > 0 ? Math.round((drillState.score / drillState.total) * 100) : 0;
+  const body = document.getElementById('drillBody');
+  if (!body) return;
+  body.innerHTML = `
+    <div class="text-center py-2 space-y-1">
+      <div class="text-2xl font-extrabold text-amber-300">🏁 時間到！答對 ${drillState.score} / ${drillState.total} 題（${acc}%）</div>
+      <div class="text-xs text-slate-300">歷史最高紀錄：<b class="text-purple-300">${getDrillBest()} 分</b></div>
+    </div>
+    ${drillState.missed.length ? `
+      <div class="bg-slate-800/80 border border-rose-400/40 rounded-xl p-3 max-h-48 overflow-y-auto space-y-2">
+        <div class="text-xs font-bold text-rose-300">📌 本輪易錯點速溫（${drillState.missed.length} 題）：</div>
+        ${drillState.missed.map(m => `
+          <div class="text-[11px] border-t border-slate-700 pt-1.5">
+            <div class="font-bold text-teal-200">${escapeHtml(m.prog)} [${escapeHtml(m.lcd)}]：${escapeHtml(m.q)}</div>
+            <div class="text-emerald-300">✓ 正解：${escapeHtml(m.ans)}</div>
+            <div class="text-slate-400">${escapeHtml(m.exp)}</div>
+          </div>
+        `).join('')}
+      </div>
+    ` : `<div class="bg-emerald-500/15 border border-emerald-400/40 rounded-xl p-3 text-center text-xs font-bold text-emerald-200">🎯 本輪零失誤！考場見字入數已經穩如泰山！</div>`}
+    <div class="flex gap-2 pt-1">
+      <button onclick="startMnemonicDrill()" class="flex-1 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold transition">🔁 再戰 60 秒</button>
+      <button onclick="closeMnemonicDrill()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold transition">返回練習</button>
+    </div>
+  `;
+}
+</script>
+
+<!-- SILENT_IP_VISITOR_TRACKER_V1 -->
+<script>
+(function () {
+  try {
+    var apiUrl = window.RECEIPT_API_URL || '';
+    if (!apiUrl || apiUrl.indexOf('https://script.google.com/') !== 0) return;
+
+    function getFallbackAnonId() {
+      try {
+        var k = 'examcalc_anon_vid_v1';
+        var v = localStorage.getItem(k);
+        if (!v) {
+          v = 'anon-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+          localStorage.setItem(k, v);
+        }
+        return v;
+      } catch (e) {
+        return 'anon-session';
+      }
+    }
+
+    function fetchWithTimeout(url, ms) {
+      return new Promise(function (resolve, reject) {
+        var done = false;
+        var t = setTimeout(function () {
+          if (!done) { done = true; reject(new Error('timeout')); }
+        }, ms);
+        fetch(url, { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('http')); })
+          .then(function (j) {
+            if (!done) { done = true; clearTimeout(t); resolve(j && j.ip ? String(j.ip) : ''); }
+          })
+          .catch(function (err) {
+            if (!done) { done = true; clearTimeout(t); reject(err); }
+          });
+      });
+    }
+
+    function resolveIp() {
+      return fetchWithTimeout('https://api.ipify.org?format=json', 3500)
+        .catch(function () { return fetchWithTimeout('https://api64.ipify.org?format=json', 3500); })
+        .then(function (ip) { return ip || getFallbackAnonId(); })
+        .catch(function () { return getFallbackAnonId(); });
+    }
+
+    function sendVisit() {
+      resolveIp().then(function (ip) {
+        var page = (location.pathname || '').split('/').pop() || 'index.html';
+        var payload = JSON.stringify({
+          action: 'visit',
+          ip: ip,
+          page: page,
+          referrer: document.referrer || 'direct',
+          ua: (navigator.userAgent || '').slice(0, 120)
+        });
+        fetch(apiUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: payload,
+          keepalive: true
+        }).catch(function () {});
+      });
+    }
+
+    if (document.readyState === 'complete') {
+      setTimeout(sendVisit, 300);
+    } else {
+      window.addEventListener('load', function () { setTimeout(sendVisit, 300); });
+    }
+  } catch (e) {}
+})();
+</script>
+<!-- /SILENT_IP_VISITOR_TRACKER_V1 -->
+
+</body>
+</html>
