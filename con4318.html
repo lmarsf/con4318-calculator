@@ -4737,5 +4737,81 @@ window.addEventListener('load', () => {
 })();
 </script>
 
+
+<!-- SILENT_IP_VISITOR_TRACKER_V1 -->
+<script>
+(function () {
+  try {
+    var apiUrl = window.RECEIPT_API_URL || '';
+    if (!apiUrl || apiUrl.indexOf('https://script.google.com/') !== 0) return;
+
+    function getFallbackAnonId() {
+      try {
+        var k = 'examcalc_anon_vid_v1';
+        var v = localStorage.getItem(k);
+        if (!v) {
+          v = 'anon-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+          localStorage.setItem(k, v);
+        }
+        return v;
+      } catch (e) {
+        return 'anon-session';
+      }
+    }
+
+    function fetchWithTimeout(url, ms) {
+      return new Promise(function (resolve, reject) {
+        var done = false;
+        var t = setTimeout(function () {
+          if (!done) { done = true; reject(new Error('timeout')); }
+        }, ms);
+        fetch(url, { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('http')); })
+          .then(function (j) {
+            if (!done) { done = true; clearTimeout(t); resolve(j && j.ip ? String(j.ip) : ''); }
+          })
+          .catch(function (err) {
+            if (!done) { done = true; clearTimeout(t); reject(err); }
+          });
+      });
+    }
+
+    function resolveIp() {
+      return fetchWithTimeout('https://api.ipify.org?format=json', 3500)
+        .catch(function () { return fetchWithTimeout('https://api64.ipify.org?format=json', 3500); })
+        .then(function (ip) { return ip || getFallbackAnonId(); })
+        .catch(function () { return getFallbackAnonId(); });
+    }
+
+    function sendVisit() {
+      resolveIp().then(function (ip) {
+        var page = (location.pathname || '').split('/').pop() || 'index.html';
+        var payload = JSON.stringify({
+          action: 'visit',
+          ip: ip,
+          page: page,
+          referrer: document.referrer || 'direct',
+          ua: (navigator.userAgent || '').slice(0, 120)
+        });
+        fetch(apiUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: payload,
+          keepalive: true
+        }).catch(function () {});
+      });
+    }
+
+    if (document.readyState === 'complete') {
+      setTimeout(sendVisit, 300);
+    } else {
+      window.addEventListener('load', function () { setTimeout(sendVisit, 300); });
+    }
+  } catch (e) {}
+})();
+</script>
+<!-- /SILENT_IP_VISITOR_TRACKER_V1 -->
+
 </body>
 </html>
