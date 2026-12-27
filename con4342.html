@@ -2472,12 +2472,12 @@ function buildSlopePaper(key) {
         const l = sl.b / Math.cos(rad);
         const Ri = W * Math.cos(rad) * tanP + l * (c - GW * tanP * hw);
         sumR += Ri;
-        return { ...sl, W, hw, ws, l, Ri, cumWs: sumWs, cumR: sumR };
+        return { ...sl, W, hw, ws, l, Ri, cumWs: sumWs, cumR: sumR, cumF: sumR / sumWs };
       } else {
         const ma = Math.cos(rad) + (Math.sin(rad) * tanP) / useF;
         const Ri = (W * tanP + sl.b * (c - GW * tanP * hw)) / ma;
         sumR += Ri;
-        return { ...sl, W, hw, ws, ma, Ri, cumWs: sumWs, cumR: sumR };
+        return { ...sl, W, hw, ws, ma, Ri, cumWs: sumWs, cumR: sumR, cumF: sumR / sumWs };
       }
     });
     return { sumWs, sumR, F: sumR / sumWs, rows };
@@ -2639,6 +2639,7 @@ function buildSlopePaper(key) {
     }
     subSpecs[`s${r.no}_cWs`] = { ans: r.cumWs, refs: [...baseRefs, `s${r.no}_a`] };
     subSpecs[`s${r.no}_cR`]  = { ans: r.cumR,  refs: [...baseRefs, 'c', 'phi', `s${r.no}_hw`, `s${r.no}_a`] };
+    subSpecs[`s${r.no}_cF`]  = { ans: r.cumF,  refs: [...baseRefs, 'c', 'phi', `s${r.no}_hw`, `s${r.no}_a`] };
   });
 
   if (method === 'fellenius' && hasPartB) {
@@ -2646,6 +2647,7 @@ function buildSlopePaper(key) {
       const bRefs = ['g', 'c', 'phi', `s${r.no}_b`, `s${r.no}_h`, `s${r.no}_a`];
       if (r.no === 5 && q5 > 0) bRefs.push('q5');
       subSpecs[`sb${r.no}_cR`] = { ans: r.cumR, refs: bRefs };
+      subSpecs[`sb${r.no}_cF`] = { ans: r.cumF, refs: bRefs };
     });
   }
 
@@ -2664,6 +2666,7 @@ function buildSlopePaper(key) {
               <th class="border border-slate-300 px-1.5 py-0.5">累計 ΣWsinα (Disp 2)</th>
               <th class="border border-slate-300 px-1.5 py-0.5">單片 Rᵢ</th>
               <th class="border border-slate-300 px-1.5 py-0.5">累計 ΣRᵢ (Disp 3)</th>
+              <th class="border border-slate-300 px-1.5 py-0.5">累計 F (Disp 4)</th>
             </tr>
           </thead>
           <tbody>
@@ -2676,6 +2679,7 @@ function buildSlopePaper(key) {
                 <td class="border border-slate-300 px-1.5 py-0.5 font-bold text-sky-800">${r.cumWs.toFixed(3)}</td>
                 <td class="border border-slate-300 px-1.5 py-0.5">${r.Ri.toFixed(3)}</td>
                 <td class="border border-slate-300 px-1.5 py-0.5 font-bold text-emerald-800">${r.cumR.toFixed(3)}</td>
+                <td class="border border-slate-300 px-1.5 py-0.5 font-bold text-amber-800">${r.cumF.toFixed(3)}</td>
               </tr>`).join('')}
           </tbody>
         </table>
@@ -2701,6 +2705,7 @@ function buildSlopePaper(key) {
                 <th><i>m</i><sub>α</sub> (Disp 1)</th>
                 <th>累計 Σ(<i>W</i>sinα) (Disp 2)</th>
                 <th>累計 Σ<i>R</i><sub>i</sub> (Disp 3)</th>
+                <th>累計 <i>F</i> (Disp 4)</th>
               </tr>
             </thead>
             <tbody>
@@ -2711,6 +2716,7 @@ function buildSlopePaper(key) {
                   <td>${renderSubBlank(`s${r.no}_ma`, `mα${r.no}`, 62)}</td>
                   <td>${renderSubBlank(`s${r.no}_cWs`, `ΣWs`, 68)}</td>
                   <td>${renderSubBlank(`s${r.no}_cR`, `ΣRi`, 68)}</td>
+                  <td>${renderSubBlank(`s${r.no}_cF`, `F`, 64)}</td>
                 </tr>`).join('')}
             </tbody>
           </table>
@@ -2764,6 +2770,7 @@ function buildSlopePaper(key) {
                 <th><i>l</i><sub>i</sub> = <i>b</i>/cosα (Disp 1)</th>
                 <th>累計 Σ(<i>W</i>sinα) (Disp 2)</th>
                 <th>累計 Σ<i>R</i><sub>i</sub> (Disp 3)</th>
+                <th>累計 <i>F</i> (Disp 4)</th>
               </tr>
             </thead>
             <tbody>
@@ -2774,6 +2781,7 @@ function buildSlopePaper(key) {
                   <td>${renderSubBlank(`s${r.no}_l`, `l${r.no}`, 62)}</td>
                   <td>${renderSubBlank(`s${r.no}_cWs`, `ΣWs`, 68)}</td>
                   <td>${renderSubBlank(`s${r.no}_cR`, `ΣRi`, 68)}</td>
+                  <td>${renderSubBlank(`s${r.no}_cF`, `F`, 64)}</td>
                 </tr>`).join('')}
             </tbody>
           </table>
@@ -2799,6 +2807,7 @@ function buildSlopePaper(key) {
                 <th>Slice</th>
                 <th><i>h</i><sub>w</sub> = <i>h</i> (m)</th>
                 <th>累計 Σ<i>R</i><sub>i</sub> (Disp 3)</th>
+                <th>累計 <i>F</i> (Disp 4)</th>
               </tr>
             </thead>
             <tbody>
@@ -2807,6 +2816,7 @@ function buildSlopePaper(key) {
                   <td class="font-bold">Slice ${r.no}</td>
                   <td>${r.hw.toFixed(1)}</td>
                   <td>${renderSubBlank(`sb${r.no}_cR`, `ΣRi`, 74)}</td>
+                  <td>${renderSubBlank(`sb${r.no}_cF`, `F`, 68)}</td>
                 </tr>`).join('')}
             </tbody>
           </table>
@@ -2843,6 +2853,7 @@ function buildSlopePaper(key) {
             <th class="border border-slate-300 px-1 py-0.5">累計 ΣWsinα</th>
             <th class="border border-slate-300 px-1 py-0.5">Rᵢ</th>
             <th class="border border-slate-300 px-1 py-0.5">累計 ΣRᵢ</th>
+            <th class="border border-slate-300 px-1 py-0.5">累計 F</th>
           </tr>
         </thead>
         <tbody>
@@ -2855,6 +2866,7 @@ function buildSlopePaper(key) {
               <td class="border border-slate-300 px-1 py-0.5 font-bold">${r.cumWs.toFixed(3)}</td>
               <td class="border border-slate-300 px-1 py-0.5">${r.Ri.toFixed(3)}</td>
               <td class="border border-slate-300 px-1 py-0.5 font-bold">${r.cumR.toFixed(3)}</td>
+              <td class="border border-slate-300 px-1 py-0.5 font-bold">${r.cumF.toFixed(3)}</td>
             </tr>`).join('')}
         </tbody>
       </table>
