@@ -407,6 +407,9 @@
         <button data-topic="2" onclick="selectTopic(2)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">Q2 邊坡穩定 (Prog 2)</button>
         <button data-topic="3" onclick="selectTopic(3)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">Q4 淺基礎 (Prog 3)</button>
         <button data-topic="4" onclick="selectTopic(4)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">Q5 樁基礎 (Prog 4)</button>
+        <button data-topic="5" onclick="selectTopic(5)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">Q1(a) 三軸 p'-q' (Prog 5)</button>
+        <button data-topic="6" onclick="selectTopic(6)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">Q3(a) 固結試驗 (Prog 6)</button>
+        <button data-topic="7" onclick="selectTopic(7)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">Q3(b) 基礎沉降 (Prog 7)</button>
       </div>
       <div class="flex flex-wrap items-center gap-1.5" id="paperButtons"></div>
     </div>
@@ -416,7 +419,7 @@
 <!-- Main Split Workspace -->
 <div id="betaNoticeBar" class="bg-amber-50 border-b border-amber-200 text-amber-950 text-xs px-3 sm:px-5 py-1.5">
   <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
-    <span><strong>🧪 CON4342 測試版 (BETA)：</strong>全套 4 題網頁模擬器與列式練習完全免費；實體 Casio fx-50FH / fx-3650P 程式碼可透過轉數快 <strong>3714615</strong> 解鎖。</span>
+    <span><strong>🧪 CON4342 測試版 (BETA)：</strong>全套 7 題網頁模擬器與列式練習完全免費；實體 Casio fx-50FH / fx-3650P 程式碼可透過轉數快 <strong>3714615</strong> 解鎖。</span>
     <button onclick="document.getElementById('betaNoticeBar').classList.add('hidden')" class="text-amber-800 hover:text-amber-950 font-bold">收起 ✕</button>
   </div>
 </div>
@@ -514,6 +517,15 @@
             <div data-mprog="4" class="rounded px-2 py-1 border border-slate-700/70 bg-slate-800/70">
               <b class="text-teal-300">Prog 4 樁基礎：</b><span class="mvar-chip" data-mvar="D"><code>D</code>=樁徑D</span> ｜ <span class="mvar-chip" data-mvar="C"><code>C</code>=0(黏土)/K(砂土),黏土c<sub>u</sub></span> ｜ <span class="mvar-chip" data-mvar="B"><code>B</code>=黏土α/砂土(δ/φ')</span> ｜ <span class="mvar-chip" data-mvar="X"><code>X</code>=ΔL(0完層),N*,FoS</span> ｜ <span class="mvar-chip" data-mvar="Y"><code>Y</code>=砂土①γ'→②φ'</span>
             </div>
+            <div data-mprog="5" class="rounded px-2 py-1 border border-slate-700/70 bg-slate-800/70">
+              <b class="text-teal-300">Prog 5 三軸 p'-q'：</b><span class="mvar-chip" data-mvar="X"><code>X</code>=圍壓σ₃(0完結)</span> ｜ <span class="mvar-chip" data-mvar="Y"><code>Y</code>=主應力差(σ₁-σ₃)</span> ｜ <code>?</code>=孔隙水壓u
+            </div>
+            <div data-mprog="6" class="rounded px-2 py-1 border border-slate-700/70 bg-slate-800/70">
+              <b class="text-teal-300">Prog 6 固結試驗：</b><span class="mvar-chip" data-mvar="A"><code>A</code>=H₀(mm)</span> ｜ <span class="mvar-chip" data-mvar="B"><code>B</code>=R₀</span> ｜ <span class="mvar-chip" data-mvar="C"><code>C</code>=R_f</span> ｜ <span class="mvar-chip" data-mvar="D"><code>D</code>=Δσ</span> ｜ <span class="mvar-chip" data-mvar="X"><code>X</code>=排水面N_d(2/1)</span> ｜ <span class="mvar-chip" data-mvar="Y"><code>Y</code>=√t₉₀</span>
+            </div>
+            <div data-mprog="7" class="rounded px-2 py-1 border border-slate-700/70 bg-slate-800/70">
+              <b class="text-teal-300">Prog 7 基礎沉降：</b><span class="mvar-chip" data-mvar="B"><code>B</code>=寬B</span> ｜ <span class="mvar-chip" data-mvar="C"><code>C</code>=長L</span> ｜ <span class="mvar-chip" data-mvar="X"><code>X</code>=q₀</span> ｜ <span class="mvar-chip" data-mvar="A"><code>A</code>=E_s,d_w,H_c</span> ｜ <span class="mvar-chip" data-mvar="D"><code>D</code>=μ_s,D_f</span> ｜ <span class="mvar-chip" data-mvar="Y"><code>Y</code>=α_r,γ_d,H₁</span>
+            </div>
           </div>
           <div class="flex items-center justify-between pt-1">
             <span class="text-[10px] text-slate-400">⚠️ 標註 ①→② 為同字母連續提示防呆</span>
@@ -522,12 +534,17 @@
         </div>
       </details>
 
-      <!-- Program Quick-Run Row -->
-      <div class="grid grid-cols-4 gap-1.5 mb-2">
+      <!-- Program Quick-Run Rows -->
+      <div class="grid grid-cols-4 gap-1.5 mb-1.5">
         <button id="btnPrg1" onclick="startProgram(1)" class="key-btn key-prg py-1.5 text-xs">Prog 1<span class="block text-[9px] font-normal opacity-80">擋土牆</span></button>
         <button id="btnPrg2" onclick="startProgram(2)" class="key-btn key-prg py-1.5 text-xs">Prog 2<span class="block text-[9px] font-normal opacity-80">邊坡</span></button>
         <button id="btnPrg3" onclick="startProgram(3)" class="key-btn key-prg py-1.5 text-xs">Prog 3<span class="block text-[9px] font-normal opacity-80">淺基礎</span></button>
         <button id="btnPrg4" onclick="startProgram(4)" class="key-btn key-prg py-1.5 text-xs">Prog 4<span class="block text-[9px] font-normal opacity-80">樁基礎</span></button>
+      </div>
+      <div class="grid grid-cols-3 gap-1.5 mb-2">
+        <button id="btnPrg5" onclick="startProgram(5)" class="key-btn key-prg py-1.5 text-xs">Prog 5<span class="block text-[9px] font-normal opacity-80">三軸 p'-q'</span></button>
+        <button id="btnPrg6" onclick="startProgram(6)" class="key-btn key-prg py-1.5 text-xs">Prog 6<span class="block text-[9px] font-normal opacity-80">固結試驗</span></button>
+        <button id="btnPrg7" onclick="startProgram(7)" class="key-btn key-prg py-1.5 text-xs">Prog 7<span class="block text-[9px] font-normal opacity-80">基礎沉降</span></button>
       </div>
 
       <!-- Scientific Function Rows -->
@@ -588,6 +605,9 @@
             <button onclick="showCodeTab(2)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P2</button>
             <button onclick="showCodeTab(3)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P3</button>
             <button onclick="showCodeTab(4)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P4</button>
+            <button onclick="showCodeTab(5)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P5</button>
+            <button onclick="showCodeTab(6)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P6</button>
+            <button onclick="showCodeTab(7)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P7</button>
           </div>
           <div class="flex items-center gap-1.5">
             <button id="btnCodeUnlockInline" onclick="openUnlockModal(activeCodeTab || 1)" class="px-2.5 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold transition">🔓 轉數快 $38 解鎖</button>
@@ -778,7 +798,7 @@ function evalCasioExpr(raw) {
 // =========================================================================
 const LICENSE_SALT = 'EC-A7227BF7393B79B4';
 const LIC_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const VALID_SCOPES = ['PROG1', 'PROG2', 'PROG3', 'PROG4', 'CON4318', '4342P1', '4342P2', '4342P3', '4342P4', 'CON4342', '4334P1', '4334P2A', '4334P2B', '4334P3', '4334P4', 'CON4334', 'ALL'];
+const VALID_SCOPES = ['PROG1', 'PROG2', 'PROG3', 'PROG4', 'CON4318', '4342P1', '4342P2', '4342P3', '4342P4', '4342P5', '4342P6', '4342P7', 'CON4342', '4334P1', '4334P2A', '4334P2B', '4334P3', '4334P4', 'CON4334', 'ALL'];
 const STORAGE_KEY = 'examcalc_unlocked_scopes_v1';
 const CODE_XOR_KEY = 'CON4318-FPS-3714615-LOCK';
 
@@ -963,6 +983,21 @@ const PROG_CODES = [
     id: 4,
     name: "Prog 4：Q.5 樁基礎黏土 α 法 / 砂土 Meyerhof 二合一｜見字入數版（COMP + DEG｜~209 B）",
     enc: 'ACM8eVZcV18/amzPtaV1Dvmxcc/b7UllcXqBtHfzis/R8lkS0bGjdwxyCB2uyNEMLDshFAILMhKk1sFvCT19VloRBRdzrcXZG3UWCQPTv78BPydCEwULPgnTs78VdQJgbXoWbdG3qnR8YgoActW3pncLP+LMCwATGq3IpmsLB8/AwgoXOW9FVVgZd3RlrcXZG63Zljl8E3Wk1sFg0aCTPnFeQUJsf3lBDy0iFAELB8/AwgsXHQUE+7Z1958UrcXZAXVEdXHTvr8FssSPOQIBdkJQWwUVZqHN0Reso5E7exMestS/a9W3pnULP2ojOyxrcHVEeFFdGBx8b7GroW8LbAsB16reCCw/LG96DjkO2qvUE2kS0bGjdgw7+q0IFwEIocncbNGmmicLewvPtaV81qGTP2ojOyxrcnVEeFFdGBl8b7GroW8LGgQE+q0IjfETAK3IpnDTr49MHDFBEwQLdx1816veDKHc4UVx1rWjYBcFk+R1'
+  },
+  {
+    id: 5,
+    name: "Prog 5：Q.1(a) 三軸試驗 p'-q' 線性回歸與抗剪參數｜見字入數版（COMP + DEG｜~102 B）",
+    enc: 'c63IpnILCM/AwhEXA9W3pnULBc/K3Qdxc63Ipn4LMmEkPHMcCQjTsqRpD3Vxf6HM0QghQFwRChd5stW/ag0fAW/Ts78VdRtgGmJx1rWjYM/R8ll00aCTPncabc/K3QJxAWQX1rWjehcFewvvgdW3pnULcQYUFqHN0Qt0BX4aAmopJDwNAg07eFRdFR92Zw4Pbg4MHfCGEGAFfRLvgdW3pm7Too9GZwFmGw5n94R82qvUCbG6kT1FVVjTtJaO9msTodjsPkBYVs/H65GUG2/TsqRp17ruRRqI9CwhRxtp'
+  },
+  {
+    id: 6,
+    name: "Prog 6：Q.3(a) 固結試驗 Root-Time 法 (cv, mv, k)｜見字入數版（COMP｜~82 B）",
+    enc: 'fK3IpnILB8/AwhEXDNW3pnULCs/K3QdxfK3IpmsLB8/AwgoXOXUcd9S3p2B2ZwJmbXoDHfCGCR12YJCaa9W3pm7Too9GYXt/exeMhvCmDR9zZmMd8IBo9oTTs78VrdTpSQKNg3Lyj2mk1sFp0aCTPg8fDRwVC4D8cH57BwUBCB0='
+  },
+  {
+    id: 7,
+    name: "Prog 7：Q.3(b) 淺基礎即時沉降 Se + 2:1 固結沉降 Sc｜見字入數版（COMP｜~128 B）",
+    enc: 'fK3IpnELB8/AwhAXDNW3pm4LCs/K3QJxfK3IpncLB8/AwgoXOQYBBAZzbQV9YgeJ8WYX94Rw2rrkWmzPtaVwDgnTs78VdQISocnceQkO2qvUFGkS0bGjbQw7eAZkC2gSbg5nHAwcAQN+YbGroXoLPgnTs78NdQ5gbXoPHAwcAQN+YbGroXrTo5Q7d24UjPRjAWQXHx0EeQSF53tuGG4aGgNw16veC6Hc4UV/BAMBee7Rb5CaGwYaCx9dWkpkZw5gB2aNg34='
   }
 ];
 
@@ -1016,6 +1051,14 @@ function startProgram(id) {
   } else if (id === 4) {
     REG.A = REG.B = REG.C = REG.D = REG.X = REG.Y = REG.M = 0;
     setPrompt('D', '輸入圓樁直徑 D (m，如 610 mm 輸 0.61)');
+  } else if (id === 5) {
+    REG.A = REG.B = REG.C = REG.D = REG.X = REG.Y = REG.M = 0;
+    calcState.p5 = { test: 1 };
+    setPrompt('X', 'Test #1：輸入圍壓 σ₃ (kPa，全部輸入完後輸 0 結算)');
+  } else if (id === 6) {
+    setPrompt('A', '輸入試樣初始厚度 H₀ (mm，如 20)');
+  } else if (id === 7) {
+    setPrompt('B', '輸入基礎寬度 B (m，如 4)');
   }
 }
 
@@ -1026,6 +1069,9 @@ function advanceProgram(inputVal) {
     else if (id === 2) runProg2Step(inputVal);
     else if (id === 3) runProg3Step(inputVal);
     else if (id === 4) runProg4Step(inputVal);
+    else if (id === 5) runProg5Step(inputVal);
+    else if (id === 6) runProg6Step(inputVal);
+    else if (id === 7) runProg7Step(inputVal);
   } catch {
     calcState.topLine = 'Math ERROR';
     calcState.bottomLine = 'Press AC';
@@ -1418,6 +1464,136 @@ function runProg4Step(val) {
   }
   else if (s === 42) {
     setDisp(REG.C / val, '淨容許承載力 Q_all (kN)', 'Qall', true);
+  }
+}
+
+// --- PROG 5: Q.1(a) TRIAXIAL p'-q' OLS REGRESSION & c', φ' ---
+function runProg5Step(val) {
+  const s = calcState.step;
+  const t = calcState.p5.test;
+  if (s === 0) {
+    if (val === 0) {
+      if (REG.M < 2) throw new Error('Need >= 2 tests');
+      const slope = (REG.M * REG.D - REG.A * REG.B) / (REG.M * REG.C - REG.A * REG.A);
+      REG.X = slope;
+      calcState.step = 10;
+      setDisp(REG.X, "Disp 3: 斜率 tan α'", "tanα'");
+      return;
+    }
+    REG.X = val;
+    calcState.step = 1;
+    setPrompt('Y', `Test #${t}：輸入最大主應力差 (σ₁ - σ₃) (kPa)`);
+  } else if (s === 1) {
+    REG.Y = 0.5 * val;
+    calcState.step = 2;
+    setPrompt('?', `Test #${t}：輸入孔隙水壓 u (kPa)`);
+  } else if (s === 2) {
+    REG.X = REG.X + REG.Y - val; // p'
+    calcState.step = 3;
+    setDisp(REG.X, `Test #${t} Disp 1: p' (kPa)`, `p'${t}`);
+  } else if (s === 3) {
+    REG.A += REG.X;
+    REG.B += REG.Y;
+    REG.C += REG.X * REG.X;
+    REG.D += REG.X * REG.Y;
+    REG.M += 1;
+    calcState.step = 4;
+    setDisp(REG.Y, `Test #${t} Disp 2: q' (kPa)`, `q'${t}`);
+  } else if (s === 4) {
+    calcState.p5.test += 1;
+    calcState.step = 0;
+    setPrompt('X', `Test #${calcState.p5.test}：輸入圍壓 σ₃ (kPa，全部輸入完請輸 0 結算)`);
+  } else if (s === 10) {
+    REG.Y = (REG.B - REG.X * REG.A) / REG.M;
+    calcState.step = 11;
+    setDisp(REG.Y, "Disp 4: 截距 a' (kPa)", "a'");
+  } else if (s === 11) {
+    const alpha = Math.atan(REG.X) / DEG2RAD;
+    calcState.step = 12;
+    setDisp(alpha, "Disp 5: 傾角 α' (°)", "α'");
+  } else if (s === 12) {
+    if (Math.abs(REG.X) > 1) throw new Error('sin^-1 domain');
+    REG.X = Math.asin(REG.X) / DEG2RAD;
+    calcState.step = 13;
+    setDisp(REG.X, "Disp 6: 有效摩擦角 φ' (°)", "φ'");
+  } else if (s === 13) {
+    const cEff = REG.Y / Math.cos(REG.X * DEG2RAD);
+    setDisp(cEff, "Disp 7: 有效凝聚力 c' (kPa)", "c'", true);
+  }
+}
+
+// --- PROG 6: Q.3(a) OEDOMETER ROOT-TIME METHOD (cv, mv, k) ---
+function runProg6Step(val) {
+  const s = calcState.step;
+  if (s === 0) { REG.A = val; calcState.step = 1; setPrompt('B', '輸入初始讀數 R₀ (mm，如 7.60)'); }
+  else if (s === 1) { REG.B = val; calcState.step = 2; setPrompt('C', '輸入最終讀數 R_f (mm，如 5.05)'); }
+  else if (s === 2) { REG.C = val; calcState.step = 3; setPrompt('D', '輸入壓力增量 Δσ = σ₂ - σ₁ (kPa，如 40)'); }
+  else if (s === 3) { REG.D = val; calcState.step = 4; setPrompt('X', '輸入排水面數 N_d（2 = 雙面排水，1 = 單面排水）'); }
+  else if (s === 4) { REG.X = val; calcState.step = 5; setPrompt('Y', '輸入圖上讀出的 √t₉₀ (min^0.5，如 5 或 4)'); }
+  else if (s === 5) {
+    REG.Y = val;
+    REG.M = REG.B - REG.C;
+    REG.X = (REG.A - 0.5 * REG.M) / 1000 / REG.X;
+    calcState.step = 6;
+    setDisp(REG.X, 'Disp 1: 平均排水路徑 H_dr (m)', 'H_dr');
+  } else if (s === 6) {
+    REG.Y = 0.848 * REG.X * REG.X * 525600 / (REG.Y * REG.Y);
+    calcState.step = 7;
+    setDisp(REG.Y, 'Disp 2: 固結係數 c_v (m²/yr)', 'c_v');
+  } else if (s === 7) {
+    REG.D = REG.M / REG.A / REG.D;
+    calcState.step = 8;
+    setDisp(REG.D, 'Disp 3: 體積壓縮係數 m_v (m²/kN)', 'm_v');
+  } else if (s === 8) {
+    const kVal = (9.81 * REG.Y * REG.D) / 31536000;
+    setDisp(kVal, 'Disp 4: 滲透係數 k (m/s)', 'k', true);
+  }
+}
+
+// --- PROG 7: Q.3(b) IMMEDIATE & CONSOLIDATION SETTLEMENT (Se, p0', Δp', Sc) ---
+function runProg7Step(val) {
+  const s = calcState.step;
+  if (s === 0) { REG.B = val; calcState.step = 1; setPrompt('C', '輸入基礎長度 L (m，如 4)'); }
+  else if (s === 1) { REG.C = val; calcState.step = 2; setPrompt('X', '輸入均佈荷載 q₀ (kPa，如 600)'); }
+  else if (s === 2) { REG.X = val; calcState.step = 3; setPrompt('A', '輸入砂層彈性模量 E_s (kPa，如 28000)'); }
+  else if (s === 3) { REG.A = val; calcState.step = 4; setPrompt('D', '輸入砂層泊松比 μ_s (如 0.24)'); }
+  else if (s === 4) { REG.D = val; calcState.step = 5; setPrompt('Y', '輸入形狀係數 α / α_r（查圖 Q.3(b2)，如 0.9）'); }
+  else if (s === 5) {
+    REG.Y = val;
+    const se = (1000 * REG.B * REG.X * (1 - REG.D * REG.D) * REG.Y) / REG.A;
+    calcState.step = 6;
+    setDisp(se, 'Disp 1: 即時沉降 S_e (mm)', 'S_e');
+  } else if (s === 6) {
+    calcState.step = 7;
+    setPrompt('A', 'Part(ii)：輸入地下水位深度 d_w (m，地表下計，如 1)');
+  } else if (s === 7) { REG.A = val; calcState.step = 8; setPrompt('Y', '輸入水位以上砂土乾重 γ_d (kN/m³，如 18)'); }
+  else if (s === 8) { REG.Y = val; REG.M = REG.A * REG.Y; calcState.step = 9; setPrompt('D', '輸入基礎埋深 D_f (m，如 2)'); }
+  else if (s === 9) { REG.D = val; calcState.step = 10; setPrompt('Y', '輸入基底至黏土頂距離 H₁ (m，如 8)'); }
+  else if (s === 10) { REG.Y = val; calcState.step = 11; setPrompt('?', '輸入水位以下砂土飽和重 γ_sat,sand (kN/m³，如 19)'); }
+  else if (s === 11) {
+    REG.M = REG.M + (REG.D + REG.Y - REG.A) * (val - GW);
+    calcState.step = 12;
+    setPrompt('A', '輸入黏土層厚度 H_c (m，如 4)');
+  } else if (s === 12) { REG.A = val; calcState.step = 13; setPrompt('?', '輸入黏土飽和重 γ_sat,clay (kN/m³，如 21)'); }
+  else if (s === 13) {
+    REG.M = REG.M + 0.5 * REG.A * (val - GW);
+    calcState.step = 14;
+    setDisp(REG.M, "Disp 2: 黏土中點有效覆土應力 p'₀ (kPa)", "p'₀");
+  } else if (s === 14) {
+    const z = REG.Y + 0.5 * REG.A;
+    REG.D = (REG.B * REG.C * REG.X) / ((REG.B + z) * (REG.C + z));
+    calcState.step = 15;
+    setDisp(REG.D, "Disp 3: 2:1 應力增量 Δp' (kPa)", "Δp'");
+  } else if (s === 15) {
+    calcState.step = 16;
+    setPrompt('?', '輸入壓縮指數 C_c (如 0.2)');
+  } else if (s === 16) {
+    calcState.p7_cc = val;
+    calcState.step = 17;
+    setPrompt('?', '輸入初始孔隙比 e₀ (如 0.46)');
+  } else if (s === 17) {
+    const sc = (1000 * REG.A * calcState.p7_cc / (1 + val)) * Math.log10((REG.M + REG.D) / REG.M);
+    setDisp(sc, 'Disp 4: 最終固結沉降 S_c (mm)', 'S_c', true);
   }
 }
 
@@ -1957,11 +2133,13 @@ const TOPIC_PAPERS = {
   1: [
     { key: '2425', label: 'AY 24/25 Q1(b)' },
     { key: '2526', label: 'AY 25/26 Q1(b)' },
+    { key: '2627', label: 'AY 26/27 Test Q1(b)' },
     { key: 'rand', label: '🎲 隨機仿試卷新題' }
   ],
   2: [
     { key: '2425', label: 'AY 24/25 Q2 (Bishop)' },
     { key: '2526', label: 'AY 25/26 Q2 (Fellenius)' },
+    { key: '2627', label: 'AY 26/27 Test Q2 (Fellenius)' },
     { key: 'rand', label: '🎲 隨機仿試卷新題' }
   ],
   3: [
@@ -1972,6 +2150,18 @@ const TOPIC_PAPERS = {
   4: [
     { key: '2425', label: 'AY 24/25 Q5 (黏土 α)' },
     { key: '2526', label: 'AY 25/26 Q5 (砂土 Meyerhof)' },
+    { key: 'rand', label: '🎲 隨機仿試卷新題' }
+  ],
+  5: [
+    { key: '2627', label: 'AY 26/27 Test Q1(a)' },
+    { key: 'rand', label: '🎲 隨機仿試卷新題' }
+  ],
+  6: [
+    { key: '2627', label: 'AY 26/27 Test Q3(a)' },
+    { key: 'rand', label: '🎲 隨機仿試卷新題' }
+  ],
+  7: [
+    { key: '2627', label: 'AY 26/27 Test Q3(b)' },
     { key: 'rand', label: '🎲 隨機仿試卷新題' }
   ]
 };
@@ -1991,6 +2181,10 @@ function buildRankinePaper(key) {
     title = 'Q.1 (b) — Rankine Lateral Earth Pressure (AY 2025/26 · 15 marks)';
     q = 40; H1 = 4; gd1 = 19.8; c1 = 0; phi1 = 34;
     H2 = 5; gsat2 = 21; c2 = 4; phi2 = 36;
+  } else if (key === '2627') {
+    title = 'Q.1 (b) — Rankine Lateral Earth Pressure (AY 2026/27 Test · 15 marks)';
+    q = 20; H1 = 4; gd1 = 20; c1 = 0; phi1 = 30;
+    H2 = 8; gsat2 = 21; c2 = 2; phi2 = 32;
   } else {
     title = 'Q.1 (b) — Rankine Lateral Earth Pressure (Simulated Paper · 15 marks)';
     q = randPick([15, 20, 25, 30, 40]);
@@ -2216,7 +2410,7 @@ function buildRankinePaper(key) {
 // TOPIC 2: Q.2 — SLOPE STABILITY (FELLENIUS & SIMPLIFIED BISHOP, 25 MARKS)
 // -------------------------------------------------------------------------
 function buildSlopePaper(key) {
-  let title, method, g, c, phi, q5, targetF, slices;
+  let title, method, g, c, phi, q5, targetF, slices, hasPartB = true;
   if (key === '2425') {
     title = 'Q.2 — Slope Stability: Simplified Bishop Method (AY 2024/25 · 25 marks)';
     method = 'bishop'; g = 18; c = 2; phi = 30; q5 = 0; targetF = 1.2;
@@ -2236,6 +2430,16 @@ function buildSlopePaper(key) {
       { no: 3, b: 2.5, h: 4.0, hw: 5.0, a: 12 },
       { no: 4, b: 2.5, h: 5.2, hw: 2.5, a: 35 },
       { no: 5, b: 2.5, h: 2.0, hw: 5.0, a: 40 }
+    ];
+  } else if (key === '2627') {
+    title = 'Q.2 — Slope Stability: Fellenius Method (AY 2026/27 Test · 25 marks)';
+    method = 'fellenius'; g = 20; c = 4; phi = 34; q5 = 10; targetF = null; hasPartB = false;
+    slices = [
+      { no: 1, b: 2.0, h: 2.0, hw: 1.8, a: -10 },
+      { no: 2, b: 2.0, h: 4.0, hw: 3.7, a: -5 },
+      { no: 3, b: 2.0, h: 6.0, hw: 4.0, a: 20 },
+      { no: 4, b: 2.0, h: 8.0, hw: 5.0, a: 35 },
+      { no: 5, b: 2.0, h: 6.0, hw: 2.5, a: 58 }
     ];
   } else {
     method = randPick(['bishop', 'fellenius']);
@@ -2355,8 +2559,10 @@ function buildSlopePaper(key) {
       ${method === 'bishop'
         ? `<li>Check if the current factor of safety in terms of effective stress exceeds <b>${targetF}</b> when no surcharge is applied. <span class="float-right text-xs font-bold">(21 marks)</span></li>
            <li>Calculate the maximum surcharge load on top of Slice 5 if the factor of safety is not to be less than <b>1.0</b>. <span class="float-right text-xs font-bold">(4 marks)</span></li>`
-        : `<li>Check if the factor of safety exceeds <b>${targetF}</b> when surcharge of <b class="q-ref" data-qref="q5">${q5} kN/m²</b> is applied on Slice 5. <span class="float-right text-xs font-bold">(16 marks)</span></li>
-           <li>Check if the factor of safety will still exceed <b>${targetF}</b> if G.W.L. rises to surface level (<i>h</i><sub>w</sub> = <i>h</i>) with the same surcharge. <span class="float-right text-xs font-bold">(9 marks)</span></li>`}
+        : (hasPartB
+            ? `<li>Check if the factor of safety exceeds <b>${targetF}</b> when surcharge of <b class="q-ref" data-qref="q5">${q5} kN/m²</b> is applied on Slice 5. <span class="float-right text-xs font-bold">(16 marks)</span></li>
+               <li>Check if the factor of safety will still exceed <b>${targetF}</b> if G.W.L. rises to surface level (<i>h</i><sub>w</sub> = <i>h</i>) with the same surcharge. <span class="float-right text-xs font-bold">(9 marks)</span></li>`
+            : `<li>Determine the current factor of safety in terms of effective stress when <b class="q-ref" data-qref="q5">${q5} kPa</b> surcharge is applied on the slope crest (Slice 5). <span class="float-right text-xs font-bold">(25 marks)</span></li>`)}
     </ol>
   `;
 
@@ -2367,13 +2573,17 @@ function buildSlopePaper(key) {
         { id: 'F_a', label: '(a) Converged FoS', unit: '', ans: resA.F, marks: 10 },
         { id: 'qMax', label: '(b) Max Surcharge q_max (Slice 5)', unit: 'kN/m²', ans: extraAns.qMax, marks: 4 }
       ]
-    : [
+    : (hasPartB ? [
         { id: 'sumWs', label: '(a) Σ(W sinα)', unit: 'kN/m', ans: resA.sumWs, marks: 5 },
         { id: 'sumRa', label: '(a) ΣRᵢ (Original GWL)', unit: 'kN/m', ans: resA.sumR, marks: 5 },
         { id: 'F_a', label: '(a) FoS (Original GWL)', unit: '', ans: resA.F, marks: 6 },
         { id: 'sumRb', label: '(b) ΣRᵢ (GWL at Surface)', unit: 'kN/m', ans: resB.sumR, marks: 4 },
         { id: 'F_b', label: '(b) FoS (GWL at Surface)', unit: '', ans: resB.F, marks: 5 }
-      ];
+      ] : [
+        { id: 'sumWs', label: 'Σ(W sinα)', unit: 'kN/m', ans: resA.sumWs, marks: 8 },
+        { id: 'sumRa', label: 'ΣRᵢ (Effective Stress)', unit: 'kN/m', ans: resA.sumR, marks: 8 },
+        { id: 'F_a', label: 'Factor of Safety F', unit: '', ans: resA.F, marks: 9 }
+      ]);
 
   const eqFields = method === 'bishop'
     ? [
@@ -2386,13 +2596,17 @@ function buildSlopePaper(key) {
         { id: 'dW5', label: 'Max ΔW₅', unit: 'kN/m', ans: extraAns.dW5, marks: 1.5 },
         { id: 'qMax', label: 'Max Surcharge q', unit: 'kN/m²', ans: extraAns.qMax, marks: 1.5 }
       ]
-    : [
+    : (hasPartB ? [
         { id: 'sumWs', label: 'Σ(W sinα)', unit: 'kN/m', ans: resA.sumWs, marks: 5 },
         { id: 'sumRa', label: '(a) ΣRᵢ', unit: 'kN/m', ans: resA.sumR, marks: 5 },
         { id: 'F_a', label: '(a) FoS', unit: '', ans: resA.F, marks: 6 },
         { id: 'sumRb', label: '(b) ΣRᵢ (GWL=surface)', unit: 'kN/m', ans: resB.sumR, marks: 4 },
         { id: 'F_b', label: '(b) FoS (GWL=surface)', unit: '', ans: resB.F, marks: 5 }
-      ];
+      ] : [
+        { id: 'sumWs', label: 'Σ(W sinα)', unit: 'kN/m', ans: resA.sumWs, marks: 8 },
+        { id: 'sumRa', label: 'ΣRᵢ', unit: 'kN/m', ans: resA.sumR, marks: 8 },
+        { id: 'F_a', label: 'Factor of Safety F', unit: '', ans: resA.F, marks: 9 }
+      ]);
 
   const fieldRefs = {
     sumWs: ['g', 'q5', 's1_b', 's1_h', 's1_a', 's5_b', 's5_h', 's5_a'],
@@ -2427,7 +2641,7 @@ function buildSlopePaper(key) {
     subSpecs[`s${r.no}_cR`]  = { ans: r.cumR,  refs: [...baseRefs, 'c', 'phi', `s${r.no}_hw`, `s${r.no}_a`] };
   });
 
-  if (method === 'fellenius') {
+  if (method === 'fellenius' && hasPartB) {
     resB.rows.forEach(r => {
       const bRefs = ['g', 'c', 'phi', `s${r.no}_b`, `s${r.no}_h`, `s${r.no}_a`];
       if (r.no === 5 && q5 > 0) bRefs.push('q5');
@@ -2534,7 +2748,7 @@ function buildSlopePaper(key) {
       </div>`
     : `
       <div class="eq-step-card">
-        <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(a) Fellenius Method — Original G.W.L. (16 marks)</div>
+        <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">${hasPartB ? '(a) Fellenius Method — Original G.W.L. (16 marks)' : 'Fellenius Method — Effective Stress (25 marks)'}</div>
         <div class="eq-line">
           <span>• Parameters: <i>c'</i> =</span> ${renderSubBlank('sub_c', "c'", 44)} <span class="eq-unit">kPa</span>,
           <span>φ' =</span> ${renderSubBlank('sub_phi', "φ'", 44)} <span class="eq-unit">°</span>,
@@ -2572,11 +2786,11 @@ function buildSlopePaper(key) {
         </div>
         <div class="eq-line font-bold">
           <span>• Factor of Safety <i>F</i> = Σ<i>R</i><sub>i</sub> / Σ(<i>W</i> sinα) =</span> ${renderInlineBlank('F_a', 'Disp 4', 70)}
-          ${renderRefEq(`F = ${resA.sumR.toFixed(3)} / ${resA.sumWs.toFixed(3)} = ${resA.F.toFixed(3)} (${resA.F > targetF ? '> ' + targetF : '< ' + targetF})`)}
+          ${renderRefEq(`F = ${resA.sumR.toFixed(3)} / ${resA.sumWs.toFixed(3)} = ${resA.F.toFixed(3)}` + (targetF ? ` (${resA.F > targetF ? '> ' + targetF : '< ' + targetF})` : ''))}
         </div>
       </div>
 
-      <div class="eq-step-card">
+      ${hasPartB ? `<div class="eq-step-card">
         <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(b) G.W.L. Rises to Surface Level (<i>h</i><sub>w</sub> = <i>h</i>) (9 marks)</div>
         <div class="overflow-x-auto my-2">
           <table class="exam-table text-xs text-center">
@@ -2604,7 +2818,7 @@ function buildSlopePaper(key) {
           <span>⇒ <i>F</i> =</span> ${renderInlineBlank('F_b', 'Disp 4', 70)}
           ${renderRefEq(`ΣRi = ${resB.sumR.toFixed(3)} ⇒ F = ${resB.F.toFixed(3)} (${resB.F > targetF ? '> ' + targetF : '< ' + targetF})`)}
         </div>
-      </div>`;
+      </div>` : ''} `;
 
   const practiceGuide = method === 'bishop'
     ? `<b>📘 練習指引（按 Prog 2 — Bishop 模式）：</b><br>
@@ -2648,14 +2862,14 @@ function buildSlopePaper(key) {
 
   const modelHtml = `
     <div class="text-xs font-mono space-y-1">
-      <div>(a) Σ(W sinα) = <b>${resA.sumWs.toFixed(3)} kN/m</b> | ΣRᵢ = <b>${resA.sumR.toFixed(3)} kN/m</b> ⇒ <b>F = ${resA.F.toFixed(3)}</b> (${resA.F > targetF ? 'Exceeds' : 'Does NOT exceed'} ${targetF})</div>
+      <div>${hasPartB ? '(a) ' : ''}Σ(W sinα) = <b>${resA.sumWs.toFixed(3)} kN/m</b> | ΣRᵢ = <b>${resA.sumR.toFixed(3)} kN/m</b> ⇒ <b>F = ${resA.F.toFixed(3)}</b>${targetF ? ` (${resA.F > targetF ? 'Exceeds' : 'Does NOT exceed'} ${targetF})` : ''}</div>
       ${method === 'bishop'
         ? `<div>&nbsp;&nbsp;&nbsp; (Trial 1 at F=${targetF}: ΣRᵢ = ${resA.trial1.sumR.toFixed(3)}, F = ${resA.trial1.F.toFixed(3)})</div>
            ${buildModelSliceTable(resA.trial1.rows, false, `Trial 1 (F = ${targetF}) 逐片明細：`)}
            <div class="pt-1">(b) At F=1.0: ΣRᵢ = ${extraAns.sumR_F1.toFixed(3)}, m_α5 = ${extraAns.ma5.toFixed(4)} ⇒ ΔW₅ = <b>${extraAns.dW5.toFixed(2)} kN/m</b> ⇒ q_max = <b>${extraAns.qMax.toFixed(2)} kN/m²</b></div>`
-        : `${buildModelSliceTable(resA.rows, true, '(a) Original G.W.L. 逐片明細：')}
-           <div class="pt-1">(b) GWL at surface (hw = h): ΣRᵢ = <b>${resB.sumR.toFixed(3)} kN/m</b> ⇒ <b>F = ${resB.F.toFixed(3)}</b> (${resB.F > targetF ? 'Exceeds' : 'Does NOT exceed'} ${targetF})</div>
-           ${buildModelSliceTable(resB.rows, true, '(b) G.W.L. at Surface (hw = h) 逐片明細：')}`}
+        : `${buildModelSliceTable(resA.rows, true, hasPartB ? '(a) Original G.W.L. 逐片明細：' : 'Fellenius 逐片明細：')}
+           ${hasPartB ? `<div class="pt-1">(b) GWL at surface (hw = h): ΣRᵢ = <b>${resB.sumR.toFixed(3)} kN/m</b> ⇒ <b>F = ${resB.F.toFixed(3)}</b> (${resB.F > targetF ? 'Exceeds' : 'Does NOT exceed'} ${targetF})</div>
+           ${buildModelSliceTable(resB.rows, true, '(b) G.W.L. at Surface (hw = h) 逐片明細：')}` : ''}`}
     </div>`;
 
   return { topic: 2, progId: 2, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
@@ -3097,6 +3311,358 @@ function buildPilePaper(key) {
   return { topic: 4, progId: 4, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
 }
 
+// -------------------------------------------------------------------------
+// TOPIC 5: Q.1(a) — UU TRIAXIAL p'-q' PLOT & EFFECTIVE SHEAR PARAMETERS (10 MARKS)
+// -------------------------------------------------------------------------
+function buildTriaxialPaper(key) {
+  let title, tests;
+  if (key === '2627') {
+    title = "Q.1 (a) — UU Triaxial Test p'-q' Plot (AY 2026/27 Test · 10 marks)";
+    tests = [
+      { no: 1, s3: 20, ds: 30, u: 10 },
+      { no: 2, s3: 50, ds: 60, u: 30 },
+      { no: 3, s3: 80, ds: 90, u: 40 }
+    ];
+  } else {
+    title = "Q.1 (a) — UU Triaxial Test p'-q' Plot (Simulated · 10 marks)";
+    const base = randPick([20, 30, 40]);
+    const step = randPick([25, 30, 40]);
+    tests = [0, 1, 2].map(i => {
+      const s3 = base + i * step;
+      const u = Math.round(s3 * 0.45);
+      const ds = Math.round(25 + (s3 - u) * randPick([1.1, 1.2, 1.3]));
+      return { no: i + 1, s3, ds, u };
+    });
+  }
+
+  let sP = 0, sQ = 0, sPP = 0, sPQ = 0;
+  const rows = tests.map(t => {
+    const s1 = t.s3 + t.ds;
+    const s1p = s1 - t.u;
+    const s3p = t.s3 - t.u;
+    const p = 0.5 * (s1p + s3p);
+    const q = 0.5 * (s1p - s3p);
+    sP += p; sQ += q; sPP += p * p; sPQ += p * q;
+    return { ...t, s1, s1p, s3p, p, q };
+  });
+  const n = rows.length;
+  const tanA = (n * sPQ - sP * sQ) / (n * sPP - sP * sP);
+  const aEff = (sQ - tanA * sP) / n;
+  const alphaDeg = Math.atan(tanA) / DEG2RAD;
+  const phiEff = Math.asin(tanA) / DEG2RAD;
+  const cEff = aEff / Math.cos(phiEff * DEG2RAD);
+
+  const maxP = Math.ceil(Math.max(...rows.map(r => r.p)) / 20) * 20 + 20;
+  const maxQ = Math.ceil(Math.max(...rows.map(r => r.q)) / 10) * 10 + 10;
+  const mapX = v => 50 + (v / maxP) * 320;
+  const mapY = v => 170 - (v / maxQ) * 140;
+
+  const bodyHtml = `
+    <div class="border-b-2 border-slate-900 pb-2 mb-3 flex flex-wrap justify-between items-baseline gap-2">
+      <h2 class="text-base font-bold">${title}</h2>
+      <span class="text-xs font-bold">(10 marks)</span>
+    </div>
+    <p class="text-sm mb-2">
+      Unconsolidated Undrained (UU) triaxial tests were carried out on a soil sample and its results are summarized in <b>Table Q.1(a)</b> below:
+    </p>
+    <div class="overflow-x-auto my-2">
+      <table class="exam-table text-xs text-center">
+        <thead>
+          <tr><th>Test No.</th>${rows.map(r => `<th>#${r.no}</th>`).join('')}</tr>
+        </thead>
+        <tbody>
+          <tr><td class="font-bold text-left">Cell pressure, σ₃ (kN/m²)</td>${rows.map(r => `<td class="q-ref" data-qref="t${r.no}_s3">${r.s3}</td>`).join('')}</tr>
+          <tr><td class="font-bold text-left">Max principal stress diff., (σ₁ - σ₃) (kN/m²)</td>${rows.map(r => `<td class="q-ref" data-qref="t${r.no}_ds">${r.ds}</td>`).join('')}</tr>
+          <tr><td class="font-bold text-left">Pore water pressure, <i>u</i> (kN/m²)</td>${rows.map(r => `<td class="q-ref" data-qref="t${r.no}_u">${r.u}</td>`).join('')}</tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="border border-slate-300 rounded-lg p-2 my-3 text-center bg-white">
+      <svg viewBox="0 0 410 200" class="w-full max-w-[410px] mx-auto">
+        <line x1="50" y1="170" x2="380" y2="170" stroke="#111" stroke-width="1.5"/>
+        <line x1="50" y1="20" x2="50" y2="170" stroke="#111" stroke-width="1.5"/>
+        <line x1="${mapX(0)}" y1="${mapY(aEff)}" x2="${mapX(maxP*0.95)}" y2="${mapY(aEff + tanA*maxP*0.95)}" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5 3"/>
+        ${rows.map(r => `<circle cx="${mapX(r.p)}" cy="${mapY(r.q)}" r="4" fill="#0284c7"/><text x="${mapX(r.p)+6}" y="${mapY(r.q)-5}" font-size="10" fill="#0f172a">(${r.p.toFixed(0)}, ${r.q.toFixed(0)})</text>`).join('')}
+        <text x="215" y="194" font-size="11" font-weight="bold" text-anchor="middle">p' = (σ'₁ + σ'₃)/2 (kPa)</text>
+        <text x="16" y="95" font-size="11" font-weight="bold" text-anchor="middle" transform="rotate(-90 16 95)">q' (kPa)</text>
+      </svg>
+      <div class="text-xs font-bold">Modified Failure Envelope (p'–q' Plot)</div>
+    </div>
+    <ol class="list-[lower-roman] pl-6 text-sm space-y-1">
+      <li>Determine the modified shear strength parameters <i>a'</i> and α' by use of <i>p'</i>–<i>q'</i> plot (linear regression / best-fit line). <span class="float-right text-xs font-bold">(8 marks)</span></li>
+      <li>Determine the effective shear parameters cohesion (<i>c'</i>) and angle of frictional resistance (φ'). <span class="float-right text-xs font-bold">(2 marks)</span></li>
+    </ol>
+  `;
+
+  const fields = [
+    { id: 'tanA', label: "(i) Slope tan α'", unit: '', ans: tanA, marks: 2 },
+    { id: 'aEff', label: "(i) Intercept a'", unit: 'kPa', ans: aEff, marks: 3 },
+    { id: 'alpha', label: "(i) Angle α'", unit: '°', ans: alphaDeg, marks: 3 },
+    { id: 'phi', label: "(ii) Effective Friction Angle φ'", unit: '°', ans: phiEff, marks: 1 },
+    { id: 'cEff', label: "(ii) Effective Cohesion c'", unit: 'kPa', ans: cEff, marks: 1 }
+  ];
+  const eqFields = fields;
+  const fieldRefs = { tanA: ['t1_s3','t3_ds'], aEff: ['t1_s3','t1_u'], alpha: ['t1_ds'], phi: ['t1_ds'], cEff: ['t1_u'] };
+  const subSpecs = {};
+  rows.forEach(r => {
+    subSpecs[`t${r.no}_p`] = { ans: r.p, refs: [`t${r.no}_s3`, `t${r.no}_ds`, `t${r.no}_u`] };
+    subSpecs[`t${r.no}_q`] = { ans: r.q, refs: [`t${r.no}_ds`] };
+  });
+
+  const renderEqHtml = () => `
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(i) 每組試驗 p' 與 q' 座標 (Prog 5 逐組輸入 σ₃, σ₁-σ₃, u)</div>
+      <div class="overflow-x-auto my-2">
+        <table class="exam-table text-xs text-center">
+          <thead><tr><th>Test No.</th><th><i>p'</i> (Disp 1, kPa)</th><th><i>q'</i> (Disp 2, kPa)</th></tr></thead>
+          <tbody>
+            ${rows.map(r => `<tr><td class="font-bold">#${r.no}</td><td>${renderSubBlank(`t${r.no}_p`, `p'${r.no}`, 64)}</td><td>${renderSubBlank(`t${r.no}_q`, `q'${r.no}`, 64)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="eq-line">
+        <span>• Best-fit line: tan α' =</span> ${renderInlineBlank('tanA', 'Disp 3', 70)} ;
+        <span><i>a'</i> =</span> ${renderInlineBlank('aEff', 'Disp 4', 70)} <span class="eq-unit">kPa</span> ;
+        <span>α' =</span> ${renderInlineBlank('alpha', 'Disp 5', 66)} <span class="eq-unit">°</span>
+        ${renderRefEq(`tan α' = ${tanA.toFixed(4)} | a' = ${aEff.toFixed(3)} kPa | α' = ${alphaDeg.toFixed(2)}°`)}
+      </div>
+    </div>
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(ii) Effective Shear Strength Parameters (2 marks)</div>
+      <div class="eq-line font-bold">
+        <span>• φ' = sin⁻¹(tan α') =</span> ${renderInlineBlank('phi', 'Disp 6', 68)} <span class="eq-unit">°</span> ;
+        <span><i>c'</i> = <i>a'</i> / cos φ' =</span> ${renderInlineBlank('cEff', 'Disp 7', 68)} <span class="eq-unit">kPa</span>
+        ${renderRefEq(`φ' = ${phiEff.toFixed(2)}° | c' = ${cEff.toFixed(2)} kPa`)}
+      </div>
+    </div>`;
+
+  const practiceGuide = `<b>📘 練習指引（按 Prog 5 — 純 COMP 三軸回歸）：</b><br>
+    1. 逐組輸入 <code>X?(σ₃)</code> → <code>Y?(σ₁-σ₃)</code> → <code>?(u)</code>，即時抄出每組 <b>p' (Disp 1)</b> 與 <b>q' (Disp 2)</b> 繪於方格紙。<br>
+    2. 全部 3 組輸入完後，於下一輪 <code>X?</code> 輸入 <b>0</b>，即連續吐出 <b>tan α' → a' → α' → φ' → c'</b>！`;
+
+  const modelHtml = `
+    <div class="text-xs font-mono space-y-1">
+      ${rows.map(r => `<div>Test #${r.no}: σ'₁=${r.s1p}, σ'₃=${r.s3p} ⇒ p' = <b>${r.p.toFixed(2)}</b>, q' = <b>${r.q.toFixed(2)}</b> kPa</div>`).join('')}
+      <div class="pt-1">OLS Best-Fit: tan α' = <b>${tanA.toFixed(4)}</b>, a' = <b>${aEff.toFixed(3)} kPa</b>, α' = <b>${alphaDeg.toFixed(2)}°</b></div>
+      <div>Effective Parameters: φ' = sin⁻¹(${tanA.toFixed(4)}) = <b>${phiEff.toFixed(2)}°</b>, c' = ${aEff.toFixed(3)} / cos(${phiEff.toFixed(2)}°) = <b>${cEff.toFixed(2)} kPa</b></div>
+    </div>`;
+
+  return { topic: 5, progId: 5, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
+}
+
+// -------------------------------------------------------------------------
+// TOPIC 6: Q.3(a) — OEDOMETER ROOT-TIME METHOD (15 MARKS)
+// -------------------------------------------------------------------------
+function buildOedometerPaper(key) {
+  let title, H0, R0, Rf, sig1, sig2, Nd, rt90;
+  if (key === '2627') {
+    title = 'Q.3 (a) — Oedometer Test: Root-Time Method (AY 2026/27 Test · 15 marks)';
+    H0 = 20; R0 = 7.60; Rf = 5.05; sig1 = 20; sig2 = 60; Nd = 2; rt90 = 5.0;
+  } else {
+    title = 'Q.3 (a) — Oedometer Test: Root-Time Method (Simulated · 15 marks)';
+    H0 = randPick([19, 20, 25]);
+    R0 = randPick([7.50, 8.00, 8.20]);
+    Rf = +(R0 - randPick([2.20, 2.50, 2.80])).toFixed(2);
+    sig1 = randPick([20, 25, 40]);
+    sig2 = sig1 + randPick([40, 50, 80]);
+    Nd = 2;
+    rt90 = randPick([4.0, 4.5, 5.0, 5.5]);
+  }
+  const dH = R0 - Rf;
+  const dSig = sig2 - sig1;
+  const Hav = H0 - 0.5 * dH;
+  const Hdr = (Hav / 1000) / Nd;
+  const t90 = rt90 * rt90;
+  const cv = (0.848 * Hdr * Hdr * 525600) / t90;
+  const mv = (dH / H0) / dSig;
+  const k = (cv * mv * GW) / 31536000;
+
+  const bodyHtml = `
+    <div class="border-b-2 border-slate-900 pb-2 mb-3 flex flex-wrap justify-between items-baseline gap-2">
+      <h2 class="text-base font-bold">${title}</h2>
+      <span class="text-xs font-bold">(15 marks)</span>
+    </div>
+    <p class="text-sm mb-2">
+      In an oedometer test on a saturated clay sample (initial thickness <b class="q-ref" data-qref="H0">H₀ = ${H0} mm</b>) subjected to a pressure change from
+      <b class="q-ref" data-qref="sig1">${sig1} kPa</b> to <b class="q-ref" data-qref="sig2">${sig2} kPa</b> with
+      <b class="q-ref" data-qref="Nd">${Nd === 2 ? 'two-way' : 'one-way'} drain condition (N_d = ${Nd})</b>, the initial dial gauge reading is
+      <b class="q-ref" data-qref="R0">R₀ = ${R0.toFixed(2)} mm</b> and the final reading (at 1440 min) is
+      <b class="q-ref" data-qref="Rf">R_f = ${Rf.toFixed(2)} mm</b>. From the plotted Root-Time curve, <b class="q-ref" data-qref="rt90">√t₉₀ = ${rt90.toFixed(1)} min<sup>0.5</sup></b>.
+      (Consider 1 year = 365 days, γ<sub>w</sub> = 9.81 kN/m³, T<sub>v90</sub> = 0.848)
+    </p>
+    <ol class="list-[lower-roman] pl-6 text-sm space-y-1">
+      <li>Determine the coefficient of consolidation, <i>c</i><sub>v</sub> (in m²/year). <span class="float-right text-xs font-bold">(7 marks)</span></li>
+      <li>Determine the coefficient of volume compressibility, <i>m</i><sub>v</sub> (in m²/kN). <span class="float-right text-xs font-bold">(5 marks)</span></li>
+      <li>Find the permeability, <i>k</i> (in m/s) of the soil. <span class="float-right text-xs font-bold">(3 marks)</span></li>
+    </ol>
+  `;
+
+  const fields = [
+    { id: 'Hdr', label: '(i) Drainage path H_dr', unit: 'm', ans: Hdr, marks: 2 },
+    { id: 'cv', label: '(i) Coefficient of consolidation c_v', unit: 'm²/yr', ans: cv, marks: 5 },
+    { id: 'mv', label: '(ii) Compressibility m_v', unit: 'm²/kN', ans: mv, marks: 5 },
+    { id: 'k', label: '(iii) Permeability k', unit: 'm/s', ans: k, marks: 3 }
+  ];
+  const eqFields = fields;
+  const fieldRefs = {
+    Hdr: ['H0', 'R0', 'Rf', 'Nd'],
+    cv: ['H0', 'R0', 'Rf', 'Nd', 'rt90'],
+    mv: ['H0', 'R0', 'Rf', 'sig1', 'sig2'],
+    k: ['H0', 'sig1', 'sig2', 'rt90']
+  };
+  const subSpecs = {
+    sub_dH: { ans: dH, refs: ['R0', 'Rf'] },
+    sub_t90: { ans: t90, refs: ['rt90'] }
+  };
+
+  const renderEqHtml = () => `
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(i) Coefficient of Consolidation c_v (7 marks)</div>
+      <div class="eq-line">
+        <span>• ΔH = R₀ - R_f =</span> ${renderSubBlank('sub_dH', 'ΔH', 58)} <span class="eq-unit">mm</span> ;
+        <span>t₉₀ = (√t₉₀)² =</span> ${renderSubBlank('sub_t90', 't90', 58)} <span class="eq-unit">min</span>
+        ${renderRefEq(`ΔH = ${dH.toFixed(2)} mm | H_av = ${Hav.toFixed(3)} mm | t90 = ${t90.toFixed(2)} min`)}
+      </div>
+      <div class="eq-line font-bold">
+        <span>• H_dr =</span> ${renderInlineBlank('Hdr', 'Disp 1', 76)} <span class="eq-unit">m</span> ;
+        <span>c_v = 0.848 H_dr² / t₉₀ =</span> ${renderInlineBlank('cv', 'Disp 2', 74)} <span class="eq-unit">m²/yr</span>
+        ${renderRefEq(`H_dr = ${Hdr.toFixed(6)} m ⇒ c_v = ${cv.toFixed(3)} m²/yr`)}
+      </div>
+    </div>
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(ii) Compressibility m_v &amp; (iii) Permeability k (8 marks)</div>
+      <div class="eq-line font-bold">
+        <span>• m_v = (ΔH / H₀) / Δσ =</span> ${renderInlineBlank('mv', 'Disp 3', 84)} <span class="eq-unit">m²/kN</span>
+        ${renderRefEq(`m_v = (${dH.toFixed(2)}/${H0})/${dSig} = ${mv.toExponential(4)} m²/kN`)}
+      </div>
+      <div class="eq-line font-bold">
+        <span>• k = c_v · m_v · γ_w =</span> ${renderInlineBlank('k', 'Disp 4', 90)} <span class="eq-unit">m/s</span>
+        ${renderRefEq(`k = ${k.toExponential(3)} m/s`)}
+      </div>
+    </div>`;
+
+  const practiceGuide = `<b>📘 練習指引（按 Prog 6 — 固結試驗一條龍）：</b><br>
+    依序輸入 <code>A?(H₀=${H0})</code> → <code>B?(R₀=${R0})</code> → <code>C?(R_f=${Rf})</code> → <code>D?(Δσ=${dSig})</code> → <code>X?(N_d=${Nd})</code> → <code>Y?(√t₉₀=${rt90})</code>，即連續顯示 <b>H_dr → c_v → m_v → k (m/s)</b>（科學記數法可直接點選暫存晶片快填）。`;
+
+  const modelHtml = `
+    <div class="text-xs font-mono space-y-1">
+      <div>(i) ΔH = ${R0} - ${Rf} = <b>${dH.toFixed(2)} mm</b> ⇒ H_av = ${Hav.toFixed(3)} mm ⇒ H_dr = <b>${Hdr.toFixed(6)} m</b></div>
+      <div>&nbsp;&nbsp;&nbsp; t₉₀ = ${rt90}² = ${t90} min ⇒ c_v = 0.848 × ${Hdr.toFixed(6)}² / (${t90}/525600) = <b>${cv.toFixed(3)} m²/yr</b></div>
+      <div>(ii) m_v = (${dH.toFixed(2)} / ${H0}) / ${dSig} = <b>${mv.toExponential(4)} m²/kN</b></div>
+      <div>(iii) k = ${cv.toFixed(3)} × ${mv.toExponential(4)} × 9.81 / 31536000 = <b>${k.toExponential(3)} m/s</b></div>
+    </div>`;
+
+  return { topic: 6, progId: 6, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
+}
+
+// -------------------------------------------------------------------------
+// TOPIC 7: Q.3(b) — IMMEDIATE & CONSOLIDATION SETTLEMENT (10 MARKS)
+// -------------------------------------------------------------------------
+function buildSettlementPaper(key) {
+  let title, B, L, Df, dw, q0, gd, gsatS, mu, Es, alphaR, H1, Hc, gsatC, Cc, e0;
+  if (key === '2627') {
+    title = 'Q.3 (b) — Shallow Foundation Settlement Se & Sc (AY 2026/27 Test · 10 marks)';
+    B = 4; L = 4; Df = 2; dw = 1; q0 = 600;
+    gd = 18; gsatS = 19; mu = 0.24; Es = 28000; alphaR = 0.9;
+    H1 = 8; Hc = 4; gsatC = 21; Cc = 0.2; e0 = 0.46;
+  } else {
+    title = 'Q.3 (b) — Shallow Foundation Settlement Se & Sc (Simulated · 10 marks)';
+    B = randPick([3, 4, 5]); L = B; Df = randPick([1.5, 2.0]); dw = 1;
+    q0 = randPick([400, 500, 600]); gd = 18; gsatS = 19.5; mu = 0.25; Es = randPick([25000, 28000, 32000]); alphaR = 0.9;
+    H1 = randPick([6, 8]); Hc = randPick([3, 4, 5]); gsatC = 20.5; Cc = randPick([0.2, 0.25]); e0 = randPick([0.46, 0.55, 0.60]);
+  }
+  const Se = (1000 * B * q0 / Es) * (1 - mu * mu) * alphaR;
+  const p0 = gd * dw + (Df + H1 - dw) * (gsatS - GW) + 0.5 * Hc * (gsatC - GW);
+  const z = H1 + 0.5 * Hc;
+  const dp = (q0 * B * L) / ((B + z) * (L + z));
+  const Sc = (1000 * Cc * Hc / (1 + e0)) * Math.log10((p0 + dp) / p0);
+
+  const bodyHtml = `
+    <div class="border-b-2 border-slate-900 pb-2 mb-3 flex flex-wrap justify-between items-baseline gap-2">
+      <h2 class="text-base font-bold">${title}</h2>
+      <span class="text-xs font-bold">(10 marks)</span>
+    </div>
+    <p class="text-sm mb-2">
+      A <b class="q-ref" data-qref="BL">${B} m × ${L} m</b> rigid square footing is constructed at depth <b class="q-ref" data-qref="Df">D_f = ${Df} m</b> in sand
+      with G.W.L. at <b class="q-ref" data-qref="dw">d_w = ${dw} m</b> below ground level, carrying a uniform load <b class="q-ref" data-qref="q0">q₀ = ${q0} kPa</b>.
+      From Figure Q.3(b2) for a rigid footing (<i>L/B = 1</i>), <b class="q-ref" data-qref="ar">α<sub>r</sub> = ${alphaR}</b>.
+    </p>
+    <div class="overflow-x-auto my-2">
+      <table class="exam-table text-xs text-center">
+        <thead><tr><th>Soil Layer</th><th>Thickness below footing</th><th>Unit Weights</th><th>Deformation Parameters</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="font-bold">Sand</td>
+            <td class="q-ref" data-qref="H1">H₁ = ${H1} m (total ${Df+H1} m from G.L.)</td>
+            <td>γ<sub>d</sub> = ${gd}, γ<sub>sat</sub> = ${gsatS} kN/m³</td>
+            <td>μ<sub>s</sub> = ${mu}, E<sub>s</sub> = ${Es} kPa</td>
+          </tr>
+          <tr>
+            <td class="font-bold">Clay</td>
+            <td class="q-ref" data-qref="Hc">H<sub>c</sub> = ${Hc} m (above impervious rock)</td>
+            <td>γ<sub>sat</sub> = ${gsatC} kN/m³</td>
+            <td>C<sub>c</sub> = ${Cc}, e₀ = ${e0}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ol class="list-[lower-roman] pl-6 text-sm space-y-1">
+      <li>Determine the immediate settlement (<i>S</i><sub>e</sub>, in mm) for the sand layer. <span class="float-right text-xs font-bold">(5 marks)</span></li>
+      <li>Determine the ultimate consolidation settlement (<i>S</i><sub>c</sub>, in mm) for the clay layer using the 2:1 load spreading method. <span class="float-right text-xs font-bold">(5 marks)</span></li>
+    </ol>
+  `;
+
+  const fields = [
+    { id: 'Se', label: '(i) Immediate Settlement S_e', unit: 'mm', ans: Se, marks: 5 },
+    { id: 'p0', label: "(ii) Effective Overburden p'₀ (mid-clay)", unit: 'kPa', ans: p0, marks: 1.5 },
+    { id: 'dp', label: "(ii) 2:1 Stress Increase Δp'", unit: 'kPa', ans: dp, marks: 1.5 },
+    { id: 'Sc', label: '(ii) Consolidation Settlement S_c', unit: 'mm', ans: Sc, marks: 2 }
+  ];
+  const eqFields = fields;
+  const fieldRefs = {
+    Se: ['BL', 'q0', 'ar'],
+    p0: ['Df', 'dw', 'H1', 'Hc'],
+    dp: ['BL', 'q0', 'H1', 'Hc'],
+    Sc: ['Hc']
+  };
+  const subSpecs = {};
+
+  const renderEqHtml = () => `
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(i) Immediate Settlement S_e (5 marks)</div>
+      <div class="eq-line font-bold">
+        <span>• S_e = (B q₀ / E_s)(1 - μ_s²) α_r =</span> ${renderInlineBlank('Se', 'Disp 1', 74)} <span class="eq-unit">mm</span>
+        ${renderRefEq(`Se = (${B}×${q0}/${Es})(1-${mu}²)(${alphaR}) = ${(Se/1000).toFixed(4)} m = ${Se.toFixed(2)} mm`)}
+      </div>
+    </div>
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(ii) Ultimate Consolidation Settlement S_c (5 marks)</div>
+      <div class="eq-line">
+        <span>• Mid-clay p'₀ =</span> ${renderInlineBlank('p0', 'Disp 2', 74)} <span class="eq-unit">kPa</span> ;
+        <span>2:1 Δp' (z = ${z} m) =</span> ${renderInlineBlank('dp', 'Disp 3', 74)} <span class="eq-unit">kPa</span>
+        ${renderRefEq(`p'0 = ${p0.toFixed(2)} kPa | Δp' = ${dp.toFixed(2)} kPa`)}
+      </div>
+      <div class="eq-line font-bold">
+        <span>• S_c = [C_c H_c / (1 + e₀)] log[(p'₀ + Δp') / p'₀] =</span> ${renderInlineBlank('Sc', 'Disp 4', 74)} <span class="eq-unit">mm</span>
+        ${renderRefEq(`Sc = ${(Sc/1000).toFixed(4)} m = ${Sc.toFixed(2)} mm`)}
+      </div>
+    </div>`;
+
+  const practiceGuide = `<b>📘 練習指引（按 Prog 7 — 淺基礎沉降一條龍）：</b><br>
+    1. Part (i)：輸入 <code>B=${B}</code> → <code>C(L)=${L}</code> → <code>X(q₀)=${q0}</code> → <code>A(E_s)=${Es}</code> → <code>D(μ_s)=${mu}</code> → <code>Y(α_r)=${alphaR}</code> ⇒ 抄 <b>S_e (mm)</b>。<br>
+    2. Part (ii)：續輸 <code>A(d_w)=${dw}</code> → <code>Y(γ_d)=${gd}</code> → <code>D(D_f)=${Df}</code> → <code>Y(H₁)=${H1}</code> → <code>?(γ_sat,s)=${gsatS}</code> → <code>A(H_c)=${Hc}</code> → <code>?(γ_sat,c)=${gsatC}</code> ⇒ 抄 <b>p'₀</b> 與 <b>Δp'</b> → 再輸 <code>?(C_c)=${Cc}</code> → <code>?(e₀)=${e0}</code> ⇒ 抄 <b>S_c (mm)</b>。`;
+
+  const modelHtml = `
+    <div class="text-xs font-mono space-y-1">
+      <div>(i) S_e = (${B}×${q0}/${Es})(1 - ${mu}²)(${alphaR}) = ${(Se/1000).toFixed(4)} m = <b>${Se.toFixed(2)} mm</b></div>
+      <div>(ii) p'₀ = ${gd}(${dw}) + (${gsatS}-9.81)(${Df+H1-dw}) + (${gsatC}-9.81)(${Hc/2}) = <b>${p0.toFixed(2)} kPa</b></div>
+      <div>&nbsp;&nbsp;&nbsp; Δp' = (${q0}×${B}×${L}) / [(${B}+${z})(${L}+${z})] = <b>${dp.toFixed(2)} kPa</b></div>
+      <div>&nbsp;&nbsp;&nbsp; S_c = (${Cc}×${Hc})/(1+${e0}) × log[(${p0.toFixed(2)}+${dp.toFixed(2)})/${p0.toFixed(2)}] = ${(Sc/1000).toFixed(4)} m = <b>${Sc.toFixed(2)} mm</b></div>
+    </div>`;
+
+  return { topic: 7, progId: 7, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
+}
+
 // =========================================================================
 // 7. UI CONTROLLERS & GRADING
 // =========================================================================
@@ -3141,7 +3707,10 @@ function loadPaper(key) {
   if (currentTopic === 1) currentPaper = buildRankinePaper(key);
   else if (currentTopic === 2) currentPaper = buildSlopePaper(key);
   else if (currentTopic === 3) currentPaper = buildFoundationPaper(key);
-  else currentPaper = buildPilePaper(key);
+  else if (currentTopic === 4) currentPaper = buildPilePaper(key);
+  else if (currentTopic === 5) currentPaper = buildTriaxialPaper(key);
+  else if (currentTopic === 6) currentPaper = buildOedometerPaper(key);
+  else currentPaper = buildSettlementPaper(key);
 
   userAns = {};
   userSub = {};
@@ -3379,8 +3948,8 @@ window.onload = function () {
 // - Tap-to-Show Casio Keypress Guide, 360B/680B Capacity Meter, LCD Format & Web Audio
 // =========================================================================
 const UPGRADE_SUBJ = 'CON4342';
-const PROG_BYTES_MAP = [158, 128, 226, 209];
-const PROG_BYTES_TOTAL = 721;
+const PROG_BYTES_MAP = [158, 128, 226, 209, 102, 82, 128];
+const PROG_BYTES_TOTAL = 1033;
 const MISTAKE_STORAGE_KEY = 'examcalc_mistakes_' + UPGRADE_SUBJ;
 const AUTOSAVE_PREFIX = 'examcalc_autosave_' + UPGRADE_SUBJ + '_';
 
@@ -3482,6 +4051,8 @@ const CASIO_KEY_GUIDE = {
   '²': '平方鍵：直接按 [x²]',
   '√(': '開方鍵：直接按 [√]',
   'π': '圓周率：[SHIFT] [EXP] (π)',
+  'tan⁻¹(': '反正切：[SHIFT] [tan] (tan⁻¹)',
+  'sin⁻¹(': '反正弦：[SHIFT] [sin] (sin⁻¹)',
   'tan(': '正切：直接按 [tan]',
   'sin(': '正弦：直接按 [sin]',
   'cos(': '餘弦：直接按 [cos]',
@@ -3526,7 +4097,7 @@ function renderCapacityMeter(activeProgId) {
   el.innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-300 mb-1">
       <span>💾 目前 P${activeProgId}：約 <strong class="text-white">${curB} B</strong>（fx-3650P 單機上限 360 B：${pct360}%）</span>
-      <span>全套 4 程式：<strong class="${over680 ? 'text-amber-300' : 'text-emerald-300'}">${PROG_BYTES_TOTAL} / 680 B</strong> (fx-50FH)</span>
+      <span>全套 7 程式：<strong class="${over680 ? 'text-amber-300' : 'text-emerald-300'}">${PROG_BYTES_TOTAL} / 680 B</strong> (fx-50FH)</span>
     </div>
     <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
       <div class="h-full ${over680 ? 'bg-amber-400' : 'bg-emerald-400'}" style="width:${pct680}%"></div>
