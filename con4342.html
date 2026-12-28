@@ -1008,14 +1008,23 @@ function pushDispHistory(val, tag) {
   renderHistoryChips();
 }
 
+function getPromptRegVal(varName) {
+  return (varName && Number.isFinite(REG[varName])) ? REG[varName] : 0;
+}
+
+function fmtPromptLabel(varName) {
+  return varName === '?' ? '?' : `${varName}?`;
+}
+
 function setPrompt(varName, hint) {
   calcState.phase = 'PROMPT';
   calcState.promptVar = varName;
   calcState.promptHint = hint;
   calcState.inputBuf = '';
-  calcState.topLine = `${varName}?`;
-  calcState.bottomLine = fmtLCD(REG[varName]);
-  calcState.lastNumber = REG[varName];
+  const rv = getPromptRegVal(varName);
+  calcState.topLine = fmtPromptLabel(varName);
+  calcState.bottomLine = fmtLCD(rv);
+  calcState.lastNumber = rv;
   updateCalcUI();
 }
 
@@ -1638,7 +1647,7 @@ function pressKey(ch) {
     calcState.inputBuf += ch;
   }
   if (calcState.mode === 'PRGM') {
-    calcState.bottomLine = calcState.inputBuf || fmtLCD(REG[calcState.promptVar]);
+    calcState.bottomLine = calcState.inputBuf || fmtLCD(getPromptRegVal(calcState.promptVar));
   } else {
     calcState.topLine = calcState.inputBuf || '0';
   }
@@ -1653,7 +1662,7 @@ function pressDel() {
     ? calcState.inputBuf.slice(0, -hit.length)
     : calcState.inputBuf.slice(0, -1);
   if (calcState.mode === 'PRGM' && calcState.phase === 'PROMPT') {
-    calcState.bottomLine = calcState.inputBuf || fmtLCD(REG[calcState.promptVar]);
+    calcState.bottomLine = calcState.inputBuf || fmtLCD(getPromptRegVal(calcState.promptVar));
   } else if (calcState.mode === 'COMP') {
     calcState.topLine = calcState.inputBuf || '0';
   }
@@ -1686,7 +1695,7 @@ function pressEXE() {
     if (calcState.phase === 'PROMPT') {
       let val;
       if (calcState.inputBuf.trim() === '') {
-        val = REG[calcState.promptVar];
+        val = getPromptRegVal(calcState.promptVar);
       } else {
         try {
           val = evalCasioExpr(calcState.inputBuf);
@@ -1754,7 +1763,7 @@ function updateCalcUI() {
         const rest = h.replace('[②/② 連問]', '').trim();
         hintBox.innerHTML = `<span class="inline-block px-1.5 py-0.5 mr-1 rounded bg-amber-400 text-slate-950 text-[10px] font-extrabold">②/② 連問防呆</span>👉 <b>${escapeHtml(calcState.promptVar)}?</b>：${escapeHtml(rest)}`;
       } else {
-        hintBox.textContent = `👉 目前提示 ${calcState.promptVar}?：${h}`;
+        hintBox.textContent = `👉 目前提示 ${fmtPromptLabel(calcState.promptVar)}：${h}`;
       }
     } else if (calcState.phase === 'END') {
       hintBox.textContent = `✅ 程式執行完畢（${calcState.dispLabel}）！可拖拉結果，按 EXE 重跑或 AC 切回手算。`;
@@ -4153,7 +4162,7 @@ function updateMnemonicCheatBox(activeProgId) {
   const tag = document.getElementById('mnemonicActiveTag');
   if (tag) {
     if (activeVar) {
-      tag.textContent = `Prog ${pid} · ${activeVar}?`;
+      tag.textContent = `Prog ${pid} · ${fmtPromptLabel(activeVar)}`;
       tag.className = 'text-[10px] px-1.5 py-0.5 rounded bg-amber-400/25 border border-amber-300/70 text-amber-200 font-mono font-extrabold';
     } else {
       tag.textContent = `Prog ${pid}`;
