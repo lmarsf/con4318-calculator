@@ -3771,6 +3771,352 @@ function setAppMode(mode) {
   renderExamSheet();
 }
 
+
+// =========================================================================
+// INTERACTIVE CONCEPT LABS (4 TOPICS: Everyday Analogy + Live SVG Sliders + Mini-Quiz, No Audio)
+// Independent sandbox parameters so Exam Mode remains 100% spoiler-free.
+// =========================================================================
+let conceptLabOpen = false;
+const conceptLabState = {
+  1: { R: 2.0, T: 20 },
+  2: { d: 4.5, dH: 4.0 },
+  3: { L: 0.9, w: 15 },
+  4: { H: 12, qw: 0.5 }
+};
+const conceptQuizPicked = {};
+
+const CON4318_LABS = {
+  1: {
+    title: '石屎側壓互動實驗室（CIRIA 108）',
+    analogy: '把剛灌入模板的濕石屎想像成<b>「慢慢變硬的雪糕漿」</b>：灌得越快（澆築速率 R 越高）、天氣越凍（溫度 T 越低、凝結越慢），底部石屎越像純液體往外撐開；一旦達到初凝深度，下方石屎開始自己撐住自己，側壓就會在 <b>P<sub>max</sub></b> 封頂（且永遠不超過靜流體上限 <b>D·H</b>）！',
+    controls: [
+      { key: 'R', label: '澆築速率 R (m/h)（沙箱牆高 H = 4.0 m）', min: 0.5, max: 5.0, step: 0.5, unit: ' m/h' },
+      { key: 'T', label: '石屎溫度 T (°C)', min: 5, max: 35, step: 1, unit: ' °C' }
+    ],
+    quizzes: [
+      {
+        q: '冬天低溫灌漿（T 降低）時，溫度係數 K = [36/(T+16)]² 與最大側壓 P_max 會如何變化？',
+        opts: ['K 變大、凝結變慢，P_max 顯著上升', 'K 變小、P_max 下降', '完全不受溫度影響'],
+        ans: 0,
+        hint: '溫度越低水泥水化越慢，保持流體狀態的時間越長，因此 K 變大、模板承受的側壓更高！'
+      },
+      {
+        q: '當 CIRIA 公式算出的側壓大於 D·H（例如極快速澆築或極低矮牆身）時，設計最大側壓應取？',
+        opts: ['照取較大的 CIRIA 計算值', '封頂取靜流體壓力 D·H（不可能比純液體更重）', '減半計算'],
+        ans: 1,
+        hint: '濕石屎最壞情況就是完全未凝結的純流體，所以側壓上限永遠受限於 P_max ≤ D·H。'
+      }
+    ],
+    render(st) {
+      const H = 4.0, D = 25.0, C1 = 1.0, C2 = 0.3;
+      const K = Math.pow(36 / (st.T + 16), 2);
+      const fluidMax = D * H; // 100 kPa
+      const term = C1 * Math.sqrt(st.R);
+      const ciria = term < H ? D * (term + C2 * K * Math.sqrt(H - term)) : fluidMax;
+      const Pmax = Math.min(fluidMax, ciria);
+      const h1 = Math.min(H, Pmax / D);
+      const yCap = 24 + (h1 / H) * 136;
+      const wFluid = 135;
+      const wPmax = (Pmax / fluidMax) * wFluid;
+      const savedPct = ((fluidMax - Pmax) / fluidMax) * 100;
+      const svg = `
+        <svg viewBox="0 0 420 182" class="w-full max-w-[420px] mx-auto block">
+          <!-- Formwork wall -->
+          <rect x="28" y="24" width="16" height="136" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+          <rect x="44" y="24" width="52" height="136" fill="#cbd5e1" opacity="0.6" stroke="#475569"/>
+          <text x="70" y="96" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">濕石屎</text>
+          <text x="36" y="96" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle" transform="rotate(-90 36 96)">H=4m</text>
+          <!-- Fluid envelope (dashed) -->
+          <polygon points="122,24 122,160 ${(122 + wFluid).toFixed(1)},160" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="${(122 + wFluid).toFixed(1)}" y="174" font-size="9" fill="#64748b" text-anchor="end">流體上限 D·H = ${fluidMax.toFixed(0)} kPa</text>
+          <!-- CIRIA envelope -->
+          <polygon points="122,24 ${(122 + wPmax).toFixed(1)},${yCap.toFixed(1)} ${(122 + wPmax).toFixed(1)},160 122,160" fill="#0284c7" fill-opacity="0.28" stroke="#0369a1" stroke-width="2.2"/>
+          <line x1="96" y1="${yCap.toFixed(1)}" x2="${(122 + wPmax).toFixed(1)}" y2="${yCap.toFixed(1)}" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4 2"/>
+          <circle cx="${(122 + wPmax).toFixed(1)}" cy="${yCap.toFixed(1)}" r="3.8" fill="#dc2626"/>
+          <text x="${(128 + wPmax).toFixed(1)}" y="${Math.max(36, yCap + 3).toFixed(1)}" font-size="9.5" font-weight="bold" fill="#b91c1c">P_max=${Pmax.toFixed(1)} kPa</text>
+          <!-- Right summary box -->
+          <rect x="282" y="24" width="126" height="136" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="345" y="44" font-size="10" font-weight="bold" fill="#334155" text-anchor="middle">CIRIA 108 封頂</text>
+          <text x="345" y="80" font-size="22" font-weight="900" fill="#0369a1" text-anchor="middle">${Pmax.toFixed(1)}</text>
+          <text x="345" y="96" font-size="9.5" font-weight="bold" fill="#0369a1" text-anchor="middle">kN/m² (kPa)</text>
+          <text x="345" y="120" font-size="9.5" fill="#475569" text-anchor="middle">封頂深度 h₁ = ${h1.toFixed(2)} m</text>
+          <text x="345" y="138" font-size="9.5" font-weight="bold" fill="${savedPct > 1 ? '#059669' : '#dc2626'}" text-anchor="middle">${savedPct > 1 ? `比純流體省 ${savedPct.toFixed(0)}%` : '已達純流體上限'}</text>
+        </svg>`;
+      const readout = `溫度係數 K = <b>${K.toFixed(3)}</b> ｜ 封頂側壓 P<sub>max</sub> = <b>${Pmax.toFixed(1)} kPa</b>（封頂深度 h₁ = <b>${h1.toFixed(2)} m</b>）`;
+      return { svg, readout };
+    }
+  },
+  2: {
+    title: '圍堰板樁插深、支撐與管湧實驗室（Cofferdam）',
+    analogy: '把鋼板樁圍堰想像成<b>「插進泥沙裡的擋水牆＋頂住兩邊的撐竿」</b>：外面泥水把板樁往坑內推，要靠坑底插深的泥土反頂；同時坑外高水位會從樁底繞流上來，插深 <b>d</b> 越深，水流路徑越長，越能防止坑底泥沙「浮起」發生管湧（Piping）！',
+    controls: [
+      { key: 'd', label: '板樁插入深度 d (m)（沙箱開挖深 H = 5 m）', min: 2.0, max: 8.0, step: 0.5, unit: ' m' },
+      { key: 'dH', label: '坑內外水頭差 ΔH (m)', min: 2.0, max: 6.0, step: 0.5, unit: ' m' }
+    ],
+    quizzes: [
+      {
+        q: '增加鋼板樁在坑底以下的插入深度 d，會同時帶來哪兩個主要好處？',
+        opts: ['增加被動抗力（防踢腳）＋ 延長滲流路徑（防管湧 Piping）', '減少鋼板樁材料成本', '令坑外主動土壓變成零'],
+        ans: 0,
+        hint: '插得越深，坑底被動土壓三角形越大（∝ d²），且水流繞過樁底的路徑越長，水力坡降 i 越小！'
+      },
+      {
+        q: '當出口水力坡降 i 接近或大於土體臨界坡降 i_c（≈ γ\'/γ_w ≈ 1.0）時，坑底會發生什麼危險？',
+        opts: ['泥土變得更硬', '流砂／管湧（Piping / Boiling），有效應力歸零導致圍堰失穩', '鋼板樁生鏽加速'],
+        ans: 1,
+        hint: '向上滲流力抵銷土粒自重，坑底泥沙變成流體失去被動抗力，是圍堰最致命的破壞模式之一。'
+      }
+    ],
+    render(st) {
+      const H = 5.0, ic = 1.0;
+      const pathL = 2 * st.d + 0.5 * st.dH;
+      const iExit = st.dH / pathL;
+      const fosPiping = ic / iExit;
+      const col = fosPiping < 1.0 ? '#dc2626' : (fosPiping < 1.5 ? '#d97706' : '#059669');
+      const status = fosPiping < 1.0 ? '🔴 管湧風險！' : (fosPiping < 1.5 ? '🟡 偏低 (< 1.5)' : '🟢 滲流安全');
+      const yExc = 92;
+      const yWaterOut = Math.max(24, yExc - st.dH * 11);
+      const yToe = Math.min(168, yExc + st.d * 9.5);
+      const svg = `
+        <svg viewBox="0 0 420 182" class="w-full max-w-[420px] mx-auto block">
+          <!-- Outside soil & water -->
+          <rect x="20" y="24" width="105" height="148" fill="#fef3c7" opacity="0.55"/>
+          <rect x="20" y="${yWaterOut.toFixed(1)}" width="105" height="${(172 - yWaterOut).toFixed(1)}" fill="#38bdf8" opacity="0.28"/>
+          <line x1="20" y1="${yWaterOut.toFixed(1)}" x2="125" y2="${yWaterOut.toFixed(1)}" stroke="#0284c7" stroke-width="1.6" stroke-dasharray="5 3"/>
+          <!-- Inside excavation -->
+          <rect x="133" y="${yExc}" width="122" height="${172 - yExc}" fill="#fde68a" opacity="0.65"/>
+          <line x1="133" y1="${yExc}" x2="255" y2="${yExc}" stroke="#0f172a" stroke-width="1.6"/>
+          <!-- Sheet pile & strut -->
+          <rect x="125" y="20" width="8" height="${(yToe - 20).toFixed(1)}" fill="#475569" stroke="#0f172a" stroke-width="1.4"/>
+          <line x1="133" y1="46" x2="245" y2="46" stroke="#b91c1c" stroke-width="4.5"/>
+          <text x="190" y="40" font-size="9.5" font-weight="bold" fill="#b91c1c" text-anchor="middle">支撐 Strut</text>
+          <!-- Seepage arrow around toe -->
+          <path d="M 95 ${Math.min(140, yWaterOut + 30).toFixed(1)} C 102 ${(yToe + 12).toFixed(1)}, 155 ${(yToe + 12).toFixed(1)}, 162 ${(yExc + 6).toFixed(1)}" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 3"/>
+          <polygon points="162,${yExc + 2} 157,${yExc + 11} 167,${yExc + 11}" fill="#0284c7"/>
+          <text x="72" y="166" font-size="9" font-weight="bold" fill="#0369a1" text-anchor="middle">插深 d=${st.d.toFixed(1)}m</text>
+          <!-- Right FoS Box -->
+          <rect x="268" y="22" width="140" height="148" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="338" y="42" font-size="10" font-weight="bold" fill="#334155" text-anchor="middle">抗管湧 FoS (沙箱)</text>
+          <text x="338" y="82" font-size="24" font-weight="900" fill="${col}" text-anchor="middle">${fosPiping.toFixed(2)}</text>
+          <text x="338" y="106" font-size="10.5" font-weight="bold" fill="${col}" text-anchor="middle">${status}</text>
+          <text x="338" y="130" font-size="9.5" fill="#475569" text-anchor="middle">水力坡降 i = ${iExit.toFixed(2)}</text>
+          <text x="338" y="148" font-size="9.5" fill="#475569" text-anchor="middle">ΔH = ${st.dH.toFixed(1)} m ｜ d = ${st.d.toFixed(1)} m</text>
+        </svg>`;
+      const readout = `滲流路徑 ≈ <b>${pathL.toFixed(1)} m</b> ｜ 出口坡降 i = <b>${iExit.toFixed(3)}</b> ｜ 抗管湧安全系數 <b>FoS = ${fosPiping.toFixed(2)}</b>（建議 ≥ 1.5）`;
+      return { svg, readout };
+    }
+  },
+  3: {
+    title: '模板彎矩／剪力／撓度三項控制實驗室（Formwork）',
+    analogy: '把樓板模板想像成<b>「三層接力木橋（夾板 → 次楞 → 主楞）」</b>：支撐間距 L 是最強放大器——彎矩跟 <b>L²</b> 成正比，撓度更跟 <b>L⁴</b> 成正比！只要把支撐間距縮短一半，撓度立刻減細足足 <b>16 倍</b>！',
+    controls: [
+      { key: 'L', label: '支撐間距 L (m)（沙箱次楞 75×150mm）', min: 0.4, max: 1.5, step: 0.05, unit: ' m' },
+      { key: 'w', label: '均佈荷載 w (kN/m)', min: 6, max: 24, step: 1, unit: ' kN/m' }
+    ],
+    quizzes: [
+      {
+        q: '若把次楞（Joist）支撐跨度 L 縮短一半（荷載不變），最大撓度 δ ∝ wL⁴/(EI) 會變成原來的幾分之一？',
+        opts: ['1/2', '1/4', '1/16'],
+        ans: 2,
+        hint: '因為 (1/2)⁴ = 1/16！跨度 L 對撓度的影響最敏感，加多一排頂撐能大幅減少模板下垂。'
+      },
+      {
+        q: '計算夾板或次楞的最大允許間距時，彎曲算出 L_b、剪力算出 L_s、撓度算出 L_d，最終設計應取？',
+        opts: ['三者中的最小值 min(L_b, L_s, L_d)', '三者中的平均值', '三者中的最大值'],
+        ans: 0,
+        hint: '必須同時滿足三項安全與變形要求，因此由最嚴格（最小）的那一項控制！'
+      }
+    ],
+    render(st) {
+      // Representative timber joist 75x150mm, fb=7.5 MPa, fv=0.9 MPa, E=8000 MPa, span limit L/360
+      const b = 75, d = 150;
+      const Z = b * d * d / 6; // mm^3
+      const I = b * d * d * d / 12; // mm^4
+      const MR = 7.5 * Z / 1e6; // kNm
+      const VR = (2 / 3) * 0.9 * b * d / 1e3; // kN
+      const M = st.w * st.L * st.L / 8;
+      const V = st.w * st.L / 2;
+      const defl = (5 * st.w * Math.pow(st.L * 1000, 4)) / (384 * 8000 * I); // mm
+      const deflLim = (st.L * 1000) / 360;
+      const uM = (M / MR) * 100, uV = (V / VR) * 100, uD = (defl / deflLim) * 100;
+      const maxU = Math.max(uM, uV, uD);
+      const gov = maxU === uD ? '撓度控制 (Deflection)' : (maxU === uM ? '彎曲控制 (Bending)' : '剪力控制 (Shear)');
+      const sag = Math.min(34, defl * 8);
+      const bar = (y, name, pct) => {
+        const w = Math.min(130, pct * 1.15);
+        const col = pct > 100 ? '#dc2626' : (pct > 80 ? '#d97706' : '#059669');
+        return `<text x="235" y="${y}" font-size="9.5" font-weight="bold" fill="#334155">${name}</text>
+          <rect x="235" y="${y + 4}" width="130" height="10" rx="5" fill="#e2e8f0"/>
+          <rect x="235" y="${y + 4}" width="${w.toFixed(1)}" height="10" rx="5" fill="${col}"/>
+          <text x="372" y="${y + 12}" font-size="9.5" font-weight="bold" fill="${col}">${pct.toFixed(0)}%</text>`;
+      };
+      const svg = `
+        <svg viewBox="0 0 420 180" class="w-full max-w-[420px] mx-auto block">
+          <!-- Uniform load arrows -->
+          <rect x="28" y="34" width="176" height="16" fill="#0284c7" fill-opacity="0.18" stroke="#0284c7"/>
+          <text x="116" y="45" font-size="9.5" font-weight="bold" fill="#0369a1" text-anchor="middle">w = ${st.w} kN/m</text>
+          <!-- Deflected beam -->
+          <path d="M 28 70 Q 116 ${(70 + sag * 2).toFixed(1)} 204 70" fill="none" stroke="${maxU > 100 ? '#dc2626' : '#0f172a'}" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Supports -->
+          <polygon points="28,74 20,90 36,90" fill="#475569"/>
+          <polygon points="204,74 196,90 212,90" fill="#475569"/>
+          <text x="116" y="128" font-size="10" font-weight="bold" fill="#334155" text-anchor="middle">跨度 L = ${st.L.toFixed(2)} m</text>
+          <text x="116" y="148" font-size="9.5" font-weight="bold" fill="${maxU > 100 ? '#dc2626' : '#059669'}" text-anchor="middle">${maxU > 100 ? '🔴 超載！需縮短間距' : '🟢 三項驗算合格'}</text>
+          <text x="116" y="164" font-size="9" fill="#64748b" text-anchor="middle">主導項：${gov}</text>
+          <!-- Utilization bars -->
+          <rect x="224" y="18" width="186" height="148" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="317" y="36" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="middle">三項利用率（≤ 100% 合格）</text>
+          ${bar(56, `彎曲 M (${M.toFixed(2)}/${MR.toFixed(2)} kNm)`, uM)}
+          ${bar(96, `剪力 V (${V.toFixed(1)}/${VR.toFixed(1)} kN)`, uV)}
+          ${bar(136, `撓度 δ (${defl.toFixed(2)}/${deflLim.toFixed(2)} mm)`, uD)}
+        </svg>`;
+      const readout = `M = <b>${M.toFixed(2)} kNm</b> (${uM.toFixed(0)}%) ｜ V = <b>${V.toFixed(1)} kN</b> (${uV.toFixed(0)}%) ｜ δ = <b>${defl.toFixed(2)} mm</b> (${uD.toFixed(0)}%)`;
+      return { svg, readout };
+    }
+  },
+  4: {
+    title: '棚架抗風傾覆穩定性實驗室（Scaffold Stability）',
+    analogy: '把獨立棚架想像成<b>「站在大風裡的窄身書架」</b>：風力吹在護網上的傾覆力矩 <b>M<sub>o</sub> ∝ q<sub>w</sub>·H²</b>，只靠棚架本身自重乘以半個底寬（<b>W·B/2</b>）壓住！高寬比 <b>H/B</b> 一旦過大，風一吹就翻，必須加連牆件（Ties）或擴大底座！',
+    controls: [
+      { key: 'H', label: '棚架高度 H (m)（沙箱底寬 B = 2.0 m）', min: 6, max: 24, step: 2, unit: ' m' },
+      { key: 'qw', label: '設計風壓 q_w (kPa)', min: 0.2, max: 1.2, step: 0.1, unit: ' kPa' }
+    ],
+    quizzes: [
+      {
+        q: '驗算獨立棚架抗風傾覆（FoS = M_r / M_o）時，施工活荷載（工人與材料）應否計入抗傾覆力矩 M_r？',
+        opts: ['不應該！因為大風時工人會撤離，活荷載不可靠，只能用棚架自重計算 M_r', '應該全部計入，讓 FoS 好看一點', '隨便都可以'],
+        ans: 0,
+        hint: '最經典考點！驗算傾覆穩定性時，只計最保守的永久自重（Dead Load），絕不可依賴隨時會搬走的活荷載幫忙壓陣。'
+      },
+      {
+        q: '若棚架底寬與風壓不變，高度 H 加倍時，均佈風載產生的傾覆力矩 M_o = (q_w·B_f·H)·(H/2) 會變成幾倍？',
+        opts: ['2 倍', '4 倍', '不變'],
+        ans: 1,
+        hint: '總風力變 2 倍、力臂 (H/2) 也變 2 倍，兩者相乘傾覆力矩暴增為 4 倍！'
+      }
+    ],
+    render(st) {
+      const B = 2.0, bayL = 2.0, wPerM = 1.8; // kN per m height self-weight
+      const W = wPerM * st.H;
+      const Mr = W * (B / 2);
+      const Fw = st.qw * bayL * st.H;
+      const Mo = Fw * (st.H / 2);
+      const fos = Mo > 0.01 ? Mr / Mo : 9.99;
+      const ratio = st.H / B;
+      const col = fos < 1.0 ? '#dc2626' : (fos < 1.5 ? '#d97706' : '#059669');
+      const status = fos < 1.0 ? '🔴 吹翻風險！必加連牆件' : (fos < 1.5 ? '🟡 未達安全要求 (< 1.5)' : '🟢 獨立穩定合格');
+      const scafH = Math.min(130, 32 + (st.H / 24) * 98);
+      const topY = 160 - scafH;
+      const svg = `
+        <svg viewBox="0 0 420 182" class="w-full max-w-[420px] mx-auto block">
+          <line x1="20" y1="160" x2="245" y2="160" stroke="#0f172a" stroke-width="2"/>
+          <!-- Scaffold tower -->
+          <rect x="135" y="${topY.toFixed(1)}" width="36" height="${scafH.toFixed(1)}" fill="#e2e8f0" fill-opacity="0.55" stroke="#334155" stroke-width="1.8"/>
+          <line x1="135" y1="${topY.toFixed(1)}" x2="171" y2="160" stroke="#64748b" stroke-width="1.1"/>
+          <line x1="171" y1="${topY.toFixed(1)}" x2="135" y2="160" stroke="#64748b" stroke-width="1.1"/>
+          <!-- Wind arrows -->
+          <line x1="48" y1="${(topY + scafH*0.25).toFixed(1)}" x2="128" y2="${(topY + scafH*0.25).toFixed(1)}" stroke="#0284c7" stroke-width="2.2"/>
+          <line x1="48" y1="${(topY + scafH*0.55).toFixed(1)}" x2="128" y2="${(topY + scafH*0.55).toFixed(1)}" stroke="#0284c7" stroke-width="2.2"/>
+          <text x="86" y="${(topY + scafH*0.44).toFixed(1)}" font-size="9.5" font-weight="bold" fill="#0369a1" text-anchor="middle">風載 Fw=${Fw.toFixed(1)} kN</text>
+          <!-- Pivot point -->
+          <circle cx="171" cy="160" r="4" fill="#dc2626"/>
+          <text x="171" y="174" font-size="9" font-weight="bold" fill="#b91c1c" text-anchor="middle">傾覆支點</text>
+          <text x="153" y="${Math.max(14, topY - 5).toFixed(1)}" font-size="9.5" font-weight="bold" fill="#0f172a" text-anchor="middle">H=${st.H}m (H/B=${ratio.toFixed(1)})</text>
+          <!-- FoS Panel -->
+          <rect x="260" y="22" width="148" height="148" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="334" y="42" font-size="10" font-weight="bold" fill="#334155" text-anchor="middle">抗傾覆 FoS (沙箱)</text>
+          <text x="334" y="80" font-size="24" font-weight="900" fill="${col}" text-anchor="middle">${fos.toFixed(2)}</text>
+          <text x="334" y="104" font-size="10" font-weight="bold" fill="${col}" text-anchor="middle">${status}</text>
+          <text x="334" y="128" font-size="9.5" fill="#475569" text-anchor="middle">M_r = ${Mr.toFixed(1)} kNm</text>
+          <text x="334" y="146" font-size="9.5" fill="#475569" text-anchor="middle">M_o = ${Mo.toFixed(1)} kNm</text>
+        </svg>`;
+      const readout = `自重抗傾覆 M<sub>r</sub> = <b>${Mr.toFixed(1)} kNm</b> ｜ 風載傾覆 M<sub>o</sub> = <b>${Mo.toFixed(1)} kNm</b> ｜ 高寬比 H/B = <b>${ratio.toFixed(1)}</b>`;
+      return { svg, readout };
+    }
+  }
+};
+
+function renderConceptLabHtml(topicId) {
+  const lab = CON4318_LABS[topicId];
+  if (!lab) return '';
+  const st = conceptLabState[topicId];
+  const { svg, readout } = lab.render(st);
+  const slidersHtml = lab.controls.map(c => `
+    <label class="block text-[11px] font-bold text-slate-700">
+      <div class="flex justify-between mb-0.5">
+        <span>${c.label}</span>
+        <span id="labVal_${topicId}_${c.key}" class="font-mono text-blue-700">${st[c.key]}${c.unit}</span>
+      </div>
+      <input type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${st[c.key]}"
+        oninput="updateConceptLab(${topicId}, '${c.key}', this.value)"
+        class="w-full accent-blue-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"/>
+    </label>
+  `).join('');
+
+  const quizzesHtml = lab.quizzes.map((qz, qi) => {
+    const qKey = `${topicId}_${qi}`;
+    const picked = conceptQuizPicked[qKey];
+    const isRight = picked === qz.ans;
+    return `
+      <div class="rounded-lg border border-slate-200 bg-white p-2.5">
+        <div class="text-[11px] font-bold text-slate-800 mb-1.5">小測驗 ${qi + 1}：${qz.q}</div>
+        <div class="flex flex-col gap-1">
+          ${qz.opts.map((opt, oi) => {
+            let cls = 'text-left text-[11px] px-2.5 py-1.5 rounded border transition ';
+            if (picked === undefined) cls += 'bg-slate-50 hover:bg-blue-50 border-slate-200 text-slate-700';
+            else if (oi === qz.ans) cls += 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold';
+            else if (oi === picked) cls += 'bg-rose-50 border-rose-400 text-rose-900 font-bold';
+            else cls += 'bg-slate-50 border-slate-200 text-slate-400';
+            return `<button type="button" onclick="pickConceptQuiz(${topicId}, ${qi}, ${oi})" class="${cls}">${String.fromCharCode(65 + oi)}. ${opt}</button>`;
+          }).join('')}
+        </div>
+        ${picked !== undefined ? `<div class="mt-1.5 text-[11px] px-2 py-1 rounded ${isRight ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-900'}">${isRight ? '✓ 答對！' : '✗ 再想一下：'}${qz.hint}</div>` : ''}
+      </div>`;
+  }).join('');
+
+  return `
+    <details id="conceptLabBox" ${conceptLabOpen ? 'open' : ''} ontoggle="conceptLabOpen = this.open" class="sans-ui my-3 rounded-xl border border-blue-300 bg-blue-50/60 p-3">
+      <summary class="cursor-pointer font-extrabold text-xs text-blue-900 select-none flex items-center justify-between gap-2">
+        <span>💡 看不懂原理？打開「${lab.title}」（生活比喻＋拖拉滑桿＋概念自測）</span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-blue-700 border border-blue-200">獨立沙箱 · 零洩題</span>
+      </summary>
+      <div class="mt-2.5 space-y-2.5">
+        <div class="text-xs leading-relaxed text-slate-800 bg-white border border-blue-200 rounded-lg p-2.5">
+          <span class="font-extrabold text-blue-800">🧠 一分鐘白話比喻：</span>${lab.analogy}
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-2.5">
+          <div id="labSvgWrap_${topicId}">${svg}</div>
+          <div id="labReadout_${topicId}" class="text-[11px] text-center text-slate-700 bg-slate-50 border border-slate-200 rounded px-2 py-1 mt-1.5">${readout}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2.5">${slidersHtml}</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="labQuizWrap_${topicId}">
+          ${quizzesHtml}
+        </div>
+      </div>
+    </details>`;
+}
+
+function updateConceptLab(topicId, key, rawVal) {
+  const lab = CON4318_LABS[topicId];
+  if (!lab) return;
+  const val = parseFloat(rawVal);
+  conceptLabState[topicId][key] = val;
+  const ctrl = lab.controls.find(c => c.key === key);
+  const valEl = document.getElementById(`labVal_${topicId}_${key}`);
+  if (valEl && ctrl) valEl.textContent = `${val}${ctrl.unit}`;
+  const { svg, readout } = lab.render(conceptLabState[topicId]);
+  const svgWrap = document.getElementById(`labSvgWrap_${topicId}`);
+  const roEl = document.getElementById(`labReadout_${topicId}`);
+  if (svgWrap) svgWrap.innerHTML = svg;
+  if (roEl) roEl.innerHTML = readout;
+}
+
+function pickConceptQuiz(topicId, qi, oi) {
+  conceptQuizPicked[`${topicId}_${qi}`] = oi;
+  conceptLabOpen = true;
+  renderExamSheet();
+}
+
 function selectTopic(topicId) {
   currentTopic = topicId;
   document.querySelectorAll('#topicButtons button').forEach(btn => {
@@ -4025,6 +4371,7 @@ function renderExamSheet() {
 
   paperEl.innerHTML = `
     ${p.bodyHtml}
+    ${renderConceptLabHtml(currentTopic)}
 
     <!-- Interactive Answer Box Section -->
     <div class="sans-ui mt-6 pt-4 border-t-2 border-dashed border-slate-300">
