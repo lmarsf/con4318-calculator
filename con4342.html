@@ -1042,7 +1042,7 @@ math-field.ml-slot-field, math-field#civilMathField {
               <b class="text-teal-300">Prog 5 三軸 p'-q'：</b><span class="mvar-chip" data-mvar="X"><code>X</code>=圍壓σ₃(0完結)</span> ｜ <span class="mvar-chip" data-mvar="Y"><code>Y</code>=主應力差(σ₁-σ₃)</span> ｜ <code>?</code>=孔隙水壓u
             </div>
             <div data-mprog="6" class="rounded px-2 py-1 border border-slate-700/70 bg-slate-800/70">
-              <b class="text-teal-300">Prog 6 固結試驗：</b><span class="mvar-chip" data-mvar="A"><code>A</code>=H₀(mm)</span> ｜ <span class="mvar-chip" data-mvar="B"><code>B</code>=R₀</span> ｜ <span class="mvar-chip" data-mvar="C"><code>C</code>=R_f</span> ｜ <span class="mvar-chip" data-mvar="D"><code>D</code>=Δσ</span> ｜ <span class="mvar-chip" data-mvar="X"><code>X</code>=排水面N_d(2/1)</span> ｜ <span class="mvar-chip" data-mvar="Y"><code>Y</code>=√t₉₀</span>
+              <b class="text-teal-300">Prog 6 固結試驗：</b><span class="mvar-chip" data-mvar="A"><code>A</code>=H₀(mm)</span> ｜ <span class="mvar-chip" data-mvar="B"><code>B</code>=R₀</span> ｜ <span class="mvar-chip" data-mvar="C"><code>C</code>=R_f</span> ｜ <span class="mvar-chip" data-mvar="D"><code>D</code>=Δσ</span> ｜ <span class="mvar-chip" data-mvar="X"><code>X</code>=排水面N_d(2/1)</span> ｜ <span class="mvar-chip" data-mvar="Y"><code>Y</code>=+√t₉₀ / -t₅₀</span>
             </div>
             <div data-mprog="7" class="rounded px-2 py-1 border border-slate-700/70 bg-slate-800/70">
               <b class="text-teal-300">Prog 7 基礎沉降：</b><span class="mvar-chip" data-mvar="B"><code>B</code>=寬B</span> ｜ <span class="mvar-chip" data-mvar="C"><code>C</code>=長L</span> ｜ <span class="mvar-chip" data-mvar="X"><code>X</code>=q₀</span> ｜ <span class="mvar-chip" data-mvar="A"><code>A</code>=E_s,d_w,H_c</span> ｜ <span class="mvar-chip" data-mvar="D"><code>D</code>=μ_s,D_f</span> ｜ <span class="mvar-chip" data-mvar="Y"><code>Y</code>=α_r,γ_d,H₁</span>
@@ -1520,8 +1520,8 @@ const PROG_CODES = [
   },
   {
     id: 6,
-    name: "Prog 6：Q.3(a) 固結試驗 Root-Time 法 (cv, mv, k)｜見字入數版（COMP｜~82 B）",
-    enc: 'fK3IpnILB8/AwhEXDNW3pnULCs/K3QdxfK3IpmsLB8/AwgoXOXUcd9S3p2B2ZwJmbXoDHfCGCR12YJCaa9W3pm7Too9GYXt/exeMhvCmDR9zZmMd8IBo9oTTs78VrdTpSQKNg3Lyj2mk1sFp0aCTPg8fDRwVC4D8cH57BwUBCB0='
+    name: "Prog 6：Q.3 固結試驗雙模式 Root/Log-Time (cv, mv, k)｜見字入數版（COMP｜~104 B）",
+    enc: 'fK3IpnILB8/AwhEXDNW3pnULCs/K3QdxfK3IpmsLB8/AwgoXOXUcd9S3p2B2ZwJmbXoDHfCGCR12YJCaa9W3pm7Too9GFn17ocjcGgsFAO7xCZGf0bGjbQxoCR2uyNFlcnZ594QZFQQfstW/ag1p9oTyohh+enV7cxassqFo2rrkWh7uhHbyg3LTs78IrdTpSXZgDAJofO7xY2IYAAEBBAY='
   },
   {
     id: 7,
@@ -2396,14 +2396,14 @@ function runProg5Step(val) {
   }
 }
 
-// --- PROG 6: Q.3(a) OEDOMETER ROOT-TIME METHOD (cv, mv, k) ---
+// --- PROG 6: Q.3 OEDOMETER DUAL-MODE (Y>0: Root-Time √t90 | Y<0: Log-Time -t50) ---
 function runProg6Step(val) {
   const s = calcState.step;
   if (s === 0) { REG.A = val; calcState.step = 1; setPrompt('B', '輸入初始讀數 R₀ (mm，如 7.60)'); }
-  else if (s === 1) { REG.B = val; calcState.step = 2; setPrompt('C', '輸入最終讀數 R_f (mm，如 5.05)'); }
-  else if (s === 2) { REG.C = val; calcState.step = 3; setPrompt('D', '輸入壓力增量 Δσ = σ₂ - σ₁ (kPa，如 40)'); }
+  else if (s === 1) { REG.B = val; calcState.step = 2; setPrompt('C', '輸入最終讀數 R_f (mm，如 5.05 或 5.39)'); }
+  else if (s === 2) { REG.C = val; calcState.step = 3; setPrompt('D', '輸入壓力增量 Δσ = σ₂ - σ₁ (kPa，如 40 或 120)'); }
   else if (s === 3) { REG.D = val; calcState.step = 4; setPrompt('X', '輸入排水面數 N_d（2 = 雙面排水，1 = 單面排水）'); }
-  else if (s === 4) { REG.X = val; calcState.step = 5; setPrompt('Y', '輸入圖上讀出的 √t₉₀ (min^0.5，如 5 或 4)'); }
+  else if (s === 4) { REG.X = val; calcState.step = 5; setPrompt('Y', '正數=Root-Time √t₉₀ (如 5)｜負數=Log-Time -t₅₀ (如 -6.48)'); }
   else if (s === 5) {
     REG.Y = val;
     REG.M = REG.B - REG.C;
@@ -2411,9 +2411,12 @@ function runProg6Step(val) {
     calcState.step = 6;
     setDisp(REG.X, 'Disp 1: 平均排水路徑 H_dr (m)', 'H_dr');
   } else if (s === 6) {
-    REG.Y = 0.848 * REG.X * REG.X * 525600 / (REG.Y * REG.Y);
+    const isLogTime = REG.Y < 0;
+    REG.Y = isLogTime
+      ? (0.197 * REG.X * REG.X * 525600) / Math.abs(REG.Y)
+      : (0.848 * REG.X * REG.X * 525600) / (REG.Y * REG.Y);
     calcState.step = 7;
-    setDisp(REG.Y, 'Disp 2: 固結係數 c_v (m²/yr)', 'c_v');
+    setDisp(REG.Y, isLogTime ? 'Disp 2: 固結係數 c_v [Log-Time] (m²/yr)' : 'Disp 2: 固結係數 c_v [Root-Time] (m²/yr)', 'c_v');
   } else if (s === 7) {
     REG.D = REG.M / REG.A / REG.D;
     calcState.step = 8;
@@ -4611,9 +4614,9 @@ function buildOedometerPaper(key) {
         </div>
       </div>`;
 
-    const practiceGuide = `<b>練習指引（Casagrande Log-Time Method）：</b><br>
-      1) 點選上方「切換 Casagrande 作圖輔助線」對照 <code>Point A (t₁=0.5, 4t₁=2.0)</code> 求 <b>d₀ ≈ 7.37 mm</b>，雙切線交點求 <b>d₁₀₀ ≈ 5.46 mm</b>，取中點 <b>d₅₀ = 6.42 mm → t₅₀ ≈ 6.48 min</b>。<br>
-      2) 計算 <code>H_dr = (20 − 2.21/2)/2 = 9.448 mm</code>，代入 <code>c_v = 0.197 × H_dr² / (t₅₀ / 525600)</code>，再求 <code>m_v</code> 及 <code>k = c_v·m_v·γ_w</code>。`;
+    const practiceGuide = `<b>練習指引（按 Prog 6 雙模式 — Casagrande Log-Time 一條龍）：</b><br>
+      1) 點選上方「切換 Casagrande 作圖輔助線」讀出 <b>d₀ ≈ 7.37 mm</b>、<b>d₁₀₀ ≈ 5.46 mm</b>、<b>d₅₀ = 6.42 mm → t₅₀ ≈ 6.48 min</b>。<br>
+      2) 按右側計算機 <b>Prog 6</b>，依序輸入 <code>A?(20)</code> → <code>B?(7.60)</code> → <code>C?(5.39)</code> → <code>D?(120)</code> → <code>X?(2)</code> → <code>Y?(-6.48)</code>（<b>輸入負數即自動切換 Log-Time T₅₀=0.197</b>），連續顯示 <b>H_dr → c_v → m_v → k (m/s)</b>。`;
 
     const modelHtml = `
       <div class="text-xs font-mono space-y-1.5">
