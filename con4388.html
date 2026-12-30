@@ -705,6 +705,14 @@ function copyTextSafe(text) {
   }
 }
 
+function fmtBadgeNum(n) {
+  if (!Number.isFinite(n)) return '—';
+  const a = Math.abs(n);
+  if (a > 0 && a < 1e-3) return n.toExponential(3);
+  if (a >= 1e-3 && a < 0.01) return String(Number(n.toPrecision(4)));
+  return String(Number(n.toFixed(3)));
+}
+
 function fmtLCD(n) {
   if (!Number.isFinite(n)) return 'Math ERROR';
   if (Math.abs(n) < 1e-11) return '0';
@@ -1720,7 +1728,7 @@ function renderInlineBlank(id, practiceHint = '數值', widthPx = 74) {
   const feedback = g
     ? (g.ok
         ? `<span class="text-[11px] font-sans font-extrabold text-green-700 ml-0.5">✓</span>`
-        : `<span class="text-[10px] font-sans font-bold text-red-700 bg-red-50 border border-red-200 rounded px-1 ml-0.5 whitespace-nowrap">正:${Number(g.expected.toFixed(3))}</span>`)
+        : `<span class="text-[10px] font-sans font-bold text-red-700 bg-red-50 border border-red-200 rounded px-1 ml-0.5 whitespace-nowrap">正:${fmtBadgeNum(g.expected)}</span>`)
     : '';
   return `
     <span data-ans-card="${id}"
