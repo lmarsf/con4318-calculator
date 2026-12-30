@@ -4144,6 +4144,516 @@ function buildSettlementPaper(key) {
 }
 
 // =========================================================================
+
+// =========================================================================
+// INTERACTIVE CONCEPT LABS (7 TOPICS: Everyday Analogy + Live SVG Sliders + Mini-Quiz, No Audio)
+// Independent sandbox parameters so Exam Mode remains 100% spoiler-free.
+// =========================================================================
+let conceptLabOpen = false;
+const conceptLabState = {
+  1: { phi: 30, hwPct: 50 },
+  2: { alpha: 28, ru: 0.30 },
+  3: { dw: 2.0 },
+  4: { L: 16, D: 0.8 },
+  5: { c: 12, phi: 28 },
+  6: { Tv: 0.35, doubleDrain: 1 },
+  7: { z: 8, q0: 150 }
+};
+const conceptQuizPicked = {};
+
+const CON4342_LABS = {
+  1: {
+    title: '擋土牆土壓與地下水互動實驗室（Rankine）',
+    analogy: '把牆後泥土想像成<b>「靠在閘門後的沙包＋水袋」</b>：沙越鬆（φ\' 越細），側向推力係數 <b>K<sub>a</sub> = tan²(45°−φ\'/2)</b> 越大；而<b>水沒有摩擦力（K<sub>w</sub> = 1.0）</b>，一旦積水，水推力往往比土推力更致命！',
+    controls: [
+      { key: 'phi', label: "內摩擦角 φ' (°)", min: 20, max: 42, step: 1, unit: '°' },
+      { key: 'hwPct', label: '牆後水位高度 h_w / H (%)', min: 0, max: 100, step: 5, unit: '%' }
+    ],
+    quizzes: [
+      {
+        q: '若牆後排水孔堵塞導致水位上升，總側向推力為何會急增？',
+        opts: ['因為水的有效重度變大', '因為水沒有內摩擦角（K_w = 1.0 遠大於 K_a），靜水壓全數推向牆身', '因為土的 K_a 會變成 1.0'],
+        ans: 1,
+        hint: '泥土有摩擦力幫忙「卡住」自己（K_a ≈ 0.33），但水完全沒有摩擦力，垂直壓力 100% 轉成水平推力！'
+      },
+      {
+        q: '填土改用較密實、內摩擦角 φ\' 較大的碎石後，主動土壓力係數 K_a 會如何變化？',
+        opts: ['變小（牆身受力減輕）', '變大（牆身受力加重）', '不變'],
+        ans: 0,
+        hint: 'φ\' 越大，泥粒咬合越穩，tan²(45°−φ\'/2) 越小，靠在牆上的推力就越輕。'
+      }
+    ],
+    render(st) {
+      const H = 6.0, gd = 18, gsat = 20, gw = 9.81, gp = gsat - gw;
+      const Ka = Math.pow(Math.tan((45 - st.phi / 2) * Math.PI / 180), 2);
+      const hw = H * (st.hwPct / 100), hd = H - hw;
+      const sigTop = gd * hd;
+      const sigBot = sigTop + gp * hw;
+      const paDry = 0.5 * Ka * sigTop * hd;
+      const paSub = Ka * sigTop * hw + 0.5 * Ka * gp * hw * hw;
+      const Pa = paDry + paSub;
+      const Pw = 0.5 * gw * hw * hw;
+      const Ptot = Pa + Pw;
+      const waterY = 24 + (1 - st.hwPct / 100) * 136;
+      const soilW = Math.min(140, Ka * sigBot * 2.2);
+      const waterW = Math.min(140, gw * hw * 2.2);
+      const svg = `
+        <svg viewBox="0 0 420 185" class="w-full max-w-[420px] mx-auto block">
+          <rect x="20" y="24" width="22" height="136" fill="#64748b" stroke="#0f172a" stroke-width="1.5"/>
+          <rect x="10" y="160" width="60" height="14" fill="#475569" stroke="#0f172a" stroke-width="1.5"/>
+          <rect x="42" y="24" width="165" height="136" fill="#fef3c7" opacity="0.55"/>
+          ${hw > 0 ? `<rect x="42" y="${waterY.toFixed(1)}" width="165" height="${(160 - waterY).toFixed(1)}" fill="#38bdf8" opacity="0.28"/>
+            <line x1="42" y1="${waterY.toFixed(1)}" x2="207" y2="${waterY.toFixed(1)}" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <text x="198" y="${Math.max(36, waterY - 4).toFixed(1)}" font-size="9.5" font-weight="bold" fill="#0369a1" text-anchor="end">G.W.L. (${hw.toFixed(1)}m)</text>` : ''}
+          <line x1="42" y1="24" x2="207" y2="24" stroke="#0f172a" stroke-width="1.5"/>
+          <text x="31" y="96" font-size="9.5" font-weight="bold" fill="#fff" text-anchor="middle" transform="rotate(-90 31 96)">H = 6 m</text>
+          <!-- Soil Pressure Diagram -->
+          <polygon points="228,24 228,160 ${(228 + soilW).toFixed(1)},160" fill="#d97706" fill-opacity="0.35" stroke="#b45309" stroke-width="1.8"/>
+          <text x="232" y="154" font-size="9.5" font-weight="bold" fill="#92400e">P'a = ${Pa.toFixed(1)} kN/m</text>
+          <!-- Water Pressure Diagram -->
+          ${hw > 0 ? `<polygon points="228,${waterY.toFixed(1)} 228,160 ${(228 + waterW).toFixed(1)},160" fill="#0284c7" fill-opacity="0.28" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="4 2"/>
+            <text x="${Math.min(410, 232 + waterW).toFixed(1)}" y="${Math.min(174, 174)}" font-size="9.5" font-weight="bold" fill="#0369a1" text-anchor="end">Pw = ${Pw.toFixed(1)} kN/m</text>` : ''}
+          <text x="315" y="20" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="middle">側向壓力分佈（獨立沙箱）</text>
+        </svg>`;
+      const readout = `K<sub>a</sub> = <b>${Ka.toFixed(3)}</b> ｜ 土推力 P'<sub>a</sub> = <b>${Pa.toFixed(1)}</b> kN/m ｜ 水推力 P<sub>w</sub> = <b>${Pw.toFixed(1)}</b> kN/m ｜ <b>總推力 = ${Ptot.toFixed(1)} kN/m</b>（水佔 ${Ptot > 0 ? (Pw / Ptot * 100).toFixed(0) : 0}%）`;
+      return { svg, readout };
+    }
+  },
+  2: {
+    title: '邊坡土條受力與水壓互動實驗室（Slices）',
+    analogy: '把滑弧上的土條想像成<b>「斜滑梯上的木箱」</b>：斜度 α 越大，往下滑的分力 <b>W sinα</b> 越大；若底部滲滿地下水（r<sub>u</sub> 升高），水壓像<b>「氣墊」</b>把木箱頂起，摩擦力即刻大減！',
+    controls: [
+      { key: 'alpha', label: '滑面傾角 α (°)', min: 10, max: 45, step: 1, unit: '°' },
+      { key: 'ru', label: '孔隙水壓比 r_u = u / (γh)', min: 0, max: 0.70, step: 0.05, unit: '' }
+    ],
+    quizzes: [
+      {
+        q: '大雨後地下水位上升（r_u 變大），主要透過哪一項令邊坡安全系數 F 下降？',
+        opts: ['下滑力 W sinα 變大', '底部有效正向力 N\' = W cosα − u·l 減小，令抗滑摩擦力下跌', '土壤凝聚力 c\' 變成負數'],
+        ans: 1,
+        hint: '水壓 u 垂直向上頂起滑面，直接抵銷正向壓力 W cosα，抗滑摩擦力 (N\' tanφ\') 隨之下降。'
+      },
+      {
+        q: '同一個邊坡，Bishop 簡化法算出的 F 通常與 Fellenius 法比較如何？',
+        opts: ['通常略高（因考慮土條間水平力，較貼近真實）', '永遠比 Fellenius 低一半', '完全一模一樣'],
+        ans: 0,
+        hint: 'Fellenius 忽略土條間作用力偏保守；Bishop 考慮水平條間力，算出的 F 通常較合理且略高 5%–15%。'
+      }
+    ],
+    render(st) {
+      const W = 200, c = 10, phi = 28, l = 4.5;
+      const rad = st.alpha * Math.PI / 180;
+      const T = W * Math.sin(rad);
+      const Ntot = W * Math.cos(rad);
+      const U = st.ru * W / Math.cos(rad);
+      const Neff = Math.max(0, Ntot - U);
+      const R = c * l + Neff * Math.tan(phi * Math.PI / 180);
+      const F = T > 0.1 ? R / T : 9.99;
+      const color = F < 1.0 ? '#dc2626' : (F < 1.4 ? '#d97706' : '#059669');
+      const status = F < 1.0 ? '🔴 失穩滑動' : (F < 1.4 ? '🟡 臨界（< 1.4）' : '🟢 安全達標');
+      const dx = 110 * Math.cos(rad), dy = 110 * Math.sin(rad);
+      const x1 = 155 - dx, y1 = 105 - dy, x2 = 155 + dx, y2 = 105 + dy;
+      const svg = `
+        <svg viewBox="0 0 420 185" class="w-full max-w-[420px] mx-auto block">
+          <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#475569" stroke-width="2.2"/>
+          <g transform="translate(155,105) rotate(${st.alpha})">
+            <rect x="-24" y="-38" width="48" height="38" fill="#fde68a" stroke="#92400e" stroke-width="1.8" rx="3"/>
+            <text x="0" y="-15" font-size="10" font-weight="bold" fill="#78350f" text-anchor="middle">土條 W</text>
+            <!-- Driving T -->
+            <line x1="24" y1="-12" x2="${(24 + T * 0.38).toFixed(1)}" y2="-12" stroke="#dc2626" stroke-width="2.6"/>
+            <text x="${(28 + T * 0.38).toFixed(1)}" y="-9" font-size="9.5" font-weight="bold" fill="#dc2626">T=${T.toFixed(0)}</text>
+            <!-- Resisting R -->
+            <line x1="-24" y1="-12" x2="${(-24 - R * 0.38).toFixed(1)}" y2="-12" stroke="#059669" stroke-width="2.6"/>
+            <text x="${(-28 - R * 0.38).toFixed(1)}" y="-9" font-size="9.5" font-weight="bold" fill="#059669" text-anchor="end">R=${R.toFixed(0)}</text>
+            <!-- Uplift U -->
+            ${U > 2 ? `<line x1="0" y1="16" x2="0" y2="${(16 - Math.min(34, U * 0.25)).toFixed(1)}" stroke="#0284c7" stroke-width="2.4"/>
+              <text x="6" y="18" font-size="9" font-weight="bold" fill="#0369a1">水壓 U=${U.toFixed(0)}</text>` : ''}
+          </g>
+          <rect x="285" y="20" width="122" height="145" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="346" y="42" font-size="10.5" font-weight="bold" fill="#334155" text-anchor="middle">單土條局部 FoS</text>
+          <text x="346" y="84" font-size="24" font-weight="900" fill="${color}" text-anchor="middle">${F.toFixed(2)}</text>
+          <text x="346" y="108" font-size="10.5" font-weight="bold" fill="${color}" text-anchor="middle">${status}</text>
+          <text x="346" y="132" font-size="9.5" fill="#475569" text-anchor="middle">有效 N' = ${Neff.toFixed(0)} kN</text>
+          <text x="346" y="148" font-size="9.5" fill="#475569" text-anchor="middle">α = ${st.alpha}° ｜ r_u = ${st.ru.toFixed(2)}</text>
+        </svg>`;
+      const readout = `下滑力 T = <b>${T.toFixed(1)} kN</b> ｜ 抗滑力 R = <b>${R.toFixed(1)} kN</b> ｜ 有效正向力 N' = <b>${Neff.toFixed(1)} kN</b>（水壓抵銷 ${(U / Ntot * 100).toFixed(0)}%）`;
+      return { svg, readout };
+    }
+  },
+  3: {
+    title: '淺基礎水位三段變化實驗室（Case I / II / III）',
+    analogy: '把淺基礎想像成<b>「沙灘上的木板」</b>：乾沙很重所以壓得實；但海浪一浸過木板底，浮力把沙變輕幾乎一半（γ\' = γ<sub>sat</sub> − 9.81 ≈ 10），承載力隨水位上升一路下跌！',
+    controls: [
+      { key: 'dw', label: '地下水位深度 d_w (m)（沙箱 D_f = 2m, B = 3m）', min: 0, max: 6.0, step: 0.2, unit: ' m' }
+    ],
+    quizzes: [
+      {
+        q: '當地下水位剛好位於基礎底面（d_w = D_f），屬於哪個 Case？哪一項會用浮重度 γ\'？',
+        opts: ['Case III：兩項都用 γ_d', 'Case I/II 交界：覆土 q 用 γ_d，基底以下 0.5γ\'BN_γ 用浮重度 γ\'', 'Case I：兩項都用 γ_sat'],
+        ans: 1,
+        hint: '水位在基底時，基底以上仍是乾土（q = γ_d D_f），但基底以下整塊破壞楔都在水下，須用 γ\'！'
+      },
+      {
+        q: '當水位深至 d_w ≥ D_f + B（Case III）時，水位對 Terzaghi 承載力有何影響？',
+        opts: ['承載力減半', '完全無影響（q 與 γ 項均維持乾土重度）', '只影響 N_c'],
+        ans: 1,
+        hint: '淺基礎的剪力破壞影響深度約為基底以下 1 倍基礎寬度 B，水位更深就影響不到破壞區。'
+      }
+    ],
+    render(st) {
+      const Df = 2.0, B = 3.0, gd = 18.0, gp = 10.19, Nq = 17.81, Ng = 13.70;
+      const dw = st.dw;
+      let cas = '', q = 0, gEff = gd, badgeCol = '#059669';
+      if (dw <= Df) {
+        cas = 'Case I（水位高於基底：q 與基底項均受影響）';
+        q = gd * dw + gp * (Df - dw);
+        gEff = gp;
+        badgeCol = '#dc2626';
+      } else if (dw < Df + B) {
+        cas = 'Case II（水位在基底至 D_f+B 之間：僅基底項插值）';
+        q = gd * Df;
+        gEff = gp + ((dw - Df) / B) * (gd - gp);
+        badgeCol = '#d97706';
+      } else {
+        cas = 'Case III（深水位 ≥ D_f+B：無水位折減）';
+        q = gd * Df;
+        gEff = gd;
+        badgeCol = '#059669';
+      }
+      const quDry = gd * Df * Nq + 0.5 * gd * B * Ng;
+      const qu = q * Nq + 0.5 * gEff * B * Ng;
+      const pct = (qu / quDry) * 100;
+      const yGwl = 22 + (dw / 6.0) * 138;
+      const yBase = 22 + (Df / 6.0) * 138;
+      const yZone = 22 + ((Df + B) / 6.0) * 138;
+      const svg = `
+        <svg viewBox="0 0 420 180" class="w-full max-w-[420px] mx-auto block">
+          <rect x="20" y="22" width="230" height="145" fill="#fef3c7" opacity="0.5"/>
+          <rect x="20" y="${yGwl.toFixed(1)}" width="230" height="${Math.max(0, 167 - yGwl).toFixed(1)}" fill="#0ea5e9" opacity="0.25"/>
+          <line x1="20" y1="22" x2="250" y2="22" stroke="#0f172a" stroke-width="1.6"/>
+          <path d="M115,22 V${(yBase-12).toFixed(1)} H80 V${yBase.toFixed(1)} H190 V${(yBase-12).toFixed(1)} H155 V22" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.6"/>
+          <rect x="80" y="${yBase.toFixed(1)}" width="110" height="${(yZone - yBase).toFixed(1)}" fill="none" stroke="#b45309" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <text x="135" y="${((yBase + yZone)/2 + 3).toFixed(1)}" font-size="9" font-weight="bold" fill="#92400e" text-anchor="middle">破壞影響區 (B=3m)</text>
+          <line x1="20" y1="${yGwl.toFixed(1)}" x2="250" y2="${yGwl.toFixed(1)}" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="6 3"/>
+          <text x="245" y="${Math.max(33, yGwl - 4).toFixed(1)}" font-size="9.5" font-weight="bold" fill="#0369a1" text-anchor="end">G.W.L. d_w=${dw.toFixed(1)}m</text>
+          <!-- Capacity Gauge -->
+          <rect x="268" y="22" width="138" height="145" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="337" y="42" font-size="10" font-weight="bold" fill="#334155" text-anchor="middle">相對乾沙承載力</text>
+          <text x="337" y="82" font-size="24" font-weight="900" fill="${badgeCol}" text-anchor="middle">${pct.toFixed(0)}%</text>
+          <rect x="284" y="96" width="106" height="12" rx="6" fill="#e2e8f0"/>
+          <rect x="284" y="96" width="${(1.06 * pct).toFixed(1)}" height="12" rx="6" fill="${badgeCol}"/>
+          <text x="337" y="130" font-size="9.5" fill="#475569" text-anchor="middle">沙箱 q_u = ${qu.toFixed(0)} kPa</text>
+          <text x="337" y="148" font-size="9" font-weight="bold" fill="${badgeCol}" text-anchor="middle">${dw <= Df ? 'Case I' : (dw < Df + B ? 'Case II' : 'Case III')}</text>
+        </svg>`;
+      const readout = `<b>${cas}</b> ｜ 覆土 q = <b>${q.toFixed(1)} kPa</b>，基底有效重度 = <b>${gEff.toFixed(2)} kN/m³</b>`;
+      return { svg, readout };
+    }
+  },
+  4: {
+    title: '樁基礎摩阻力 vs 端承力比例實驗室',
+    analogy: '把圓樁想像成<b>「插進厚沙＋硬石層的筷子」</b>：側面靠周長 <b>πDL</b> 同泥土「摩拳擦掌」（Q<sub>s</sub> ∝ D·L），樁底靠截面積 <b>πD²/4</b> 踩實硬層（Q<sub>b</sub> ∝ D²）——所以<b>加粗直徑 D</b> 對端承力的放大遠快過加長樁身！',
+    controls: [
+      { key: 'L', label: '樁長 L (m)', min: 8, max: 26, step: 1, unit: ' m' },
+      { key: 'D', label: '樁徑 D (m)', min: 0.4, max: 1.4, step: 0.1, unit: ' m' }
+    ],
+    quizzes: [
+      {
+        q: '若把圓樁直徑 D 放大 2 倍（長度不變），端承面積 A_b = πD²/4 會變成幾倍？',
+        opts: ['2 倍', '4 倍', '8 倍'],
+        ans: 1,
+        hint: '面積跟直徑平方成正比（2² = 4 倍），而樁側周長面積 A_s = πDL 只變 2 倍！'
+      },
+      {
+        q: '題目給出直徑 610 mm 時，代入公式計算 A_s、A_b 必須輸入多少？',
+        opts: ['610', '6.1', '0.61'],
+        ans: 2,
+        hint: '單位必須統一為米 (m)，否則算出的承載力會放大 1000 倍至 100 萬倍！'
+      }
+    ],
+    render(st) {
+      const fs = 45, qb = 1800; // sandbox representative kPa
+      const As = Math.PI * st.D * st.L;
+      const Ab = Math.PI * st.D * st.D / 4;
+      const Qs = fs * As, Qb = qb * Ab, Qtot = Qs + Qb;
+      const sPct = Qs / Qtot * 100, bPct = Qb / Qtot * 100;
+      const pileW = 14 + st.D * 22;
+      const pileH = 30 + (st.L / 26) * 110;
+      const px = 110 - pileW / 2;
+      const svg = `
+        <svg viewBox="0 0 420 180" class="w-full max-w-[420px] mx-auto block">
+          <rect x="20" y="20" width="185" height="145" fill="#fef3c7" opacity="0.5"/>
+          <line x1="20" y1="20" x2="205" y2="20" stroke="#0f172a" stroke-width="1.6"/>
+          <rect x="${px.toFixed(1)}" y="20" width="${pileW.toFixed(1)}" height="${pileH.toFixed(1)}" fill="#94a3b8" stroke="#0f172a" stroke-width="1.6"/>
+          <text x="110" y="${(20 + pileH/2).toFixed(1)}" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">D=${st.D.toFixed(1)}m</text>
+          <!-- Shaft arrows -->
+          <text x="${(px - 6).toFixed(1)}" y="${(20 + pileH*0.45).toFixed(1)}" font-size="9.5" font-weight="bold" fill="#0369a1" text-anchor="end">↑ Qs</text>
+          <text x="${(px + pileW + 6).toFixed(1)}" y="${(20 + pileH*0.45).toFixed(1)}" font-size="9.5" font-weight="bold" fill="#0369a1">Qs ↑</text>
+          <!-- Base arrow -->
+          <text x="110" y="${Math.min(173, 34 + pileH).toFixed(1)}" font-size="10" font-weight="bold" fill="#b45309" text-anchor="middle">▲ Qb = ${Qb.toFixed(0)} kN</text>
+          <!-- Stacked Bar -->
+          <rect x="225" y="20" width="180" height="145" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="315" y="42" font-size="10" font-weight="bold" fill="#334155" text-anchor="middle">總極限承載力 Q_ult (沙箱)</text>
+          <text x="315" y="72" font-size="21" font-weight="900" fill="#0f172a" text-anchor="middle">${Qtot.toFixed(0)} kN</text>
+          <rect x="242" y="88" width="${(1.46 * sPct).toFixed(1)}" height="16" fill="#0284c7" rx="3"/>
+          <rect x="${(242 + 1.46 * sPct).toFixed(1)}" y="88" width="${(1.46 * bPct).toFixed(1)}" height="16" fill="#d97706" rx="3"/>
+          <text x="242" y="122" font-size="9.5" font-weight="bold" fill="#0369a1">■ 摩阻 Qs: ${sPct.toFixed(0)}% (${Qs.toFixed(0)} kN)</text>
+          <text x="242" y="140" font-size="9.5" font-weight="bold" fill="#b45309">■ 端承 Qb: ${bPct.toFixed(0)}% (${Qb.toFixed(0)} kN)</text>
+        </svg>`;
+      const readout = `側面積 A<sub>s</sub> = <b>${As.toFixed(1)} m²</b> ｜ 底面積 A<sub>b</sub> = <b>${Ab.toFixed(3)} m²</b> ｜ 端承佔比 <b>${bPct.toFixed(1)}%</b>`;
+      return { svg, readout };
+    }
+  },
+  5: {
+    title: "莫爾圓包絡線 vs p'–q' (K_f 線) 對照實驗室",
+    analogy: '把三軸土樣想像成<b>「捏在手裡的黏土球」</b>：圍壓越大（握得越緊），要剪破它所需的偏應力就越大。把三個莫爾圓的<b>最高點</b>連成直線就是 K<sub>f</sub> 線（q\' = a\' + p\' tanα\'），因為三角幾何關係，必然有 <b>sinφ\' = tanα\'</b> 及 <b>c\' = a\' / cosφ\'</b>！',
+    controls: [
+      { key: 'c', label: "有效凝聚力 c' (kPa)", min: 0, max: 30, step: 2, unit: ' kPa' },
+      { key: 'phi', label: "有效摩擦角 φ' (°)", min: 15, max: 40, step: 1, unit: '°' }
+    ],
+    quizzes: [
+      {
+        q: '從 p\'-q\' 線性回歸得出斜率 tanα\' 後，應該用哪條公式反推有效摩擦角 φ\'？',
+        opts: ['φ\' = tan⁻¹(tanα\')', 'φ\' = sin⁻¹(tanα\')', 'φ\' = cos⁻¹(tanα\')'],
+        ans: 1,
+        hint: '最易犯錯位！K_f 線連的是莫爾圓頂點（q\' = R），而破壞包絡線跟圓相切（sinφ\' = R / (p\' + c\'cotφ\')），所以是 sin⁻¹(tanα\')！'
+      },
+      {
+        q: '對於無凝聚力純砂土（c\' = 0），p\'-q\' 回歸線的截距 a\' 理論上應等於多少？',
+        opts: ['0 kPa（通過原點）', '等於 tanφ\'', '9.81 kPa'],
+        ans: 0,
+        hint: 'a\' = c\' cosφ\'，當 c\' = 0 時，a\' 必然為 0。'
+      }
+    ],
+    render(st) {
+      const phiRad = st.phi * Math.PI / 180;
+      const tanA = Math.sin(phiRad);
+      const alpha = Math.atan(tanA) * 180 / Math.PI;
+      const aEff = st.c * Math.cos(phiRad);
+      const maxX = 220, maxY = 140;
+      const mx = v => 42 + (v / maxX) * 345;
+      const my = v => 152 - (v / maxY) * 124;
+      const s3s = [30, 80, 130];
+      const tanPhi = Math.tan(phiRad);
+      const Nphi = Math.pow(Math.tan(Math.PI / 4 + phiRad / 2), 2);
+      let circles = '';
+      s3s.forEach(s3 => {
+        const s1 = s3 * Nphi + 2 * st.c * Math.sqrt(Nphi);
+        const p = (s1 + s3) / 2, q = (s1 - s3) / 2;
+        if (mx(s1) < 405 && my(q) > 20) {
+          const rx = (q / maxX) * 345, ry = (q / maxY) * 124;
+          circles += `<path d="M ${mx(s3).toFixed(1)} 152 A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 1 ${mx(s1).toFixed(1)} 152" fill="none" stroke="#94a3b8" stroke-width="1.3"/>`;
+          circles += `<circle cx="${mx(p).toFixed(1)}" cy="${my(q).toFixed(1)}" r="3.5" fill="#0284c7"/>`;
+        }
+      });
+      const yMC2 = Math.min(maxY, st.c + tanPhi * maxX);
+      const yKf2 = Math.min(maxY, aEff + tanA * maxX);
+      const svg = `
+        <svg viewBox="0 0 420 175" class="w-full max-w-[420px] mx-auto block">
+          <line x1="42" y1="152" x2="398" y2="152" stroke="#0f172a" stroke-width="1.5"/>
+          <line x1="42" y1="20" x2="42" y2="152" stroke="#0f172a" stroke-width="1.5"/>
+          ${circles}
+          <line x1="${mx(0).toFixed(1)}" y1="${my(st.c).toFixed(1)}" x2="${mx(maxX).toFixed(1)}" y2="${my(yMC2).toFixed(1)}" stroke="#059669" stroke-width="2" stroke-dasharray="5 3"/>
+          <line x1="${mx(0).toFixed(1)}" y1="${my(aEff).toFixed(1)}" x2="${mx(maxX).toFixed(1)}" y2="${my(yKf2).toFixed(1)}" stroke="#dc2626" stroke-width="2.2"/>
+          <text x="52" y="34" font-size="9.5" font-weight="bold" fill="#059669">--- 莫爾包絡線 τ = c' + σ'tanφ' (c'=${st.c}, φ'=${st.phi}°)</text>
+          <text x="52" y="48" font-size="9.5" font-weight="bold" fill="#dc2626">─── K_f 線 q' = a' + p'tanα' (a'=${aEff.toFixed(1)}, α'=${alpha.toFixed(1)}°)</text>
+          <text x="220" y="168" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="middle">σ' 或 p' (kPa)</text>
+        </svg>`;
+      const readout = `對照轉換：<b>tanα' = sin(${st.phi}°) = ${tanA.toFixed(4)}</b>（α' = <b>${alpha.toFixed(2)}°</b>）｜ <b>a' = c'·cosφ' = ${aEff.toFixed(2)} kPa</b>`;
+      return { svg, readout };
+    }
+  },
+  6: {
+    title: '固結海綿排水與單/雙面排水實驗室（Oedometer）',
+    analogy: '把飽和黏土想像成<b>「吸滿水的海綿」</b>：剛放上重物時，水來不及流走先撐住全部重量（u = Δp\'）；隨著水慢慢排出，海綿越壓越扁。若上下兩面都能排水，最長排水路徑 H<sub>dr</sub> 減半，固結時間會快足足 <b>4 倍</b>（t ∝ H<sub>dr</sub>²）！',
+    controls: [
+      { key: 'Tv', label: '無因次時間因子 T_v（排水進度）', min: 0.02, max: 1.20, step: 0.04, unit: '' },
+      { key: 'doubleDrain', label: '排水邊界（0 = 單面排水，1 = 雙面排水）', min: 0, max: 1, step: 1, unit: '' }
+    ],
+    quizzes: [
+      {
+        q: '同一層厚 4 m 的黏土，雙面排水（H_dr = 2 m）比單面排水（H_dr = 4 m）達到 90% 固結會快多少倍？',
+        opts: ['快 2 倍', '快 4 倍', '速度一樣'],
+        ans: 1,
+        hint: '由 t = T_v · H_dr² / c_v 可見，時間與 H_dr 的平方成正比，H_dr 減半即時間變為 (1/2)² = 1/4！'
+      },
+      {
+        q: '剛加上荷載的瞬間（t = 0），附加應力 Δp\' 由誰承擔？',
+        opts: ['全部由孔隙水壓 u 承擔（有效應力尚未增加）', '全部由土骨架承擔', '各佔一半'],
+        ans: 0,
+        hint: '水幾乎不可壓縮且尚未排出，因此 t = 0 時超額孔隙水壓 u₀ = Δp\'，隨後才慢慢轉移給土骨架。'
+      }
+    ],
+    render(st) {
+      const Tv = st.Tv;
+      const U = Tv < 0.2827 ? Math.sqrt(4 * Tv / Math.PI) : (1 - (8 / (Math.PI * Math.PI)) * Math.exp(-Math.PI * Math.PI * Tv / 4));
+      const Upct = Math.min(99.9, Math.max(1, U * 100));
+      const isDouble = st.doubleDrain >= 0.5;
+      const compPx = Upct * 0.34;
+      const topY = 30 + compPx;
+      const hBox = 120 - compPx;
+      const uMid = Math.max(0.03, 1 - U);
+      // Isochrone curve
+      const pts = [];
+      for (let i = 0; i <= 12; i++) {
+        const z = i / 12; // 0 top, 1 bottom
+        let uFrac = isDouble ? Math.sin(Math.PI * z) * uMid : Math.sin(Math.PI * z / 2) * uMid;
+        const x = 235 + uFrac * 145;
+        const y = topY + z * hBox;
+        pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      }
+      const svg = `
+        <svg viewBox="0 0 420 175" class="w-full max-w-[420px] mx-auto block">
+          <!-- Load block -->
+          <rect x="45" y="${(topY - 18).toFixed(1)}" width="120" height="18" fill="#475569" rx="2"/>
+          <text x="105" y="${(topY - 6).toFixed(1)}" font-size="9.5" font-weight="bold" fill="#fff" text-anchor="middle">荷載 Δp'（壓密中）</text>
+          <!-- Clay sponge -->
+          <rect x="45" y="${topY.toFixed(1)}" width="120" height="${hBox.toFixed(1)}" fill="#bae6fd" stroke="#0284c7" stroke-width="1.6"/>
+          <text x="105" y="${(topY + hBox/2 + 4).toFixed(1)}" font-size="10.5" font-weight="bold" fill="#0369a1" text-anchor="middle">固結度 U = ${Upct.toFixed(1)}%</text>
+          <text x="105" y="166" font-size="9.5" font-weight="bold" fill="${isDouble ? '#059669' : '#b45309'}" text-anchor="middle">${isDouble ? '↑↓ 雙面排水 (H_dr = H/2，快 4 倍)' : '↑ 單面排水 (底部不透水，H_dr = H)'}</text>
+          <!-- Excess Pore Water Pressure Isochrone -->
+          <rect x="235" y="${topY.toFixed(1)}" width="145" height="${hBox.toFixed(1)}" fill="#f8fafc" stroke="#cbd5e1"/>
+          <polyline points="235,${topY.toFixed(1)} ${pts.join(' ')} 235,${(topY + hBox).toFixed(1)}" fill="#38bdf8" fill-opacity="0.35" stroke="#0284c7" stroke-width="2"/>
+          <text x="307" y="20" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="middle">超額孔隙水壓 u 消散曲線</text>
+          <text x="307" y="166" font-size="9.5" fill="#475569" text-anchor="middle">剩餘水壓 ≈ ${(uMid * 100).toFixed(0)}% ｜ 有效應力增 ${(Upct).toFixed(0)}%</text>
+        </svg>`;
+      const readout = `T<sub>v</sub> = <b>${Tv.toFixed(2)}</b> ⇒ 平均固結度 U = <b>${Upct.toFixed(1)}%</b> ｜ 模式：<b>${isDouble ? '雙面排水（速度 ×4）' : '單面排水（基準 ×1）'}</b>`;
+      return { svg, readout };
+    }
+  },
+  7: {
+    title: '2:1 應力擴散與沉降深度衰減實驗室',
+    analogy: '把地基壓力往下傳遞想像成<b>「手電筒光束向下散開」</b>：深度 z 越深，光斑面積 <b>(B+z)(L+z)</b> 越大，單位面積分攤到的附加應力 Δp\' 越細；同時深處泥土原本自重 p\'₀ 已經很大，所以沉降量隨深度快速衰減！',
+    controls: [
+      { key: 'z', label: '黏土層中點深度 z (m)（沙箱 B=3m, L=5m）', min: 2, max: 18, step: 1, unit: ' m' },
+      { key: 'q0', label: '基底均佈荷載 q₀ (kPa)', min: 60, max: 300, step: 20, unit: ' kPa' }
+    ],
+    quizzes: [
+      {
+        q: '採用 2:1 應力擴散法時，深度 z 處的附加應力 Δp\' 公式是？',
+        opts: ['q₀ · BL / [(B+z)(L+z)]', 'q₀ · (B+z)(L+z) / (BL)', 'q₀ / z'],
+        ans: 0,
+        hint: '每向下 2 m 向左右各擴散 1 m，寬度由 B 變成 B + 2(z/2) = B + z，面積放大故應力按面積比稀釋。'
+      },
+      {
+        q: '若基礎寬度 B 與長度 L 不變，將黏土層埋深 z 加倍，Δp\' 會怎樣變化？',
+        opts: ['明顯減小（荷載分散到更大面積）', '變大 2 倍', '保持不變'],
+        ans: 0,
+        hint: '分母 (B+z)(L+z) 隨 z 平方級增加，因此越深的軟土層受到的附加應力越細。'
+      }
+    ],
+    render(st) {
+      const B = 3, L = 5, Cc = 0.25, e0 = 0.85, Hc = 4, gp = 10.0;
+      const dp = st.q0 * B * L / ((B + st.z) * (L + st.z));
+      const p0 = gp * (st.z + 1.5);
+      const Sc = (Cc * Hc / (1 + e0)) * Math.log10((p0 + dp) / p0) * 1000;
+      const ratio = (dp / st.q0) * 100;
+      const yZ = 34 + (st.z / 18) * 116;
+      const halfTop = 26, halfBot = 26 + (st.z / 18) * 70;
+      const svg = `
+        <svg viewBox="0 0 420 175" class="w-full max-w-[420px] mx-auto block">
+          <line x1="20" y1="34" x2="225" y2="34" stroke="#0f172a" stroke-width="1.5"/>
+          <rect x="${122 - halfTop}" y="22" width="${halfTop * 2}" height="12" fill="#475569" stroke="#0f172a"/>
+          <text x="122" y="16" font-size="9.5" font-weight="bold" fill="#0f172a" text-anchor="middle">q₀ = ${st.q0} kPa (3×5m)</text>
+          <!-- 2:1 cone -->
+          <polygon points="${122 - halfTop},34 ${122 + halfTop},34 ${122 + halfBot},${yZ.toFixed(1)} ${122 - halfBot},${yZ.toFixed(1)}" fill="#f59e0b" fill-opacity="0.25" stroke="#d97706" stroke-width="1.6" stroke-dasharray="5 3"/>
+          <line x1="${122 - halfBot}" y1="${yZ.toFixed(1)}" x2="${122 + halfBot}" y2="${yZ.toFixed(1)}" stroke="#dc2626" stroke-width="2.4"/>
+          <text x="122" y="${Math.min(168, yZ + 13).toFixed(1)}" font-size="9.5" font-weight="bold" fill="#b91c1c" text-anchor="middle">z = ${st.z}m ⇒ Δp' = ${dp.toFixed(1)} kPa (${ratio.toFixed(0)}%)</text>
+          <!-- Readout card -->
+          <rect x="242" y="20" width="165" height="145" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="324" y="42" font-size="10" font-weight="bold" fill="#334155" text-anchor="middle">沙箱固結沉降 S_c</text>
+          <text x="324" y="80" font-size="23" font-weight="900" fill="#0369a1" text-anchor="middle">${Sc.toFixed(1)} mm</text>
+          <text x="324" y="106" font-size="9.5" fill="#475569" text-anchor="middle">擴散面積 = ${(B + st.z)} × ${(L + st.z)} m²</text>
+          <text x="324" y="124" font-size="9.5" fill="#475569" text-anchor="middle">應力剩餘 = ${ratio.toFixed(1)}% q₀</text>
+          <text x="324" y="142" font-size="9.5" fill="#475569" text-anchor="middle">原自重 p'₀ = ${p0.toFixed(0)} kPa</text>
+        </svg>`;
+      const readout = `深度 z = <b>${st.z} m</b> ⇒ 2:1 附加應力 Δp' = <b>${dp.toFixed(2)} kPa</b>（僅剩原荷載 <b>${ratio.toFixed(1)}%</b>），沙箱 S<sub>c</sub> ≈ <b>${Sc.toFixed(1)} mm</b>`;
+      return { svg, readout };
+    }
+  }
+};
+
+function renderConceptLabHtml(topicId) {
+  const lab = CON4342_LABS[topicId];
+  if (!lab) return '';
+  const st = conceptLabState[topicId];
+  const { svg, readout } = lab.render(st);
+  const slidersHtml = lab.controls.map(c => `
+    <label class="block text-[11px] font-bold text-slate-700">
+      <div class="flex justify-between mb-0.5">
+        <span>${c.label}</span>
+        <span id="labVal_${topicId}_${c.key}" class="font-mono text-sky-700">${st[c.key]}${c.unit}</span>
+      </div>
+      <input type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${st[c.key]}"
+        oninput="updateConceptLab(${topicId}, '${c.key}', this.value)"
+        class="w-full accent-sky-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"/>
+    </label>
+  `).join('');
+
+  const quizzesHtml = lab.quizzes.map((qz, qi) => {
+    const qKey = `${topicId}_${qi}`;
+    const picked = conceptQuizPicked[qKey];
+    const isRight = picked === qz.ans;
+    return `
+      <div class="rounded-lg border border-slate-200 bg-white p-2.5">
+        <div class="text-[11px] font-bold text-slate-800 mb-1.5">小測驗 ${qi + 1}：${qz.q}</div>
+        <div class="flex flex-col gap-1">
+          ${qz.opts.map((opt, oi) => {
+            let cls = 'text-left text-[11px] px-2.5 py-1.5 rounded border transition ';
+            if (picked === undefined) cls += 'bg-slate-50 hover:bg-sky-50 border-slate-200 text-slate-700';
+            else if (oi === qz.ans) cls += 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold';
+            else if (oi === picked) cls += 'bg-rose-50 border-rose-400 text-rose-900 font-bold';
+            else cls += 'bg-slate-50 border-slate-200 text-slate-400';
+            return `<button type="button" onclick="pickConceptQuiz(${topicId}, ${qi}, ${oi})" class="${cls}">${String.fromCharCode(65 + oi)}. ${opt}</button>`;
+          }).join('')}
+        </div>
+        ${picked !== undefined ? `<div class="mt-1.5 text-[11px] px-2 py-1 rounded ${isRight ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-900'}">${isRight ? '✓ 答對！' : '✗ 再想一下：'}${qz.hint}</div>` : ''}
+      </div>`;
+  }).join('');
+
+  return `
+    <details id="conceptLabBox" ${conceptLabOpen ? 'open' : ''} ontoggle="conceptLabOpen = this.open" class="sans-ui my-3 rounded-xl border border-sky-300 bg-sky-50/60 p-3">
+      <summary class="cursor-pointer font-extrabold text-xs text-sky-900 select-none flex items-center justify-between gap-2">
+        <span>💡 看不懂原理？打開「${lab.title}」（生活比喻＋拖拉滑桿＋概念自測）</span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-sky-700 border border-sky-200">獨立沙箱 · 零洩題</span>
+      </summary>
+      <div class="mt-2.5 space-y-2.5">
+        <div class="text-xs leading-relaxed text-slate-800 bg-white border border-sky-200 rounded-lg p-2.5">
+          <span class="font-extrabold text-sky-800">🧠 一分鐘白話比喻：</span>${lab.analogy}
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-2.5">
+          <div id="labSvgWrap_${topicId}">${svg}</div>
+          <div id="labReadout_${topicId}" class="text-[11px] text-center text-slate-700 bg-slate-50 border border-slate-200 rounded px-2 py-1 mt-1.5">${readout}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2.5">${slidersHtml}</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="labQuizWrap_${topicId}">
+          ${quizzesHtml}
+        </div>
+      </div>
+    </details>`;
+}
+
+function updateConceptLab(topicId, key, rawVal) {
+  const lab = CON4342_LABS[topicId];
+  if (!lab) return;
+  const val = parseFloat(rawVal);
+  conceptLabState[topicId][key] = val;
+  const ctrl = lab.controls.find(c => c.key === key);
+  const valEl = document.getElementById(`labVal_${topicId}_${key}`);
+  if (valEl && ctrl) valEl.textContent = `${val}${ctrl.unit}`;
+  const { svg, readout } = lab.render(conceptLabState[topicId]);
+  const svgWrap = document.getElementById(`labSvgWrap_${topicId}`);
+  const roEl = document.getElementById(`labReadout_${topicId}`);
+  if (svgWrap) svgWrap.innerHTML = svg;
+  if (roEl) roEl.innerHTML = readout;
+}
+
+function pickConceptQuiz(topicId, qi, oi) {
+  conceptQuizPicked[`${topicId}_${qi}`] = oi;
+  conceptLabOpen = true;
+  renderExamSheet();
+}
+
+// =========================================================================
 // 7. UI CONTROLLERS & GRADING
 // =========================================================================
 function setAppMode(mode) {
@@ -4371,6 +4881,7 @@ function renderExamSheet() {
 
   paperEl.innerHTML = `
     ${p.bodyHtml}
+    ${renderConceptLabHtml(currentTopic)}
 
     <!-- Interactive Answer Box Section -->
     <div class="sans-ui mt-6 pt-4 border-t-2 border-dashed border-slate-300">
