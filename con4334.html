@@ -451,6 +451,44 @@ body.dark-mode .err-log-item { background:#450a0a; border-color:#991b1b; color:#
 .fps-msg { font-size: 12px; font-weight: 700; min-height: 18px; margin-top: 4px; }
 .fps-msg.ok { color: #15803d; }
 .fps-msg.err { color: #b91c1c; }
+
+/* === Interactive Concept Lab (CON4334, No Audio, Zero-Spoiler Sandbox) === */
+.lab34-box { margin: 12px 0; border-radius: 12px; border: 1px solid #93c5fd; background: #eff6ff; padding: 10px 12px; font-family: system-ui, -apple-system, sans-serif; }
+body.dark .lab34-box { background: #0f172a; border-color: #1d4ed8; }
+.lab34-sum { cursor: pointer; font-weight: 800; font-size: 12.5px; color: #1e3a8a; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; user-select: none; }
+body.dark .lab34-sum { color: #93c5fd; }
+.lab34-tag { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #fff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+body.dark .lab34-tag { background: #1e293b; color: #93c5fd; border-color: #334155; }
+.lab34-body { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+.lab34-analogy { font-size: 12px; line-height: 1.55; color: #1e293b; background: #fff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 9px 11px; }
+body.dark .lab34-analogy { background: #1e293b; color: #e2e8f0; border-color: #334155; }
+.lab34-stage { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; }
+body.dark .lab34-stage { background: #1e293b; border-color: #334155; }
+.lab34-readout { font-size: 11.5px; text-align: center; color: #334155; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 5px 8px; margin-top: 6px; }
+body.dark .lab34-readout { background: #0f172a; color: #cbd5e1; border-color: #334155; }
+.lab34-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 10px; }
+.lab34-ctrl { display: block; font-size: 11.5px; font-weight: 700; color: #334155; }
+body.dark .lab34-ctrl { color: #e2e8f0; }
+.lab34-ctrl-top { display: flex; justify-content: space-between; margin-bottom: 3px; }
+.lab34-ctrl-val { font-family: ui-monospace, monospace; color: #1d4ed8; }
+body.dark .lab34-ctrl-val { color: #60a5fa; }
+.lab34-ctrl input[type="range"] { width: 100%; accent-color: #2563eb; cursor: pointer; }
+.lab34-quizzes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.lab34-qcard { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 10px; }
+body.dark .lab34-qcard { background: #1e293b; border-color: #334155; }
+.lab34-qtitle { font-size: 11.5px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+body.dark .lab34-qtitle { color: #f1f5f9; }
+.lab34-qopts { display: flex; flex-direction: column; gap: 5px; }
+.lab34-qbtn { text-align: left; font-size: 11px; padding: 5px 8px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; cursor: pointer; transition: .15s; }
+.lab34-qbtn:hover { background: #eff6ff; border-color: #60a5fa; }
+body.dark .lab34-qbtn { background: #0f172a; color: #cbd5e1; border-color: #334155; }
+.lab34-qbtn.ok { background: #ecfdf5; border-color: #10b981; color: #065f46; font-weight: 700; }
+.lab34-qbtn.bad { background: #fff1f2; border-color: #f43f5e; color: #9f1239; font-weight: 700; }
+.lab34-qbtn.dim { opacity: 0.55; }
+.lab34-qhint { margin-top: 6px; font-size: 11px; padding: 5px 8px; border-radius: 6px; line-height: 1.45; }
+.lab34-qhint.ok { background: #ecfdf5; color: #065f46; }
+.lab34-qhint.bad { background: #fffbeb; color: #92400e; }
+
 </style>
 </head>
 <body>
@@ -1745,6 +1783,355 @@ body.dark-mode .err-log-item { background:#450a0a; border-color:#991b1b; color:#
   }
 
   // ==================== RENDER PAPER ====================
+
+  // ==================== INTERACTIVE CONCEPT LABS (CON4334: 4 TOPICS, NO AUDIO) ====================
+  let conceptLab34Open = false;
+  const conceptLab34State = {
+    aq1: { L: 6.5, w: 45 },
+    bq2: { e: 160, Pu: 140 },
+    bq3: { LE: 4.5, Fc: 1200 },
+    bq4: { LE: 5.0, mLT: 0.85 }
+  };
+  const conceptQuiz34Picked = {};
+
+  const CON4334_LABS = {
+    aq1: {
+      title: '側向束制鋼梁受力與高剪力折減實驗室（HK CoP 2011）',
+      analogy: '把工字鋼梁想像成<b>「兩塊厚鋼板（上下翼緣 Flange）中間夾一塊薄鋼板（腹板 Web）」</b>：<b>彎矩</b>主要靠上下翼緣一壓一拉撐住（M<sub>cx</sub> = p<sub>y</sub>S<sub>x</sub>），<b>剪力</b>則全靠中間腹板扛住（V<sub>c</sub> = 0.6p<sub>y</sub>A<sub>v</sub>）；一旦剪力超過 <b>0.6 V<sub>c</sub></b>，腹板被剪到吃力，抗彎容量便必須折減！',
+      controls: [
+        { key: 'L', label: '梁跨度 L (m)（沙箱 406×178×60 UB S355）', min: 4.0, max: 10.0, step: 0.5, unit: ' m' },
+        { key: 'w', label: '設計均佈荷載 w (kN/m)', min: 20, max: 85, step: 5, unit: ' kN/m' }
+      ],
+      quizzes: [
+        {
+          q: '驗算鋼梁抗彎時，何時屬於「低剪力」可直接用 M_cx = p_y·S_x，何時屬於「高剪力」要扣減？',
+          opts: ['剪力 F_v ≤ 0.6 V_c 為低剪力；超過 0.6 V_c 為高剪力須折減', '只要 F_v > 0 就要折減', '超過 1.0 V_c 才折減'],
+          ans: 0,
+          hint: 'HK CoP 2011 Cl. 8.2.1.2：當 F_v ≤ 0.6 V_c 屬低剪力，腹板仍有足夠餘裕，不影響全塑性抗彎矩 M_cx！'
+        },
+        {
+          q: '驗算鋼梁撓度（Serviceability Limit State, L/360）時，應採用哪一組荷載？',
+          opts: ['乘上分項係數的 1.4 DL + 1.6 LL', '未乘係數的標準活載（Unfactored Live Load）', '只用鋼梁自重'],
+          ans: 1,
+          hint: '撓度屬正常使用極限狀態（SLS），HK CoP 規定採用未乘荷載係數（Unfactored）的活載計算 δ ≤ L/360！'
+        }
+      ],
+      render(st) {
+        // Sandbox: 406x178x60 UB, S355 (py=355, D=406.4, t=7.9, Sx=1199 cm3, Ix=21596 cm4, E=205000)
+        const py = 355, D = 406.4, t = 7.9, Sx = 1199, Ix = 21596, E = 205000;
+        const Vc = 0.6 * py * D * t / 1000; // kN (~683.9)
+        const Mcx = py * Sx / 1000; // kNm (~425.6)
+        const V = st.w * st.L / 2;
+        const M = st.w * st.L * st.L / 8;
+        const wLL = st.w * 0.45; // representative unfactored LL
+        const defl = (5 * wLL * Math.pow(st.L * 1000, 4)) / (384 * E * Ix * 1e4);
+        const deflLim = (st.L * 1000) / 360;
+        const uV = (V / Vc) * 100, uM = (M / Mcx) * 100, uD = (defl / deflLim) * 100;
+        const highShear = V > 0.6 * Vc;
+        const bar = (y, name, pct) => {
+          const w = Math.min(132, pct * 1.15);
+          const col = pct > 100 ? '#dc2626' : (pct > 80 ? '#d97706' : '#059669');
+          return `<text x="200" y="${y}" font-size="9.5" font-weight="bold" fill="#334155">${name}</text>
+            <rect x="200" y="${y+4}" width="132" height="10" rx="5" fill="#e2e8f0"/>
+            <rect x="200" y="${y+4}" width="${w.toFixed(1)}" height="10" rx="5" fill="${col}"/>
+            <text x="340" y="${y+12}" font-size="9.5" font-weight="bold" fill="${col}">${pct.toFixed(0)}%</text>`;
+        };
+        const svg = `
+          <svg viewBox="0 0 410 176" style="width:100%;max-width:410px;display:block;margin:0 auto;">
+            <!-- I-beam cross section stress diagram -->
+            <rect x="38" y="24" width="76" height="13" fill="#dc2626" stroke="#7f1d1d"/>
+            <rect x="70" y="37" width="12" height="90" fill="${highShear ? '#f59e0b' : '#cbd5e1'}" stroke="#334155"/>
+            <rect x="38" y="127" width="76" height="13" fill="#2563eb" stroke="#1e3a8a"/>
+            <text x="76" y="18" font-size="9.5" font-weight="bold" fill="#b91c1c" text-anchor="middle">受壓上翼緣（抗彎）</text>
+            <text x="122" y="84" font-size="9.5" font-weight="bold" fill="${highShear ? '#b45309' : '#475569'}">${highShear ? '高剪力!' : '腹板抗剪'}</text>
+            <text x="76" y="154" font-size="9.5" font-weight="bold" fill="#1d4ed8" text-anchor="middle">受拉下翼緣（抗彎）</text>
+            <!-- Utilization panel -->
+            <rect x="188" y="16" width="208" height="148" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="292" y="34" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="middle">406×178×60 UB 沙箱檢核</text>
+            ${bar(54, `剪力 V/V_c (${V.toFixed(0)}/${Vc.toFixed(0)} kN)`, uV)}
+            ${bar(94, `彎矩 M/M_cx (${M.toFixed(0)}/${Mcx.toFixed(0)} kNm)`, uM)}
+            ${bar(134, `撓度 δ/(L/360) (${defl.toFixed(1)}/${deflLim.toFixed(1)} mm)`, uD)}
+          </svg>`;
+        const readout = `剪力比 V/V<sub>c</sub> = <b>${uV.toFixed(1)}%</b>（${highShear ? '⚠️ > 60% 屬高剪力' : '✓ ≤ 60% 低剪力'}）｜ 彎矩比 = <b>${uM.toFixed(1)}%</b> ｜ 撓度比 = <b>${uD.toFixed(1)}%</b>`;
+        return { svg, readout };
+      }
+    },
+    bq2: {
+      title: '偏心圍銲向量疊加與螺栓連接實驗室',
+      analogy: '把偏心托架圍銲想像成<b>「單手拎住長柄煎鑊」</b>：手腕一方面承受向下拉的<b>直接剪力 f<sub>v</sub> = P/L<sub>w</sub></b>，另一方面要對抗偏心距 e 造成的<b>扭轉力矩 M = P·e</b>！離形心最遠的右側角點同時吃滿垂直與水平分力，決定最小銲腳 <b>s<sub>req</sub></b>！',
+      controls: [
+        { key: 'e', label: '偏心距 e (mm)（沙箱 200×300 mm 四邊圍銲）', min: 0, max: 320, step: 20, unit: ' mm' },
+        { key: 'Pu', label: '設計剪力 P_u (kN)（Class 42, p_w = 220）', min: 60, max: 260, step: 20, unit: ' kN' }
+      ],
+      quizzes: [
+        {
+          q: '雙剪（Double Shear）螺栓的剪力承載力，跟同規格單剪螺栓相比是多少？',
+          opts: ['一樣大', '2 倍（因有兩個剪斷面同時受力）', '4 倍'],
+          ans: 1,
+          hint: '雙蓋板拼接把螺栓分成兩個剪切面，剪力容量直接 ×2（但承壓仍須看主板與雙蓋板總厚取小值）！'
+        },
+        {
+          q: '為何偏心圍銲最不利的點永遠是「最遠且靠受載側」的角點？',
+          opts: ['因為該處銲縫最薄', '因為扭轉剪力的垂直分力跟直接向下剪力「同向相加」，合向量 f_R 最大', '因為形心在那裡'],
+          ans: 1,
+          hint: '在受載側角點，直接剪力向下、扭轉垂直分量亦向下，兩者直接相加；反側則一上一下互相抵銷！'
+        }
+      ],
+      render(st) {
+        const wx = 200, wy = 300, pw = 220;
+        const Lw = 2 * (wx + wy); // 1000 mm
+        const Ix = 2 * (wx * Math.pow(wy / 2, 2)) + 2 * (Math.pow(wy, 3) / 12);
+        const Iy = 2 * (wy * Math.pow(wx / 2, 2)) + 2 * (Math.pow(wx, 3) / 12);
+        const J = Ix + Iy;
+        const fv = (st.Pu * 1000) / Lw; // N/mm
+        const M = st.Pu * 1000 * st.e; // Nmm
+        const ftx = (M * (wy / 2)) / J;
+        const fty = (M * (wx / 2)) / J;
+        const fR = Math.hypot(ftx, fv + fty);
+        const sReq = fR / (0.7 * pw);
+        const scale = 0.045;
+        const ax = Math.min(58, ftx * scale);
+        const ay = Math.min(58, (fv + fty) * scale);
+        const col = sReq > 10 ? '#dc2626' : (sReq > 6 ? '#d97706' : '#059669');
+        const svg = `
+          <svg viewBox="0 0 410 176" style="width:100%;max-width:410px;display:block;margin:0 auto;">
+            <!-- Weld rectangle -->
+            <rect x="44" y="34" width="84" height="112" fill="#e2e8f0" stroke="#1d4ed8" stroke-width="3.2"/>
+            <circle cx="86" cy="90" r="3" fill="#0f172a"/>
+            <text x="86" y="84" font-size="9" font-weight="bold" fill="#334155" text-anchor="middle">形心 G</text>
+            <!-- Eccentricity load -->
+            <line x1="86" y1="90" x2="${(128 + st.e * 0.25).toFixed(1)}" y2="90" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <line x1="${(128 + st.e * 0.25).toFixed(1)}" y1="62" x2="${(128 + st.e * 0.25).toFixed(1)}" y2="112" stroke="#dc2626" stroke-width="2.6"/>
+            <polygon points="${(128 + st.e * 0.25).toFixed(1)},116 ${(124 + st.e * 0.25).toFixed(1)},108 ${(132 + st.e * 0.25).toFixed(1)},108" fill="#dc2626"/>
+            <text x="${(128 + st.e * 0.25).toFixed(1)}" y="56" font-size="9.5" font-weight="bold" fill="#b91c1c" text-anchor="middle">Pu=${st.Pu}kN</text>
+            <!-- Critical corner vectors -->
+            <circle cx="128" cy="34" r="4.5" fill="#dc2626"/>
+            <line x1="128" y1="34" x2="${(128 + ax).toFixed(1)}" y2="34" stroke="#0284c7" stroke-width="2"/>
+            <line x1="128" y1="34" x2="128" y2="${(34 + ay).toFixed(1)}" stroke="#0284c7" stroke-width="2"/>
+            <line x1="128" y1="34" x2="${(128 + ax).toFixed(1)}" y2="${(34 + ay).toFixed(1)}" stroke="#dc2626" stroke-width="2.6"/>
+            <text x="${(132 + ax).toFixed(1)}" y="${(32 + ay).toFixed(1)}" font-size="9.5" font-weight="bold" fill="#b91c1c">f_R</text>
+            <!-- Right summary -->
+            <rect x="235" y="18" width="162" height="142" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="316" y="38" font-size="10" font-weight="bold" fill="#334155" text-anchor="middle">最小所需銲腳 s_req</text>
+            <text x="316" y="76" font-size="24" font-weight="900" fill="${col}" text-anchor="middle">${sReq.toFixed(2)} mm</text>
+            <text x="316" y="102" font-size="9.5" fill="#475569" text-anchor="middle">直接剪力 f_v = ${fv.toFixed(0)} N/mm</text>
+            <text x="316" y="120" font-size="9.5" fill="#475569" text-anchor="middle">扭轉合力 f_t = ${Math.hypot(ftx, fty).toFixed(0)} N/mm</text>
+            <text x="316" y="138" font-size="9.5" font-weight="bold" fill="#0f172a" text-anchor="middle">角點合應力 f_R = ${fR.toFixed(0)} N/mm</text>
+          </svg>`;
+        const readout = `偏心距 e = <b>${st.e} mm</b> ⇒ 扭轉力矩 M = <b>${(st.Pu * st.e / 1000).toFixed(1)} kNm</b> ｜ 合應力 f<sub>R</sub> = <b>${fR.toFixed(1)} N/mm</b> ｜ <b>s<sub>req</sub> = ${sReq.toFixed(2)} mm</b>`;
+        return { svg, readout };
+      }
+    },
+    bq3: {
+      title: '鋼柱細長比挫屈與交互檢核實驗室（Column Buckling）',
+      analogy: '把受壓鋼柱想像成<b>「用雙手壓緊的一根長膠尺」</b>：膠尺好短時只會壓扁（達降服強度 p<sub>y</sub>），但越長越細（細長比 <b>λ = L<sub>E</sub>/r<sub>y</sub></b> 越大），未壓扁就會向最弱軸（<b>y-y 軸</b>）突然彎彈挫屈，抗壓強度 <b>p<sub>c</sub></b> 斷崖式下跌！',
+      controls: [
+        { key: 'LE', label: '有效長度 L_E (m)（沙箱 254×254×89 UC S355）', min: 2.0, max: 8.5, step: 0.5, unit: ' m' },
+        { key: 'Fc', label: '設計軸力 F_c (kN)（附固定雙軸彎矩）', min: 400, max: 2400, step: 100, unit: ' kN' }
+      ],
+      quizzes: [
+        {
+          q: '若雙軸有效長度相同（L_Ex = L_Ey），工字形鋼柱為何總是優先沿弱軸（y-y 軸）發生整體挫屈？',
+          opts: ['因為弱軸迴轉半徑 r_y 較細，導致細長比 λ_y = L_E/r_y 較大、抗壓強度 p_c 較低', '因為 y-y 軸鋼材較軟', '因為鋼柱只能向 y 軸彎'],
+          ans: 0,
+          hint: 'r_y 遠小於 r_x，同樣高度下 λ_y 明顯更大，在 Perry-Robertson 曲線上落點更右邊、p_c 更低！'
+        },
+        {
+          q: '鋼柱整體挫屈交互檢核算出的比值（F_c/P_c + m_x M_x/M_cx + m_y M_y/M_cy）若為 1.08，代表？',
+          opts: ['合格，安全裕度 8%', '不合格（> 1.0），需加大截面或縮短有效長度', '只看軸力即可，不用理會'],
+          ans: 1,
+          hint: '交互比上限為 1.00，超過 1.0 代表軸壓與彎矩疊加已超出柱體承載力！'
+        }
+      ],
+      render(st) {
+        // Sandbox: 254x254x89 UC, S355, Ag=113 cm2, ry=6.55 cm, Mcx=435 kNm, Mcy=195 kNm
+        const py = 355, Ag = 113, ry = 6.55, E = 205000;
+        const lam = (st.LE * 100) / ry;
+        const lam0 = 0.2 * Math.PI * Math.sqrt(E / py);
+        const pE = (Math.PI * Math.PI * E) / (lam * lam);
+        const eta = Math.max(0, 0.0055 * (lam - lam0));
+        const phi = (py + (eta + 1) * pE) / 2;
+        const pc = Math.min(py, (pE * py) / (phi + Math.sqrt(Math.max(0, phi * phi - pE * py))));
+        const Pc = (pc * Ag) / 10; // kN
+        const rAx = st.Fc / Pc;
+        const rBend = 0.28; // representative fixed biaxial bending term
+        const total = rAx + rBend;
+        const col = total > 1.0 ? '#dc2626' : (total > 0.85 ? '#d97706' : '#059669');
+        // Plot pc vs lambda curve (lam 15..160)
+        const mx = l => 36 + ((l - 10) / 150) * 180;
+        const my = v => 145 - (v / 380) * 116;
+        let pts = [];
+        for (let l = 15; l <= 155; l += 7) {
+          const pe_ = (Math.PI * Math.PI * E) / (l * l);
+          const et_ = Math.max(0, 0.0055 * (l - lam0));
+          const ph_ = (py + (et_ + 1) * pe_) / 2;
+          const pc_ = Math.min(py, (pe_ * py) / (ph_ + Math.sqrt(Math.max(0, ph_ * ph_ - pe_ * py))));
+          pts.push(`${mx(l).toFixed(1)},${my(pc_).toFixed(1)}`);
+        }
+        const axW = Math.min(130, rAx * 110);
+        const bW = Math.min(130 - axW, rBend * 110);
+        const svg = `
+          <svg viewBox="0 0 410 176" style="width:100%;max-width:410px;display:block;margin:0 auto;">
+            <line x1="36" y1="145" x2="218" y2="145" stroke="#0f172a" stroke-width="1.4"/>
+            <line x1="36" y1="24" x2="36" y2="145" stroke="#0f172a" stroke-width="1.4"/>
+            <polyline points="${pts.join(' ')}" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+            <circle cx="${mx(Math.min(155, lam)).toFixed(1)}" cy="${my(pc).toFixed(1)}" r="4.8" fill="${col}" stroke="#fff" stroke-width="1.4"/>
+            <text x="128" y="164" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">細長比 λ = L_E / r_y (${lam.toFixed(1)})</text>
+            <text x="16" y="88" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle" transform="rotate(-90 16 88)">p_c (MPa)</text>
+            <text x="44" y="34" font-size="9" font-weight="bold" fill="#1d4ed8">挫屈曲線 (p_c = ${pc.toFixed(0)} MPa)</text>
+            <!-- Interaction panel -->
+            <rect x="234" y="18" width="164" height="144" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="316" y="38" font-size="10" font-weight="bold" fill="#334155" text-anchor="middle">交互檢核總比 (≤ 1.00)</text>
+            <text x="316" y="74" font-size="24" font-weight="900" fill="${col}" text-anchor="middle">${total.toFixed(2)}</text>
+            <text x="316" y="94" font-size="10" font-weight="bold" fill="${col}" text-anchor="middle">${total > 1.0 ? '🔴 超限 FAIL' : '🟢 合格 PASS'}</text>
+            <rect x="248" y="106" width="136" height="12" rx="5" fill="#e2e8f0"/>
+            <rect x="248" y="106" width="${axW.toFixed(1)}" height="12" rx="4" fill="#2563eb"/>
+            <rect x="${(248 + axW).toFixed(1)}" y="106" width="${Math.max(0, bW).toFixed(1)}" height="12" rx="4" fill="#f59e0b"/>
+            <line x1="358" y1="102" x2="358" y2="122" stroke="#dc2626" stroke-width="1.8"/>
+            <text x="316" y="138" font-size="9" fill="#475569" text-anchor="middle">軸壓 ${rAx.toFixed(2)} ＋ 彎矩 ${rBend.toFixed(2)}（紅線=1.0）</text>
+          </svg>`;
+        const readout = `λ<sub>y</sub> = <b>${lam.toFixed(1)}</b> ⇒ p<sub>c</sub> = <b>${pc.toFixed(0)} N/mm²</b>（P<sub>c</sub> = <b>${Pc.toFixed(0)} kN</b>）｜ 交互比 = <b>${total.toFixed(2)}</b>`;
+        return { svg, readout };
+      }
+    },
+    bq4: {
+      title: '無側向支承鋼梁側向扭轉挫屈實驗室（LTB）',
+      analogy: '把沒有側向支撐的長工字梁想像成<b>「豎起來當橋的長薄鐵尺」</b>：受彎時上翼緣受壓，像細長柱子一樣在未屈服前就<b>往旁邊扭歪（側向扭轉挫屈 LTB）</b>！在跨中加設一道側向支撐把無支撐長度 <b>L<sub>E</sub></b> 減半，抗彎穩定強度 <b>p<sub>b</sub></b> 會大幅回升！',
+      controls: [
+        { key: 'LE', label: '無支撐有效長度 L_E (m)（沙箱 457×191×67 UB）', min: 2.0, max: 10.0, step: 0.5, unit: ' m' },
+        { key: 'mLT', label: '等效均勻彎矩係數 m_LT', min: 0.55, max: 1.00, step: 0.05, unit: '' }
+      ],
+      quizzes: [
+        {
+          q: '如果在無側向支承鋼梁的跨中受壓翼緣加設側向撐點（令 L_E 減半），會如何影響 M_b？',
+          opts: ['λ_LT 減半、p_b 顯著提高，抗側向扭轉挫屈力矩 M_b 大幅上升', 'M_b 會減半', '毫無影響'],
+          ans: 0,
+          hint: 'L_E 越短，受壓上翼緣越不容易向側面扭出，p_b 會越接近全塑性強度 p_y！'
+        },
+        {
+          q: '為何非均勻彎矩分佈（例如跨中集中荷載）的 m_LT 小於 1.0 會令檢核 m_LT·M_x ≤ M_b 較易通過？',
+          opts: ['因為只在最尖峰一小段達到最大彎矩，其餘位置彎矩較低，不容易整段同時扭轉挫屈', '因為鋼材變厚了', '因為跨度變短了'],
+          ans: 0,
+          hint: '均勻彎矩（m_LT = 1.0）整條梁同時受最大壓應力最易挫屈；非均勻彎矩有較低應力區段幫忙拉住，故可乘 m_LT < 1.0 折減！'
+        }
+      ],
+      render(st) {
+        // Sandbox: 457x191x67 UB, S355, ry=4.12 cm, Sx=1471 cm3, u=0.87, x=37.9
+        const py = 355, ry = 4.12, Sx = 1471, u = 0.87, E = 205000;
+        const Mcx = py * Sx / 1000; // 522.2 kNm
+        const lamLT = u * 0.92 * (st.LE * 100) / ry;
+        const lam0 = 0.4 * Math.PI * Math.sqrt(E / py);
+        const pE = (Math.PI * Math.PI * E) / (lamLT * lamLT);
+        const eta = Math.max(0, 0.007 * (lamLT - lam0));
+        const phi = (py + (eta + 1) * pE) / 2;
+        const pb = Math.min(py, (pE * py) / (phi + Math.sqrt(Math.max(0, phi * phi - pE * py))));
+        const Mb = pb * Sx / 1000;
+        const effCap = Math.min(Mcx, Mb / st.mLT);
+        const pct = (effCap / Mcx) * 100;
+        const col = pct < 50 ? '#dc2626' : (pct < 75 ? '#d97706' : '#059669');
+        const bow = Math.min(34, (st.LE - 1.5) * 4.2);
+        const svg = `
+          <svg viewBox="0 0 410 176" style="width:100%;max-width:410px;display:block;margin:0 auto;">
+            <!-- Top view of compression flange lateral buckling -->
+            <text x="112" y="24" font-size="10" font-weight="bold" fill="#334155" text-anchor="middle">俯視：受壓上翼緣側向扭出示意</text>
+            <line x1="28" y1="88" x2="196" y2="88" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <path d="M 28 88 Q 112 ${(88 - bow * 1.8).toFixed(1)} 196 88" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="28" cy="88" r="4.5" fill="#0f172a"/>
+            <circle cx="196" cy="88" r="4.5" fill="#0f172a"/>
+            <text x="112" y="128" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="middle">無支撐長度 L_E = ${st.LE.toFixed(1)} m</text>
+            <text x="112" y="148" font-size="9.5" fill="#475569" text-anchor="middle">λ_LT ≈ ${lamLT.toFixed(1)} ｜ p_b ≈ ${pb.toFixed(0)} N/mm²</text>
+            <!-- Capacity card -->
+            <rect x="220" y="18" width="178" height="144" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="309" y="38" font-size="10" font-weight="bold" fill="#334155" text-anchor="middle">等效抗彎發揮率 (M_b/m_LT)</text>
+            <text x="309" y="76" font-size="24" font-weight="900" fill="${col}" text-anchor="middle">${pct.toFixed(0)}%</text>
+            <rect x="242" y="90" width="134" height="12" rx="6" fill="#e2e8f0"/>
+            <rect x="242" y="90" width="${(1.34 * pct).toFixed(1)}" height="12" rx="6" fill="${col}"/>
+            <text x="309" y="124" font-size="9.5" fill="#475569" text-anchor="middle">M_b = ${Mb.toFixed(0)} kNm（上限 M_cx = ${Mcx.toFixed(0)}）</text>
+            <text x="309" y="142" font-size="9.5" font-weight="bold" fill="${col}" text-anchor="middle">M_b / m_LT = ${effCap.toFixed(0)} kNm</text>
+          </svg>`;
+        const readout = `λ<sub>LT</sub> ≈ <b>${lamLT.toFixed(1)}</b> ⇒ p<sub>b</sub> ≈ <b>${pb.toFixed(0)} N/mm²</b> ｜ M<sub>b</sub> = <b>${Mb.toFixed(0)} kNm</b>，考慮 m<sub>LT</sub>=${st.mLT.toFixed(2)} 後等效容量 <b>${effCap.toFixed(0)} kNm</b>（佔 M<sub>cx</sub> <b>${pct.toFixed(0)}%</b>）`;
+        return { svg, readout };
+      }
+    }
+  };
+
+  function renderConceptLab34Html(qId) {
+    const lab = CON4334_LABS[qId];
+    if (!lab) return '';
+    const st = conceptLab34State[qId];
+    const { svg, readout } = lab.render(st);
+    const slidersHtml = lab.controls.map(c => `
+      <label class="lab34-ctrl">
+        <div class="lab34-ctrl-top">
+          <span>${c.label}</span>
+          <span id="lab34Val_${qId}_${c.key}" class="lab34-ctrl-val">${st[c.key]}${c.unit}</span>
+        </div>
+        <input type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${st[c.key]}"
+          oninput="window.updateConceptLab34('${qId}', '${c.key}', this.value)"/>
+      </label>
+    `).join('');
+
+    const quizzesHtml = lab.quizzes.map((qz, qi) => {
+      const qKey = `${qId}_${qi}`;
+      const picked = conceptQuiz34Picked[qKey];
+      const isRight = picked === qz.ans;
+      return `
+        <div class="lab34-qcard">
+          <div class="lab34-qtitle">小測驗 ${qi + 1}：${qz.q}</div>
+          <div class="lab34-qopts">
+            ${qz.opts.map((opt, oi) => {
+              let cls = 'lab34-qbtn';
+              if (picked !== undefined) {
+                if (oi === qz.ans) cls += ' ok';
+                else if (oi === picked) cls += ' bad';
+                else cls += ' dim';
+              }
+              return `<button type="button" onclick="window.pickConceptQuiz34('${qId}', ${qi}, ${oi})" class="${cls}">${String.fromCharCode(65 + oi)}. ${opt}</button>`;
+            }).join('')}
+          </div>
+          ${picked !== undefined ? `<div class="lab34-qhint ${isRight ? 'ok' : 'bad'}">${isRight ? '✓ 答對！' : '✗ 再想一下：'}${qz.hint}</div>` : ''}
+        </div>`;
+    }).join('');
+
+    return `
+      <details id="conceptLab34Box" class="lab34-box" ${conceptLab34Open ? 'open' : ''} ontoggle="window._setConceptLab34Open(this.open)">
+        <summary class="lab34-sum">
+          <span>💡 看不懂原理？打開「${lab.title}」（生活比喻＋拖拉滑桿＋概念自測）</span>
+          <span class="lab34-tag">獨立沙箱 · 零洩題</span>
+        </summary>
+        <div class="lab34-body">
+          <div class="lab34-analogy"><strong>🧠 一分鐘白話比喻：</strong>${lab.analogy}</div>
+          <div class="lab34-stage">
+            <div id="lab34SvgWrap_${qId}">${svg}</div>
+            <div id="lab34Readout_${qId}" class="lab34-readout">${readout}</div>
+            <div class="lab34-sliders">${slidersHtml}</div>
+          </div>
+          <div class="lab34-quizzes">${quizzesHtml}</div>
+        </div>
+      </details>`;
+  }
+
+  window._setConceptLab34Open = function(isOpen) { conceptLab34Open = !!isOpen; };
+  window.updateConceptLab34 = function(qId, key, rawVal) {
+    const lab = CON4334_LABS[qId];
+    if (!lab) return;
+    const val = parseFloat(rawVal);
+    conceptLab34State[qId][key] = val;
+    const ctrl = lab.controls.find(c => c.key === key);
+    const valEl = document.getElementById(`lab34Val_${qId}_${key}`);
+    if (valEl && ctrl) valEl.textContent = `${val}${ctrl.unit}`;
+    const { svg, readout } = lab.render(conceptLab34State[qId]);
+    const svgWrap = document.getElementById(`lab34SvgWrap_${qId}`);
+    const roEl = document.getElementById(`lab34Readout_${qId}`);
+    if (svgWrap) svgWrap.innerHTML = svg;
+    if (roEl) roEl.innerHTML = readout;
+  };
+  window.pickConceptQuiz34 = function(qId, qi, oi) {
+    conceptQuiz34Picked[`${qId}_${qi}`] = oi;
+    conceptLab34Open = true;
+    renderPaper();
+  };
+
   function renderPaper() {
     const q = currentPaper, p = q.p;
     const el = document.getElementById('paperContainer');
@@ -1767,7 +2154,8 @@ body.dark-mode .err-log-item { background:#450a0a; border-color:#991b1b; color:#
           <span class="sfd-readout" id="sfdReadout">滑動圖表讀取 x / V(x) / M(x)</span>
         </div>
         <div class="sfd-canvas-wrap"><canvas id="sfdBmdCanvas"></canvas></div>
-      </div>` : ''}`;
+      </div>` : ''}
+      ${renderConceptLab34Html(q.id)}`;
 
     if (q.id === 'aq1') {
       html += `
