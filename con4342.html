@@ -2999,6 +2999,40 @@ function buildFoundationPaper(key) {
       <b>Fig. Q.4(b) Rigid Footing Factor α<sub>r</sub> reference:</b>
       <i>L/B</i> = 1.0 → 0.85 | 1.5 → 1.04 | <span class="q-ref font-bold" data-qref="alphaR">1.67 → 1.10 | 2.0 → 1.20</span> | 3.0 → 1.42 | 4.0 → 1.58
     </div>
+    <details class="bg-amber-50/70 border border-amber-300 rounded-lg p-2.5 text-[11px] leading-relaxed mb-2.5">
+      <summary class="cursor-pointer font-bold text-amber-900 select-none">📘 Ch.6 淺基礎承載力速查卡（Terzaghi / 水位 Case I–III / General Eq / Skempton / 偏心荷載）</summary>
+      <div class="mt-2 space-y-1.5 text-slate-800">
+        <div><b>① Terzaghi 形狀係數：</b>條形/矩形 <i>q</i><sub>u</sub> = <i>cN</i><sub>c</sub> + <i>qN</i><sub>q</sub> + <b>0.5</b>γ'<i>BN</i><sub>γ</sub> ｜ 方形 <b>1.3</b><i>cN</i><sub>c</sub> + <i>qN</i><sub>q</sub> + <b>0.4</b>γ'<i>BN</i><sub>γ</sub> ｜ 圓形 <b>1.3</b><i>cN</i><sub>c</sub> + <i>qN</i><sub>q</sub> + <b>0.3</b>γ'<i>BN</i><sub>γ</sub></div>
+        <div><b>② 地下水位 3 大情況（Water Table）：</b>
+          <ul class="list-disc pl-4 mt-0.5 space-y-0.5">
+            <li><b>Case I（0 ≤ <i>D</i><sub>1</sub> ≤ <i>D</i><sub>f</sub>，水位在基底以上）</b>：<i>q</i> = <i>D</i><sub>1</sub>γ<sub>d</sub> + <i>D</i><sub>2</sub>(γ<sub>sat</sub>−γ<sub>w</sub>)，尾項用 <b>γ' = γ<sub>sat</sub> − 9.81</b>（本題屬 Case I，基底以下全浸水）。</li>
+            <li><b>Case II（0 ≤ <i>d</i> ≤ <i>B</i>，水位在基底下 <i>B</i> 內）</b>：<i>q</i> = γ<sub>d</sub><i>D</i><sub>f</sub>，尾項用 <b>γ'' = γ' + (γ<sub>d</sub> − γ')<i>d</i>/<i>B</i></b>。</li>
+            <li><b>Case III（<i>d</i> ≥ <i>B</i>，水位深於 <i>B</i>）</b>：水位無影響，<i>q</i> = γ<sub>d</sub><i>D</i><sub>f</sub>，尾項直接用 γ<sub>d</sub>。</li>
+          </ul>
+        </div>
+        <div><b>③ General Bearing Capacity Eq（Table 2 係數，與 Terzaghi 不同）：</b><i>q</i><sub>u</sub> = <i>cN</i><sub>c</sub><i>F</i><sub>cs</sub><i>F</i><sub>cd</sub><i>F</i><sub>ci</sub> + <i>qN</i><sub>q</sub><i>F</i><sub>qs</sub><i>F</i><sub>qd</sub><i>F</i><sub>qi</sub> + 0.5γ<i>BN</i><sub>γ</sub><i>F</i><sub>γs</sub><i>F</i><sub>γd</sub><i>F</i><sub>γi</sub><br/>
+        Shape：<i>F</i><sub>cs</sub>=1+(<i>B</i>/<i>L</i>)(<i>N</i><sub>q</sub>/<i>N</i><sub>c</sub>)、<i>F</i><sub>qs</sub>=1+(<i>B</i>/<i>L</i>)tanφ、<i>F</i><sub>γs</sub>=1−0.4(<i>B</i>/<i>L</i>)；Depth（<i>D</i><sub>f</sub>/<i>B</i>&gt;1 時 tan⁻¹ 取<b>弧度 rad</b>，<i>F</i><sub>γd</sub>=1）；Inclination：<i>F</i><sub>ci</sub>=<i>F</i><sub>qi</sub>=(1−β°/90°)²、<i>F</i><sub>γi</sub>=(1−β/φ)²。</div>
+        <div><b>④ Net FoS、Skempton（φ<sub>u</sub>=0）與偏心荷載：</b>
+          Net FoS = (<i>q</i><sub>u</sub>−<i>q</i>)/(<i>p</i>−<i>q</i>)（註：本卷 Q.4a 按歷屆答案採用 Gross FoS = <i>q</i><sub>u</sub>/<i>q</i><sub>app</sub>）；
+          Skempton 飽和黏土 <i>q</i><sub>u</sub> = <i>c</i><sub>u</sub><i>N</i><sub>c</sub> + γ<i>D</i><sub>f</sub>（查 Fig.6）；
+          偏心荷載 <i>B</i>' = <i>B</i> − 2<i>e</i>，<i>q</i><sub>max/min</sub> = <i>P</i>/(<i>BL</i>) ± 6<i>Pe</i>/(<i>B</i>²<i>L</i>)，無拉應力條件為 <b><i>e</i> &lt; <i>B</i>/6</b>（講義 p.6-28 印作 &gt; 屬筆誤）。
+        </div>
+        <div class="overflow-x-auto pt-1">
+          <table class="w-full text-[10px] border-collapse border border-amber-300 bg-white text-center">
+            <thead class="bg-amber-100/80 font-bold">
+              <tr><th class="border border-amber-300 px-1 py-0.5">φ (°)</th><th class="border border-amber-300 px-1">Terzaghi N<sub>c</sub> / N<sub>q</sub> / N<sub>γ</sub> (Table 1)</th><th class="border border-amber-300 px-1">General N<sub>c</sub> / N<sub>q</sub> / N<sub>γ</sub> (Table 2)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="border border-amber-200 font-bold">28°</td><td class="border border-amber-200">31.61 / 17.81 / 13.70</td><td class="border border-amber-200">25.80 / 14.72 / 16.72</td></tr>
+              <tr><td class="border border-amber-200 font-bold">30°</td><td class="border border-amber-200">37.16 / 22.46 / 19.13</td><td class="border border-amber-200">30.14 / 18.40 / 22.40</td></tr>
+              <tr><td class="border border-amber-200 font-bold">32°</td><td class="border border-amber-200">44.04 / 28.52 / 26.87</td><td class="border border-amber-200">35.49 / 23.18 / 30.22</td></tr>
+              <tr><td class="border border-amber-200 font-bold">34°</td><td class="border border-amber-200">52.64 / 36.50 / 38.04</td><td class="border border-amber-200">42.16 / 29.44 / 41.06</td></tr>
+              <tr><td class="border border-amber-200 font-bold">38°</td><td class="border border-amber-200">77.50 / 61.55 / 78.61</td><td class="border border-amber-200">61.35 / 48.93 / 78.03</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
     <ol class="list-[lower-alpha] pl-6 text-sm space-y-1">
       <li>Determine: (i) overburden pressure <i>q</i> and ultimate bearing capacity <i>q</i><sub>u</sub> (5 marks); (ii) F.O.S. for vertical load <b class="q-ref" data-qref="P"><i>P</i> = ${P} kN</b> (4 marks); (iii) F.O.S. if G.W.L. rises to G.L. (6 marks).</li>
       <li>For uniform rigid footing load <b class="q-ref" data-qref="q0"><i>q</i><sub>0</sub> = ${q0} kPa</b>: (i) immediate settlement <i>S</i><sub>e</sub> in ${soilName} (4 marks); (ii) ultimate consolidation settlement <i>S</i><sub>c</sub> in Clay using 2:1 load spreading (6 marks).</li>
@@ -3065,9 +3099,9 @@ function buildFoundationPaper(key) {
       </div>
       <div class="eq-line">
         <span>• (i) <i>q</i><sub>u1</sub> = <i>q</i>·</span>${renderSubBlank('s_Nq', 'Nq', 46)}
-        <span>+ 0.5(${gp.toFixed(2)})(${B})·</span>${renderSubBlank('s_Ng', 'Nγ', 46)}
+        <span>+ 0.5·γ'(${gp.toFixed(2)})·<i>B</i>(${B})·</span>${renderSubBlank('s_Ng', 'Nγ', 46)}
         <span>=</span> ${renderInlineBlank('qu1', 'Disp 2', 78)} <span class="eq-unit">kPa</span>
-        ${renderRefEq(`${q.toFixed(2)}(${Nq}) + 0.5(${gp.toFixed(2)})(${B})(${Ng}) = ${qu1.toFixed(2)} kPa`)}
+        ${renderRefEq(`Case I 浸水 γ'=${gsat}−9.81=${gp.toFixed(2)}, B=${B} ⇒ ${q.toFixed(2)}(${Nq}) + 0.5(${gp.toFixed(2)})(${B})(${Ng}) = ${qu1.toFixed(2)} kPa`)}
       </div>
       <div class="eq-line">
         <span>• (ii) <i>q</i><sub>app</sub> = <i>P</i>/(<i>BL</i>) =</span> ${renderSubBlank('s_P', 'P', 52)} <span>/ (${B}×${L}) =</span>
