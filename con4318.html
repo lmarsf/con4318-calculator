@@ -739,9 +739,41 @@
   }
   .cs-kv strong { color: #34D399; font-family: "JetBrains Mono", monospace; }
 
+
+  /* === MATHLIVE FORMULA DECOMPOSITION MODE === */
+  .ml-decomp-card {
+    background: #0E1628;
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 14px;
+    padding: 12px 14px;
+    color: #F8FAFC;
+    transition: border-color 0.2s ease;
+  }
+  .ml-decomp-card.ok { border-color: rgba(52, 211, 153, 0.65); background: rgba(6, 78, 59, 0.22); }
+  .ml-decomp-card.err { border-color: rgba(248, 113, 113, 0.65); background: rgba(127, 29, 29, 0.22); }
+  math-field.ml-slot-field {
+    display: block; width: 100%;
+    background: #070B14; color: #F8FAFC;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 10px; padding: 10px 12px;
+    font-size: 1.05rem;
+    --caret-color: #38BDF8;
+    --contains-highlight-background-color: rgba(56, 189, 248, 0.14);
+    --correct-color: #34D399;
+    --incorrect-color: #F87171;
+  }
+  .ml-fallback-input {
+    width: 100%; background: #070B14; color: #E2E8F0;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 8px; padding: 6px 10px;
+    font-family: "JetBrains Mono", monospace; font-size: 12px;
+  }
+
 </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathlive@0.101.2/dist/mathlive.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@cortex-js/compute-engine@0.26.0/dist/compute-engine.min.js" crossorigin="anonymous"></script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -4449,6 +4481,7 @@ function selectTopic(topicId) {
 }
 
 function loadPaper(key) {
+  mlStepCheckState = {}; mlRawLatexMap = {};
   symOpenSteps = {}; symVerifyFeedback = null;
   currentPaperKey = key;
   document.querySelectorAll('#paperButtons button').forEach(btn => {
@@ -4938,6 +4971,218 @@ function renderSymbolabPanelHtml(p) {
 }
 // END SYMBOLAB-STYLE
 
+
+// =========================================================================
+// MATHLIVE FORMULA DECOMPOSITION MODE (Compute Engine + Zero-Spoiler Guard)
+// =========================================================================
+let mlStepCheckState = {};
+let mlRawLatexMap = {};
+let mlCE = null;
+
+function getMLComputeEngine() {
+  if (mlCE) return mlCE;
+  if (window.ComputeEngine && typeof window.ComputeEngine.ComputeEngine === 'function') {
+    mlCE = new window.ComputeEngine.ComputeEngine();
+  }
+  return mlCE;
+}
+
+const ML_FIELD_TEMPLATES_4318 = {
+  K:    { sym: 'K',      practice: String.raw`K = \text{Formwork Factor } (K) = \placeholder[ans]{}` },
+  Q:    { sym: 'Q',      practice: String.raw`Q = \text{Concrete Pressure } Q = \placeholder[ans]{}` },
+  Tmin: { sym: 'T_{\min}', practice: String.raw`T_{\min} = \text{Min. Tie Spacing / Capacity} = \placeholder[ans]{}` },
+  s0_A: { sym: 's_{0,A}', practice: String.raw`s_{0,A} = \placeholder[ans]{}` },
+  s0_R: { sym: 's_{0,R}', practice: String.raw`s_{0,R} = \placeholder[ans]{}` },
+  Pao:  { sym: 'P_{ao}', practice: String.raw`P_{ao} = \frac{1}{2} K_a \gamma H^2 = \placeholder[ans]{}` },
+  Pac:  { sym: 'P_{ac}', practice: String.raw`P_{ac} = K_a q H = \placeholder[ans]{}` },
+  Z:    { sym: 'Z',      practice: String.raw`Z = \frac{P_{ao}}{K_p \gamma} = \placeholder[ans]{}` },
+  MA:   { sym: 'M_A',    practice: String.raw`M_A = \sum P_i y_i = \placeholder[ans]{}` },
+  X1:   { sym: 'X_1',    practice: String.raw`X_1 = \text{Embedment Root } X_1 = \placeholder[ans]{}` },
+  Rp:   { sym: 'R_p',    practice: String.raw`R_p = \text{Prop Reaction } = \placeholder[ans]{}` },
+  Prop: { sym: 'P_{\text{prop}}', practice: String.raw`P_{\text{prop}} = R_p \times S_{\text{prop}} = \placeholder[ans]{}` },
+  XF:   { sym: 'X_F',    practice: String.raw`X_F = \text{Zero Shear Depth } = \placeholder[ans]{}` },
+  Dmin: { sym: 'D_{\min}', practice: String.raw`D_{\min} = 1.2 (X_1 + Z) = \placeholder[ans]{}` },
+  F1:   { sym: 'F_1',    practice: String.raw`F_1 = \text{Force Component } 1 = \placeholder[ans]{}` },
+  y1:   { sym: 'y_1',    practice: String.raw`y_1 = \text{Lever Arm } 1 = \placeholder[ans]{}` },
+  F2:   { sym: 'F_2',    practice: String.raw`F_2 = \text{Force Component } 2 = \placeholder[ans]{}` },
+  y2:   { sym: 'y_2',    practice: String.raw`y_2 = \text{Lever Arm } 2 = \placeholder[ans]{}` },
+  F3:   { sym: 'F_3',    practice: String.raw`F_3 = \text{Force Component } 3 = \placeholder[ans]{}` },
+  y3:   { sym: 'y_3',    practice: String.raw`y_3 = \text{Lever Arm } 3 = \placeholder[ans]{}` },
+  FA:   { sym: 'F_A',    practice: String.raw`F_A = \text{Reaction at A} = \placeholder[ans]{}` },
+  Bp:   { sym: 'B_p',    practice: String.raw`B_p = \text{Design Bending Moment} = \placeholder[ans]{}` },
+  Cp:   { sym: 'C_p',    practice: String.raw`C_p = \text{Prop Load} = \placeholder[ans]{}` },
+  FP1:  { sym: 'F_{P1}', practice: String.raw`F_{P1} = \placeholder[ans]{}` },
+  MF:   { sym: 'M_F',    practice: String.raw`M_F = \text{Max Moment} = \placeholder[ans]{}` },
+  sW:   { sym: 's_W',    practice: String.raw`s_W = \text{Waling Spacing} = \placeholder[ans]{}` },
+  sS:   { sym: 's_S',    practice: String.raw`s_S = \text{Soldier / Stud Spacing} = \placeholder[ans]{}` },
+  sT:   { sym: 's_T',    practice: String.raw`s_T = \text{Tie Spacing} = \placeholder[ans]{}` },
+  tieF: { sym: 'F_{\text{tie}}', practice: String.raw`F_{\text{tie}} = P_{\max} \cdot s_W \cdot s_T = \placeholder[ans]{}` },
+  p_w:  { sym: 'w_p',    practice: String.raw`w_p = \text{Plywood UDL} = \placeholder[ans]{}` },
+  p_L1: { sym: 'L_{p1}', practice: String.raw`L_{p1} = \sqrt{\frac{10 M_r}{w_p}} = \placeholder[ans]{}` },
+  p_L2: { sym: 'L_{p2}', practice: String.raw`L_{p2} = \frac{V_r}{0.6 w_p} = \placeholder[ans]{}` },
+  p_L3: { sym: 'L_{p3}', practice: String.raw`L_{p3} = \left(\frac{EI \cdot \delta_{\text{lim}}}{0.00677 w_p}\right)^{1/4} = \placeholder[ans]{}` },
+  w_w:  { sym: 'w_w',    practice: String.raw`w_w = \text{Waling UDL} = \placeholder[ans]{}` },
+  w_L1: { sym: 'L_{w1}', practice: String.raw`L_{w1} = \sqrt{\frac{10 M_r}{w_w}} = \placeholder[ans]{}` }
+};
+
+function evalMathLiveExpr(rawStr) {
+  const s = String(rawStr || '').trim();
+  if (!s) return NaN;
+  const ce = getMLComputeEngine();
+  if (ce) {
+    try {
+      const val = ce.parse(s).N().valueOf();
+      if (typeof val === 'number' && Number.isFinite(val)) return val;
+    } catch (e) {}
+  }
+  const clean = s
+    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '(($1)/($2))')
+    .replace(/\\sqrt\{([^{}]+)\}/g, 'Math.sqrt($1)')
+    .replace(/\\cdot|\\times/g, '*')
+    .replace(/\\div/g, '/')
+    .replace(/\\left|\\right/g, '')
+    .replace(/\^/g, '**')
+    .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+  if (/^[0-9eE.+\-*/()\sMathsqrtpowPI,]+$/.test(clean)) {
+    try {
+      const v = Function('"use strict"; return (' + clean + ');')();
+      if (typeof v === 'number' && Number.isFinite(v)) return v;
+    } catch (e) {}
+  }
+  const f = parseFloat(s);
+  return Number.isFinite(f) ? f : NaN;
+}
+
+function getFieldMathTemplate(f) {
+  const cfg = ML_FIELD_TEMPLATES_4318[f.id];
+  const initVal = mlRawLatexMap[f.id] !== undefined ? mlRawLatexMap[f.id] : (userAns[f.id] || '');
+  if (appMode === 'exam') {
+    const sym = cfg ? cfg.sym : `\\text{${f.id.replace(/[^a-zA-Z0-9_]/g, '')}}`;
+    return `${sym} = \\placeholder[ans]{${initVal}}`;
+  }
+  if (cfg) return cfg.practice.replace('\\placeholder[ans]{}', `\\placeholder[ans]{${initVal}}`);
+  return `\\text{${f.id.replace(/[^a-zA-Z0-9_]/g, '')}} = \\placeholder[ans]{${initVal}}`;
+}
+
+function onMLSlotInput(fid, rawExpr) {
+  mlRawLatexMap[fid] = rawExpr;
+  const num = evalMathLiveExpr(rawExpr);
+  if (Number.isFinite(num)) {
+    userAns[fid] = String(Number(num.toFixed(4)));
+    const prevEl = document.getElementById('mlEvalPreview_' + fid);
+    if (prevEl) prevEl.textContent = `= ${Number(num.toFixed(4))}`;
+  } else {
+    userAns[fid] = rawExpr;
+    const prevEl = document.getElementById('mlEvalPreview_' + fid);
+    if (prevEl) prevEl.textContent = rawExpr ? '（算式待完成）' : '';
+  }
+  try { if (typeof saveCurrentAnswersAuto === 'function') saveCurrentAnswersAuto(); } catch(e) {}
+}
+
+function checkMLSingleStep(fid) {
+  if (appMode === 'exam' || !currentPaper) return;
+  const f = (currentPaper.fields || []).find(x => x.id === fid);
+  if (!f) return;
+  const mf = document.getElementById('mlField_' + fid);
+  const fbInp = document.getElementById('mlFallback_' + fid);
+  let raw = '';
+  if (mf && typeof mf.getPromptValue === 'function') {
+    raw = (mf.getPromptValue('ans') || '').trim();
+  }
+  if (!raw && fbInp) raw = fbInp.value.trim();
+  if (!raw) raw = (userAns[fid] || '').trim();
+  if (!raw) {
+    mlStepCheckState[fid] = { ok: false, msg: '請先在公式方格內輸入數值或代入算式（例如 0.5*0.333*19*16）。' };
+    renderExamSheet();
+    return;
+  }
+  onMLSlotInput(fid, raw);
+  const v = evalMathLiveExpr(raw);
+  const expected = f.ans;
+  const tol = f.tol !== undefined ? f.tol : Math.max(Math.abs(expected) * 0.015, Math.abs(expected) < 1 ? 0.008 : 0.03);
+  const ok = Number.isFinite(v) && Math.abs(v - expected) <= tol;
+  const relPct = Number.isFinite(v) && Math.abs(expected) > 1e-9 ? (Math.abs(v - expected) / Math.abs(expected)) * 100 : 100;
+
+  if (mf && typeof mf.setPromptState === 'function') {
+    mf.setPromptState('ans', ok ? 'correct' : 'incorrect');
+  }
+  mlStepCheckState[fid] = ok
+    ? { ok: true, msg: `✓ 拆解正確！計算值 = ${Number(v.toFixed(4))} ${f.unit || ''}（誤差 ${relPct.toFixed(2)}%）。` }
+    : { ok: false, msg: Number.isFinite(v)
+        ? `✗ 目前算式計算值為 ${Number(v.toFixed(4))} ${f.unit || ''}（${v > expected ? '偏高' : '偏低'}，偏差約 ${relPct.toFixed(1)}%），請檢查代入參數或單位。`
+        : '✗ 算式未能解析為數值，請檢查括號與運算符號。' };
+  renderExamSheet();
+}
+
+function bindMathLiveDecompFields() {
+  if (ansViewMode !== 'mathlive' || !currentPaper) return;
+  (currentPaper.fields || []).forEach(f => {
+    const mf = document.getElementById('mlField_' + f.id);
+    if (!mf) return;
+    mf.addEventListener('input', () => {
+      const val = typeof mf.getPromptValue === 'function' ? mf.getPromptValue('ans') : '';
+      onMLSlotInput(f.id, val);
+      const fb = document.getElementById('mlFallback_' + f.id);
+      if (fb) fb.value = val;
+    });
+    const st = (appMode === 'practice' && mlStepCheckState[f.id]) || (gradeState && gradeState[f.id]);
+    if (st && typeof mf.setPromptState === 'function') {
+      try { mf.setPromptState('ans', st.ok ? 'correct' : 'incorrect'); } catch(e) {}
+    }
+  });
+}
+
+function renderMathLiveDecompHtml(p) {
+  const fields = p.fields || [];
+  return `
+    <div id="mathLiveDecompWrap" class="space-y-2.5 mb-4">
+      <div class="rounded-xl px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2"
+           style="background:#0A1120;border:1px solid rgba(56,189,248,0.25);color:#CBD5E1;">
+        <div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/30 mr-1.5">MathLive · Compute Engine</span>
+          ${appMode === 'exam'
+            ? '<span><strong>模擬考零洩題模式</strong>：僅顯示變數符號與填空格，支援直接輸入數值或算式（按「批改對答案」統一評分）。</span>'
+            : '<span>直接在公式方格內輸入<strong>數值</strong>或<strong>代入算式</strong>（如 <code>0.5*0.333*19*16</code>），系統自動以 Compute Engine 計算並亮綠／紅燈。</span>'}
+        </div>
+      </div>
+
+      ${fields.map((f, idx) => {
+        const g = gradeState ? gradeState[f.id] : null;
+        const st = appMode === 'practice' ? mlStepCheckState[f.id] : null;
+        const cardCls = (st ? (st.ok ? 'ok' : 'err') : (g ? (g.ok ? 'ok' : 'err') : ''));
+        const tex = getFieldMathTemplate(f);
+        const fbVal = mlRawLatexMap[f.id] !== undefined ? mlRawLatexMap[f.id] : (userAns[f.id] || '');
+        return `
+          <div class="ml-decomp-card ${cardCls}" data-ml-card="${f.id}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full inline-flex items-center justify-center text-[11px] font-extrabold bg-sky-500/20 text-sky-300">${idx + 1}</span>
+                <span class="text-xs font-bold text-slate-100">${escapeHtml(f.label)}</span>
+                <span class="text-[11px] font-mono text-slate-400">${escapeHtml(f.unit || '')}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="mlEvalPreview_${f.id}" class="text-[11px] font-mono font-bold text-emerald-300">${userAns[f.id] ? '= ' + escapeHtml(userAns[f.id]) : ''}</span>
+                ${appMode === 'practice' ? `
+                  <button type="button" onclick="checkMLSingleStep('${f.id}')"
+                          class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition"
+                          style="background:#10B981;color:#04130D;">✓ 核對本步</button>
+                ` : ''}
+              </div>
+            </div>
+            <math-field id="mlField_${f.id}" class="ml-slot-field" readonly virtual-keyboard-mode="manual">${tex}</math-field>
+            <input id="mlFallback_${f.id}" type="text" value="${escapeHtml(fbVal)}"
+                   oninput="onMLSlotInput('${f.id}', this.value)"
+                   onkeydown="if(event.key==='Enter' && appMode==='practice'){event.preventDefault();checkMLSingleStep('${f.id}');}"
+                   placeholder="或於此直接輸入數值／算式（支援 +, -, *, /, ^），例：0.5*0.333*19*16"
+                   class="ml-fallback-input mt-2">
+            ${st ? `<div class="mt-2 text-xs font-semibold ${st.ok ? 'text-emerald-300' : 'text-amber-300'}">${escapeHtml(st.msg)}</div>` : ''}
+            ${(!st && g) ? `<div class="mt-2 text-xs font-bold ${g.ok ? 'text-emerald-300' : 'text-red-300'}">${g.ok ? '✓ 正確' : `✗ 標準答案：${Number(g.expected.toFixed(3))} ${escapeHtml(f.unit || '')}`}</div>` : ''}
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+// END MATHLIVE DECOMP
+
 function renderExamSheet() {
   const p = currentPaper;
   if (!p) return;
@@ -4998,7 +5243,7 @@ function renderExamSheet() {
       }).join('')}
     </div>`;
 
-  const answerAreaBody = (ansViewMode === 'eq' && p.renderEqHtml) ? p.renderEqHtml() : compactGridHtml;
+  const answerAreaBody = (ansViewMode === 'mathlive') ? renderMathLiveDecompHtml(p) : ((ansViewMode === 'eq' && p.renderEqHtml) ? p.renderEqHtml() : compactGridHtml);
 
   paperEl.innerHTML = `
     ${p.bodyHtml}
@@ -5012,6 +5257,7 @@ function renderExamSheet() {
           <div class="inline-flex bg-slate-200/80 rounded-lg p-0.5 text-[11px] font-bold">
             <button onclick="setAnsViewMode('eq')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'eq' ? 'bg-blue-800 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">📝 列式填空 (中空數字)</button>
             <button onclick="setAnsViewMode('compact')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'compact' ? 'bg-blue-800 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">🔢 精簡數值 (原版)</button>
+            <button onclick="setAnsViewMode('mathlive')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'mathlive' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">✨ 公式拆解 (MathLive)</button>
           </div>
           <button onclick="toggleRefHighlight()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${refHighlightOn ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-slate-100 text-slate-500 border-slate-300'}">
             🔦 聯動亮題：${refHighlightOn ? '開' : '關'}
@@ -5054,6 +5300,8 @@ function renderExamSheet() {
 
   renderA1PressurePlot();
   highlightQuestionRefs(activeFieldId, activeTargetType);
+
+  bindMathLiveDecompFields();
 }
 
 // Initialize on load
@@ -5372,7 +5620,7 @@ function resetExamTimer() {
 // --- Step 3c: Auto-Save Answers & Mistake Log (錯題本) ---
 function getCurrentPaperAutoSaveKey() {
   if (typeof currentPaper === 'undefined' || !currentPaper) return null;
-  return AUTOSAVE_PREFIX + (currentPaper.id || (currentTopic + '_' + currentPaperIdx));
+  return AUTOSAVE_PREFIX + (currentPaper.id || (currentTopic + '_' + (typeof currentPaperIdx !== 'undefined' ? currentPaperIdx : '0')));
 }
 
 function saveCurrentAnswersAuto() {
@@ -5458,12 +5706,12 @@ if (typeof gradePaper === 'function') {
       activeFields.forEach(f => {
         const st = gradeState && gradeState[f.id];
         if (st && !st.ok) {
-          const key = `${currentTopic}_${currentPaperIdx}_${f.id}`;
+          const key = `${currentTopic}_${typeof currentPaperIdx !== 'undefined' ? currentPaperIdx : (currentPaper ? (currentPaper.key || currentPaper.id || '0') : '0')}_${f.id}`;
           const idx = curList.findIndex(m => m.key === key);
           const rec = {
             key,
             topic: currentTopic,
-            paperIdx: currentPaperIdx,
+            paperIdx: (typeof currentPaperIdx !== 'undefined' ? currentPaperIdx : 0),
             paperTitle: (currentPaper && (currentPaper.shortTitle || currentPaper.title)) || ('Topic ' + currentTopic),
             fieldLabel: f.label || f.id,
             got: (userAns[f.id] || '').trim() || '(未填)',

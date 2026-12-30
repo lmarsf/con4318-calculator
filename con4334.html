@@ -749,9 +749,41 @@ body.dark .lab34-qbtn { background: #0f172a; color: #cbd5e1; border-color: #3341
   }
   .cs-kv strong { color: #34D399; font-family: "JetBrains Mono", monospace; }
 
+
+  /* === MATHLIVE FORMULA DECOMPOSITION MODE === */
+  .ml-decomp-card {
+    background: #0E1628;
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 14px;
+    padding: 12px 14px;
+    color: #F8FAFC;
+    transition: border-color 0.2s ease;
+  }
+  .ml-decomp-card.ok { border-color: rgba(52, 211, 153, 0.65); background: rgba(6, 78, 59, 0.22); }
+  .ml-decomp-card.err { border-color: rgba(248, 113, 113, 0.65); background: rgba(127, 29, 29, 0.22); }
+  math-field.ml-slot-field {
+    display: block; width: 100%;
+    background: #070B14; color: #F8FAFC;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-radius: 10px; padding: 10px 12px;
+    font-size: 1.05rem;
+    --caret-color: #38BDF8;
+    --contains-highlight-background-color: rgba(56, 189, 248, 0.14);
+    --correct-color: #34D399;
+    --incorrect-color: #F87171;
+  }
+  .ml-fallback-input {
+    width: 100%; background: #070B14; color: #E2E8F0;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 8px; padding: 6px 10px;
+    font-family: "JetBrains Mono", monospace; font-size: 12px;
+  }
+
 </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathlive@0.101.2/dist/mathlive.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@cortex-js/compute-engine@0.26.0/dist/compute-engine.min.js" crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -2571,7 +2603,221 @@ function runSym34Verify() {
   renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
 }
 
+
+// =========================================================================
+// CON4334 MATHLIVE FORMULA DECOMPOSITION PANEL (IIFE-Safe + Zero-Spoiler)
+// =========================================================================
+let ml34Open = false;
+let ml34StepCheck = {};
+let ml34RawLatex = {};
+let ml34CE = null;
+
+function getML34CE() {
+  if (ml34CE) return ml34CE;
+  if (window.ComputeEngine && typeof window.ComputeEngine.ComputeEngine === 'function') {
+    ml34CE = new window.ComputeEngine.ComputeEngine();
+  }
+  return ml34CE;
+}
+
+const ML_FIELD_TEMPLATES_4334 = {
+  wd:     { sym: 'w_d',      label: '設計均佈載重 w_d',     unit: 'kN/m',   practice: String.raw`w_d = 1.4 G_k + 1.6 Q_k = \placeholder[ans]{}` },
+  v1:     { sym: 'V_{\max}', label: '最大剪力 V_max',       unit: 'kN',     practice: String.raw`V_{\max} = \frac{w_d L}{2} = \placeholder[ans]{}` },
+  m1:     { sym: 'M_{\max}', label: '最大彎矩 M_max',       unit: 'kNm',    practice: String.raw`M_{\max} = \frac{w_d L^2}{8} = \placeholder[ans]{}` },
+  eps:    { sym: '\varepsilon', label: '鋼材係數 ε',        unit: '',       practice: String.raw`\varepsilon = \sqrt{\frac{275}{p_y}} = \placeholder[ans]{}` },
+  vc1:    { sym: 'V_c',      label: '抗剪承載力 V_c',       unit: 'kN',     practice: String.raw`V_c = 0.6 p_y A_v = \placeholder[ans]{}` },
+  mcx1:   { sym: 'M_{cx}',   label: '截面抗彎承載力 M_cx',  unit: 'kNm',    practice: String.raw`M_{cx} = p_y S_x \le 1.2 p_y Z_x = \placeholder[ans]{}` },
+  psTot:  { sym: 'P_s',      label: '總螺栓／焊縫剪力',     unit: 'kN',     practice: String.raw`P_s = p_s A_s \cdot n = \placeholder[ans]{}` },
+  J:      { sym: 'J',        label: '極慣性矩 J = Σ(x²+y²)', unit: 'mm²',   practice: String.raw`J = \sum (x_i^2 + y_i^2) = \placeholder[ans]{}` },
+  fR:     { sym: 'F_R',      label: '最不利螺栓合力 F_R',   unit: 'kN',     practice: String.raw`F_R = \sqrt{(F_v + F_{my})^2 + F_{mx}^2} = \placeholder[ans]{}` },
+  Fc:     { sym: 'F_c',      label: '軸向壓力 F_c',         unit: 'kN',     practice: String.raw`F_c = 1.4 G_k + 1.6 Q_k = \placeholder[ans]{}` },
+  Mcx:    { sym: 'M_{cx}',   label: '主軸抗彎能力 M_cx',    unit: 'kNm',    practice: String.raw`M_{cx} = p_y S_x = \placeholder[ans]{}` },
+  lamY:   { sym: '\lambda_y', label: '弱軸長細比 λ_y',      unit: '',       practice: String.raw`\lambda_y = \frac{L_E}{r_y} = \placeholder[ans]{}` },
+  lamLT:  { sym: '\lambda_{LT}', label: '等效長細比 λ_LT',  unit: '',       practice: String.raw`\lambda_{LT} = u \cdot v \cdot \lambda \cdot \sqrt{\beta_w} = \placeholder[ans]{}` },
+  Mb:     { sym: 'M_b',      label: '側向扭轉屈曲抗矩 M_b', unit: 'kNm',    practice: String.raw`M_b = p_b S_x = \placeholder[ans]{}` },
+  mLT:    { sym: 'm_{LT}',   label: '等效均佈彎矩係數 m_LT', unit: '',      practice: String.raw`m_{LT} = 0.2 + \frac{0.15 M_2 + 0.5 M_3 + 0.15 M_4}{M_{\max}} = \placeholder[ans]{}` },
+  mLT_Mx: { sym: 'm_{LT}M_x', label: '折減彎矩 m_LT·M_x',   unit: 'kNm',    practice: String.raw`m_{LT} M_x = \placeholder[ans]{}` }
+};
+
+function evalML34Expr(rawStr) {
+  const s = String(rawStr || '').trim();
+  if (!s) return NaN;
+  const ce = getML34CE();
+  if (ce) {
+    try {
+      const val = ce.parse(s).N().valueOf();
+      if (typeof val === 'number' && Number.isFinite(val)) return val;
+    } catch (e) {}
+  }
+  const clean = s
+    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '(($1)/($2))')
+    .replace(/\\sqrt\{([^{}]+)\}/g, 'Math.sqrt($1)')
+    .replace(/\\cdot|\\times/g, '*')
+    .replace(/\\div/g, '/')
+    .replace(/\\left|\\right/g, '')
+    .replace(/\^/g, '**')
+    .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+  if (/^[0-9eE.+\-*/()\sMathsqrtpowPI,]+$/.test(clean)) {
+    try {
+      const v = Function('"use strict"; return (' + clean + ');')();
+      if (typeof v === 'number' && Number.isFinite(v)) return v;
+    } catch (e) {}
+  }
+  const f = parseFloat(s);
+  return Number.isFinite(f) ? f : NaN;
+}
+
+function getML34Template(k, isExam) {
+  const cfg = ML_FIELD_TEMPLATES_4334[k];
+  const initVal = ml34RawLatex[k] !== undefined ? ml34RawLatex[k] : (userAnswers[k] ?? '');
+  if (isExam) {
+    const sym = cfg ? cfg.sym : `\\text{${k.replace(/[^a-zA-Z0-9_]/g, '')}}`;
+    return `${sym} = \\placeholder[ans]{${initVal}}`;
+  }
+  if (cfg) return cfg.practice.replace('\\placeholder[ans]{}', `\\placeholder[ans]{${initVal}}`);
+  return `\\text{${k.replace(/[^a-zA-Z0-9_]/g, '')}} = \\placeholder[ans]{${initVal}}`;
+}
+
+function onML34SlotInput(k, rawExpr) {
+  ml34RawLatex[k] = rawExpr;
+  const num = evalML34Expr(rawExpr);
+  const prevEl = document.getElementById('ml34Prev_' + k);
+  const mainInp = document.querySelector(`.ans-input[data-ans-key="${k}"]`);
+  if (Number.isFinite(num)) {
+    const valStr = String(Number(num.toFixed(4)));
+    userAnswers[k] = valStr;
+    if (mainInp) mainInp.value = valStr;
+    if (prevEl) prevEl.textContent = '= ' + valStr;
+  } else {
+    userAnswers[k] = rawExpr;
+    if (mainInp) mainInp.value = rawExpr;
+    if (prevEl) prevEl.textContent = rawExpr ? '（算式待完成）' : '';
+  }
+}
+
+function checkML34Step(k) {
+  if (document.body.classList.contains('exam-mode') || !currentPaper) return;
+  const expected = currentPaper.ans ? currentPaper.ans[k] : undefined;
+  if (typeof expected !== 'number') return;
+  const mf = document.getElementById('ml34Field_' + k);
+  const fbInp = document.getElementById('ml34Fb_' + k);
+  let raw = '';
+  if (mf && typeof mf.getPromptValue === 'function') raw = (mf.getPromptValue('ans') || '').trim();
+  if (!raw && fbInp) raw = fbInp.value.trim();
+  if (!raw) raw = String(userAnswers[k] ?? '').trim();
+  if (!raw) {
+    ml34StepCheck[k] = { ok: false, msg: '請先輸入數值或算式（例如 1.4*12+1.6*15）。' };
+    renderML34Panel();
+    return;
+  }
+  onML34SlotInput(k, raw);
+  const v = evalML34Expr(raw);
+  const tol = Math.max(Math.abs(expected) * 0.015, Math.abs(expected) < 1 ? 0.008 : 0.05);
+  const ok = Number.isFinite(v) && Math.abs(v - expected) <= tol;
+  const relPct = Number.isFinite(v) && Math.abs(expected) > 1e-9 ? (Math.abs(v - expected) / Math.abs(expected)) * 100 : 100;
+  if (mf && typeof mf.setPromptState === 'function') mf.setPromptState('ans', ok ? 'correct' : 'incorrect');
+  const unit = (ML_FIELD_TEMPLATES_4334[k] && ML_FIELD_TEMPLATES_4334[k].unit) || '';
+  ml34StepCheck[k] = ok
+    ? { ok: true, msg: `✓ 拆解正確！計算值 = ${Number(v.toFixed(4))} ${unit}（誤差 ${relPct.toFixed(2)}%）。` }
+    : { ok: false, msg: Number.isFinite(v)
+        ? `✗ 目前計算值為 ${Number(v.toFixed(4))} ${unit}（${v > expected ? '偏高' : '偏低'}，偏差約 ${relPct.toFixed(1)}%），請核對參數與單位。`
+        : '✗ 算式未能解析為數值，請檢查括號與運算符號。' };
+  renderML34Panel();
+}
+
+function toggleML34Panel() {
+  ml34Open = !ml34Open;
+  renderML34Panel();
+}
+
+function renderML34Panel() {
+  const host = document.getElementById('ml34Host');
+  if (!host || !currentPaper) return;
+  const isExam = document.body.classList.contains('exam-mode');
+  const keys = Object.keys(currentPaper.ans || {}).filter(k => typeof currentPaper.ans[k] === 'number');
+  if (!keys.length) { host.innerHTML = ''; return; }
+
+  const headerBtn = `
+    <div class="no-print" style="margin-top:16px;padding:12px 16px;border-radius:14px;background:#0A1120;border:1px solid rgba(56,189,248,0.28);color:#F8FAFC;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(56,189,248,0.2);color:#7DD3FC;border:1px solid rgba(56,189,248,0.35);">MathLive · Compute Engine</span>
+          <strong style="font-size:13px;">✨ 公式拆解互動答題（雙向同步主試卷）</strong>
+          ${isExam ? '<span style="padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(16,185,129,0.2);color:#6EE7B7;border:1px solid rgba(52,211,153,0.35);">考試零洩題模式</span>' : ''}
+        </div>
+        <button type="button" onclick="window.toggleML34Panel()" style="padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;background:${ml34Open ? '#0284C7' : '#1E293B'};color:#F8FAFC;border:1px solid rgba(56,189,248,0.4);cursor:pointer;">
+          ${ml34Open ? '收起公式拆解 ▲' : '開啟公式拆解 (MathLive) ▼'}
+        </button>
+      </div>
+      ${ml34Open ? `
+        <div style="margin-top:10px;font-size:12px;color:#CBD5E1;">
+          ${isExam
+            ? '模擬考零洩題模式：僅顯示變數符號與填空格（隱藏所有公式骨架與單步核對），輸入數值或算式後會自動回填上方試卷。'
+            : '在公式方格或下方算式列輸入數值或代入算式（如 <code>1.4*12+1.6*15</code>），系統自動計算並同步至主試卷。'}
+        </div>
+        <div style="display:grid;gap:10px;margin-top:12px;">
+          ${keys.map((k, idx) => {
+            const cfg = ML_FIELD_TEMPLATES_4334[k];
+            const st = !isExam ? ml34StepCheck[k] : null;
+            const cardCls = st ? (st.ok ? 'ok' : 'err') : '';
+            const tex = getML34Template(k, isExam);
+            const fbVal = ml34RawLatex[k] !== undefined ? ml34RawLatex[k] : (userAnswers[k] ?? '');
+            const label = cfg ? cfg.label : k;
+            const unit = cfg ? cfg.unit : '';
+            return `
+              <div class="ml-decomp-card ${cardCls}" data-ml34-card="${k}">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="width:20px;height:20px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;background:rgba(56,189,248,0.2);color:#7DD3FC;">${idx + 1}</span>
+                    <span style="font-size:12px;font-weight:700;color:#F8FAFC;">${label}</span>
+                    <span style="font-size:11px;font-family:monospace;color:#94A3B8;">${unit}</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span id="ml34Prev_${k}" style="font-size:11px;font-family:monospace;font-weight:700;color:#6EE7B7;">${userAnswers[k] ? '= ' + userAnswers[k] : ''}</span>
+                    ${!isExam ? `<button type="button" onclick="window.checkML34Step('${k}')" style="padding:4px 10px;border-radius:8px;font-size:11px;font-weight:800;background:#10B981;color:#04130D;border:none;cursor:pointer;">✓ 核對本步</button>` : ''}
+                  </div>
+                </div>
+                <math-field id="ml34Field_${k}" class="ml-slot-field" readonly virtual-keyboard-mode="manual">${tex}</math-field>
+                <input id="ml34Fb_${k}" type="text" value="${String(fbVal).replace(/"/g, '&quot;')}"
+                       oninput="window.onML34SlotInput('${k}', this.value)"
+                       onkeydown="if(event.key==='Enter' && !document.body.classList.contains('exam-mode')){event.preventDefault();window.checkML34Step('${k}');}"
+                       placeholder="或直接輸入數值／算式（例：1.4*12+1.6*15）"
+                       class="ml-fallback-input" style="margin-top:8px;">
+                ${st ? `<div style="margin-top:6px;font-size:12px;font-weight:600;color:${st.ok ? '#6EE7B7' : '#FCD34D'};">${st.msg}</div>` : ''}
+              </div>`;
+          }).join('')}
+        </div>
+      ` : ''}
+    </div>`;
+
+  host.innerHTML = headerBtn;
+
+  if (ml34Open) {
+    keys.forEach(k => {
+      const mf = document.getElementById('ml34Field_' + k);
+      if (!mf) return;
+      mf.addEventListener('input', () => {
+        const val = typeof mf.getPromptValue === 'function' ? mf.getPromptValue('ans') : '';
+        onML34SlotInput(k, val);
+        const fb = document.getElementById('ml34Fb_' + k);
+        if (fb) fb.value = val;
+      });
+      const st = !isExam ? ml34StepCheck[k] : null;
+      if (st && typeof mf.setPromptState === 'function') {
+        try { mf.setPromptState('ans', st.ok ? 'correct' : 'incorrect'); } catch (e) {}
+      }
+    });
+  }
+}
+
+window.toggleML34Panel = toggleML34Panel;
+window.onML34SlotInput = onML34SlotInput;
+window.checkML34Step = checkML34Step;
+window.renderML34Panel = renderML34Panel;
+// END CON4334 MATHLIVE DECOMP
+
 function renderSymbolab34() {
+  if (typeof renderML34Panel === "function") renderML34Panel();
   const host = document.getElementById('symbolab34Host');
   if (!host || !currentPaper) return;
 
@@ -2948,7 +3194,8 @@ window.renderSymbolab34 = renderSymbolab34;
     el.innerHTML = html;
     const cont = document.getElementById('paperContainer');
     cont.insertAdjacentHTML('beforeend', renderRubricBox(q) + renderWorkedSolutionShell(q));
-    cont.insertAdjacentHTML('beforeend', '<div id="symbolab34Host"></div>');
+    cont.insertAdjacentHTML('beforeend', '<div id="ml34Host"></div><div id="symbolab34Host"></div>');
+    ml34StepCheck = {}; ml34RawLatex = {};
     sym34Open = {}; sym34Fb = null;
     renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
     bindAnswerInputs();
