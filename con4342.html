@@ -1053,6 +1053,193 @@ function setDisp(val, label, tag, isFinal = false) {
 }
 
 
+
+// =========================================================================
+// LIVE VISUALIZATIONS: Q.1(a) p'-q' SVG Plot, Q.2 FoS Traffic Light, Q.4 GWL Animation
+// =========================================================================
+let showPqRefOverlay = false;
+
+function togglePqRefOverlay() {
+  if (appMode === 'exam' && !gradeState) {
+    showToast('考試模式需交卷批改後方可顯示參考回歸線');
+    return;
+  }
+  showPqRefOverlay = !showPqRefOverlay;
+  const btn = document.getElementById('btnTogglePqRef');
+  if (btn) btn.textContent = showPqRefOverlay ? '隱藏參考線' : '顯示參考線';
+  updateLivePqPlot();
+}
+
+function updateLivePqPlot() {
+  const svg = document.getElementById('livePqSvg');
+  if (!svg) return;
+  const maxP = parseFloat(svg.dataset.maxp) || 120;
+  const maxQ = parseFloat(svg.dataset.maxq) || 60;
+  const refPts = JSON.parse(svg.dataset.refPts || '[]');
+  const refTanA = parseFloat(svg.dataset.refTana);
+  const refAEff = parseFloat(svg.dataset.refAeff);
+  const refPhi = parseFloat(svg.dataset.refPhi);
+  const refCEff = parseFloat(svg.dataset.refCeff);
+
+  const mapX = v => 52 + Math.max(0, Math.min(1.05, v / maxP)) * 345;
+  const mapY = v => 176 - Math.max(-0.08, Math.min(1.05, v / maxQ)) * 148;
+
+  let g = '';
+  for (let i = 0; i <= 4; i++) {
+    const pv = (maxP / 4) * i;
+    const qv = (maxQ / 4) * i;
+    const x = mapX(pv), y = mapY(qv);
+    g += `<line x1="${x.toFixed(1)}" y1="24" x2="${x.toFixed(1)}" y2="176" stroke="#e2e8f0" stroke-width="1"/>`;
+    g += `<line x1="52" y1="${y.toFixed(1)}" x2="398" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1"/>`;
+    g += `<text x="${x.toFixed(1)}" y="190" font-size="9.5" fill="#64748b" text-anchor="middle">${Math.round(pv)}</text>`;
+    g += `<text x="46" y="${(y + 3).toFixed(1)}" font-size="9.5" fill="#64748b" text-anchor="end">${Math.round(qv)}</text>`;
+  }
+  g += `<line x1="52" y1="176" x2="404" y2="176" stroke="#0f172a" stroke-width="1.6"/>`;
+  g += `<line x1="52" y1="20" x2="52" y2="176" stroke="#0f172a" stroke-width="1.6"/>`;
+  g += `<text x="228" y="207" font-size="10.5" font-weight="bold" fill="#0f172a" text-anchor="middle">p' = (σ'₁ + σ'₃) / 2 (kPa)</text>`;
+  g += `<text x="15" y="100" font-size="10.5" font-weight="bold" fill="#0f172a" text-anchor="middle" transform="rotate(-90 15 100)">q' (kPa)</text>`;
+
+  const allowRef = showPqRefOverlay || (gradeState && currentTopic === 5);
+  if (allowRef && Number.isFinite(refTanA)) {
+    const x1 = mapX(0), y1 = mapY(refAEff);
+    const x2 = mapX(maxP * 0.96), y2 = mapY(refAEff + refTanA * maxP * 0.96);
+    g += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+    refPts.forEach(pt => {
+      g += `<circle cx="${mapX(pt.p).toFixed(1)}" cy="${mapY(pt.q).toFixed(1)}" r="4.5" fill="none" stroke="#94a3b8" stroke-width="1.5"/>`;
+    });
+  }
+
+  const livePts = (calcState && calcState.p5 && Array.isArray(calcState.p5.pts)) ? calcState.p5.pts : [];
+  let liveFit = null;
+  if (livePts.length >= 2) {
+    let sp = 0, sq = 0, spp = 0, spq = 0;
+    livePts.forEach(pt => { sp += pt.p; sq += pt.q; spp += pt.p * pt.p; spq += pt.p * pt.q; });
+    const n = livePts.length;
+    const denom = n * spp - sp * sp;
+    if (Math.abs(denom) > 1e-9) {
+      const m = (n * spq - sp * sq) / denom;
+      const b = (sq - m * sp) / n;
+      const phi = Math.abs(m) <= 1 ? Math.asin(m) / DEG2RAD : NaN;
+      const ce = Number.isFinite(phi) ? b / Math.cos(phi * DEG2RAD) : NaN;
+      liveFit = { m, b, phi, ce };
+      const x1 = mapX(0), y1 = mapY(b);
+      const x2 = mapX(maxP * 0.96), y2 = mapY(b + m * maxP * 0.96);
+      g += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#dc2626" stroke-width="2.2"/>`;
+      g += `<circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.5" fill="#dc2626"/>`;
+      g += `<text x="${(x1 + 6).toFixed(1)}" y="${(y1 - 4).toFixed(1)}" font-size="9.5" font-weight="bold" fill="#b91c1c">a'=${b.toFixed(2)}</text>`;
+    }
+  }
+
+  livePts.forEach((pt, idx) => {
+    const cx = mapX(pt.p).toFixed(1), cy = mapY(pt.q).toFixed(1);
+    g += `<circle cx="${cx}" cy="${cy}" r="5" fill="#0284c7" stroke="#fff" stroke-width="1.5"/>`;
+    g += `<text x="${(parseFloat(cx) + 7).toFixed(1)}" y="${(parseFloat(cy) - 5).toFixed(1)}" font-size="10" font-weight="bold" fill="#0369a1">#${idx + 1} (${pt.p.toFixed(1)}, ${pt.q.toFixed(1)})</text>`;
+  });
+
+  svg.innerHTML = g;
+
+  const badge = document.getElementById('livePqBadge');
+  const readout = document.getElementById('livePqReadout');
+  if (badge && readout) {
+    if (livePts.length === 0) {
+      badge.textContent = allowRef ? '參考回歸線預覽' : '等待 Prog 5 輸入 Test #1–3';
+      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200';
+      readout.innerHTML = allowRef
+        ? `參考線：<b>q' = ${refAEff.toFixed(2)} + ${refTanA.toFixed(4)}·p'</b> ｜ φ' = <b>${refPhi.toFixed(2)}°</b>，c' = <b>${refCEff.toFixed(2)} kPa</b>`
+        : '按左方 <b>Prog 5</b> 逐組輸入 σ₃ → (σ₁−σ₃) → u，點位與回歸線會即時出現。';
+    } else if (liveFit) {
+      badge.textContent = `已繪製 ${livePts.length} 點 · 即時回歸`;
+      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300';
+      readout.innerHTML = `即時擬合：<b>q' = ${liveFit.b.toFixed(2)} + ${liveFit.m.toFixed(4)}·p'</b>`
+        + (Number.isFinite(liveFit.phi) ? ` ｜ φ' = <b>${liveFit.phi.toFixed(2)}°</b>，c' = <b>${liveFit.ce.toFixed(2)} kPa</b>` : '');
+    } else {
+      badge.textContent = `已繪製 ${livePts.length} 點（再輸入 1 組即出回歸線）`;
+      badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300';
+      readout.innerHTML = `已記錄 Test #1：(p' = ${livePts[0].p.toFixed(1)}, q' = ${livePts[0].q.toFixed(1)})，請繼續輸入 Test #2。`;
+    }
+  }
+}
+
+function updateSlopeFosLight(fVal, sliceLabel) {
+  const box = document.getElementById('slopeFosTrafficLight');
+  if (!box) return;
+  const req = parseFloat(box.dataset.req) || 1.4;
+  const rEl = document.getElementById('fosBulbRed');
+  const aEl = document.getElementById('fosBulbAmber');
+  const gEl = document.getElementById('fosBulbGreen');
+  const txt = document.getElementById('fosStatusText');
+  const pill = document.getElementById('fosMarginPill');
+  if (!Number.isFinite(fVal)) return;
+
+  const offR = 'inline-block w-3 h-3 rounded-full bg-rose-200 border border-rose-300 opacity-40';
+  const offA = 'inline-block w-3 h-3 rounded-full bg-amber-200 border border-amber-300 opacity-40';
+  const offG = 'inline-block w-3 h-3 rounded-full bg-emerald-200 border border-emerald-300 opacity-40';
+  rEl.className = offR; aEl.className = offA; gEl.className = offG;
+
+  const margin = fVal - req;
+  const mSign = margin >= 0 ? '+' : '';
+  const tag = sliceLabel ? `${sliceLabel} ` : '';
+  if (fVal < 1.0) {
+    rEl.className = 'inline-block w-3.5 h-3.5 rounded-full bg-rose-600 border-2 border-rose-200 shadow animate-pulse';
+    box.className = 'sans-ui flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 my-2 text-xs';
+    txt.innerHTML = `<span class="text-rose-800">${tag}F = <b>${fVal.toFixed(3)}</b> — 🔴 不穩定（&lt; 1.0，邊坡有滑動風險）</span>`;
+    pill.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white';
+  } else if (fVal < req) {
+    aEl.className = 'inline-block w-3.5 h-3.5 rounded-full bg-amber-500 border-2 border-amber-200 shadow';
+    box.className = 'sans-ui flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 my-2 text-xs';
+    txt.innerHTML = `<span class="text-amber-900">${tag}F = <b>${fVal.toFixed(3)}</b> — 🟡 臨界（≥ 1.0 但未達設計要求 ${req.toFixed(1)}）</span>`;
+    pill.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500 text-slate-950';
+  } else {
+    gEl.className = 'inline-block w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-emerald-200 shadow';
+    box.className = 'sans-ui flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 my-2 text-xs';
+    txt.innerHTML = `<span class="text-emerald-900">${tag}F = <b>${fVal.toFixed(3)}</b> — 🟢 安全達標（≥ ${req.toFixed(1)}）</span>`;
+    pill.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white';
+  }
+  pill.textContent = `ΔF = ${mSign}${margin.toFixed(3)}`;
+}
+
+function setQ4GwlMode(mode) {
+  const svg = document.getElementById('q4FdnSvg');
+  if (!svg) return;
+  const isSurf = (mode === 'surface');
+  const rect = document.getElementById('q4WaterRect');
+  const grp = document.getElementById('q4GwlGroup');
+  const lbl = document.getElementById('q4GwlDepthLbl');
+  const strip = document.getElementById('q4GwlFormulaStrip');
+  const bOrig = document.getElementById('btnQ4GwlOrig');
+  const bSurf = document.getElementById('btnQ4GwlSurf');
+
+  if (rect) {
+    rect.setAttribute('y', isSurf ? '22' : '48');
+    rect.setAttribute('height', isSurf ? '162' : '136');
+    rect.setAttribute('fill-opacity', isSurf ? '0.24' : '0.14');
+  }
+  if (grp) grp.style.transform = isSurf ? 'translateY(-26px)' : 'translateY(0px)';
+  if (lbl) lbl.textContent = isSurf ? '0 m (G.L.)' : `${svg.dataset.dw} m`;
+  if (bOrig && bSurf) {
+    bOrig.className = isSurf
+      ? 'px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 hover:bg-sky-100 text-slate-700 border border-slate-300'
+      : 'px-2 py-0.5 rounded text-[11px] font-bold bg-sky-600 text-white shadow-sm';
+    bSurf.className = isSurf
+      ? 'px-2 py-0.5 rounded text-[11px] font-bold bg-sky-600 text-white shadow-sm'
+      : 'px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 hover:bg-sky-100 text-slate-700 border border-slate-300';
+  }
+  if (strip) {
+    const showAns = (appMode === 'practice' || !!gradeState);
+    if (isSurf) {
+      strip.innerHTML = showAns
+        ? `⬆️ 水位升至地面 (d_w = 0)：<i>q</i> = γ'<i>D</i><sub>f</sub> = <b>${svg.dataset.q2} kPa</b> ⇒ <i>q</i><sub>u2</sub> = <b>${svg.dataset.qu2} kPa</b>（FoS₂ = <b>${svg.dataset.fos2}</b>）`
+        : `⬆️ 水位升至地面 (d_w = 0)：覆土應力改為 <i>q</i> = γ'<i>D</i><sub>f</sub>（全層採浮重度 γ' = ${svg.dataset.gp} kN/m³）`;
+      strip.className = 'sans-ui mt-1.5 text-[11px] font-bold text-indigo-900 bg-indigo-50 border border-indigo-200 rounded px-2 py-1';
+    } else {
+      strip.innerHTML = showAns
+        ? `🌊 原水位 (Case I, d_w = ${svg.dataset.dw} m)：<i>q</i> = γ<sub>d</sub><i>d</i><sub>w</sub> + γ'(<i>D</i><sub>f</sub> − <i>d</i><sub>w</sub>) = <b>${svg.dataset.q1} kPa</b> ⇒ <i>q</i><sub>u1</sub> = <b>${svg.dataset.qu1} kPa</b>（FoS₁ = <b>${svg.dataset.fos1}</b>）`
+        : `🌊 原水位 (Case I, d_w = ${svg.dataset.dw} m)：<i>q</i> = γ<sub>d</sub><i>d</i><sub>w</sub> + γ'(<i>D</i><sub>f</sub> − <i>d</i><sub>w</sub>)，基底以下採 γ' = ${svg.dataset.gp} kN/m³`;
+      strip.className = 'sans-ui mt-1.5 text-[11px] font-bold text-sky-900 bg-sky-50 border border-sky-200 rounded px-2 py-1';
+    }
+  }
+}
+
 // --- Engineering Guardrails: PROMPT Fill Lock, Physics Sanity Check, Undo Step ---
 const calcUndoStack = [];
 let calcSanityMsg = '';
@@ -1089,6 +1276,7 @@ function undoCalcStep() {
   calcSanityMsg = '';
   renderHistoryChips();
   updateCalcUI();
+  if (typeof updateLivePqPlot === 'function') updateLivePqPlot();
   showToast('已退回上一步，可直接重新輸入 ↩');
 }
 
@@ -1147,12 +1335,13 @@ function startProgram(id) {
     setPrompt('C', "輸入土壤凝聚力 c' (kN/m²)");
   } else if (id === 3) {
     setPrompt('B', '輸入基礎寬度 B (m)');
+    setTimeout(() => setQ4GwlMode('orig'), 0);
   } else if (id === 4) {
     REG.A = REG.B = REG.C = REG.D = REG.X = REG.Y = REG.M = 0;
     setPrompt('D', '輸入圓樁直徑 D (m，如 610 mm 輸 0.61)');
   } else if (id === 5) {
     REG.A = REG.B = REG.C = REG.D = REG.X = REG.Y = REG.M = 0;
-    calcState.p5 = { test: 1 };
+    calcState.p5 = { test: 1, pts: [] }; setTimeout(updateLivePqPlot, 0);
     setPrompt('X', 'Test #1：輸入圍壓 σ₃ (kPa，全部輸入完後輸 0 結算)');
   } else if (id === 6) {
     setPrompt('A', '輸入試樣初始厚度 H₀ (mm，如 20)');
@@ -1339,7 +1528,7 @@ function runProg2Step(val) {
   else if (s === 21) {
     const fNow = REG.M / REG.Y;
     calcState.step = 22;
-    setDisp(fNow, `Slice ${p.slice} Disp 4: 目前 FoS`, `F(S${p.slice})`);
+    setDisp(fNow, `Slice ${p.slice} Disp 4: 目前 FoS`, `F(S${p.slice})`); updateSlopeFosLight(fNow, `Slice ${p.slice} 累計`);
   }
   else if (s === 22) {
     p.slice += 1;
@@ -1389,7 +1578,7 @@ function runProg3Step(val) {
   }
   else if (s === 12) {
     calcState.step = 13;
-    setDisp(REG.D, 'Disp 5: (a)(iii) 水位升至地面 q_u2', 'qu2');
+    setDisp(REG.D, 'Disp 5: (a)(iii) 水位升至地面 q_u2', 'qu2'); setQ4GwlMode('surface');
   }
   else if (s === 13) {
     calcState.step = 14;
@@ -1596,8 +1785,11 @@ function runProg5Step(val) {
     REG.C += REG.X * REG.X;
     REG.D += REG.X * REG.Y;
     REG.M += 1;
+    if (!calcState.p5.pts) calcState.p5.pts = [];
+    calcState.p5.pts.push({ p: REG.X, q: REG.Y });
     calcState.step = 4;
     setDisp(REG.Y, `Test #${t} Disp 2: q' (kPa)`, `q'${t}`);
+    updateLivePqPlot();
   } else if (s === 4) {
     calcState.p5.test += 1;
     calcState.step = 0;
@@ -2680,6 +2872,16 @@ function buildSlopePaper(key) {
       </svg>
       <div class="text-xs font-bold">Figure Q.2 (Not To Scale)</div>
     </div>
+    <div id="slopeFosTrafficLight" data-req="${targetF || 1.4}" class="sans-ui flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 my-2 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="font-extrabold text-slate-700">🚦 FoS 安全狀態燈號：</span>
+        <span id="fosBulbRed" class="inline-block w-3 h-3 rounded-full bg-rose-200 border border-rose-400"></span>
+        <span id="fosBulbAmber" class="inline-block w-3 h-3 rounded-full bg-amber-200 border border-amber-400"></span>
+        <span id="fosBulbGreen" class="inline-block w-3 h-3 rounded-full bg-emerald-200 border border-emerald-400"></span>
+        <span id="fosStatusText" class="font-bold text-slate-600">等待 Prog 2 計算結果（目標 F ≥ ${(targetF || 1.4).toFixed(1)}）</span>
+      </div>
+      <span id="fosMarginPill" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">ΔF = —</span>
+    </div>
     <div class="overflow-x-auto my-2">
       <table class="exam-table text-xs text-center">
         <thead><tr><th>Slice No.</th><th><i>b</i> (m)</th><th><i>h</i> (m)</th><th><i>h</i><sub>w</sub> (m)</th><th>α (°)</th></tr></thead>
@@ -3081,18 +3283,33 @@ function buildFoundationPaper(key) {
       Using Terzaghi's bearing capacity equation (<i>q</i><sub>u</sub> = <i>cN</i><sub>c</sub> + <i>qN</i><sub>q</sub> + 0.5γ'<i>BN</i><sub>γ</sub>) with
       <b class="q-ref" data-qref="Nc"><i>N</i><sub>c</sub> = ${Nc}</b>, <b class="q-ref" data-qref="Nq"><i>N</i><sub>q</sub> = ${Nq}</b> and <b class="q-ref" data-qref="Ng"><i>N</i><sub>γ</sub> = ${Ng}</b>:
     </p>
-    <div class="border border-slate-300 rounded-lg p-2 my-2 bg-white text-center">
-      <svg viewBox="0 0 430 195" class="w-full max-w-[430px] mx-auto">
+    <div class="border border-slate-300 rounded-lg p-2.5 my-2 bg-white text-center">
+      <div class="sans-ui flex flex-wrap items-center justify-between gap-2 mb-1.5 text-left">
+        <span class="text-[11px] font-extrabold text-slate-700">🌊 地下水位連動預覽（點選或跑到 Prog 3 Disp 5 自動上升）</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btnQ4GwlOrig" onclick="setQ4GwlMode('orig')" class="px-2 py-0.5 rounded text-[11px] font-bold bg-sky-600 text-white shadow-sm">原水位 (${dw} m)</button>
+          <button type="button" id="btnQ4GwlSurf" onclick="setQ4GwlMode('surface')" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 hover:bg-sky-100 text-slate-700 border border-slate-300">⬆️ 升至地面 (G.L.)</button>
+        </div>
+      </div>
+      <svg id="q4FdnSvg" viewBox="0 0 430 195" class="w-full max-w-[430px] mx-auto"
+        data-dw="${dw}" data-df="${Df}" data-gd="${gd}" data-gp="${gp.toFixed(2)}"
+        data-q1="${q.toFixed(2)}" data-q2="${(gp*Df).toFixed(2)}"
+        data-qu1="${qu1.toFixed(1)}" data-qu2="${qu2.toFixed(1)}"
+        data-fos1="${fos1.toFixed(2)}" data-fos2="${fos2.toFixed(2)}">
+        <!-- Animated Water Zone -->
+        <rect id="q4WaterRect" x="20" y="48" width="380" height="136" fill="#0ea5e9" fill-opacity="0.14" style="transition: y 0.55s ease, height 0.55s ease, fill-opacity 0.55s ease;"/>
         <line x1="20" y1="22" x2="400" y2="22" stroke="#111" stroke-width="1.8"/>
         <text x="340" y="15" font-size="10.5" font-weight="bold">G.L.</text>
         <!-- Footing -->
         <path d="M98,22 V48 H55 V68 H165 V48 H122 V22" fill="#e2e8f0" stroke="#111" stroke-width="1.8"/>
         <text x="110" y="83" font-size="10.5" font-weight="bold" text-anchor="middle" class="q-ref" data-qref="BL">B × L = ${B} m × ${L} m</text>
-        <!-- GWL -->
-        <line x1="215" y1="48" x2="295" y2="48" stroke="#111" stroke-width="1.3"/>
-        <polygon points="255,48 249,38 261,38" fill="#111"/>
-        <text x="235" y="42" font-size="9.5" text-anchor="end">G.W.L.</text>
-        <text x="298" y="42" font-size="10.5" class="q-ref" data-qref="dw">${dw} m</text>
+        <!-- Animated GWL Group -->
+        <g id="q4GwlGroup" style="transition: transform 0.55s ease;">
+          <line x1="20" y1="48" x2="400" y2="48" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="6 3"/>
+          <polygon points="255,48 249,38 261,38" fill="#0284c7"/>
+          <text x="235" y="42" font-size="9.5" font-weight="bold" fill="#0369a1" text-anchor="end">G.W.L.</text>
+          <text id="q4GwlDepthLbl" x="298" y="42" font-size="10.5" font-weight="bold" fill="#0369a1" class="q-ref" data-qref="dw">${dw} m</text>
+        </g>
         <!-- Base dashed -->
         <line x1="165" y1="68" x2="365" y2="68" stroke="#111" stroke-width="1.1" stroke-dasharray="5 3"/>
         <!-- Layer divider & bedrock -->
@@ -3117,6 +3334,7 @@ function buildFoundationPaper(key) {
         <text x="372" y="162" font-size="11" font-weight="bold" class="q-ref" data-qref="Hc">${Hc} m</text>
       </svg>
       <div class="text-xs font-bold">Figure Q.4 Shallow Foundation (Not To Scale)</div>
+      <div id="q4GwlFormulaStrip" class="sans-ui mt-1.5 text-[11px] font-bold text-sky-900 bg-sky-50 border border-sky-200 rounded px-2 py-1">原水位 (Case I, d_w = ${dw} m)：<i>q</i> = γ<sub>d</sub><i>d</i><sub>w</sub> + γ'(<i>D</i><sub>f</sub> − <i>d</i><sub>w</sub>)，基底以下採 γ' = ${gp.toFixed(2)} kN/m³</div>
     </div>
     <div class="bg-slate-50 border border-slate-300 rounded p-2 text-[11px] mb-2">
       <b>Fig. Q.4(b) Rigid Footing Factor α<sub>r</sub> reference:</b>
@@ -3563,16 +3781,20 @@ function buildTriaxialPaper(key) {
         </tbody>
       </table>
     </div>
-    <div class="border border-slate-300 rounded-lg p-2 my-3 text-center bg-white">
-      <svg viewBox="0 0 410 200" class="w-full max-w-[410px] mx-auto">
-        <line x1="50" y1="170" x2="380" y2="170" stroke="#111" stroke-width="1.5"/>
-        <line x1="50" y1="20" x2="50" y2="170" stroke="#111" stroke-width="1.5"/>
-        <line x1="${mapX(0)}" y1="${mapY(aEff)}" x2="${mapX(maxP*0.95)}" y2="${mapY(aEff + tanA*maxP*0.95)}" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5 3"/>
-        ${rows.map(r => `<circle cx="${mapX(r.p)}" cy="${mapY(r.q)}" r="4" fill="#0284c7"/><text x="${mapX(r.p)+6}" y="${mapY(r.q)-5}" font-size="10" fill="#0f172a">(${r.p.toFixed(0)}, ${r.q.toFixed(0)})</text>`).join('')}
-        <text x="215" y="194" font-size="11" font-weight="bold" text-anchor="middle">p' = (σ'₁ + σ'₃)/2 (kPa)</text>
-        <text x="16" y="95" font-size="11" font-weight="bold" text-anchor="middle" transform="rotate(-90 16 95)">q' (kPa)</text>
+    <div class="border border-slate-300 rounded-lg p-2.5 my-3 bg-white">
+      <div class="sans-ui flex flex-wrap items-center justify-between gap-2 mb-1.5">
+        <span class="text-xs font-extrabold text-slate-800">📈 即時 <i>p'</i>–<i>q'</i> 散點回歸圖（隨 Prog 5 動態繪製）</span>
+        <div class="flex items-center gap-1.5">
+          <span id="livePqBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">等待 Prog 5 輸入 Test #1–3</span>
+          <button type="button" id="btnTogglePqRef" onclick="togglePqRefOverlay()" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300">顯示參考線</button>
+        </div>
+      </div>
+      <svg id="livePqSvg" viewBox="0 0 430 215" class="w-full max-w-[430px] mx-auto block"
+        data-maxp="${maxP}" data-maxq="${maxQ}"
+        data-ref-pts='${JSON.stringify(rows.map(r => ({ no: r.no, p: Number(r.p.toFixed(2)), q: Number(r.q.toFixed(2)) })))}'
+        data-ref-tana="${tanA.toFixed(6)}" data-ref-aeff="${aEff.toFixed(6)}" data-ref-phi="${phiEff.toFixed(3)}" data-ref-ceff="${cEff.toFixed(3)}">
       </svg>
-      <div class="text-xs font-bold">Modified Failure Envelope (p'–q' Plot)</div>
+      <div id="livePqReadout" class="sans-ui text-[11px] text-center text-slate-600 mt-1">按左方 <b>Prog 5</b> 逐組輸入 σ₃ → (σ₁−σ₃) → u，點位與回歸線會即時出現。</div>
     </div>
     <ol class="list-[lower-roman] pl-6 text-sm space-y-1">
       <li>Determine the modified shear strength parameters <i>a'</i> and α' by use of <i>p'</i>–<i>q'</i> plot (linear regression / best-fit line). <span class="float-right text-xs font-bold">(8 marks)</span></li>
@@ -4118,7 +4340,9 @@ function renderExamSheet() {
     </div>
   `;
 
-  highlightQuestionRefs(activeFieldId, activeTargetType);
+  
+  if (typeof updateLivePqPlot === 'function') updateLivePqPlot();
+highlightQuestionRefs(activeFieldId, activeTargetType);
 }
 
 // Initialize on load
