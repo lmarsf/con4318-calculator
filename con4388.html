@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>CON4342 Casio fx-50FH / fx-3650P 岩土與基礎試卷實戰計數機模擬器</title>
+<title>CON4388 Casio fx-50FH / fx-3650P 道路、交通與排水試卷實戰計數機模擬器</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2356,6 +2356,310 @@ function setAppMode(mode) {
   renderExamSheet();
 }
 
+
+// =========================================================================
+// INTERACTIVE CONCEPT LABS (CON4388: 4 TOPICS, NO AUDIO, ZERO-SPOILER SANDBOX)
+// =========================================================================
+let conceptLabOpen = false;
+const conceptLabState = {
+  1: { r: 4.0, n: 15 },
+  2: { V: 70, G: -3 },
+  3: { W: 100, cbr: 5 },
+  4: { D: 0.6, S: 0.008 }
+};
+const conceptQuizPicked = {};
+
+const CON4388_LABS = {
+  1: {
+    title: '交通複利增長與道路飽和實驗室（Traffic Growth）',
+    analogy: '把車流增長想像成<b>「銀行複利滾雪球」</b>：每年按 <b>Q<sub>n</sub> = Q<sub>0</sub>(1 + r)<sup>n</sup></b> 疊加上去，即使年增長率只有 4%，18 年後車流就會翻倍！而在時空圖上，斜線斜率是車速 <b>v</b>，水平距是車頭時距 <b>h</b>，垂直距是車頭間距 <b>s</b>，三者滿足 <b>q = k · v</b>！',
+    controls: [
+      { key: 'r', label: '年均增長率 r (%)（沙箱 Q₀ = 1000 veh/h, 容量 C = 2200）', min: 1.0, max: 8.0, step: 0.5, unit: '%' },
+      { key: 'n', label: '設計年期 n (年)', min: 5, max: 30, step: 1, unit: ' 年' }
+    ],
+    quizzes: [
+      {
+        q: '在交通工程時空圖（Time-Space Diagram）中，相鄰兩車軌跡的「水平距離」與「垂直距離」分別代表？',
+        opts: ['水平 = 車頭時距 h (s)，垂直 = 車頭間距 s (m)', '水平 = 車速 v，垂直 = 流量 q', '兩者都代表車長'],
+        ans: 0,
+        hint: '橫軸是時間 t，所以水平差是兩車通過同一點的時間差（Headway h）；縱軸是距離 x，所以垂直差是空間間距（Spacing s）！'
+      },
+      {
+        q: '為何預測 20 年後交通量必須用複利 (1+r)²⁰，而不是單利 (1 + 20r)？',
+        opts: ['因為每年增長都是建基於「上一年已增加後的車流量」再乘 (1+r)', '只是為了數字好看', '兩者算出來的結果完全一樣'],
+        ans: 0,
+        hint: '複利效應在長年期差異極大：例如 r = 5%、n = 20 年，單利只變 2.0 倍，複利卻是 2.65 倍！'
+      }
+    ],
+    render(st) {
+      const Q0 = 1000, Cap = 2200;
+      const rDec = st.r / 100;
+      const Qn = Q0 * Math.pow(1 + rDec, st.n);
+      const vc = Qn / Cap;
+      const satYr = Math.log(Cap / Q0) / Math.log(1 + rDec);
+      const col = vc >= 1.0 ? '#dc2626' : (vc >= 0.8 ? '#d97706' : '#059669');
+      const status = vc >= 1.0 ? '🔴 超過容量（嚴重擠塞）' : (vc >= 0.8 ? '🟡 接近飽和（V/C ≥ 0.8）' : '🟢 暢順（V/C < 0.8）');
+      const mx = yr => 42 + (yr / 30) * 195;
+      const my = q => 148 - Math.min(1.05, q / 3200) * 120;
+      let pts = [];
+      for (let yr = 0; yr <= 30; yr += 2) {
+        pts.push(`${mx(yr).toFixed(1)},${my(Q0 * Math.pow(1 + rDec, yr)).toFixed(1)}`);
+      }
+      const yCap = my(Cap);
+      const svg = `
+        <svg viewBox="0 0 420 176" class="w-full max-w-[420px] mx-auto block">
+          <line x1="42" y1="148" x2="242" y2="148" stroke="#0f172a" stroke-width="1.4"/>
+          <line x1="42" y1="22" x2="42" y2="148" stroke="#0f172a" stroke-width="1.4"/>
+          <line x1="42" y1="${yCap.toFixed(1)}" x2="240" y2="${yCap.toFixed(1)}" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="5 3"/>
+          <text x="238" y="${(yCap - 4).toFixed(1)}" font-size="9" font-weight="bold" fill="#dc2626" text-anchor="end">道路容量 C = 2200</text>
+          <polyline points="${pts.join(' ')}" fill="none" stroke="#0284c7" stroke-width="2.2"/>
+          <circle cx="${mx(st.n).toFixed(1)}" cy="${my(Qn).toFixed(1)}" r="4.8" fill="${col}" stroke="#fff" stroke-width="1.5"/>
+          <text x="140" y="166" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">年期 n = 0 → 30 年（目前 n = ${st.n}）</text>
+          <text x="15" y="88" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle" transform="rotate(-90 15 88)">流量 Q</text>
+          <rect x="256" y="18" width="152" height="146" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="332" y="38" font-size="10" font-weight="bold" fill="#334155" text-anchor="middle">第 ${st.n} 年飽和度 V/C</text>
+          <text x="332" y="76" font-size="24" font-weight="900" fill="${col}" text-anchor="middle">${vc.toFixed(2)}</text>
+          <text x="332" y="98" font-size="9.5" font-weight="bold" fill="${col}" text-anchor="middle">${status}</text>
+          <text x="332" y="122" font-size="9.5" fill="#475569" text-anchor="middle">Q_${st.n} = ${Qn.toFixed(0)} veh/h</text>
+          <text x="332" y="142" font-size="9.5" fill="#475569" text-anchor="middle">預計第 ${satYr.toFixed(1)} 年爆滿</text>
+        </svg>`;
+      const readout = `增長倍數 (1+${st.r}%)<sup>${st.n}</sup> = <b>${(Qn / Q0).toFixed(2)}×</b> ｜ 預測車流 Q<sub>${st.n}</sub> = <b>${Qn.toFixed(0)} veh/h</b>（約第 <b>${satYr.toFixed(1)} 年</b>達飽和）`;
+      return { svg, readout };
+    }
+  },
+  2: {
+    title: '停車視距 SSD 與坡度煞車實驗室（Sight Distance）',
+    analogy: '把停車視距（SSD）想像成<b>「腦袋反應滑行＋腳踩煞車滑行」</b>：反應距離跟車速 <b>V</b> 成正比，但煞車距離跟 <b>V²</b> 成正比——車速加倍，煞車距離暴增 <b>4 倍</b>！而且落斜坡（G < 0）時重力幫倒忙，煞車距離會進一步拉長！',
+    controls: [
+      { key: 'V', label: '設計車速 V (km/h)（沙箱 t_r = 2.0 s, f = 0.35）', min: 40, max: 110, step: 10, unit: ' km/h' },
+      { key: 'G', label: '縱坡度 G (%)（負值＝下坡，正值＝上坡）', min: -6, max: 6, step: 1, unit: '%' }
+    ],
+    quizzes: [
+      {
+        q: '同一車速下，落斜坡（G = −5%）的停車視距 SSD 跟平路（G = 0%）比較會點？',
+        opts: ['明顯更長（因分母 f + G 變細，重力把車往前推）', '更短', '完全一樣'],
+        ans: 0,
+        hint: '煞車距離 d_b = V² / [254(f + G)]，下坡時 G 為負值，分母減小故煞車距離變長，凸形／凹形豎曲線亦要拉長！'
+      },
+      {
+        q: '當設計車速由 50 km/h 提高至 100 km/h（2 倍），平路煞車距離 d_b 會變成幾倍？',
+        opts: ['2 倍', '4 倍（因 d_b ∝ V²）', '8 倍'],
+        ans: 1,
+        hint: '動能與車速平方成正比，所以車速加倍令煞車距離暴增 2² = 4 倍！'
+      }
+    ],
+    render(st) {
+      const tr = 2.0, f = 0.35;
+      const gDec = st.G / 100;
+      const dr = 0.278 * st.V * tr;
+      const db = (st.V * st.V) / (254 * (f + gDec));
+      const ssd = dr + db;
+      const maxBar = 260;
+      const wDr = Math.min(220, (dr / maxBar) * 340);
+      const wDb = Math.min(340 - wDr, (db / maxBar) * 340);
+      const slopeDy = -st.G * 4.2;
+      const col = ssd > 180 ? '#dc2626' : (ssd > 110 ? '#d97706' : '#059669');
+      const svg = `
+        <svg viewBox="0 0 420 176" class="w-full max-w-[420px] mx-auto block">
+          <!-- Road slope visual -->
+          <line x1="35" y1="${(78 + slopeDy).toFixed(1)}" x2="385" y2="${(78 - slopeDy).toFixed(1)}" stroke="#475569" stroke-width="3.5"/>
+          <rect x="52" y="${(61 + slopeDy * 0.85).toFixed(1)}" width="34" height="14" rx="4" fill="#0284c7"/>
+          <circle cx="356" cy="${(71 - slopeDy * 0.85).toFixed(1)}" r="5" fill="#dc2626"/>
+          <text x="356" y="${(58 - slopeDy * 0.85).toFixed(1)}" font-size="9" font-weight="bold" fill="#b91c1c" text-anchor="middle">障礙物</text>
+          <text x="210" y="24" font-size="10.5" font-weight="bold" fill="${col}" text-anchor="middle">總停車視距 SSD = ${ssd.toFixed(1)} m（坡度 ${st.G > 0 ? '+' : ''}${st.G}% ${st.G < 0 ? '下坡' : (st.G > 0 ? '上坡' : '平路')}）</text>
+          <!-- Breakdown bar -->
+          <rect x="35" y="116" width="350" height="20" rx="6" fill="#e2e8f0"/>
+          <rect x="35" y="116" width="${wDr.toFixed(1)}" height="20" rx="5" fill="#0284c7"/>
+          <rect x="${(35 + wDr).toFixed(1)}" y="116" width="${Math.max(4, wDb).toFixed(1)}" height="20" rx="5" fill="#dc2626"/>
+          <text x="35" y="156" font-size="9.5" font-weight="bold" fill="#0369a1">■ 反應距離 d_r = ${dr.toFixed(1)} m (${(dr/ssd*100).toFixed(0)}%)</text>
+          <text x="385" y="156" font-size="9.5" font-weight="bold" fill="#b91c1c" text-anchor="end">■ 煞車距離 d_b = ${db.toFixed(1)} m (${(db/ssd*100).toFixed(0)}%)</text>
+        </svg>`;
+      const readout = `反應距離 d<sub>r</sub> = <b>${dr.toFixed(1)} m</b> ＋ 煞車距離 d<sub>b</sub> = <b>${db.toFixed(1)} m</b> ＝ <b>SSD = ${ssd.toFixed(1)} m</b>`;
+      return { svg, readout };
+    }
+  },
+  3: {
+    title: '路面四次方破壞定律與地基 CBR 實驗室（RD/GN042）',
+    analogy: '把瀝青路面想像成<b>「被車輪反覆踩踏的木板橋」</b>：壓壞路面靠的是<b>四次方定律 EF = (W / 80 kN)⁴</b>——一架軸重超載 <b>2 倍</b> 的重型貨車，對路面的破壞力不是 2 倍，而是足足 <b>2⁴ = 16 倍</b>！',
+    controls: [
+      { key: 'W', label: '單軸軸重 W (kN)（標準軸載 = 80 kN）', min: 40, max: 140, step: 10, unit: ' kN' },
+      { key: 'cbr', label: '路基承載比 CBR (%)（地基軟硬）', min: 2, max: 15, step: 1, unit: '%' }
+    ],
+    quizzes: [
+      {
+        q: '一輛單軸重 160 kN（標準軸重 80 kN 的 2 倍）的超載泥頭車經過一次，其路面破壞力相當於多少次標準軸次（ESA）？',
+        opts: ['2 次', '4 次', '16 次（2⁴ = 16）'],
+        ans: 2,
+        hint: '四次方定律威力驚人：(160/80)⁴ = 16！所以路面設計最怕重車超載，反而私家車（軸重約 10 kN，EF ≈ 0.0002）幾乎零貢獻。'
+      },
+      {
+        q: '若路基土質偏軟（CBR 由 10% 跌至 2%），依 RD/GN042 設計時須如何調整路面結構？',
+        opts: ['加厚碎石底層（Sub-base）或加設墊層（Capping Layer）以保護軟土路基', '把瀝青層變薄', '不需任何調整'],
+        ans: 0,
+        hint: 'CBR 越低代表地基越軟，必須加厚 Sub-base / Capping 把輪壓分散開，避免路基產生車轍沉陷！'
+      }
+    ],
+    render(st) {
+      const ef = Math.pow(st.W / 80, 4);
+      const col = ef > 2.5 ? '#dc2626' : (ef > 1.0 ? '#d97706' : '#059669');
+      const subbaseMm = st.cbr < 3 ? 450 : (st.cbr < 5 ? 300 : (st.cbr < 10 ? 225 : 150));
+      const hStd = 24;
+      const hCur = Math.min(115, Math.max(8, ef * 16));
+      const svg = `
+        <svg viewBox="0 0 420 176" class="w-full max-w-[420px] mx-auto block">
+          <line x1="30" y1="145" x2="215" y2="145" stroke="#0f172a" stroke-width="1.5"/>
+          <!-- Standard 80kN bar -->
+          <rect x="52" y="${(145 - hStd).toFixed(1)}" width="46" height="${hStd}" fill="#94a3b8" rx="3"/>
+          <text x="75" y="${(139 - hStd).toFixed(1)}" font-size="9.5" font-weight="bold" fill="#475569" text-anchor="middle">1.00×</text>
+          <text x="75" y="160" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">標準 80kN</text>
+          <!-- Current W bar -->
+          <rect x="132" y="${(145 - hCur).toFixed(1)}" width="46" height="${hCur.toFixed(1)}" fill="${col}" rx="3"/>
+          <text x="155" y="${Math.max(18, 139 - hCur).toFixed(1)}" font-size="10.5" font-weight="bold" fill="${col}" text-anchor="middle">${ef.toFixed(2)}×</text>
+          <text x="155" y="160" font-size="9.5" font-weight="bold" fill="${col}" text-anchor="middle">目前 ${st.W}kN</text>
+          <!-- Sub-base thickness panel -->
+          <rect x="232" y="18" width="176" height="146" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="320" y="38" font-size="10" font-weight="bold" fill="#334155" text-anchor="middle">四次方等效軸次 EF</text>
+          <text x="320" y="74" font-size="24" font-weight="900" fill="${col}" text-anchor="middle">${ef.toFixed(2)} ESA</text>
+          <text x="320" y="100" font-size="9.5" fill="#475569" text-anchor="middle">路基 CBR = ${st.cbr}%（${st.cbr < 5 ? '軟弱路基' : '良好路基'}）</text>
+          <text x="320" y="122" font-size="9.5" font-weight="bold" fill="#0369a1" text-anchor="middle">建議底層厚度 ≈ ${subbaseMm} mm</text>
+          <text x="320" y="142" font-size="9" fill="#64748b" text-anchor="middle">${st.cbr < 5 ? '⚠️ CBR < 5% 建議加墊層' : '✓ 路基承載良好'}</text>
+        </svg>`;
+      const readout = `軸重 W = <b>${st.W} kN</b> ⇒ 等效破壞力 EF = (${st.W}/80)⁴ = <b>${ef.toFixed(2)} 倍標準軸</b> ｜ CBR ${st.cbr}% 建議底層 ≈ <b>${subbaseMm} mm</b>`;
+      return { svg, readout };
+    }
+  },
+  4: {
+    title: '排水管 Manning 流量與自清流速實驗室（Drainage）',
+    analogy: '把排水管想像成<b>「傾斜的水滑梯」</b>：管徑 <b>D</b> 是超級放大器（滿管流量 <b>Q ∝ D<sup>8/3</sup> ≈ D<sup>2.67</sup></b>，管徑加倍、排水量暴增 <b>6.35 倍</b>！）；而坡度太緩流速 < 0.75 m/s 會淤塞，太陡 > 3.0 m/s 則會沖蝕管壁！',
+    controls: [
+      { key: 'D', label: '圓管內徑 D (m)（沙箱混凝土管 n = 0.013）', min: 0.3, max: 1.2, step: 0.075, unit: ' m' },
+      { key: 'S', label: '管道坡度 S (m/m，如 0.01 = 1:100)', min: 0.002, max: 0.030, step: 0.002, unit: '' }
+    ],
+    quizzes: [
+      {
+        q: '保持坡度 S 與糙率 n 不變，將圓形排水管直徑 D 放大 2 倍，滿管流量 Q 會變為原來的約多少倍？',
+        opts: ['2 倍', '4 倍', '約 6.35 倍（2^(8/3)）'],
+        ans: 2,
+        hint: '截面積 A ∝ D²，水力半徑 R = D/4 ⇒ R^(2/3) ∝ D^(2/3)，相乘即 Q ∝ D^(8/3) = 2^(2.667) ≈ 6.35 倍！'
+      },
+      {
+        q: '為何排水管設計既要檢查「最低自清流速（≥ 0.75 m/s）」，又要檢查「最高流速上限（≤ 3.0 m/s）」？',
+        opts: ['太慢會令泥沙沉澱堵塞，太快會磨損沖蝕管壁', '只是為了好看', '流速越快越好，無上限'],
+        ans: 0,
+        hint: '香港渠務署（DSD）手冊明確規定自清下限防淤積、上限防管壁磨損與水力躍昇！'
+      }
+    ],
+    render(st) {
+      const n = 0.013;
+      const A = Math.PI * st.D * st.D / 4;
+      const R = st.D / 4;
+      const v = (1 / n) * Math.pow(R, 2 / 3) * Math.sqrt(st.S);
+      const Q = A * v;
+      const vCol = v < 0.75 ? '#d97706' : (v > 3.0 ? '#dc2626' : '#059669');
+      const vStatus = v < 0.75 ? '🟡 流速過慢（淤塞風險 <0.75）' : (v > 3.0 ? '🔴 流速過快（沖蝕風險 >3.0）' : '🟢 最佳自清範圍 (0.75–3.0)');
+      const rPx = 18 + (st.D / 1.2) * 44;
+      const svg = `
+        <svg viewBox="0 0 420 176" class="w-full max-w-[420px] mx-auto block">
+          <!-- Pipe cross section -->
+          <circle cx="105" cy="88" r="${(rPx + 6).toFixed(1)}" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+          <circle cx="105" cy="88" r="${rPx.toFixed(1)}" fill="#38bdf8" fill-opacity="0.45" stroke="#0284c7" stroke-width="2"/>
+          <text x="105" y="92" font-size="10.5" font-weight="bold" fill="#0f172a" text-anchor="middle">D = ${Math.round(st.D*1000)} mm</text>
+          <text x="105" y="164" font-size="9.5" font-weight="bold" fill="#334155" text-anchor="middle">坡度 1 : ${Math.round(1 / st.S)}（R = D/4 = ${R.toFixed(3)} m）</text>
+          <!-- Velocity & Q card -->
+          <rect x="208" y="18" width="198" height="146" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+          <text x="307" y="38" font-size="10" font-weight="bold" fill="#334155" text-anchor="middle">滿管流量 Q 與流速 v</text>
+          <text x="307" y="72" font-size="22" font-weight="900" fill="#0369a1" text-anchor="middle">${Q.toFixed(3)} m³/s</text>
+          <text x="307" y="98" font-size="14" font-weight="800" fill="${vCol}" text-anchor="middle">v = ${v.toFixed(2)} m/s</text>
+          <text x="307" y="122" font-size="9.5" font-weight="bold" fill="${vCol}" text-anchor="middle">${vStatus}</text>
+          <text x="307" y="144" font-size="9" fill="#64748b" text-anchor="middle">滿管約 ${(Q * 1000).toFixed(0)} L/s（n = 0.013）</text>
+        </svg>`;
+      const readout = `滿管流量 Q = <b>${Q.toFixed(3)} m³/s</b>（${(Q * 1000).toFixed(0)} L/s）｜ 流速 v = <b>${v.toFixed(2)} m/s</b> ｜ 坡度 <b>1 : ${Math.round(1 / st.S)}</b>`;
+      return { svg, readout };
+    }
+  }
+};
+
+function renderConceptLabHtml(topicId) {
+  const lab = CON4388_LABS[topicId];
+  if (!lab) return '';
+  const st = conceptLabState[topicId];
+  const { svg, readout } = lab.render(st);
+  const slidersHtml = lab.controls.map(c => `
+    <label class="block text-[11px] font-bold text-slate-700">
+      <div class="flex justify-between mb-0.5">
+        <span>${c.label}</span>
+        <span id="labVal_${topicId}_${c.key}" class="font-mono text-teal-700">${st[c.key]}${c.unit}</span>
+      </div>
+      <input type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${st[c.key]}"
+        oninput="updateConceptLab(${topicId}, '${c.key}', this.value)"
+        class="w-full accent-teal-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"/>
+    </label>
+  `).join('');
+
+  const quizzesHtml = lab.quizzes.map((qz, qi) => {
+    const qKey = `${topicId}_${qi}`;
+    const picked = conceptQuizPicked[qKey];
+    const isRight = picked === qz.ans;
+    return `
+      <div class="rounded-lg border border-slate-200 bg-white p-2.5">
+        <div class="text-[11px] font-bold text-slate-800 mb-1.5">小測驗 ${qi + 1}：${qz.q}</div>
+        <div class="flex flex-col gap-1">
+          ${qz.opts.map((opt, oi) => {
+            let cls = 'text-left text-[11px] px-2.5 py-1.5 rounded border transition ';
+            if (picked === undefined) cls += 'bg-slate-50 hover:bg-teal-50 border-slate-200 text-slate-700';
+            else if (oi === qz.ans) cls += 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold';
+            else if (oi === picked) cls += 'bg-rose-50 border-rose-400 text-rose-900 font-bold';
+            else cls += 'bg-slate-50 border-slate-200 text-slate-400';
+            return `<button type="button" onclick="pickConceptQuiz(${topicId}, ${qi}, ${oi})" class="${cls}">${String.fromCharCode(65 + oi)}. ${opt}</button>`;
+          }).join('')}
+        </div>
+        ${picked !== undefined ? `<div class="mt-1.5 text-[11px] px-2 py-1 rounded ${isRight ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-900'}">${isRight ? '✓ 答對！' : '✗ 再想一下：'}${qz.hint}</div>` : ''}
+      </div>`;
+  }).join('');
+
+  return `
+    <details id="conceptLabBox" ${conceptLabOpen ? 'open' : ''} ontoggle="conceptLabOpen = this.open" class="sans-ui my-3 rounded-xl border border-teal-300 bg-teal-50/60 p-3">
+      <summary class="cursor-pointer font-extrabold text-xs text-teal-900 select-none flex items-center justify-between gap-2">
+        <span>💡 看不懂原理？打開「${lab.title}」（生活比喻＋拖拉滑桿＋概念自測）</span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-teal-700 border border-teal-200">獨立沙箱 · 零洩題</span>
+      </summary>
+      <div class="mt-2.5 space-y-2.5">
+        <div class="text-xs leading-relaxed text-slate-800 bg-white border border-teal-200 rounded-lg p-2.5">
+          <span class="font-extrabold text-teal-800">🧠 一分鐘白話比喻：</span>${lab.analogy}
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-2.5">
+          <div id="labSvgWrap_${topicId}">${svg}</div>
+          <div id="labReadout_${topicId}" class="text-[11px] text-center text-slate-700 bg-slate-50 border border-slate-200 rounded px-2 py-1 mt-1.5">${readout}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2.5">${slidersHtml}</div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="labQuizWrap_${topicId}">
+          ${quizzesHtml}
+        </div>
+      </div>
+    </details>`;
+}
+
+function updateConceptLab(topicId, key, rawVal) {
+  const lab = CON4388_LABS[topicId];
+  if (!lab) return;
+  const val = parseFloat(rawVal);
+  conceptLabState[topicId][key] = val;
+  const ctrl = lab.controls.find(c => c.key === key);
+  const valEl = document.getElementById(`labVal_${topicId}_${key}`);
+  if (valEl && ctrl) valEl.textContent = `${val}${ctrl.unit}`;
+  const { svg, readout } = lab.render(conceptLabState[topicId]);
+  const svgWrap = document.getElementById(`labSvgWrap_${topicId}`);
+  const roEl = document.getElementById(`labReadout_${topicId}`);
+  if (svgWrap) svgWrap.innerHTML = svg;
+  if (roEl) roEl.innerHTML = readout;
+}
+
+function pickConceptQuiz(topicId, qi, oi) {
+  conceptQuizPicked[`${topicId}_${qi}`] = oi;
+  conceptLabOpen = true;
+  renderExamSheet();
+}
+
 function selectTopic(topicId) {
   currentTopic = topicId;
   document.querySelectorAll('#topicButtons button').forEach(btn => {
@@ -2561,6 +2865,7 @@ function renderExamSheet() {
 
   paperEl.innerHTML = `
     ${p.bodyHtml}
+    ${renderConceptLabHtml(currentTopic)}
 
     <!-- Interactive Answer Box Section -->
     <div class="sans-ui mt-6 pt-4 border-t-2 border-dashed border-slate-300">
