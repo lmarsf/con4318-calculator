@@ -564,7 +564,7 @@ body.dark-mode .err-log-item { background:#450a0a; border-color:#991b1b; color:#
       <div class="disp-tray">
         <div class="disp-tray-head">
           <span>近期 Disp 暫存列（拖拉或點按填入）</span>
-          <button class="quick-fill-btn" id="btnQuickFill" type="button">填入目前空格</button>
+          <div style="display:flex;gap:6px;align-items:center;"><button class="quick-fill-btn" id="btnCalcUndo34" type="button" disabled style="opacity:0.45;cursor:not-allowed;background:#475569;">↩ 上一步</button><button class="quick-fill-btn" id="btnQuickFill" type="button">填入目前空格</button></div>
         </div>
         <div class="disp-chips" id="dispChips"></div>
       </div>
@@ -622,6 +622,7 @@ body.dark-mode .err-log-item { background:#450a0a; border-color:#991b1b; color:#
         </div>
       </div>
       <div class="step-banner practice-only" id="stepGuide">按上方 Prog 1–4 啟動程式；輸入數值時可直接打算式（如 24.5×.13+2 或 60-18），再按 EXE。</div>
+      <div id="calcSanityWarn34" style="display:none;margin:6px 0;padding:6px 10px;border-radius:8px;background:rgba(225,29,72,0.18);border:1px solid rgba(251,113,133,0.7);color:#ffe4e6;font-size:11px;align-items:center;justify-content:space-between;gap:8px;"></div>
       <div class="byte-meter" id="byteMeter"></div>
       <div class="key-guide-box" id="keyGuideBox">按下方程式碼任意符號（如 <code>?</code>、<code>→</code>、<code>◢</code>、<code>⇒</code>、<code>Lbl</code>）即顯示實體 Casio fx-50FH / fx-3650P 按鍵教學。</div>
       <pre class="code-pre" id="codeBody"></pre>
@@ -2149,6 +2150,34 @@ body.dark-mode .err-log-item { background:#450a0a; border-color:#991b1b; color:#
       valEl.textContent = fmt(calc.val);
     }
     document.querySelectorAll('.prog-btn').forEach(b => b.classList.toggle('running', b.dataset.prog === calc.prog));
+    const isPrompt34 = (calc.mode === 'prompt');
+    const qfBtn = document.getElementById('btnQuickFill');
+    if (qfBtn) {
+      qfBtn.disabled = isPrompt34;
+      qfBtn.textContent = isPrompt34 ? '輸入中' : '填入目前空格';
+      qfBtn.style.opacity = isPrompt34 ? '0.45' : '1';
+      qfBtn.style.cursor = isPrompt34 ? 'not-allowed' : 'pointer';
+    }
+    if (valEl) valEl.draggable = !isPrompt34;
+    const uBtn = document.getElementById('btnCalcUndo34');
+    if (uBtn) {
+      const canU = undoStack34.length > 0;
+      uBtn.disabled = !canU;
+      uBtn.style.opacity = canU ? '1' : '0.45';
+      uBtn.style.cursor = canU ? 'pointer' : 'not-allowed';
+      uBtn.style.background = canU ? '#d97706' : '#475569';
+    }
+    const wBox34 = document.getElementById('calcSanityWarn34');
+    if (wBox34) {
+      if (sanityMsg34) {
+        wBox34.style.display = 'flex';
+        wBox34.innerHTML = `<span>⚠️ ${sanityMsg34}</span><button type="button" id="btnWarnUndo34" style="padding:2px 7px;border-radius:6px;background:#e11d48;color:#fff;border:0;font-weight:700;font-size:10px;cursor:pointer;">↩ 退回重打</button>`;
+        const wu = document.getElementById('btnWarnUndo34');
+        if (wu) wu.onclick = undoCalc34;
+      } else {
+        wBox34.style.display = 'none';
+      }
+    }
     const guide = document.getElementById('stepGuide');
     guide.textContent = (calc.prog && calc.promptHint)
       ? `[Prog ${calc.prog.toUpperCase()}] ${calc.promptHint}`
@@ -2171,7 +2200,43 @@ body.dark-mode .err-log-item { background:#450a0a; border-color:#991b1b; color:#
     }
   }
 
+
+  const undoStack34 = [];
+  let sanityMsg34 = '';
+  function pushUndo34() {
+    undoStack34.push({
+      mode: calc.mode, prog: calc.prog, expr: calc.expr, val: calc.val, ans: calc.ans,
+      promptVar: calc.promptVar, promptHint: calc.promptHint,
+      vars: Object.assign({}, calc.vars),
+      dispQueue: calc.dispQueue ? calc.dispQueue.slice() : [],
+      nextAction: calc.nextAction
+    });
+    if (undoStack34.length > 40) undoStack34.shift();
+  }
+  function undoCalc34() {
+    if (!undoStack34.length) { showToast('沒有可退回的上一步'); return; }
+    const sn = undoStack34.pop();
+    calc.mode = sn.mode; calc.prog = sn.prog; calc.expr = sn.expr; calc.val = sn.val; calc.ans = sn.ans;
+    calc.promptVar = sn.promptVar; calc.promptHint = sn.promptHint;
+    calc.vars = sn.vars; calc.dispQueue = sn.dispQueue; calc.nextAction = sn.nextAction;
+    sanityMsg34 = '';
+    updateLCD();
+    showToast('已退回上一步 ↩');
+  }
+  function checkSanity34(hint, val) {
+    const h = String(hint || '');
+    if (!Number.isFinite(val)) return '';
+    if ((h.includes('py') || h.includes('降伏強度') || h.includes('強度')) && (val < 150 || val > 600)) {
+      return `鋼材強度 py 通常在 235–460 N/mm² 之間（剛輸入 ${val}），請確認。`;
+    }
+    if ((h.includes('跨度') || h.includes('長度') || h.includes('高度') || h.includes('厚度') || h.includes('寬度')) && val <= 0) {
+      return `幾何尺寸應大於 0（剛輸入 ${val}），請確認。`;
+    }
+    return '';
+  }
+
   function startProgram(key) {
+    undoStack34.length = 0; sanityMsg34 = '';
     calc.prog = key; calc.vars = { A:0,B:0,C:0,D:0,X:0,Y:0,M:0 }; calc.expr = ''; calc.dispQueue = [];
     setCodeCard(key);
     const V = calc.vars;
@@ -2407,10 +2472,12 @@ body.dark-mode .err-log-item { background:#450a0a; border-color:#991b1b; color:#
   }
 
   function pressEXE() {
-    if (calc.mode === 'disp') { advanceDisp(); return; }
+    if (calc.mode === 'disp') { pushUndo34(); sanityMsg34 = ''; advanceDisp(); return; }
     if (calc.mode === 'prompt') {
       try {
         const val = calc.expr.trim() === '' ? 0 : evalCasioExpr(calc.expr, calc.ans);
+        pushUndo34();
+        sanityMsg34 = checkSanity34(calc.promptHint, val);
         calc.ans = val;
         if (calc.promptVar && Object.prototype.hasOwnProperty.call(calc.vars, calc.promptVar)) {
           calc.vars[calc.promptVar] = val;
@@ -2454,7 +2521,9 @@ body.dark-mode .err-log-item { background:#450a0a; border-color:#991b1b; color:#
   document.getElementById('lcdVal').addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', getLcdRawVal()));
   enableTouchDrag(document.getElementById('lcdVal'), getLcdRawVal);
 
+  document.getElementById('btnCalcUndo34')?.addEventListener('click', undoCalc34);
   document.getElementById('btnQuickFill').addEventListener('click', () => {
+    if (calc.mode === 'prompt') { showToast('目前等待輸入參數，請先按 EXE 出結果再填入'); return; }
     const v = getLcdRawVal();
     if (activeInputEl && v && v !== 'Math ERROR') { fillInput(activeInputEl, v); showToast(`已填入 ${v}`); }
     else showToast('請先點選左側任意空格');

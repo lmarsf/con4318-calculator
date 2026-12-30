@@ -547,8 +547,12 @@
             <span class="text-xs opacity-50 mr-1">⠿</span>
             <span id="lcdBottom" class="text-xl sm:text-2xl font-extrabold tracking-tight text-right truncate">0</span>
           </div>
-          <button onclick="insertCurrentLCD()" title="直接填入目前選中的答題框並跳下一格"
-            class="sans-ui shrink-0 px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-blue-800 text-white text-[11px] font-bold shadow transition">
+          <button id="btnCalcUndo" onclick="undoCalcStep()" disabled title="退回上一步程式輸入（打錯數不用重跑）"
+            class="sans-ui shrink-0 px-1.5 py-1.5 rounded-lg bg-slate-700 hover:bg-amber-600 text-white text-[11px] font-bold shadow transition opacity-40 cursor-not-allowed">
+            ↩
+          </button>
+          <button id="btnQuickFillLCD" onclick="insertCurrentLCD()" title="直接填入目前選中的答題框並跳下一格"
+            class="sans-ui shrink-0 px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-800 text-white text-[11px] font-bold shadow transition">
             填入 ➔
           </button>
         </div>
@@ -572,6 +576,7 @@
 
       <!-- Practice Mode Live Hint Banner inside Calc (hidden in Exam Mode) -->
       <div id="calcLiveHint" class="hidden hint-glow-card rounded-xl px-3 py-2.5 mb-2.5 text-xs leading-snug font-bold"></div>
+      <div id="calcSanityWarn" class="hidden bg-rose-500/20 border border-rose-400/70 rounded-lg px-2.5 py-1.5 mb-2 text-[11px] text-rose-100 leading-snug flex items-center justify-between gap-2"></div>
 
       <!-- Program Quick-Run Row -->
       <div class="grid grid-cols-4 gap-1.5 mb-2">
@@ -1051,7 +1056,84 @@ function setDisp(val, label, tag) {
   updateCalcUI();
 }
 
+
+// --- Engineering Guardrails: PROMPT Fill Lock, Physics Sanity Check, Undo Step ---
+const calcUndoStack = [];
+let calcSanityMsg = '';
+
+function cloneCalcSnapshot() {
+  return {
+    calcState: JSON.parse(JSON.stringify(calcState)),
+    REG: JSON.parse(JSON.stringify(REG)),
+    dispLen: dispHistory.length
+  };
+}
+
+function pushCalcUndo() {
+  try {
+    calcUndoStack.push(cloneCalcSnapshot());
+    if (calcUndoStack.length > 40) calcUndoStack.shift();
+  } catch {}
+}
+
+function clearCalcUndo() {
+  calcUndoStack.length = 0;
+  calcSanityMsg = '';
+}
+
+function undoCalcStep() {
+  if (!calcUndoStack.length) {
+    showToast('沒有可退回的上一步');
+    return;
+  }
+  const snap = calcUndoStack.pop();
+  Object.assign(calcState, snap.calcState);
+  Object.assign(REG, snap.REG);
+  while (dispHistory.length > snap.dispLen) dispHistory.shift();
+  calcSanityMsg = '';
+  renderHistoryChips();
+  updateCalcUI();
+  showToast('已退回上一步，可直接重新輸入 ↩');
+}
+
+function checkCalcInputSanity(hint, val) {
+  const h = String(hint || '');
+  if (!Number.isFinite(val)) return '';
+  if ((h.includes('直徑') || h.includes('管徑')) && h.includes('(m') && val > 5) {
+    return `疑似輸入了 mm（${val}），此欄要求米 m（例如 610 mm 應輸 0.61）。`;
+  }
+  if ((h.includes('摩擦角') || h.includes("φ")) && !h.includes('比例') && !h.includes('δ/φ') && (val < 0 || val > 60)) {
+    return `摩擦角通常在 0°–60° 之間（剛輸入 ${val}），請確認是否打錯。`;
+  }
+  if ((h.includes('泊松比') || h.includes('μ_s')) && (val <= 0 || val >= 0.5)) {
+    return `土壤泊松比 μ 一般在 0.1–0.49 之間（剛輸入 ${val}），請確認。`;
+  }
+  if ((h.includes('乾重') || h.includes('飽和重') || h.includes('重度') || h.includes('有效土重')) && (val < 5 || val > 35)) {
+    return `土體重度 γ 一般在 8–26 kN/m³ 之間（剛輸入 ${val}），請確認單位。`;
+  }
+  if ((h.includes('安全係數') || h.includes('FoS')) && (val <= 0 || val > 15)) {
+    return `安全係數 FoS 通常在 1–10 之間（剛輸入 ${val}），請確認。`;
+  }
+  if (h.includes('最終讀數') && Number.isFinite(REG.B) && REG.B > 0 && val > REG.B) {
+    return `最終讀數 R_f (${val}) 大於初始讀數 R₀ (${REG.B})，請確認有否調轉。`;
+  }
+  if (h.includes('條片寬') && val <= 0) {
+    return `條片寬度 b 必須大於 0（剛輸入 ${val}）。`;
+  }
+  if (h.includes('水頭高度') && (val < 0 || val > 30)) {
+    return `水頭高度 h_w 數值異常（剛輸入 ${val} m），請確認。`;
+  }
+  if (h.includes('地下水位深度') && calcState.progId === 3 && Number.isFinite(REG.D) && REG.D > 0 && val > REG.D) {
+    return `地下水位深度 d_w (${val} m) 深於埋深 D_f (${REG.D} m)，Prog 3 預設為 Case I (d_w ≤ D_f)。`;
+  }
+  if (h.includes('小數') && Math.abs(val) > 1) {
+    return `此欄要求輸入小數（如 3% 輸 0.03），剛輸入 ${val}，請確認有否誤輸百分比。`;
+  }
+  return '';
+}
+
 function startProgram(id) {
+  clearCalcUndo();
   shiftOn = false;
   calcState.mode = 'PRGM';
   calcState.progId = id;
@@ -1501,6 +1583,7 @@ function pressDel() {
 }
 
 function pressAC() {
+  clearCalcUndo();
   shiftOn = false;
   document.getElementById('indShift').classList.add('hidden');
   document.getElementById('keySqrt').textContent = '√(';
@@ -1538,9 +1621,14 @@ function pressEXE() {
           return;
         }
       }
+      const warn = checkCalcInputSanity(calcState.promptHint, val);
+      pushCalcUndo();
+      calcSanityMsg = warn;
       calcState.inputBuf = '';
       advanceProgram(val);
     } else if (calcState.phase === 'DISP') {
+      pushCalcUndo();
+      calcSanityMsg = '';
       advanceProgram(null);
     } else if (calcState.phase === 'END') {
       pressAC();
@@ -1569,6 +1657,37 @@ function pressEXE() {
 function updateCalcUI() {
   document.getElementById('lcdTop').textContent = calcState.topLine;
   document.getElementById('lcdBottom').textContent = calcState.bottomLine;
+
+  const isPromptLock = (calcState.mode === 'PRGM' && calcState.phase === 'PROMPT');
+  const fillBtn = document.getElementById('btnQuickFillLCD');
+  if (fillBtn) {
+    fillBtn.disabled = isPromptLock;
+    fillBtn.textContent = isPromptLock ? '輸入中' : '填入 ➔';
+    fillBtn.title = isPromptLock ? '目前等待輸入參數，請先按 EXE 出結果再填入' : '直接填入目前選中的答題框並跳下一格';
+    fillBtn.className = isPromptLock
+      ? 'sans-ui shrink-0 px-2 py-1.5 rounded-lg bg-slate-600 text-slate-300 text-[11px] font-bold shadow opacity-50 cursor-not-allowed'
+      : 'sans-ui shrink-0 px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-800 text-white text-[11px] font-bold shadow transition';
+  }
+  const lcdDrag = document.getElementById('lcdMainDrag');
+  if (lcdDrag) lcdDrag.draggable = !isPromptLock;
+
+  const undoBtn = document.getElementById('btnCalcUndo');
+  if (undoBtn) {
+    const canUndo = calcUndoStack.length > 0;
+    undoBtn.disabled = !canUndo;
+    undoBtn.className = canUndo
+      ? 'sans-ui shrink-0 px-1.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold shadow transition'
+      : 'sans-ui shrink-0 px-1.5 py-1.5 rounded-lg bg-slate-700 text-white text-[11px] font-bold shadow transition opacity-40 cursor-not-allowed';
+  }
+  const warnBox = document.getElementById('calcSanityWarn');
+  if (warnBox) {
+    if (calcSanityMsg) {
+      warnBox.innerHTML = `<span>⚠️ ${escapeHtml(calcSanityMsg)}</span><button type="button" onclick="undoCalcStep()" class="shrink-0 px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white font-bold text-[10px]">↩ 退回重打</button>`;
+      warnBox.classList.remove('hidden');
+    } else {
+      warnBox.classList.add('hidden');
+    }
+  }
 
   const indPrgm = document.getElementById('indPrgm');
   if (calcState.mode === 'PRGM') {
@@ -2051,6 +2170,10 @@ function insertToActiveField(numVal) {
 }
 
 function insertCurrentLCD() {
+  if (calcState.mode === 'PRGM' && calcState.phase === 'PROMPT') {
+    showToast('目前等待輸入參數，請先按 EXE 出 Disp 結果再填入');
+    return;
+  }
   const n = getCurrentLCDNumber();
   if (n === null) { showToast('目前 LCD 沒有可填入的數值'); return; }
   insertToActiveField(n);
