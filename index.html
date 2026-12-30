@@ -137,6 +137,8 @@
   </style>
   <script defer src="https://cdn.jsdelivr.net/npm/mathlive@0.101.2/dist/mathlive.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@cortex-js/compute-engine@0.26.0/dist/compute-engine.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 </head>
 <body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
@@ -1111,14 +1113,30 @@ window.addEventListener('storage', renderPortalStatus);
             }
           } else if (mode === 'simplify') {
             const simp = parsed.simplify();
-            outMain.textContent = simp.latex || String(simp.valueOf());
-            outSub.textContent = '代數化簡結果（LaTeX / 精確形式）。';
+            const simpTex = simp.latex || String(simp.valueOf());
+            if (window.katex && typeof window.katex.renderToString === 'function') {
+              outMain.innerHTML = window.katex.renderToString(simpTex, { displayMode: false, throwOnError: false, strict: false });
+            } else {
+              outMain.textContent = simpTex;
+            }
+            outSub.textContent = '代數化簡結果（KaTeX 精確數學排版）。';
             return;
           } else {
             const num = parsed.N();
             const val = num.valueOf();
-            outMain.textContent = (typeof val === 'number' && Number.isFinite(val)) ? String(Number(val.toFixed(6))) : (num.latex || String(val));
-            outSub.textContent = '精確計算：' + (parsed.simplify().latex || texVal);
+            if (typeof val === 'number' && Number.isFinite(val)) {
+              outMain.textContent = String(Number(val.toFixed(6)));
+            } else if (window.katex && num.latex) {
+              outMain.innerHTML = window.katex.renderToString(num.latex, { displayMode: false, throwOnError: false, strict: false });
+            } else {
+              outMain.textContent = num.latex || String(val);
+            }
+            const simpTex = parsed.simplify().latex || texVal;
+            if (window.katex && typeof window.katex.renderToString === 'function') {
+              outSub.innerHTML = '精確形式：' + window.katex.renderToString(simpTex, { displayMode: false, throwOnError: false, strict: false });
+            } else {
+              outSub.textContent = '精確計算：' + simpTex;
+            }
             return;
           }
         } catch (e) {}
