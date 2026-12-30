@@ -3072,8 +3072,9 @@ const TOPIC_PAPERS = {
     { key: 'rand', label: '🎲 隨機仿試卷新題' }
   ],
   6: [
-    { key: '2627', label: 'AY 26/27 Test Q3(a)' },
-    { key: 'rand', label: '🎲 隨機仿試卷新題' }
+    { key: '2627', label: 'AY 26/27 Test Q3(a) (Root-Time)' },
+    { key: 'logtime_q3', label: 'Past Paper Q.3 (Log-Time 80→200 kPa)' },
+    { key: 'rand', label: '隨機仿試卷新題' }
   ],
   7: [
     { key: '2627', label: 'AY 26/27 Test Q3(b)' },
@@ -4450,6 +4451,182 @@ function buildTriaxialPaper(key) {
 // TOPIC 6: Q.3(a) — OEDOMETER ROOT-TIME METHOD (15 MARKS)
 // -------------------------------------------------------------------------
 function buildOedometerPaper(key) {
+  if (key === 'logtime_q3') {
+    const H0 = 20, R0 = 7.60, Rf = 5.39, sig1 = 80, sig2 = 200, Nd = 2;
+    const dH = +(R0 - Rf).toFixed(2); // 2.21 mm
+    const dSig = sig2 - sig1;         // 120 kPa
+    const Hav = H0 - 0.5 * dH;        // 18.895 mm
+    const Hdr = (Hav / 1000) / Nd;    // 0.0094475 m
+    const d0 = 7.37, d100 = 5.46, d50 = 6.415, t50 = 6.48;
+    const cv = (0.197 * Hdr * Hdr * 525600) / t50; // 1.4257 m2/yr
+    const mv = (dH / H0) / dSig;                   // 9.208e-4 m2/kN
+    const k = (cv * mv * GW) / 31536000;           // 4.084e-10 m/s
+
+    // Generate clean semi-log SVG for Figure Q.3 (X: log10(t) from 0.1 to 10000; Y: Reading 7.50 down to 5.00)
+    const pts = [
+      [0.25,7.18],[0.50,7.10],[1.00,7.02],[2.25,6.80],[4.00,6.60],[6.25,6.43],
+      [9.00,6.23],[16,5.95],[25,5.70],[36,5.55],[49,5.50],[64,5.46],[81,5.45],[400,5.41],[1440,5.39]
+    ];
+    const W = 640, H = 310, ml = 54, mr = 20, mt = 18, mb = 38;
+    const xMap = tv => ml + ((Math.log10(tv) - (-1)) / 5) * (W - ml - mr);
+    const yMap = dv => mt + ((7.50 - dv) / 2.50) * (H - mt - mb);
+    const polyPts = pts.map(([tv, dv]) => `${xMap(tv).toFixed(1)},${yMap(dv).toFixed(1)}`).join(' ');
+    const xTicks = [0.1, 1, 10, 100, 1000, 10000];
+    const yTicks = [7.5, 7.0, 6.5, 6.0, 5.5, 5.0];
+
+    const svgGrid = [
+      ...xTicks.map(tv => {
+        const x = xMap(tv).toFixed(1);
+        return `<line x1="${x}" y1="${mt}" x2="${x}" y2="${H-mb}" stroke="#CBD5E1" stroke-width="0.9"/>
+                <text x="${x}" y="${H-mb+15}" text-anchor="middle" font-size="10" fill="#334155" font-family="monospace">${tv}</text>`;
+      }),
+      ...yTicks.map(dv => {
+        const y = yMap(dv).toFixed(1);
+        return `<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="#CBD5E1" stroke-width="0.9"/>
+                <text x="${ml-7}" y="${(+y+3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#334155" font-family="monospace">${dv.toFixed(2)}</text>`;
+      })
+    ].join('');
+
+    const svgDots = pts.map(([tv, dv]) =>
+      `<circle cx="${xMap(tv).toFixed(1)}" cy="${yMap(dv).toFixed(1)}" r="${tv===0.5?4.5:2.8}" fill="${tv===0.5?'#1D4ED8':'#0F172A'}"/>`
+    ).join('');
+
+    // Construction overlay (Practice Mode only — strictly excluded in Exam Mode)
+    const showGuideBtn = (typeof appMode === 'undefined' || appMode !== 'exam');
+    const guideGroup = showGuideBtn ? `
+      <g id="q3LogTimeGuides" style="display:none;">
+        <line x1="${ml}" y1="${yMap(d0).toFixed(1)}" x2="${W-mr}" y2="${yMap(d0).toFixed(1)}" stroke="#2563EB" stroke-width="1.4" stroke-dasharray="5,3"/>
+        <line x1="${xMap(0.5).toFixed(1)}" y1="${yMap(d0).toFixed(1)}" x2="${xMap(0.5).toFixed(1)}" y2="${yMap(7.10).toFixed(1)}" stroke="#2563EB" stroke-width="1.3"/>
+        <line x1="${xMap(2.0).toFixed(1)}" y1="${yMap(7.10).toFixed(1)}" x2="${xMap(2.0).toFixed(1)}" y2="${yMap(6.832).toFixed(1)}" stroke="#2563EB" stroke-width="1.3"/>
+        <text x="${ml+6}" y="${(yMap(d0)-4).toFixed(1)}" font-size="10" font-weight="bold" fill="#1D4ED8">d₀ ≈ 7.37 mm (A: t₁=0.5, 4t₁=2.0)</text>
+        <line x1="${xMap(5.5).toFixed(1)}" y1="${yMap(6.47).toFixed(1)}" x2="${xMap(65).toFixed(1)}" y2="${yMap(5.24).toFixed(1)}" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="5,3"/>
+        <line x1="${xMap(15).toFixed(1)}" y1="${yMap(5.485).toFixed(1)}" x2="${xMap(2000).toFixed(1)}" y2="${yMap(5.38).toFixed(1)}" stroke="#EA580C" stroke-width="1.4" stroke-dasharray="5,3"/>
+        <circle cx="${xMap(42).toFixed(1)}" cy="${yMap(d100).toFixed(1)}" r="4.2" fill="#DC2626"/>
+        <text x="${xMap(55).toFixed(1)}" y="${(yMap(d100)-6).toFixed(1)}" font-size="10" font-weight="bold" fill="#B91C1C">d₁₀₀ ≈ 5.46 mm (t₁₀₀≈42)</text>
+        <line x1="${ml}" y1="${yMap(d50).toFixed(1)}" x2="${xMap(t50).toFixed(1)}" y2="${yMap(d50).toFixed(1)}" stroke="#059669" stroke-width="1.6"/>
+        <line x1="${xMap(t50).toFixed(1)}" y1="${yMap(d50).toFixed(1)}" x2="${xMap(t50).toFixed(1)}" y2="${H-mb}" stroke="#059669" stroke-width="1.6"/>
+        <circle cx="${xMap(t50).toFixed(1)}" cy="${yMap(d50).toFixed(1)}" r="4.5" fill="#059669"/>
+        <text x="${(xMap(t50)+6).toFixed(1)}" y="${(yMap(d50)-5).toFixed(1)}" font-size="10" font-weight="bold" fill="#047857">d₅₀=6.42 mm → t₅₀≈6.48 min</text>
+      </g>` : '';
+
+    const bodyHtml = `
+      <div class="border-b-2 border-slate-900 pb-2 mb-3 flex flex-wrap justify-between items-baseline gap-2">
+        <h2 class="text-base font-bold">Q.3 — Oedometer Test: Casagrande Log-Time Method (25 marks)</h2>
+        <span class="text-xs font-bold">(25 marks)</span>
+      </div>
+      <p class="text-sm mb-2">
+        In an oedometer test on a specimen of saturated clay (initial thickness <b class="q-ref" data-qref="H0">H₀ = 20 mm</b>) subjected to a pressure change from
+        <b class="q-ref" data-qref="sig1">80 kPa</b> to <b class="q-ref" data-qref="sig2">200 kPa</b> with
+        <b class="q-ref" data-qref="Nd">2-way drainage</b> to simulate a heavy fracture rock stratum underneath, the following dial gauge readings were recorded (Figure Q.3 marks <b>Point A</b> at <b>t = 0.50 min, Reading = 7.10 mm</b>):
+      </p>
+      <div class="overflow-x-auto my-2">
+        <table class="w-full text-xs border-collapse border border-slate-400 text-center font-mono">
+          <thead class="bg-slate-200 text-slate-900">
+            <tr>
+              <th class="border border-slate-400 px-1.5 py-1">Time (min)</th><th class="border border-slate-400 px-1.5 py-1">Gauge (mm)</th>
+              <th class="border border-slate-400 px-1.5 py-1">Time (min)</th><th class="border border-slate-400 px-1.5 py-1">Gauge (mm)</th>
+              <th class="border border-slate-400 px-1.5 py-1">Time (min)</th><th class="border border-slate-400 px-1.5 py-1">Gauge (mm)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="border border-slate-400 py-0.5">0.00</td><td class="border border-slate-400 q-ref" data-qref="R0">7.60</td><td class="border border-slate-400">6.25</td><td class="border border-slate-400">6.43</td><td class="border border-slate-400">64</td><td class="border border-slate-400">5.46</td></tr>
+            <tr><td class="border border-slate-400 py-0.5">0.25</td><td class="border border-slate-400">7.18</td><td class="border border-slate-400">9.00</td><td class="border border-slate-400">6.23</td><td class="border border-slate-400">81</td><td class="border border-slate-400">5.45</td></tr>
+            <tr><td class="border border-slate-400 py-0.5">0.50 (A)</td><td class="border border-slate-400">7.10*</td><td class="border border-slate-400">16</td><td class="border border-slate-400">5.95</td><td class="border border-slate-400">400</td><td class="border border-slate-400">5.41</td></tr>
+            <tr><td class="border border-slate-400 py-0.5">1.00</td><td class="border border-slate-400">7.02</td><td class="border border-slate-400">25</td><td class="border border-slate-400">5.70</td><td class="border border-slate-400">1440</td><td class="border border-slate-400 q-ref" data-qref="Rf">5.39</td></tr>
+            <tr><td class="border border-slate-400 py-0.5">2.25</td><td class="border border-slate-400">6.80</td><td class="border border-slate-400">36</td><td class="border border-slate-400">5.55</td><td class="border border-slate-400">-</td><td class="border border-slate-400">-</td></tr>
+            <tr><td class="border border-slate-400 py-0.5">4.00</td><td class="border border-slate-400">6.60</td><td class="border border-slate-400">49</td><td class="border border-slate-400">5.50</td><td class="border border-slate-400">-</td><td class="border border-slate-400">-</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="my-3 p-2.5 rounded-lg bg-white border border-slate-300">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <span class="text-xs font-bold text-slate-800">Figure Q.3 — Reading (mm) vs. Time (log scale)</span>
+          ${showGuideBtn ? `<button type="button" onclick="const g=document.getElementById('q3LogTimeGuides');if(g){g.style.display=g.style.display==='none'?'':'none';}" class="px-2.5 py-1 rounded text-[11px] font-bold bg-slate-900 text-white hover:bg-slate-700">切換 Casagrande 作圖輔助線</button>` : '<span class="text-[11px] font-semibold text-slate-500">考試模式：作圖輔助線已鎖定</span>'}
+        </div>
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" style="max-height:290px;">
+          <rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}" fill="#F8FAFC" stroke="#64748B" stroke-width="1"/>
+          ${svgGrid}
+          <polyline points="${polyPts}" fill="none" stroke="#0F172A" stroke-width="2"/>
+          ${svgDots}
+          <text x="${(xMap(0.5)-14).toFixed(1)}" y="${(yMap(7.10)-6).toFixed(1)}" font-size="11" font-weight="bold" fill="#1D4ED8">A</text>
+          ${guideGroup}
+          <text x="${(ml+W-mr)/2}" y="${H-6}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A">Time (min, log scale)</text>
+          <text x="14" y="${(mt+H-mb)/2}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A" transform="rotate(-90 14 ${(mt+H-mb)/2})">Reading (mm)</text>
+        </svg>
+      </div>
+      <ol class="list-[lower-alpha] pl-6 text-sm space-y-1">
+        <li>The coefficient of consolidation, <i>c</i><sub>v</sub> (m²/year) of the soil by using the <b>Log-Time method</b>. (Consider one year is 365 days, T<sub>50</sub> = 0.197) <span class="float-right text-xs font-bold">(10 marks)</span></li>
+        <li>The coefficient of compressibility, <i>m</i><sub>v</sub> (m²/kN). <span class="float-right text-xs font-bold">(5 marks)</span></li>
+        <li>The permeability, <i>k</i> (m/s). <span class="float-right text-xs font-bold">(5 marks)</span></li>
+        <li>Briefly describe the assumptions of <u>One-Dimensional</u> consolidation theory. <span class="float-right text-xs font-bold">(5 marks · 見標準答案核對)</span></li>
+      </ol>
+    `;
+
+    const fields = [
+      { id: 'd0', label: '(a) Corrected initial reading d₀', unit: 'mm', ans: d0, tol: 0.06, marks: 2 },
+      { id: 'd100', label: '(a) Primary end reading d₁₀₀', unit: 'mm', ans: d100, tol: 0.05, marks: 2 },
+      { id: 'd50', label: '(a) 50% consolidation reading d₅₀', unit: 'mm', ans: d50, tol: 0.05, marks: 1 },
+      { id: 't50', label: '(a) Time for 50% consolidation t₅₀', unit: 'min', ans: t50, tol: 0.40, marks: 2 },
+      { id: 'Hdr', label: '(a) Average drainage path H_dr', unit: 'm', ans: Hdr, tol: 0.0006, marks: 1 },
+      { id: 'cv', label: '(a) Coefficient of consolidation c_v', unit: 'm²/yr', ans: cv, tol: 0.18, marks: 2 },
+      { id: 'mv', label: '(b) Compressibility m_v', unit: 'm²/kN', ans: mv, tol: 0.00003, marks: 5 },
+      { id: 'k', label: '(c) Permeability k', unit: 'm/s', ans: k, tol: 0.55e-10, marks: 5 }
+    ];
+    const eqFields = fields;
+    const fieldRefs = {
+      d0: ['R0'], d100: ['Rf'], d50: ['R0', 'Rf'], t50: ['R0', 'Rf'],
+      Hdr: ['H0', 'R0', 'Rf', 'Nd'], cv: ['H0', 'R0', 'Rf', 'Nd'],
+      mv: ['H0', 'R0', 'Rf', 'sig1', 'sig2'], k: ['H0', 'sig1', 'sig2']
+    };
+    const subSpecs = { sub_dH: { ans: dH, refs: ['R0', 'Rf'] } };
+
+    const renderEqHtml = () => `
+      <div class="eq-step-card">
+        <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(a) Casagrande Log-Time Graphical Parameters &amp; c_v (10 marks)</div>
+        <div class="eq-line">
+          <span>• d₀ = d₁ + (d₁ − d₂) =</span> ${renderInlineBlank('d0', '7.37', 64)} <span class="eq-unit">mm</span> ;
+          <span>d₁₀₀ =</span> ${renderInlineBlank('d100', '5.46', 64)} <span class="eq-unit">mm</span>
+          ${renderRefEq('t₁=0.5 (7.10), 4t₁=2.0 (6.83) ⇒ d₀≈7.37 | 雙切線交點 d₁₀₀≈5.46')}
+        </div>
+        <div class="eq-line">
+          <span>• d₅₀ = (d₀ + d₁₀₀)/2 =</span> ${renderInlineBlank('d50', '6.42', 64)} <span class="eq-unit">mm</span> ;
+          <span>t₅₀ =</span> ${renderInlineBlank('t50', '6.48', 64)} <span class="eq-unit">min</span>
+          ${renderRefEq('d₅₀ = 6.415 mm ⇒ t₅₀ ≈ 6.48 min')}
+        </div>
+        <div class="eq-line font-bold">
+          <span>• H_dr = H_avg / 2 =</span> ${renderInlineBlank('Hdr', '0.00945', 78)} <span class="eq-unit">m</span> ;
+          <span>c_v = 0.197 H_dr² / t₅₀ =</span> ${renderInlineBlank('cv', '1.43', 72)} <span class="eq-unit">m²/yr</span>
+          ${renderRefEq(`H_avg = ${Hav.toFixed(3)} mm ⇒ c_v = ${cv.toFixed(3)} m²/yr`)}
+        </div>
+      </div>
+      <div class="eq-step-card">
+        <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(b) Compressibility m_v &amp; (c) Permeability k (10 marks)</div>
+        <div class="eq-line font-bold">
+          <span>• m_v = (ΔH / H₀) / Δσ' =</span> ${renderInlineBlank('mv', '9.21e-4', 86)} <span class="eq-unit">m²/kN</span>
+          ${renderRefEq(`(2.21/20)/120 = ${mv.toExponential(4)} m²/kN`)}
+        </div>
+        <div class="eq-line font-bold">
+          <span>• k = c_v · m_v · γ_w =</span> ${renderInlineBlank('k', '4.08e-10', 92)} <span class="eq-unit">m/s</span>
+          ${renderRefEq(`k = ${k.toExponential(3)} m/s`)}
+        </div>
+      </div>`;
+
+    const practiceGuide = `<b>練習指引（Casagrande Log-Time Method）：</b><br>
+      1) 點選上方「切換 Casagrande 作圖輔助線」對照 <code>Point A (t₁=0.5, 4t₁=2.0)</code> 求 <b>d₀ ≈ 7.37 mm</b>，雙切線交點求 <b>d₁₀₀ ≈ 5.46 mm</b>，取中點 <b>d₅₀ = 6.42 mm → t₅₀ ≈ 6.48 min</b>。<br>
+      2) 計算 <code>H_dr = (20 − 2.21/2)/2 = 9.448 mm</code>，代入 <code>c_v = 0.197 × H_dr² / (t₅₀ / 525600)</code>，再求 <code>m_v</code> 及 <code>k = c_v·m_v·γ_w</code>。`;
+
+    const modelHtml = `
+      <div class="text-xs font-mono space-y-1.5">
+        <div><b>(a) Log-Time Method:</b> t₁=0.50 min (d₁=7.10), 4t₁=2.00 min (d₂≈6.83) ⇒ <b>d₀ = 7.37 mm</b>; Tangent intersection ⇒ <b>d₁₀₀ = 5.46 mm</b>; <b>d₅₀ = 6.42 mm ⇒ t₅₀ ≈ 6.48 min</b>.</div>
+        <div>&nbsp;&nbsp;&nbsp; ΔH = 7.60 − 5.39 = 2.21 mm ⇒ H_avg = 18.895 mm ⇒ <b>H_dr = 0.009448 m</b> ⇒ <b>c_v = 1.43 m²/yr</b> (若取 H₀=20 mm 則 1.60 m²/yr).</div>
+        <div><b>(b) Compressibility:</b> m_v = (2.21 / 20) / (200 − 80) = <b>9.21 × 10⁻⁴ m²/kN</b>.</div>
+        <div><b>(c) Permeability:</b> k = (1.426 / 31536000) × 9.208×10⁻⁴ × 9.81 = <b>4.08 × 10⁻¹⁰ m/s</b> (若取 H₀=20 mm 則 4.58 × 10⁻¹⁰ m/s).</div>
+        <div><b>(d) Terzaghi 1D Consolidation Assumptions (5 marks):</b> (1) Homogeneous &amp; 100% saturated soil; (2) Incompressible soil grains &amp; pore water; (3) 1D vertical compression &amp; drainage only; (4) Darcy's law valid; (5) Constant k, m_v and c_v; (6) Small strains &amp; linear e–σ' relation (neglecting secondary compression).</div>
+      </div>`;
+
+    return { topic: 6, progId: 6, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
+  }
+
   let title, H0, R0, Rf, sig1, sig2, Nd, rt90;
   if (key === '2627') {
     title = 'Q.3 (a) — Oedometer Test: Root-Time Method (AY 2026/27 Test · 15 marks)';
@@ -5812,7 +5989,11 @@ const ML_FIELD_TEMPLATES_4342 = {
   Qs1:   { sym: 'Q_{s1}', practice: String.raw`Q_{s1} = f_{s1} A_{s1} = \placeholder[ans]{}` },
   Qs2:   { sym: 'Q_{s2}', practice: String.raw`Q_{s2} = f_{s2} A_{s2} = \placeholder[ans]{}` },
   Qs:    { sym: 'Q_s',    practice: String.raw`Q_s = \sum f_{s,i} A_{s,i} = \placeholder[ans]{}` },
-  Hdr:   { sym: 'H_{dr}', practice: String.raw`H_{dr} = \frac{H_0}{2}\;(\text{雙面排水}) = \placeholder[ans]{}` },
+  d0:    { sym: 'd_0',    practice: String.raw`d_0 = d_1 + (d_1 - d_2)\;[t_1=0.5,\;4t_1=2.0] = \placeholder[ans]{}` },
+  d100:  { sym: 'd_{100}', practice: String.raw`d_{100} = \text{Primary \& Secondary Tangent Intersection} = \placeholder[ans]{}` },
+  d50:   { sym: 'd_{50}', practice: String.raw`d_{50} = \frac{d_0 + d_{100}}{2} = \placeholder[ans]{}` },
+  t50:   { sym: 't_{50}', practice: String.raw`t_{50} = \text{Curve Time at } d_{50} = \placeholder[ans]{}` },
+  Hdr:   { sym: 'H_{dr}', practice: String.raw`H_{dr} = \frac{H_{\text{avg}}}{2}\;(\text{雙面排水}) = \placeholder[ans]{}` },
   cv:    { sym: 'c_v',    practice: String.raw`c_v = \frac{T_v H_{dr}^2}{t} = \placeholder[ans]{}` },
   mv:    { sym: 'm_v',    practice: String.raw`m_v = \frac{\Delta e}{(1 + e_1)\Delta\sigma'} = \placeholder[ans]{}` },
   k:     { sym: 'k',      practice: String.raw`k = c_v \cdot m_v \cdot \gamma_w = \placeholder[ans]{}` },
