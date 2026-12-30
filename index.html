@@ -1,246 +1,436 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-HK" class="scroll-smooth">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>IVE HD 土木工程 Casio 計數機實戰模擬器｜CON4318・CON4342・CON4334・CON4388</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<style>
-  * { box-sizing: border-box; }
-  body {
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
-    background: #f1f5f9;
-    color: #0f172a;
-    margin: 0;
-  }
-  .hero-bg {
-    background: radial-gradient(circle at 18% 20%, rgba(37,99,235,0.28), transparent 45%),
-                radial-gradient(circle at 82% 15%, rgba(16,185,129,0.22), transparent 42%),
-                linear-gradient(160deg, #0f172a 0%, #1e293b 55%, #0f172a 100%);
-  }
-  .subject-card {
-    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-  }
-  .subject-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.18);
-  }
-  @media (pointer: coarse) {
-    #fpsKeyInput, #quickKeyInput { font-size: 16px !important; }
-  }
-</style>
-</head>
-<body class="min-h-screen flex flex-col">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IVE CIVIL — 土木工程 Casio fx-50FH / fx-3650P 實戰模擬平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #070B14;
+      --bg-surface: #0E1628;
+      --bg-surface-2: #131E36;
+      --border-hairline: rgba(148, 163, 184, 0.15);
+      --border-hover: rgba(16, 185, 129, 0.45);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent: #10B981;
+      --accent-cyan: #38BDF8;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(16, 185, 129, 0.13), transparent 65%),
+        radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.08), transparent 45%),
+        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      background-attachment: fixed;
+    }
+    .font-mono-tech { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+    .type-h1 {
+      font-size: clamp(2.15rem, 4.8vw, 3.65rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 900;
+    }
+    .type-h2 {
+      font-size: clamp(1.45rem, 2.6vw, 2rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+    }
+    /* AyzZ Component System: 1 Primary Button, 1 Secondary Button, 1 Card Style */
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      background: var(--accent); color: #022C22; font-weight: 800; font-size: 0.9rem;
+      padding: 0.72rem 1.35rem; border-radius: 12px;
+      transition: transform 0.25s var(--ease-out-expo), background-color 0.2s ease, box-shadow 0.25s ease;
+      box-shadow: 0 8px 24px -6px rgba(16, 185, 129, 0.45);
+    }
+    .btn-primary:hover {
+      background: #34D399; transform: translateY(-2px);
+      box-shadow: 0 12px 28px -6px rgba(16, 185, 129, 0.55);
+    }
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      background: rgba(15, 23, 42, 0.75); color: var(--text-primary); font-weight: 700; font-size: 0.9rem;
+      padding: 0.72rem 1.35rem; border-radius: 12px; border: 1px solid var(--border-hairline);
+      transition: transform 0.25s var(--ease-out-expo), border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .btn-secondary:hover {
+      border-color: rgba(248, 250, 252, 0.35); background: rgba(30, 41, 59, 0.85); transform: translateY(-2px);
+    }
+    .eng-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(19, 30, 54, 0.88) 0%, rgba(14, 22, 40, 0.94) 100%);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: transform 0.35s var(--ease-out-expo), border-color 0.3s ease, box-shadow 0.35s var(--ease-out-expo);
+    }
+    .eng-card::before {
+      content: "";
+      position: absolute; inset: 0; pointer-events: none; opacity: 0;
+      background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(16, 185, 129, 0.12), transparent 55%);
+      transition: opacity 0.3s ease;
+    }
+    .eng-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-hover);
+      box-shadow: 0 20px 45px -18px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(16, 185, 129, 0.18);
+    }
+    .eng-card:hover::before { opacity: 1; }
 
-<!-- Top Header -->
-<header class="hero-bg text-white shadow-lg">
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/10">
-    <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center font-black text-base shadow-lg">fx</div>
-      <div>
-        <div class="text-sm sm:text-base font-extrabold tracking-tight">IVE HD 土木工程 Casio 計數機實戰模擬器</div>
-        <div class="text-[11px] text-slate-300">Casio fx-50FH / fx-3650P｜全站離線運算・跨科目統一授權</div>
-      </div>
-    </div>
-    <div class="flex items-center gap-2">
-      <button id="btnHeaderUnlock" onclick="openUnlockModal()" class="px-3.5 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow transition">
-        🔓 轉數快 FPS 解鎖程式碼 ($38/條)
+    /* Purposeful Motion: Staggered Entrance & Scroll Reveal */
+    @keyframes heroFadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-hero { opacity: 0; animation: heroFadeUp 0.75s var(--ease-out-expo) forwards; }
+    .anim-d1 { animation-delay: 0.06s; }
+    .anim-d2 { animation-delay: 0.14s; }
+    .anim-d3 { animation-delay: 0.22s; }
+    .anim-d4 { animation-delay: 0.30s; }
+
+    .reveal {
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.65s var(--ease-out-expo), transform 0.65s var(--ease-out-expo);
+    }
+    .reveal.in-view { opacity: 1; transform: translateY(0); }
+
+    .plan-tab {
+      border: 1px solid var(--border-hairline);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text-secondary);
+      transition: all 0.22s var(--ease-out-expo);
+    }
+    .plan-tab.active {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.14);
+      color: #ECFDF5;
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
+    }
+  
+    /* === MATHLIVE + COMPUTE ENGINE SANDBOX === */
+    math-field#civilMathField {
+      display: block; width: 100%;
+      background: #070B14; color: #F8FAFC;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 12px; padding: 12px 14px;
+      font-size: 1.15rem; outline: none;
+      --caret-color: #38BDF8;
+      --selection-background-color: rgba(56, 189, 248, 0.25);
+    }
+    math-field#civilMathField:focus-within {
+      border-color: #38BDF8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathlive@0.101.2/dist/mathlive.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@cortex-js/compute-engine@0.26.0/dist/compute-engine.min.js" crossorigin="anonymous"></script>
+</head>
+<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Sticky Precision Navbar -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#070B14]/80 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <span class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center font-mono-tech text-xs font-bold text-emerald-400 group-hover:bg-emerald-500 group-hover:text-slate-950 transition">fx</span>
+        <div class="leading-tight">
+          <div class="text-sm font-extrabold tracking-tight text-slate-50">IVE CIVIL</div>
+          <div class="font-mono-tech text-[10px] text-slate-400">fx-50FH · fx-3650P</div>
+        </div>
+      </a>
+      <nav class="hidden md:flex items-center gap-7 text-xs font-semibold text-slate-300">
+        <a href="#subjects" class="hover:text-emerald-400 transition">四科模擬器</a>
+        <a href="#features" class="hover:text-emerald-400 transition">核心升級</a>
+        <a href="#pricing" class="hover:text-emerald-400 transition">授權方案</a>
+      </nav>
+      <button id="btnHeaderUnlock" onclick="openUnlockModal()" class="btn-primary !py-2 !px-3.5 !text-xs">
+        <span>🔓</span><span>輸入授權碼 / 解鎖</span>
       </button>
     </div>
-  </div>
+  </header>
 
-  <!-- Hero Banner -->
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-    <div class="max-w-3xl">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-sky-200 mb-3">
-        <span>⚡ 全站模擬器與歷屆題庫 100% 免費任用</span>
-        <span class="text-white/40">|</span>
-        <span class="text-amber-300">只鎖實體計數機輸入碼</span>
+  <!-- Hero Section -->
+  <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-20">
+    <section class="text-center max-w-3xl mx-auto">
+      <div class="anim-hero inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-xs font-bold mb-6">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>2026 全新改版 · 四科 19 個互動原理實驗室正式上線</span>
       </div>
-      <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
-        選擇科目，立即進入<span class="text-sky-300">模擬器＋試卷實戰</span>
+
+      <h1 class="anim-hero anim-d1 type-h1 text-slate-50 mb-5">
+        IVE 土木工程<br />
+        <span class="bg-gradient-to-r from-emerald-400 via-teal-300 to-sky-400 bg-clip-text text-transparent">Casio 實戰模擬平台</span>
       </h1>
-      <p class="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
-        完整模擬 Casio fx-50FH / fx-3650P 按鍵流程、逐行代入列式核對與即時評分。於主頁或任何分頁輸入一次離線授權碼，同瀏覽器內所有科目即時同步解鎖。
+
+      <p class="anim-hero anim-d2 text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl mx-auto mb-8">
+        專為香港 IVE 土木工程高級文憑打造。結合<strong class="text-slate-100">歷屆試卷模擬</strong>、<strong class="text-slate-100">見字入數防呆計數機</strong>與<strong class="text-slate-100">拖拉滑桿物理實驗室</strong>，打開瀏覽器免費任練。
       </p>
+
+      <div class="anim-hero anim-d3 flex flex-wrap items-center justify-center gap-3 mb-8">
+        <a href="#subjects" class="btn-primary">開始選擇科目練習 <span>→</span></a>
+        <button type="button" onclick="openUnlockModal()" class="btn-secondary">查看實體機程式碼授權</button>
+      </div>
+
+      <!-- Compact Inline Quick-Key Bar -->
+      <div class="anim-hero anim-d4 max-w-xl mx-auto rounded-2xl border border-slate-800 bg-[#0E1628]/90 p-3 backdrop-blur">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <input id="quickKeyInput" type="text" placeholder="已有離線授權碼？貼上即時解鎖（如 ALL-XXXX-XXXX）"
+            class="flex-1 px-3.5 py-2 rounded-xl bg-[#070B14] border border-slate-700/80 text-xs font-mono-tech text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-400" />
+          <button type="button" onclick="submitLicenseKey('quickKeyInput', 'quickKeyMsg')" class="btn-primary !py-2 !px-4 !text-xs shrink-0">即時解鎖</button>
+        </div>
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-2 px-1">
+          <span id="globalUnlockSummary" class="font-mono-tech text-[11px] text-slate-400">載入授權狀態中…</span>
+          <span id="quickKeyMsg" class="text-[11px] font-bold text-emerald-400"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust / Metrics Proof Strip -->
+    <section class="reveal mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="rounded-2xl border border-slate-800/90 bg-[#0E1628]/70 px-4 py-4 text-center">
+        <div class="font-mono-tech text-2xl sm:text-3xl font-bold text-slate-50">4 科</div>
+        <div class="text-xs text-slate-400 mt-1">岩土 · 臨工 · 鋼構 · 道路排水</div>
+      </div>
+      <div class="rounded-2xl border border-slate-800/90 bg-[#0E1628]/70 px-4 py-4 text-center">
+        <div class="font-mono-tech text-2xl sm:text-3xl font-bold text-emerald-400">19 個</div>
+        <div class="text-xs text-slate-400 mt-1">互動 SVG 物理實驗室＋自測</div>
+      </div>
+      <div class="rounded-2xl border border-slate-800/90 bg-[#0E1628]/70 px-4 py-4 text-center">
+        <div class="font-mono-tech text-2xl sm:text-3xl font-bold text-sky-400">40 步</div>
+        <div class="text-xs text-slate-400 mt-1">上一步回退＋物理防呆提醒</div>
+      </div>
+      <div class="rounded-2xl border border-slate-800/90 bg-[#0E1628]/70 px-4 py-4 text-center">
+        <div class="font-mono-tech text-2xl sm:text-3xl font-bold text-slate-50">100%</div>
+        <div class="text-xs text-slate-400 mt-1">網頁模擬免費 · 授權離線永久</div>
+      </div>
+    </section>
+
+    <!-- 4-Subject Bento Grid -->
+    <section id="subjects" class="mt-16">
+      <div class="reveal flex flex-wrap items-end justify-between gap-4 mb-7">
+        <div>
+          <div class="font-mono-tech text-xs font-bold uppercase tracking-widest text-emerald-400 mb-1.5">SUBJECT SIMULATORS</div>
+          <h2 class="type-h2 text-slate-50">選擇你的考試科目</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-400">全部內建「模擬考零洩題模式」與「練習模式」，毋須登入即開即用。</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- CON4342 -->
+        <article class="eng-card reveal p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono-tech text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">CON4342</span>
+              <span class="font-mono-tech text-[11px] text-slate-400">7 大課題 · Prog 1–7</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-50 mb-1.5">岩土與基礎工程 Geotechnical &amp; Foundation</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+              擋土牆 Rankine、邊坡切片 FoS 燈號、淺基礎水位動畫、樁基礎、三軸即時 p'-q' 回歸圖、固結與沉降。
+            </p>
+            <div id="status4342" class="pt-3 border-t border-slate-800/90 flex flex-wrap gap-1.5"></div>
+          </div>
+          <a href="con4342.html" class="btn-primary w-full">進入 CON4342 模擬器 <span>→</span></a>
+        </article>
+
+        <!-- CON4318 -->
+        <article class="eng-card reveal p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono-tech text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30">CON4318</span>
+              <span class="font-mono-tech text-[11px] text-slate-400">4 大課題 · Prog 1–4</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-50 mb-1.5">臨時工程設計 Temporary Works</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+              A1 CIRIA 108 石屎側壓封頂、Cofferdam 圍堰插深與抗管湧、樓板模板三項校核、棚架抗風傾覆穩定性。
+            </p>
+            <div id="status4318" class="pt-3 border-t border-slate-800/90 flex flex-wrap gap-1.5"></div>
+          </div>
+          <a href="con4318.html" class="btn-primary w-full">進入 CON4318 模擬器 <span>→</span></a>
+        </article>
+
+        <!-- CON4334 -->
+        <article class="eng-card reveal p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono-tech text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30">CON4334</span>
+              <span class="font-mono-tech text-[11px] text-slate-400">4 大課題 · HK CoP 2011</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-50 mb-1.5">鋼結構設計 Structural Steelwork</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+              束制鋼梁互動 SFD/BMD、雙剪螺栓拼接與偏心四邊圍銲、鋼柱細長比挫屈交互檢核、無支承鋼梁 LTB。
+            </p>
+            <div id="status4334" class="pt-3 border-t border-slate-800/90 flex flex-wrap gap-1.5"></div>
+          </div>
+          <a href="con4334.html" class="btn-primary w-full">進入 CON4334 模擬器 <span>→</span></a>
+        </article>
+
+        <!-- CON4388 -->
+        <article class="eng-card reveal p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono-tech text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">CON4388</span>
+              <span class="font-mono-tech text-[11px] text-slate-400">4 大課題 · Prog 1–4</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-50 mb-1.5">道路、交通與排水 Highway &amp; Drainage</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+              交通複利增長與時空圖、停車視距 SSD 與豎曲線、RD/GN042 四次方路面設計、Manning 排水管自清流速。
+            </p>
+            <div id="status4388" class="pt-3 border-t border-slate-800/90 flex flex-wrap gap-1.5"></div>
+          </div>
+          <a href="con4388.html" class="btn-primary w-full">進入 CON4388 模擬器 <span>→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Core Engineering Highlights -->
+    <section id="features" class="mt-20">
+      <div class="reveal mb-7">
+        <div class="font-mono-tech text-xs font-bold uppercase tracking-widest text-sky-400 mb-1.5">ENGINEERED FOR EXAMS</div>
+        <h2 class="type-h2 text-slate-50">為工程考試打造的三大防錯機制</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="eng-card reveal p-5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-lg mb-3.5">🛡️</div>
+          <h3 class="text-base font-extrabold text-slate-50 mb-1.5">防誤填護欄＋40 步回退</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">輸入階段自動鎖定「填入」按鈕防誤將上一步殘值填落答題格；打錯單位即時提醒，按「↩ 上一步」無痛重輸入。</p>
+        </div>
+        <div class="eng-card reveal p-5">
+          <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-lg mb-3.5">🧪</div>
+          <h3 class="text-base font-extrabold text-slate-50 mb-1.5">19 個互動原理實驗室</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">每題附設「一分鐘白話比喻＋可拖拉 SVG 物理滑桿＋概念自測」，獨立沙箱運行，模擬考模式 100% 零洩題。</p>
+        </div>
+        <div class="eng-card reveal p-5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-lg mb-3.5">⚡</div>
+          <h3 class="text-base font-extrabold text-slate-50 mb-1.5">真實試卷列式對照</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">點擊答題空格自動亮起題目條件與變數口訣，支援中空列式填空、即時評分與滿分答題簿書寫範本。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Pricing / Unlock Calculator -->
+    
+    <!-- Symbolab-inspired MathLive + Compute Engine Engineering Sandbox -->
+    <section id="mathSandbox" class="mt-20">
+      <div class="eng-card reveal p-6 sm:p-8">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-5">
+          <div>
+            <div class="font-mono-tech text-xs font-bold uppercase tracking-wider text-sky-400 mb-1">Symbolab-Inspired · MathLive + Compute Engine</div>
+            <h2 class="type-h2 text-slate-50">自由工程公式驗算沙盒</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400">純前端零後端運算：支援視覺數學鍵盤輸入、即場數值計算、代數化簡及方程求解。</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-3.5">
+          <button type="button" onclick="loadSandboxPreset('ka')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">Rankine Kₐ (φ=30°)</button>
+          <button type="button" onclick="loadSandboxPreset('beam')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">簡支梁 M_max = wL²/8</button>
+          <button type="button" onclick="loadSandboxPreset('ssd')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">停車視距 SSD (70 km/h)</button>
+          <button type="button" onclick="loadSandboxPreset('quad')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">求解方程 x² − 5x + 6 = 0</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div class="lg:col-span-8 flex flex-col gap-3">
+            <math-field id="civilMathField" virtual-keyboard-mode="manual">\frac{25 \cdot 6^2}{8}</math-field>
+            <input id="civilMathFallback" type="text" value="(25 * 6^2) / 8" placeholder="或直接輸入公式，例如 (25*6^2)/8 或 x^2 - 5x + 6 = 0"
+                   class="w-full px-3.5 py-2 rounded-xl bg-slate-950/90 border border-slate-700/80 text-xs font-mono-tech text-slate-300 focus:outline-none focus:border-sky-400">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="runCivilSandbox('eval')" class="btn-primary text-xs sm:text-sm py-2 px-4">= 數值計算 (Evaluate)</button>
+              <button type="button" onclick="runCivilSandbox('simplify')" class="btn-secondary text-xs sm:text-sm py-2 px-4">⚡ 代數化簡 (Simplify)</button>
+              <button type="button" onclick="runCivilSandbox('solve')" class="btn-secondary text-xs sm:text-sm py-2 px-4">🔍 求解 x (Solve)</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 rounded-2xl p-4 flex flex-col justify-between" style="background:#070B14;border:1px solid rgba(148,163,184,0.18);">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-emerald-400">Result Output</span>
+                <span id="sandboxEngineTag" class="text-[10px] font-mono-tech px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Ready</span>
+              </div>
+              <div id="sandboxResultMain" class="font-mono-tech text-xl sm:text-2xl font-extrabold text-slate-50 break-all">112.5</div>
+              <div id="sandboxResultSub" class="text-xs text-slate-400 mt-1.5 leading-relaxed">預設示範：w = 25 kN/m、L = 6 m 之簡支梁最大彎矩（kNm）。</div>
+            </div>
+            <div class="pt-3 mt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+              <span id="sandboxLatexOut" class="text-[11px] font-mono-tech text-slate-500 truncate">\frac{25 \cdot 6^2}{8}</span>
+              <button type="button" onclick="copySandboxLatex()" class="text-[11px] font-bold text-sky-400 hover:text-sky-300 shrink-0">複製 LaTeX</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="mt-20">
+      <div class="eng-card reveal p-6 sm:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+          <div class="lg:col-span-7">
+            <div class="font-mono-tech text-xs font-bold uppercase tracking-widest text-emerald-400 mb-1.5">OFFLINE CASIO CODE ACCESS</div>
+            <h2 class="type-h2 text-slate-50 mb-2">實體計數機程式碼授權試算</h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5">
+              全站四科網頁模擬器與互動實驗室<strong class="text-emerald-300">永久免費任用</strong>；如需查看及複製實體 Casio fx-50FH / fx-3650P 完整輸入碼，可按需選擇授權範圍：
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button type="button" onclick="selectPlan('single')" id="planBtn_single" class="plan-tab rounded-xl p-3.5 text-left">
+                <div class="font-mono-tech text-[10px] text-slate-400">SINGLE PROG</div>
+                <div class="text-sm font-extrabold mt-0.5">單條程式</div>
+                <div class="font-mono-tech text-lg font-bold text-emerald-400 mt-1">HK$38</div>
+              </button>
+              <button type="button" onclick="selectPlan('subject')" id="planBtn_subject" class="plan-tab rounded-xl p-3.5 text-left">
+                <div class="font-mono-tech text-[10px] text-slate-400">1 SUBJECT</div>
+                <div class="text-sm font-extrabold mt-0.5">單科全套</div>
+                <div class="font-mono-tech text-lg font-bold text-emerald-400 mt-1">HK$98</div>
+              </button>
+              <button type="button" onclick="selectPlan('all')" id="planBtn_all" class="plan-tab active rounded-xl p-3.5 text-left">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono-tech text-[10px] text-emerald-300">BEST VALUE</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950">慳 65%+</span>
+                </div>
+                <div class="text-sm font-extrabold mt-0.5">全站四科總解鎖</div>
+                <div class="font-mono-tech text-lg font-bold text-emerald-300 mt-1">HK$198</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 rounded-2xl border border-slate-800 bg-[#070B14]/90 p-5">
+            <div class="flex items-baseline justify-between border-b border-slate-800 pb-3 mb-3">
+              <span id="planTitle" class="text-sm font-extrabold text-slate-100">全站四科總解鎖（ALL）</span>
+              <span id="planPrice" class="font-mono-tech text-2xl font-extrabold text-emerald-400">HK$198</span>
+            </div>
+            <ul id="planPerks" class="space-y-2 text-xs text-slate-300 mb-5">
+              <li>✓ 解鎖 CON4342 / CON4318 / CON4334 / CON4388 全部程式碼</li>
+              <li>✓ 附見字入數變數對照表與一鍵複製輸入碼</li>
+              <li>✓ 一次付款永久離線有效，無須每月續費</li>
+            </ul>
+            <div class="flex flex-col gap-2">
+              <button type="button" onclick="openUnlockModal()" class="btn-primary w-full">立即上載轉數快收據 / 輸入授權碼</button>
+              <button id="btnCopyFpsMain" type="button" onclick="copyFpsId('btnCopyFpsMain')" class="btn-secondary w-full !py-2 !text-xs font-mono-tech">
+                📋 複製轉數快 FPS ID：3714615
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-8 text-center text-xs text-slate-500">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="font-mono-tech text-slate-400">IVE CIVIL · Casio fx-50FH / fx-3650P Exam Simulator Suite</div>
+      <div>全站離線演算 · 僅供香港 IVE 土木工程溫習與練習用途</div>
     </div>
+  </footer>
 
-    <!-- Quick Inline Unlock Bar -->
-    <div class="mt-6 bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-      <div class="text-xs sm:text-sm text-slate-200">
-        <span class="font-extrabold text-amber-300">已有授權碼？</span>
-        支援 <code class="px-1.5 py-0.5 rounded bg-black/30 text-sky-200 text-[11px]">PROG1–4</code>、
-        <code class="px-1.5 py-0.5 rounded bg-black/30 text-emerald-200 text-[11px]">4342P1–4</code>、
-        <code class="px-1.5 py-0.5 rounded bg-black/30 text-indigo-200 text-[11px]">4334P1–4</code> 及
-        <code class="px-1.5 py-0.5 rounded bg-black/30 text-amber-200 text-[11px]">ALL</code>
-      </div>
-      <div class="flex gap-2 w-full md:w-auto md:min-w-[360px]">
-        <input id="quickKeyInput" type="text" placeholder="輸入授權碼 e.g. EC-PROG1-XXXX-XXXX"
-          onkeydown="if(event.key==='Enter')submitLicenseKey('quickKeyInput','quickKeyMsg')"
-          class="flex-1 px-3 py-2 rounded-xl bg-slate-950/70 border border-white/20 focus:border-amber-400 outline-none font-mono text-xs sm:text-sm text-white uppercase tracking-wide placeholder-slate-400" />
-        <button onclick="submitLicenseKey('quickKeyInput','quickKeyMsg')"
-          class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shrink-0 transition">
-          解鎖
-        </button>
-      </div>
-    </div>
-    <div id="quickKeyMsg" class="text-xs mt-2 min-h-[1rem]"></div>
-  </div>
-</header>
-
-<!-- Main 3-Subject Grid -->
-<main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 flex-1">
-  <div class="flex flex-wrap items-end justify-between gap-2 mb-5">
-    <div>
-      <h2 class="text-lg sm:text-xl font-black text-slate-900">科目分頁入口（3 科獨立模擬器）</h2>
-      <p class="text-xs sm:text-sm text-slate-500">點擊卡片直接開啟對應科目；支援電腦、iPad 平板雙欄及手機直向操作。</p>
-    </div>
-    <div id="globalUnlockSummary" class="text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-700 shadow-sm">
-      正在讀取本機授權狀態...
-    </div>
-  </div>
-
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-    <!-- Card 1: CON4318 -->
-    <article class="subject-card bg-white rounded-2xl border-2 border-blue-200 shadow-sm overflow-hidden flex flex-col">
-      <div class="bg-gradient-to-r from-blue-700 to-blue-600 px-5 py-4 text-white">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold tracking-wide">CON4318</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-[11px] font-extrabold">✅ 正式版</span>
-        </div>
-        <h3 class="text-lg font-black leading-snug">臨時工程設計<br><span class="text-xs font-semibold text-blue-100">Temporary Works</span></h3>
-      </div>
-      <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-        <div class="space-y-3 text-xs sm:text-sm text-slate-600">
-          <p>完整涵蓋 <strong>Prog 1–4</strong>（656 / 680 B 純 COMP），內置 16 份歷屆試卷、空心代入列式、自動取 <code>min(Dh, Pmax)</code> 及即時水壓分佈圖。</p>
-          <ul class="space-y-1 text-xs text-slate-700">
-            <li>• <strong>P1</strong> Formwork 模板側壓與支撐</li>
-            <li>• <strong>P2</strong> Falsework / Scaffold 棚架與支撐</li>
-            <li>• <strong>P3</strong> Sheet Pile / Cofferdam 板樁圍堰</li>
-            <li>• <strong>P4</strong> Retaining / Soil Pressure 擋土分析</li>
-          </ul>
-          <div id="status4318" class="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5"></div>
-        </div>
-        <a href="./con4318.html" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm text-center shadow-sm transition">
-          進入 CON4318 模擬器 →
-        </a>
-      </div>
-    </article>
-
-    <!-- Card 2: CON4342 -->
-    <article class="subject-card bg-white rounded-2xl border-2 border-emerald-200 shadow-sm overflow-hidden flex flex-col">
-      <div class="bg-gradient-to-r from-emerald-700 to-teal-600 px-5 py-4 text-white">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold tracking-wide">CON4342</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold">🧪 測試版 BETA</span>
-        </div>
-        <h3 class="text-lg font-black leading-snug">岩土與基礎工程<br><span class="text-xs font-semibold text-emerald-100">Geotechnical &amp; Foundation</span></h3>
-      </div>
-      <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-        <div class="space-y-3 text-xs sm:text-sm text-slate-600">
-          <p>純 COMP + DEG 全套 4 條岩土核心程式，支援 LCD 數值拖拉填入答題框、平板雙欄與滿分答題簿書寫範本。</p>
-          <ul class="space-y-1 text-xs text-slate-700">
-            <li>• <strong>P1</strong> Q.1(b) 兩層土 Rankine 擋土牆</li>
-            <li>• <strong>P2</strong> Q.2 邊坡穩定 Fellenius / Bishop 二合一</li>
-            <li>• <strong>P3</strong> Q.4 淺基礎承載力與沉降一條龍</li>
-            <li>• <strong>P4</strong> Q.5 樁基礎黏土 α 法 / 砂土 Meyerhof</li>
-          </ul>
-          <div id="status4342" class="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5"></div>
-        </div>
-        <a href="./con4342.html" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm text-center shadow-sm transition">
-          進入 CON4342 模擬器 →
-        </a>
-      </div>
-    </article>
-
-    <!-- Card 3: CON4334 -->
-    <article class="subject-card bg-white rounded-2xl border-2 border-indigo-200 shadow-sm overflow-hidden flex flex-col">
-      <div class="bg-gradient-to-r from-indigo-700 to-violet-600 px-5 py-4 text-white">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold tracking-wide">CON4334</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold">🧪 測試版 BETA</span>
-        </div>
-        <h3 class="text-lg font-black leading-snug">鋼結構設計<br><span class="text-xs font-semibold text-indigo-100">Steelwork Design</span></h3>
-      </div>
-      <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-        <div class="space-y-3 text-xs sm:text-sm text-slate-600">
-          <p>針對鋼結構試卷設計，涵蓋 AQ.1 與 BQ.2–BQ.4 五段程式、防劇透計時考試模式、錯題本及 PRGM 沙盒測試。</p>
-          <ul class="space-y-1 text-xs text-slate-700">
-            <li>• <strong>P1</strong> AQ.1 鋼樑設計一條龍</li>
-            <li>• <strong>P2A / P2B</strong> BQ.2 偏心螺栓/焊縫 &amp; 雙角鋼連接</li>
-            <li>• <strong>P3</strong> BQ.3 鋼柱屈曲與壓彎驗算</li>
-            <li>• <strong>P4</strong> BQ.4 組合構件 / 承壓驗算</li>
-          </ul>
-          <div id="status4334" class="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5"></div>
-        </div>
-        <a href="./con4334.html" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm text-center shadow-sm transition">
-          進入 CON4334 模擬器 →
-        </a>
-      </div>
-    </article>
-    <!-- Card 4: CON4388 -->
-    <article class="subject-card bg-white rounded-2xl border-2 border-sky-200 shadow-sm overflow-hidden flex flex-col">
-      <div class="bg-gradient-to-r from-sky-700 to-cyan-600 px-5 py-4 text-white">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold tracking-wide">CON4388</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-950 text-[11px] font-extrabold">🆕 新增科目</span>
-        </div>
-        <h3 class="text-lg font-black leading-snug">公路與交通工程<br><span class="text-xs font-semibold text-sky-100">Highway &amp; Transportation</span></h3>
-      </div>
-      <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-        <div class="space-y-3 text-xs sm:text-sm text-slate-600">
-          <p>純 COMP 全套 4 條（<strong>490 / 680 B</strong> 單機 fx-50FH 裝滿），收錄 AY 22/23–24/25 三屆試題與自動批改。</p>
-          <ul class="space-y-1 text-xs text-slate-700">
-            <li>• <strong>P1</strong> B1 交通年增長率與時空軌跡圖</li>
-            <li>• <strong>P2</strong> B2 停車視距 SSD / 水平淨空 &amp; 豎曲線</li>
-            <li>• <strong>P3</strong> B3 路面設計荷載 HyD RD/GN042</li>
-            <li>• <strong>P4</strong> B4(b) 排水管流量 Colebrook-White</li>
-          </ul>
-          <div id="status4388" class="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5"></div>
-        </div>
-        <a href="./con4388.html" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm text-center shadow-sm transition">
-          進入 CON4388 模擬器 →
-        </a>
-      </div>
-    </article>
-  </div>
-
-  <!-- Pricing & FPS Transparency Section -->
-  <section class="mt-8 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-center">
-      <div class="md:col-span-2 space-y-2">
-        <h3 class="text-base font-black text-slate-900">💡 透明收費原則：只鎖實體計數機程式碼</h3>
-        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          所有科目的網頁計數機模擬器、試卷練習、步驟核對及圖表均為<strong>永久免費</strong>。僅當你需要將程式輸入至實體 Casio fx-50FH / fx-3650P 計數機帶入試場時，才需解鎖對應程式碼（<strong>HK$38 / 1 條程式碼</strong>）。
-        </p>
-        <div class="flex flex-wrap gap-2 pt-1 text-xs font-bold text-slate-700">
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100">✓ 離線核驗免登入</span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100">✓ 一次解鎖同瀏覽器永久有效</span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100">✓ 支援單條 / 單科 / ALL 全科</span>
-        </div>
-      </div>
-      <div class="bg-amber-50 border border-amber-300 rounded-xl p-4 text-center space-y-2">
-        <div class="text-xs font-extrabold text-amber-900">香港轉數快 FPS ID</div>
-        <div class="text-3xl font-mono font-black tracking-widest text-slate-900">3714615</div>
-        <div class="text-[11px] text-amber-900 font-bold">HK$38 / 1 條程式碼</div>
-        <div class="flex gap-2 justify-center pt-1">
-          <button id="btnCopyFpsMain" onclick="copyFpsId('btnCopyFpsMain')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition">📋 複製 ID</button>
-          <button onclick="openUnlockModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">🔓 輸入授權碼</button>
-        </div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="bg-slate-900 text-slate-400 text-xs py-4 px-4 text-center">
-  IVE HD 土木工程 Casio 計數機實戰模擬器｜CON4318・CON4342・CON4334・CON4388｜純靜態離線運行
-</footer>
-
-<!-- Unified FPS Unlock Modal -->
-<div id="fpsUnlockModal" onclick="if(event.target===this)closeUnlockModal()" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4">
+  <!-- Existing FPS Unlock & Plan A Receipt Modal (All IDs preserved 100%) -->
+  <div id="fpsUnlockModal" onclick="if(event.target===this)closeUnlockModal()" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4">
   <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
     <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
       <div>
@@ -351,7 +541,8 @@
   </div>
 </div>
 
-<script>
+  <!-- Existing Verified Scripts (License, Receipt Upload, Silent IP Tracker) -->
+  <script>
 const LICENSE_SALT = 'EC-A7227BF7393B79B4';
 const LIC_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const VALID_SCOPES = ['PROG1', 'PROG2', 'PROG3', 'PROG4', 'CON4318', '4342P1', '4342P2', '4342P3', '4342P4', 'CON4342', '4334P1', '4334P2A', '4334P2B', '4334P3', '4334P4', 'CON4334', '4388P1', '4388P2', '4388P3', '4388P4', 'CON4388', 'ALL'];
@@ -409,8 +600,8 @@ function saveUnlockedScope(scope) {
 
 function badgeHtml(label, unlocked) {
   return unlocked
-    ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold">✓ ${label}</span>`
-    : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-[11px] font-bold">🔒 ${label}</span>`;
+    ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 font-mono text-[10.5px] font-bold">✓ ${label}</span>`
+    : `<span class="px-2 py-0.5 rounded-md bg-slate-800/80 text-slate-400 border border-slate-700/80 font-mono text-[10.5px] font-semibold">🔒 ${label}</span>`;
 }
 
 function renderPortalStatus() {
@@ -433,6 +624,11 @@ function renderPortalStatus() {
   document.getElementById('status4318').innerHTML = p4318.map(x => badgeHtml(x.label, x.ok)).join('');
   document.getElementById('status4342').innerHTML = p4342.map(x => badgeHtml(x.label, x.ok)).join('');
   document.getElementById('status4334').innerHTML = p4334.map(x => badgeHtml(x.label, x.ok)).join('');
+  const s4388 = document.getElementById('status4388');
+  if (s4388) {
+    const p4388 = [1, 2, 3, 4].map(i => ({ label: `P${i}`, ok: hasAll || scopes.includes('CON4388') || scopes.includes(`4388P${i}`) }));
+    s4388.innerHTML = p4388.map(x => badgeHtml(x.label, x.ok)).join('');
+  }
 
   const totalOk = [...p4318, ...p4342, ...p4334].filter(x => x.ok).length;
   const totalAll = p4318.length + p4342.length + p4334.length;
@@ -766,5 +962,198 @@ window.addEventListener('storage', renderPortalStatus);
 </script>
 <!-- /SILENT_IP_VISITOR_TRACKER_V1 -->
 
+  <!-- Purposeful Motion & Interactive Plan Calculator Script -->
+  <script>
+  (function() {
+    const PLANS = {
+      single: {
+        title: '單條程式碼授權',
+        price: 'HK$38',
+        perks: [
+          '✓ 自選任何一科內指定 1 條 Casio 程式碼',
+          '✓ 附變數對照表與一鍵複製輸入碼',
+          '✓ 一次付款本機永久離線解鎖'
+        ]
+      },
+      subject: {
+        title: '單科全套程式碼授權',
+        price: 'HK$98',
+        perks: [
+          '✓ 解鎖指定單一科目全部 Prog 程式碼',
+          '✓ 比逐條解鎖節省超過 35%',
+          '✓ 一次付款本機永久離線解鎖'
+        ]
+      },
+      all: {
+        title: '全站四科總解鎖（ALL）',
+        price: 'HK$198',
+        perks: [
+          '✓ 解鎖 CON4342 / CON4318 / CON4334 / CON4388 全部程式碼',
+          '✓ 附見字入數變數對照表與一鍵複製輸入碼',
+          '✓ 一次付款永久離線有效，無須每月續費'
+        ]
+      }
+    };
+
+    window.selectPlan = function(key) {
+      const p = PLANS[key] || PLANS.all;
+      ['single', 'subject', 'all'].forEach(k => {
+        const b = document.getElementById('planBtn_' + k);
+        if (b) b.classList.toggle('active', k === key);
+      });
+      const t = document.getElementById('planTitle');
+      const pr = document.getElementById('planPrice');
+      const ul = document.getElementById('planPerks');
+      if (t) t.textContent = p.title;
+      if (pr) pr.textContent = p.price;
+      if (ul) ul.innerHTML = p.perks.map(x => `<li>${x}</li>`).join('');
+    };
+
+    document.querySelectorAll('.eng-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(ent => {
+          if (ent.isIntersecting) {
+            ent.target.classList.add('in-view');
+            io.unobserve(ent.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+    } else {
+      document.querySelectorAll('.reveal').forEach(el => el.classList.add('in-view'));
+    }
+  })();
+  
+  // === MATHLIVE + COMPUTE ENGINE SANDBOX CONTROLLER ===
+  (function() {
+    let ceInstance = null;
+    function getCE() {
+      if (ceInstance) return ceInstance;
+      if (window.ComputeEngine && typeof window.ComputeEngine.ComputeEngine === 'function') {
+        ceInstance = new window.ComputeEngine.ComputeEngine();
+      }
+      return ceInstance;
+    }
+
+    const PRESETS = {
+      ka:   { tex: String.raw`\tan\left(\frac{(45 - 30/2)\pi}{180}\right)^2`, ascii: 'Math.pow(Math.tan((45 - 30/2) * Math.PI / 180), 2)', note: 'Rankine 主動土壓力係數 Kₐ（φ\' = 30° → 1/3 ≈ 0.3333）' },
+      beam: { tex: String.raw`\frac{25 \cdot 6^2}{8}`, ascii: '(25 * 6^2) / 8', note: '簡支梁均布荷載最大彎矩 M_max = wL²/8（kNm）' },
+      ssd:  { tex: String.raw`0.278 \cdot 70 \cdot 2.5 + \frac{70^2}{254(0.35 - 0.04)}`, ascii: '0.278*70*2.5 + (70^2)/(254*(0.35 - 0.04))', note: '下坡 4% 停車視距 SSD（V = 70 km/h, t_r = 2.5 s, f = 0.35）' },
+      quad: { tex: String.raw`x^2 - 5x + 6 = 0`, ascii: 'x^2 - 5x + 6 = 0', note: '一元二次方程求解示例（點擊「求解 x」可解出 x = 2, 3）' }
+    };
+
+    window.loadSandboxPreset = function(key) {
+      const p = PRESETS[key]; if (!p) return;
+      const mf = document.getElementById('civilMathField');
+      const fb = document.getElementById('civilMathFallback');
+      if (mf && 'value' in mf) mf.value = p.tex;
+      else if (mf) mf.textContent = p.tex;
+      if (fb) fb.value = p.ascii;
+      document.getElementById('sandboxResultSub').textContent = p.note;
+      document.getElementById('sandboxLatexOut').textContent = p.tex;
+      window.runCivilSandbox(key === 'quad' ? 'solve' : 'eval');
+    };
+
+    function safeFallbackEval(expr) {
+      const clean = String(expr || '').replace(/\^/g, '**').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+      // Simple quadratic solver fallback for ax^2 + bx + c = 0
+      if (clean.includes('=') && clean.includes('x')) {
+        const m = clean.replace(/\s+/g, '').match(/^([+-]?\d*\.?\d*)x\*\*2([+-]\d*\.?\d*)x([+-]\d+\.?\d*)=0$/);
+        if (m) {
+          const a = m[1] === '' || m[1] === '+' ? 1 : (m[1] === '-' ? -1 : parseFloat(m[1]));
+          const b = m[2] === '+' ? 1 : (m[2] === '-' ? -1 : parseFloat(m[2]));
+          const c = parseFloat(m[3]);
+          const disc = b*b - 4*a*c;
+          if (disc >= 0) {
+            const r1 = (-b - Math.sqrt(disc)) / (2*a);
+            const r2 = (-b + Math.sqrt(disc)) / (2*a);
+            return `x = ${Number(r1.toFixed(4))}, ${Number(r2.toFixed(4))}`;
+          }
+          return '無實數解 (Δ < 0)';
+        }
+      }
+      if (!/^[0-9eE.+\-*/()\sMathPIpowtansincosqrtlogabs,]+$/.test(clean)) return null;
+      const val = Function('"use strict"; return (' + clean + ');')();
+      return Number.isFinite(val) ? Number(val.toFixed(6)) : null;
+    }
+
+    window.runCivilSandbox = function(mode) {
+      const mf = document.getElementById('civilMathField');
+      const fb = document.getElementById('civilMathFallback');
+      const outMain = document.getElementById('sandboxResultMain');
+      const outSub = document.getElementById('sandboxResultSub');
+      const outTex = document.getElementById('sandboxLatexOut');
+      const tag = document.getElementById('sandboxEngineTag');
+
+      const texVal = (mf && mf.value) ? mf.value.trim() : '';
+      const fbVal = (fb && fb.value) ? fb.value.trim() : '';
+      const ce = getCE();
+
+      if (ce && texVal) {
+        try {
+          tag.textContent = 'Compute Engine';
+          const parsed = ce.parse(texVal);
+          outTex.textContent = texVal;
+          if (mode === 'solve') {
+            const sols = parsed.solve('x');
+            if (Array.isArray(sols) && sols.length) {
+              outMain.textContent = 'x = ' + sols.map(s => s.N().valueOf()).join(', ');
+              outSub.textContent = '已由 CortexJS Compute Engine 符號求解完成。';
+              return;
+            }
+          } else if (mode === 'simplify') {
+            const simp = parsed.simplify();
+            outMain.textContent = simp.latex || String(simp.valueOf());
+            outSub.textContent = '代數化簡結果（LaTeX / 精確形式）。';
+            return;
+          } else {
+            const num = parsed.N();
+            const val = num.valueOf();
+            outMain.textContent = (typeof val === 'number' && Number.isFinite(val)) ? String(Number(val.toFixed(6))) : (num.latex || String(val));
+            outSub.textContent = '精確計算：' + (parsed.simplify().latex || texVal);
+            return;
+          }
+        } catch (e) {}
+      }
+
+      // Fallback offline evaluator (works even when CDN blocked/offline)
+      tag.textContent = 'Offline JS Engine';
+      const fallbackAns = safeFallbackEval(fbVal || texVal);
+      if (fallbackAns !== null) {
+        outMain.textContent = String(fallbackAns);
+        outSub.textContent = mode === 'solve' ? '離線方程求解完成。' : '離線數值引擎計算完成。';
+      } else {
+        outMain.textContent = '請檢查公式語法';
+        outSub.textContent = '支援標準四則運算、次方 (^)、括號，或連網載入 MathLive + Compute Engine 進行進階符號運算。';
+      }
+    };
+
+    window.copySandboxLatex = function() {
+      const t = document.getElementById('sandboxLatexOut')?.textContent || '';
+      if (navigator.clipboard && t) navigator.clipboard.writeText(t).catch(() => {});
+    };
+
+    // Sync MathField <-> Fallback text input
+    window.addEventListener('load', () => {
+      const mf = document.getElementById('civilMathField');
+      const fb = document.getElementById('civilMathFallback');
+      if (mf && fb) {
+        mf.addEventListener('input', () => {
+          document.getElementById('sandboxLatexOut').textContent = mf.value || '';
+        });
+      }
+    });
+  })();
+  // END MATHLIVE SANDBOX
+
+  </script>
 </body>
 </html>

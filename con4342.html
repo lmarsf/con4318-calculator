@@ -7,7 +7,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --lcd-bg: #c9d8b6;
@@ -364,7 +364,320 @@
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.04); }
   }
+
+  /* === AYZZ DARK PRECISION DESIGN SYSTEM === */
+  :root {
+    --ayzz-canvas: #070B14;
+    --ayzz-surface: #0E1628;
+    --ayzz-elevated: #131E35;
+    --ayzz-border: rgba(148, 163, 184, 0.16);
+    --ayzz-border-hover: rgba(56, 189, 248, 0.42);
+    --ayzz-text: #F8FAFC;
+    --ayzz-text-muted: #94A3B8;
+    --ayzz-emerald: #10B981;
+    --ayzz-cyan: #38BDF8;
+    --ayzz-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  body {
+    font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif !important;
+    background-color: var(--ayzz-canvas) !important;
+    background-image:
+      linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px) !important;
+    background-size: 44px 44px !important;
+    color: var(--ayzz-text) !important;
+    -webkit-font-smoothing: antialiased;
+  }
+  .sans-ui {
+    font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif !important;
+  }
+  code, pre, .font-mono, #examTimerDisplay {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  }
+
+  /* Glassmorphic Obsidian Top Navbar */
+  header.sticky {
+    background: rgba(7, 11, 20, 0.86) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45) !important;
+  }
+  header.sticky > div.bg-slate-800 {
+    background: rgba(14, 22, 40, 0.82) !important;
+    border-top: 1px solid rgba(148, 163, 184, 0.12) !important;
+  }
+  header.sticky a[href="./index.html"] {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(148, 163, 184, 0.24) !important;
+    border-radius: 10px !important;
+    padding: 5px 11px !important;
+    transition: all 0.2s var(--ayzz-ease) !important;
+  }
+  header.sticky a[href="./index.html"]:hover {
+    background: rgba(56, 189, 248, 0.14) !important;
+    border-color: rgba(56, 189, 248, 0.45) !important;
+    color: #F8FAFC !important;
+    transform: translateY(-1px);
+  }
+  header.sticky button, header.sticky a {
+    transition: all 0.2s var(--ayzz-ease) !important;
+  }
+
+  /* Refined Casio Calculator Shell & Dock */
+  .calc-shell {
+    background: linear-gradient(165deg, #162138 0%, #0E1628 55%, #090F1D 100%) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  }
+
+  /* Left Dock Reference/Formula Panel (Obsidian Card) */
+  aside > div.bg-white {
+    background: var(--ayzz-surface) !important;
+    border: 1px solid var(--ayzz-border) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4) !important;
+    color: #E2E8F0 !important;
+  }
+  aside > div.bg-white > div.border-b {
+    border-color: rgba(148, 163, 184, 0.14) !important;
+    background: rgba(19, 30, 53, 0.65) !important;
+  }
+  aside > div.bg-white .text-slate-700,
+  aside > div.bg-white .text-slate-800,
+  aside > div.bg-white .text-slate-900 {
+    color: #F1F5F9 !important;
+  }
+  aside > div.bg-white .text-slate-500,
+  aside > div.bg-white .text-slate-600 {
+    color: #94A3B8 !important;
+  }
+  aside > div.bg-white .bg-slate-50,
+  aside > div.bg-white .bg-slate-50\/70 {
+    background: #0A1120 !important;
+    color: #E2E8F0 !important;
+  }
+  aside > div.bg-white .bg-white {
+    background: var(--ayzz-elevated) !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+    color: #E2E8F0 !important;
+  }
+
+  /* Right Column Exam Tools Bar (Obsidian Glass Toolbar) */
+  #examToolsBar {
+    background: var(--ayzz-surface) !important;
+    border: 1px solid var(--ayzz-border) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38) !important;
+    color: #E2E8F0 !important;
+  }
+  #examToolsBar .text-slate-700,
+  #examToolsBar .text-slate-800,
+  #examToolsBar .text-slate-600 {
+    color: #CBD5E1 !important;
+  }
+  #examToolsBar select {
+    background: var(--ayzz-elevated) !important;
+    border-color: rgba(148, 163, 184, 0.25) !important;
+    color: #F8FAFC !important;
+    border-radius: 8px !important;
+  }
+  #examToolsBar button {
+    transition: all 0.2s var(--ayzz-ease) !important;
+    border-radius: 10px !important;
+  }
+  #examToolsBar button:hover {
+    transform: translateY(-1px);
+  }
+
+  /* Practice Guide Callout (Dark Amber Precision Banner) */
+  #practiceGuideBox {
+    background: rgba(245, 158, 11, 0.12) !important;
+    border: 1px solid rgba(251, 191, 36, 0.35) !important;
+    border-left: 4px solid #F59E0B !important;
+    color: #FEF3C7 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3) !important;
+  }
+  #practiceGuideBox strong, #practiceGuideBox b {
+    color: #FDE68A !important;
+  }
+
+  /* Illuminated High-Contrast Exam Paper Card on Obsidian Desk */
+  .exam-paper {
+    background: #FFFFFF !important;
+    color: #111827 !important;
+    border-radius: 18px !important;
+    border: 1px solid rgba(148, 163, 184, 0.24) !important;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  /* Custom Obsidian Scrollbar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #070B14; }
+  ::-webkit-scrollbar-thumb { background: #263552; border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #38BDF8; }
+
+  @media print {
+    body { background: #FFFFFF !important; background-image: none !important; color: #000000 !important; }
+    .exam-paper { box-shadow: none !important; border: none !important; }
+  }
+
+
+  /* === SYMBOLAB SHOW STEPS & VERIFY SOLUTION UI === */
+  .sym-card {
+    background: #0E1628;
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 16px;
+    color: #F8FAFC;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+    overflow: hidden;
+  }
+  .sym-header {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.1));
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sym-step-item {
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 12px;
+    background: #131E35;
+    overflow: hidden;
+    transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .sym-step-item.open {
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+  .sym-step-btn {
+    width: 100%;
+    text-align: left;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: transparent;
+    color: #F8FAFC;
+    cursor: pointer;
+    border: none;
+  }
+  .sym-step-btn:hover {
+    background: rgba(56, 189, 248, 0.08);
+  }
+  .sym-step-body {
+    padding: 12px 14px 14px;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+    background: #0A1120;
+    color: #CBD5E1;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .sym-katex-box {
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 8px 0;
+    overflow-x: auto;
+    color: #F8FAFC;
+    text-align: center;
+  }
+  .sym-katex-box .katex { color: #F8FAFC; font-size: 1.05em; }
+  .sym-rule-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #7DD3FC;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .sym-verify-box {
+    background: #0A1120;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .sym-verify-pill {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: #131E35;
+    color: #CBD5E1;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .sym-verify-pill.active {
+    background: #10B981;
+    border-color: #34D399;
+    color: #04130D;
+  }
+
+
+  /* === SYMBOLAB CHEAT SHEET DRAWER === */
+  .cs-overlay {
+    position: fixed; inset: 0; z-index: 90;
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(6px);
+    display: none; justify-content: flex-end;
+  }
+  .cs-overlay.open { display: flex; }
+  .cs-drawer {
+    width: min(500px, 94vw); height: 100%;
+    background: #0B1222;
+    border-left: 1px solid rgba(56, 189, 248, 0.28);
+    color: #F8FAFC;
+    display: flex; flex-direction: column;
+    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.65);
+  }
+  .cs-head {
+    padding: 16px 18px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.12));
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .cs-body {
+    flex: 1; overflow-y: auto; padding: 16px 18px 28px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .cs-section {
+    background: #111B30;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 14px; padding: 13px 14px;
+  }
+  .cs-sec-title {
+    font-size: 12px; font-weight: 800; color: #38BDF8;
+    letter-spacing: 0.03em; margin: 0 0 8px 0;
+  }
+  .cs-formula-row {
+    background: #070B14;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 10px; padding: 8px 10px; margin-bottom: 7px;
+  }
+  .cs-formula-label { font-size: 11px; font-weight: 700; color: #94A3B8; margin-bottom: 4px; }
+  .cs-formula-math { overflow-x: auto; color: #F8FAFC; font-size: 13px; }
+  .cs-formula-math .katex { color: #F8FAFC; }
+  .cs-kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .cs-kv {
+    background: #070B14; border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 8px; padding: 6px 9px; font-size: 11.5px; color: #CBD5E1;
+  }
+  .cs-kv strong { color: #34D399; font-family: "JetBrains Mono", monospace; }
+
 </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -384,6 +697,10 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
+      <button id="btnCheatSheet" type="button" onclick="openCheatSheetDrawer()" title="開啟本科核心公式與 Casio 變數速查抽屜"
+        class="text-[11px] bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 px-2.5 py-1 rounded-full text-sky-200 font-bold transition">
+        📐 公式速查
+      </button>
       <button onclick="downloadHtmlBackup()" title="將目前整份網頁下載成離線 HTML 備份檔"
         class="text-[11px] bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 px-2.5 py-1 rounded-full text-emerald-200 font-bold transition">
         💾 備份 HTML
@@ -4657,6 +4974,7 @@ function pickConceptQuiz(topicId, qi, oi) {
 // 7. UI CONTROLLERS & GRADING
 // =========================================================================
 function setAppMode(mode) {
+  setTimeout(() => { if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard(); }, 0);
   appMode = mode;
   if (mode === 'exam') showPqRefOverlay = false;
   document.getElementById('btnModeExam').className = mode === 'exam'
@@ -4687,6 +5005,7 @@ function selectTopic(topicId) {
 }
 
 function loadPaper(key) {
+  symOpenSteps = {}; symVerifyFeedback = null;
   currentPaperKey = key;
   document.querySelectorAll('#paperButtons button').forEach(btn => {
     const on = btn.dataset.paper === key;
@@ -4821,6 +5140,436 @@ function gradePaper() {
   renderExamSheet();
 }
 
+
+// =========================================================================
+// SYMBOLAB-STYLE SHOW STEPS (KaTeX) + VERIFY SOLUTION (ZERO-SPOILER EXAM MODE)
+// =========================================================================
+let symOpenSteps = {};       // { "topic_key_stepIdx": boolean }
+let symSelectedFieldId = ''; // currently selected field for Verify Solution
+let symVerifyFeedback = null; // { ok, level, msg, fieldId }
+
+const SYMBOLAB_STEPS_4342 = {
+  1: {
+    subtitle: 'Rankine 主動／被動土壓力與擋土牆穩定（Q.1b）',
+    steps: [
+      {
+        title: '核心控制方程（Rankine 土壓力係數與合力）',
+        rule: 'Rankine 理論',
+        tex: String.raw`K_a = \tan^2\!\left(45^\circ - \frac{\phi'}{2}\right), \quad K_p = \tan^2\!\left(45^\circ + \frac{\phi'}{2}\right), \quad \sigma'_a = K_a \sigma'_v - 2c'\sqrt{K_a}`,
+        explain: '先判斷牆背為「主動推力 ($K_a < 1$)」還是牆前「被動抗力 ($K_p > 1$)」。若有黏聚力 $c\'$，主動區頂部會出現張裂縫深度 $z_c = \\frac{2c\'}{\\gamma\\sqrt{K_a}}$。'
+      },
+      {
+        title: '地下水位與分層應力拆解（有效應力原則）',
+        rule: '水土分算',
+        tex: String.raw`\sigma'_v = \sum \gamma_i h_i - u, \quad \gamma' = \gamma_{\text{sat}} - \gamma_w \; (\gamma_w = 9.81\text{ kN/m}^3)`,
+        explain: '地下水位以下必須用有效重度 $\\gamma\'$ 計算有效土壓力，並**額外疊加靜水壓力三角形** $P_w = \\frac{1}{2}\\gamma_w h_w^2$（作用於水底以上 $h_w/3$ 處）。'
+      },
+      {
+        title: 'Casio Prog 1 變數對應與力矩平衡檢查',
+        rule: 'Casio 核對',
+        tex: String.raw`F_{\text{slide}} = \frac{\sum R_H}{\sum P_H}, \qquad F_{\text{overturn}} = \frac{\sum M_R}{\sum M_O}`,
+        explain: '確保計數機處於 `DEG` 模式；每塊土壓面積（矩形合力作用於 $h/2$、三角形合力作用於 $h/3$）分別乘以其力臂至牆趾（Toe）求傾覆與抗傾覆力矩。'
+      }
+    ]
+  },
+  2: {
+    subtitle: '邊坡穩定條分法（Fellenius & Simplified Bishop, Q.2）',
+    steps: [
+      {
+        title: '核心控制方程（Fellenius 與 Simplified Bishop）',
+        rule: '極限平衡法',
+        tex: String.raw`F_{\text{Fell}} = \frac{\sum \left[c' l + (W\cos\alpha - u l)\tan\phi'\right]}{\sum W\sin\alpha}, \quad F_{\text{Bishop}} = \frac{\sum \frac{c' b + (W - u b)\tan\phi'}{m_\alpha}}{\sum W\sin\alpha}`,
+        explain: '兩者分母（滑動力 $\\sum W\\sin\\alpha$）完全相同，差別在於分子抗剪力項；Bishop 法因含 $m_\\alpha$ 需反覆迭代至 $F_{\\text{new}} \\approx F_{\\text{trial}}$。'
+      },
+      {
+        title: '幾何長度與 Bishop 修正係數 $m_\\alpha$',
+        rule: '條塊幾何',
+        tex: String.raw`l = \frac{b}{\cos\alpha}, \qquad m_\alpha = \cos\alpha + \frac{\sin\alpha \tan\phi'}{F_{\text{trial}}}`,
+        explain: '留意條塊傾角 $\\alpha$ 的正負號（逆滑動方向上翹的坡腳條塊 $\\alpha < 0$，其 $W\\sin\\alpha$ 為負值即有助抗滑！）。孔隙水壓 $u = \\gamma_w h_w$。'
+      },
+      {
+        title: 'Casio Prog 2 累計與迭代收斂策略',
+        rule: 'Casio 迭代',
+        tex: String.raw`|F_{k+1} - F_k| \le 0.01 \implies \text{收斂完成}`,
+        explain: '使用 Prog 2 逐條輸入條塊參數累計分子與分母；Bishop 迭代首次可取 $F_0 = F_{\\text{Fell}}$ 或題目指定初值，通常 2–3 次即收斂至小數點後兩位。'
+      }
+    ]
+  },
+  3: {
+    subtitle: '淺基礎極限承載力（Terzaghi / Meyerhof, Q.4）',
+    steps: [
+      {
+        title: '核心控制方程（一般承載力公式）',
+        rule: '承載力三項疊加',
+        tex: String.raw`q_{\text{ult}} = c' N_c s_c d_c i_c + q' N_q s_q d_q i_q + 0.5\,\gamma_{\text{eff}} B' N_\gamma s_\gamma d_\gamma i_\gamma`,
+        explain: '承載力由三項組成：黏聚力項 ($c\'$)、埋深超載項 ($q\' = \\gamma D_f$) 及基底寬度自重項 ($0.5\\gamma B\'$)。若為偏心荷載，先扣減有效寬度 $B\' = B - 2e$。'
+      },
+      {
+        title: '地下水位對 $\\gamma_{\\text{eff}}$ 與 $q\'$ 的影響',
+        rule: '水位修正',
+        tex: String.raw`\text{Case 1 } (d_w \le D_f):\; q' = \gamma d_w + \gamma'(D_f - d_w),\; \gamma_{\text{eff}} = \gamma'`,
+        explain: '當水位在基底與 $D_f + B$ 之間（Case 2），超載 $q\'$ 不受影響，而第三項採用加權重度 $\\gamma_{\\text{eff}} = \\gamma\' + \\frac{d_w - D_f}{B}(\\gamma - \\gamma\')$。'
+      },
+      {
+        title: '容許承載力 $q_{\\text{all}}$ 與安全係數 FoS',
+        rule: '淨容許值檢核',
+        tex: String.raw`q_{\text{net,ult}} = q_{\text{ult}} - \gamma D_f, \qquad q_{\text{all}} = \frac{q_{\text{ult}} - \gamma D_f}{\text{FoS}} + \gamma D_f \; \text{或}\; \frac{q_{\text{ult}}}{\text{FoS}}`,
+        explain: '細心閱讀題目要求「淨容許承載力 ($q_{\\text{net,all}}$)」抑或「總容許承載力 ($q_{\\text{all}}$)」，並檢查總柱荷載 $Q_{\\text{all}} = q_{\\text{all}} \\times (B \\times L)$。'
+      }
+    ]
+  },
+  4: {
+    subtitle: '單樁與群樁承載力（Clay α-Method & Sand Meyerhof, Q.5）',
+    steps: [
+      {
+        title: '核心控制方程（端承力 + 樁側摩阻力）',
+        rule: '靜力平衡',
+        tex: String.raw`Q_{\text{ult}} = Q_b + Q_s = q_b A_b + \sum f_{s,i} A_{s,i}, \qquad Q_a = \frac{Q_{\text{ult}}}{\text{FoS}}`,
+        explain: '圓形樁截面積 $A_b = \\frac{\\pi D^2}{4}$，每層側面積 $A_{s,i} = \\pi D L_i$；務必先把樁徑 $D$ 由 $\\text{mm}$ 換算成 $\\text{m}$！'
+      },
+      {
+        title: '黏土 α 法 vs 砂土 Meyerhof 法單位阻力',
+        rule: '土質分支',
+        tex: String.raw`\text{黏土: } q_b = 9 c_{u,b},\; f_s = \alpha c_u \qquad \text{砂土: } q_b = 40 N^* \frac{L}{D} \le 400 N^*`,
+        explain: '砂土中有效覆土應力在臨界深度後或極限端承力有上限截斷；若題目給出 SPT $N$ 值，留意每層摩阻力上限值是否觸頂。'
+      },
+      {
+        title: 'Casio Prog 4 分層累計與安全係數檢核',
+        rule: '單位與 FoS',
+        tex: String.raw`Q_a = \frac{Q_b + \sum Q_{s,i}}{\text{FoS}} \; (\text{kN})`,
+        explain: '逐層輸入厚度 $L_i$ 與土層強度參數累計 $Q_s$，最後加上樁端 $Q_b$ 再除以安全係數（常見 $\\text{FoS} = 2.5\\text{ 或 }3.0$）。'
+      }
+    ]
+  },
+  5: {
+    subtitle: '三軸試驗 $p\'$-$q\'$ 線性回歸與有效剪力參數（Q.1a）',
+    steps: [
+      {
+        title: '由三軸總應力換算有效主應力',
+        rule: '有效應力',
+        tex: String.raw`\sigma_1 = \sigma_3 + \Delta\sigma_d, \qquad \sigma'_1 = \sigma_1 - u, \qquad \sigma'_3 = \sigma_3 - u`,
+        explain: '每組試樣先以圍壓 $\\sigma_3$ 加上破壞偏應力 $\\Delta\\sigma_d$ 得 $\\sigma_1$，再同時減去孔隙水壓 $u$ 求得有效主應力 $\\sigma\'_1, \\sigma\'_3$。'
+      },
+      {
+        title: '計算 $p\'$-$q\'$ 應力路徑座標',
+        rule: 'MIT 應力不變量',
+        tex: String.raw`p' = \frac{\sigma'_1 + \sigma'_3}{2}, \qquad q' = \frac{\sigma'_1 - \sigma'_3}{2} = \frac{\Delta\sigma_d}{2}`,
+        explain: '留意 $q\'$ 直接等於 $\\Delta\\sigma_d / 2$（不受孔隙水壓 $u$ 影響），而 $p\'$ 則會隨孔隙水壓 $u$ 增大而向左移。'
+      },
+      {
+        title: '由 $K_f$ 線斜率 $\\tan\\alpha$ 與截距 $a$ 反推 $\\phi\'$ 與 $c\'$',
+        rule: '幾何轉換',
+        tex: String.raw`\sin\phi' = \tan\alpha \implies \phi' = \arcsin(\tan\alpha), \qquad c' = \frac{a}{\cos\phi'}`,
+        explain: '最常見失分位：直接把 $\\tan\\alpha$ 當成 $\\tan\\phi\'$！正確關係為 $\\sin\\phi\' = \\tan\\alpha$（即回歸線斜率），截距 $a$ 需除以 $\\cos\\phi\'$ 才得 $c\'$。'
+      }
+    ]
+  },
+  6: {
+    subtitle: '固結試驗 Oedometer 曲線參數（$e_0, C_c, C_r, m_v$，Q.3a）',
+    steps: [
+      {
+        title: '初始孔隙比與各級荷載孔隙比換算',
+        rule: '三相比例',
+        tex: String.raw`e_0 = w_0 G_s \; (\text{飽和 } S_r = 100\%), \qquad \Delta e = \frac{\Delta H}{H_0}(1 + e_0)`,
+        explain: '由試樣初始厚度 $H_0$ 與每級沉降讀數 $\\Delta H$ 計算 $\\Delta e$，繼而求得各級有效應力 $\\sigma\'_v$ 對應的孔隙比 $e = e_0 - \\Delta e$。'
+      },
+      {
+        title: '壓縮指數 $C_c$ 與回彈指數 $C_r$',
+        rule: '半對數斜率',
+        tex: String.raw`C_c = \frac{e_1 - e_2}{\log_{10}(\sigma'_2 / \sigma'_1)}, \qquad C_r = \frac{e_4 - e_3}{\log_{10}(\sigma'_3 / \sigma'_4)}`,
+        explain: '務必使用常用對數 $\\log_{10}$（Casio `log` 鍵，切勿誤按自然對數 `ln`！），$C_c$ 取直線 Virgin Compression 段，$C_r$ 取卸荷回彈段。'
+      },
+      {
+        title: '體積壓縮係數 $m_v$ 與單位檢查',
+        rule: '工程換算',
+        tex: String.raw`m_v = \frac{\Delta e}{(1 + e_1)\,\Delta\sigma'} \; \left(\text{m}^2/\text{kN 或 m}^2/\text{MN}\right)`,
+        explain: '檢查題目要求輸出單位為 $\\text{m}^2/\\text{MN}$ 還是 $\\text{m}^2/\\text{kN}$（兩者相差 $1000$ 倍）。'
+      }
+    ]
+  },
+  7: {
+    subtitle: '瞬時沉降 $S_i$ 與主固結沉降 $S_c$（Q.3b）',
+    steps: [
+      {
+        title: '瞬時彈性沉降 $S_i$（彈性理論）',
+        rule: '彈性沉降',
+        tex: String.raw`S_i = q_0 B \frac{1 - \mu^2}{E_s} I_p`,
+        explain: '先確認荷載為淨附加壓力 $q_0$，並注意彈性模數 $E_s$（常以 $\\text{MPa}$ 給出）與 $q_0$（常以 $\\text{kPa}$ 給出）單位一致（$1\\text{ MPa} = 1000\\text{ kPa}$）。'
+      },
+      {
+        title: '黏土層中點附加應力 $\\Delta\\sigma_v$（2:1 應力擴散法）',
+        rule: '2:1 擴散法',
+        tex: String.raw`\Delta\sigma_v = \frac{q_0 B L}{(B + z)(L + z)}`,
+        explain: '其中 $z$ 為基礎底面至可壓縮黏土層**中點**的垂直距離（切勿從地面量度！）。同時計算中點原本有效覆土應力 $\\sigma\'_{v0}$。'
+      },
+      {
+        title: '主固結沉降 $S_c$（NC vs OC 判別）',
+        rule: '固結沉降',
+        tex: String.raw`S_c = \frac{C_c H}{1 + e_0}\log_{10}\!\left(\frac{\sigma'_{v0} + \Delta\sigma_v}{\sigma'_{v0}}\right) \quad (\text{NC 正常固結})`,
+        explain: '若為超固結土（$\\sigma\'_c > \\sigma\'_{v0}$），須比較 $\\sigma\'_{v0} + \\Delta\\sigma_v$ 與先期固結壓力 $\\sigma\'_c$，分兩段分別用 $C_r$ 與 $C_c$ 計算後相加，最後 $S_{\\text{total}} = S_i + S_c$。'
+      }
+    ]
+  }
+};
+
+function renderKatexSafe(tex, displayMode = true) {
+  if (window.katex && typeof window.katex.renderToString === 'function') {
+    try {
+      return window.katex.renderToString(tex, { displayMode, throwOnError: false, strict: false });
+    } catch (e) {}
+  }
+  return `<code class="text-xs text-sky-200 font-mono">${escapeHtml(tex)}</code>`;
+}
+
+function renderInlineKatex(htmlStr) {
+  return String(htmlStr || '').replace(/\*\*([^*]+)\*\*/g, '<strong class="text-slate-100">$1</strong>').replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-800 text-sky-300 font-mono text-[11px]">$1</code>').replace(/\$([^$]+)\$/g, (_, tex) => renderKatexSafe(tex, false));
+}
+
+function getSymStepKey(stepIdx) {
+  const k = currentPaper ? `${currentPaper.topic}_${currentPaper.key}` : `${currentTopic}_0`;
+  return `${k}_s${stepIdx}`;
+}
+
+function toggleSymStep(stepIdx) {
+  const key = getSymStepKey(stepIdx);
+  symOpenSteps[key] = !symOpenSteps[key];
+  renderExamSheet();
+}
+
+function setAllSymSteps(openFlag) {
+  for (let i = 0; i < 4; i++) {
+    symOpenSteps[getSymStepKey(i)] = openFlag;
+  }
+  renderExamSheet();
+}
+
+function selectSymVerifyField(fid) {
+  symSelectedFieldId = fid;
+  symVerifyFeedback = null;
+  renderExamSheet();
+}
+
+function runSymVerify() {
+  if (appMode === 'exam' || !currentPaper) return;
+  const fields = currentPaper.fields || [];
+  const f = fields.find(x => x.id === symSelectedFieldId) || fields[0];
+  if (!f) return;
+
+  const inp = document.getElementById('symVerifyInput');
+  const raw = inp ? inp.value.trim() : (userAns[f.id] || '').trim();
+  if (!raw) {
+    symVerifyFeedback = {
+      ok: false, level: 'warn', fieldId: f.id,
+      msg: '請先輸入你的計算數值（或先在上方答題區填寫），再按「核對答案」。'
+    };
+    renderExamSheet();
+    return;
+  }
+
+  // Sync back to userAns so student doesn't type twice
+  userAns[f.id] = raw;
+  const v = parseFloat(raw);
+  if (!Number.isFinite(v)) {
+    symVerifyFeedback = {
+      ok: false, level: 'err', fieldId: f.id,
+      msg: '輸入格式不是有效數字，請輸入純數值（毋須輸入單位）。'
+    };
+    renderExamSheet();
+    return;
+  }
+
+  const expected = f.ans;
+  const tol = f.tol !== undefined
+    ? f.tol
+    : Math.max(Math.abs(expected) * 0.015, Math.abs(expected) < 1 ? 0.008 : 0.03);
+  const diff = Math.abs(v - expected);
+  const relPct = Math.abs(expected) > 1e-9 ? (diff / Math.abs(expected)) * 100 : diff * 100;
+
+  if (diff <= tol) {
+    symVerifyFeedback = {
+      ok: true, level: 'ok', fieldId: f.id,
+      msg: `✓ 核對正確！你的答案 ${v} ${f.unit || ''} 位於容許誤差內（偏差 ${relPct.toFixed(2)}%）。已同步填入上方答題區。`
+    };
+  } else if (relPct <= 15) {
+    const dir = v > expected ? '偏高' : '偏低';
+    symVerifyFeedback = {
+      ok: false, level: 'warn', fieldId: f.id,
+      msg: `⚠ 接近答案但略為${dir}（偏差約 ${relPct.toFixed(1)}%）。提示：檢查中間步驟四捨五入、有效重度 γ' = γsat − 9.81，或展開上方 Step 2 核對參數。`
+    };
+  } else {
+    const signFlip = (v * expected < 0);
+    const magHint = (Math.abs(v) > 0 && (Math.abs(v / expected) > 8 || Math.abs(expected / v) > 8))
+      ? '留意單位換算（例如 mm 轉 m、MPa 轉 kPa）或 log₁₀ / ln 誤按。'
+      : '建議逐層展開上方 Show Steps，先核對 Step 1 公式與 Casio DEG 模式。';
+    symVerifyFeedback = {
+      ok: false, level: 'err', fieldId: f.id,
+      msg: `✗ 偏差較大（${signFlip ? '正負號相反；' : ''}${v > expected ? '數值偏大' : '數值偏小'}）。${magHint}`
+    };
+  }
+  renderExamSheet();
+}
+
+function renderSymbolabPanelHtml(p) {
+  if (!p) return '';
+  // STRICT ZERO-SPOILER EXAM MODE ISOLATION
+  if (appMode === 'exam') {
+    return `
+      <div class="no-print mt-5 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2"
+           style="background:#0E1628;border:1px solid rgba(148,163,184,0.2);color:#CBD5E1;">
+        <div class="flex items-center gap-2 text-xs">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">ZERO-SPOILER</span>
+          <span><strong>模擬考模式</strong>：Symbolab 逐步推導（Show Steps）與單步答案核對已自動鎖定，切換至「練習模式」即可開啟。</span>
+        </div>
+        <button onclick="setAppMode('practice')" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+          切換練習模式
+        </button>
+      </div>`;
+  }
+
+  const cfg = SYMBOLAB_STEPS_4342[p.topic] || SYMBOLAB_STEPS_4342[1];
+  const fields = p.fields || [];
+  if (!symSelectedFieldId || !fields.some(x => x.id === symSelectedFieldId)) {
+    symSelectedFieldId = fields.length ? fields[0].id : '';
+  }
+  const activeField = fields.find(x => x.id === symSelectedFieldId) || fields[0];
+  const prefillVal = activeField ? (userAns[activeField.id] || '') : '';
+  const allOpen = [0, 1, 2, 3].every(i => !!symOpenSteps[getSymStepKey(i)]);
+
+  // Build 3 conceptual/formula steps + 1 dynamic checkpoint step
+  const stepsHtml = cfg.steps.map((st, idx) => {
+    const isOpen = !!symOpenSteps[getSymStepKey(idx)];
+    return `
+      <div class="sym-step-item ${isOpen ? 'open' : ''}">
+        <button type="button" class="sym-step-btn" onclick="toggleSymStep(${idx})">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0"
+                  style="background:${isOpen ? '#10B981' : 'rgba(56,189,248,0.16)'};color:${isOpen ? '#04130D' : '#7DD3FC'};">
+              ${idx + 1}
+            </span>
+            <span class="text-xs sm:text-sm font-bold text-slate-100 truncate">${renderInlineKatex(escapeHtml(st.title))}</span>
+            <span class="sym-rule-pill hidden sm:inline-flex">${escapeHtml(st.rule)}</span>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg shrink-0"
+                style="background:rgba(255,255,255,0.06);color:#94A3B8;">
+            ${isOpen ? 'Hide Step ▲' : 'Show Step ▼'}
+          </span>
+        </button>
+        ${isOpen ? `
+          <div class="sym-step-body">
+            <div class="sym-katex-box">${renderKatexSafe(st.tex, true)}</div>
+            <p class="mt-2 text-xs text-slate-300 leading-relaxed">${renderInlineKatex(st.explain)}</p>
+          </div>
+        ` : ''}
+      </div>`;
+  }).join('');
+
+  // Step 4: Dynamic Verified Checkpoints (reads current randomized paper fields!)
+  const isStep4Open = !!symOpenSteps[getSymStepKey(3)];
+  const step4Html = `
+    <div class="sym-step-item ${isStep4Open ? 'open' : ''}">
+      <button type="button" class="sym-step-btn" onclick="toggleSymStep(3)">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0"
+                style="background:${isStep4Open ? '#10B981' : 'rgba(245,158,11,0.18)'};color:${isStep4Open ? '#04130D' : '#FCD34D'};">
+            4
+          </span>
+          <span class="text-xs sm:text-sm font-bold text-slate-100 truncate">本題最終核對數值（Final Checkpoints · 展開前不洩題）</span>
+          <span class="sym-rule-pill hidden sm:inline-flex" style="background:rgba(245,158,11,0.14);color:#FCD34D;border-color:rgba(245,158,11,0.3);">本題數值</span>
+        </div>
+        <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg shrink-0"
+              style="background:rgba(255,255,255,0.06);color:#94A3B8;">
+          ${isStep4Open ? 'Hide Answer ▲' : 'Reveal Checkpoints ▼'}
+        </span>
+      </button>
+      ${isStep4Open ? `
+        <div class="sym-step-body">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${fields.map(f => `
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg"
+                   style="background:#131E35;border:1px solid rgba(148,163,184,0.18);">
+                <span class="text-xs font-semibold text-slate-300">${escapeHtml(f.label)}</span>
+                <span class="font-mono text-xs font-extrabold text-emerald-300">
+                  ${Number(f.ans.toFixed(3))} <span class="text-slate-400 font-normal">${escapeHtml(f.unit || '')}</span>
+                </span>
+              </div>
+            `).join('')}
+          </div>
+          <p class="mt-2 text-[11px] text-slate-400">提示：以上數值會隨「🎲 隨機新題」即時重新計算；如需完整答題簿書寫格式，請按上方「顯示滿分答題簿書寫範本」。</p>
+        </div>
+      ` : ''}
+    </div>`;
+
+  // Verify Solution feedback box
+  let fbHtml = '';
+  if (symVerifyFeedback && activeField && symVerifyFeedback.fieldId === activeField.id) {
+    const styleMap = {
+      ok: 'background:rgba(16,185,129,0.15);border:1px solid rgba(52,211,153,0.4);color:#A7F3D0;',
+      warn: 'background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.4);color:#FDE68A;',
+      err: 'background:rgba(239,68,68,0.14);border:1px solid rgba(248,113,113,0.4);color:#FECACA;'
+    };
+    fbHtml = `<div class="mt-2.5 px-3 py-2 rounded-lg text-xs font-semibold leading-relaxed" style="${styleMap[symVerifyFeedback.level]}">${escapeHtml(symVerifyFeedback.msg)}</div>`;
+  }
+
+  return `
+    <div id="symbolabPanel" class="no-print sym-card mt-5">
+      <div class="sym-header">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30">Symbolab Mode · KaTeX</span>
+            <h4 class="text-sm font-extrabold text-slate-50 m-0">Show Steps 逐步推導 &amp; Verify Solution 答案核對</h4>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5 mb-0">${renderInlineKatex(escapeHtml(cfg.subtitle))}</p>
+        </div>
+        <button type="button" onclick="setAllSymSteps(${allOpen ? 'false' : 'true'})"
+                class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition"
+                style="background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);color:#7DD3FC;">
+          ${allOpen ? '▲ 全部收合 (Hide Steps)' : '▼ 展開全部步驟 (Show All Steps)'}
+        </button>
+      </div>
+
+      <div class="p-3.5 sm:p-4 space-y-3">
+        <!-- Verify Solution Interactive Checker -->
+        ${activeField ? `
+          <div class="sym-verify-box">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-extrabold text-emerald-300">✓ Verify Solution — 單步答案即時核對（不直接洩題）</span>
+              <span class="text-[11px] text-slate-400">點選目標變數並輸入你的手算或計數機數值</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-2.5">
+              ${fields.map(f => `
+                <button type="button" onclick="selectSymVerifyField('${f.id}')"
+                        class="sym-verify-pill ${f.id === activeField.id ? 'active' : ''}">
+                  ${escapeHtml(f.label)}
+                </button>
+              `).join('')}
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="symVerifyInput" type="number" step="any" value="${escapeHtml(prefillVal)}"
+                     onkeydown="if(event.key==='Enter'){event.preventDefault();runSymVerify();}"
+                     placeholder="輸入 ${escapeHtml(activeField.label)} 的數值..."
+                     class="flex-1 min-w-[160px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-mono font-bold text-slate-100 focus:outline-none"
+                     style="background:#131E35;border:1px solid rgba(148,163,184,0.28);">
+              <span class="text-xs font-mono text-slate-400">${escapeHtml(activeField.unit || '')}</span>
+              <button type="button" onclick="runSymVerify()"
+                      class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition"
+                      style="background:#10B981;color:#04130D;">
+                核對答案 (Verify)
+              </button>
+            </div>
+            ${fbHtml}
+          </div>
+        ` : ''}
+
+        <!-- Collapsible Show Steps Accordion -->
+        <div class="space-y-2">
+          ${stepsHtml}
+          ${step4Html}
+        </div>
+      </div>
+    </div>`;
+}
+
+// END SYMBOLAB-STYLE
 function renderExamSheet() {
   const p = currentPaper;
   if (!p) return;
@@ -4918,6 +5667,8 @@ function renderExamSheet() {
           清空答案
         </button>
       </div>
+
+      ${renderSymbolabPanelHtml(p)}
 
       ${showModelSolution ? `
         <div class="mt-4 p-4 bg-amber-50/60 border border-amber-300 rounded-xl">
@@ -6064,5 +6815,83 @@ function finishMnemonicDrill() {
 </script>
 <!-- /SILENT_IP_VISITOR_TRACKER_V1 -->
 
+
+<script id="symbolabCheatSheetScript">
+(function() {
+  const CS_CFG = {"title": "CON4342 岩土與基礎 · 公式與 Casio 速查表", "formulas": [["Rankine 土壓力係數", "K_a = \\tan^2\\!\\left(45^\\circ - \\frac{\\phi'}{2}\\right), \\quad K_p = \\tan^2\\!\\left(45^\\circ + \\frac{\\phi'}{2}\\right)"], ["Simplified Bishop 邊坡安全係數", "F = \\frac{\\sum \\frac{c'b + (W - ub)\\tan\\phi'}{m_\\alpha}}{\\sum W\\sin\\alpha}, \\quad m_\\alpha = \\cos\\alpha + \\frac{\\sin\\alpha\\tan\\phi'}{F}"], ["淺基礎一般承載力", "q_{\\text{ult}} = c'N_c s_c d_c + q'N_q s_q d_q + 0.5\\gamma_{\\text{eff}} B' N_\\gamma s_\\gamma d_\\gamma"], ["單樁承載力（端承 + 側摩阻）", "Q_{\\text{ult}} = q_b A_b + \\sum f_{s,i} A_{s,i}, \\quad Q_a = \\frac{Q_{\\text{ult}}}{\\text{FoS}}"], ["三軸 p'-q' 有效剪力參數", "\\sin\\phi' = \\tan\\alpha, \\quad c' = \\frac{a}{\\cos\\phi'}"], ["固結沉降與壓縮指數", "C_c = \\frac{e_1 - e_2}{\\log_{10}(\\sigma'_2/\\sigma'_1)}, \\quad S_c = \\frac{C_c H}{1+e_0}\\log_{10}\\!\\left(\\frac{\\sigma'_{v0}+\\Delta\\sigma_v}{\\sigma'_{v0}}\\right)"]], "vars": [["Mode", "COMP + DEG（切勿用 RAD）"], ["γ_w", "9.81 kN/m³；γ' = γ_sat − 9.81"], ["對數鍵", "固結一律用 log₁₀（log 鍵，非 ln）"], ["M 累計", "Prog 2 條塊累計、Prog 4 分層樁摩阻"]], "units": [["壓力單位", "1 MPa = 1000 kPa = 1 N/mm²"], ["樁徑換算", "D(m) = D(mm) ÷ 1000"], ["2:1 應力擴散", "z 由基底算至黏土層中點"], ["有效重度", "水位下須同時加靜水壓 Pw"]]};
+  function isExamLocked() { return (typeof appMode !== 'undefined' && appMode === 'exam'); }
+  function renderCSMath(tex) {
+    if (window.katex && typeof window.katex.renderToString === 'function') {
+      try { return window.katex.renderToString(tex, { displayMode: true, throwOnError: false, strict: false }); } catch(e) {}
+    }
+    return '<code style="font-size:12px;color:#7DD3FC;font-family:monospace;">' + tex + '</code>';
+  }
+  function ensureDrawerDom() {
+    let ov = document.getElementById('cheatSheetOverlay');
+    if (ov) return ov;
+    ov = document.createElement('div');
+    ov.id = 'cheatSheetOverlay';
+    ov.className = 'cs-overlay no-print';
+    ov.addEventListener('click', (e) => { if (e.target === ov) window.closeCheatSheetDrawer(); });
+    document.body.appendChild(ov);
+    return ov;
+  }
+  window.openCheatSheetDrawer = function() {
+    if (isExamLocked()) {
+      if (typeof showToast === 'function') showToast('🔒 模擬考模式已鎖定公式速查抽屜（Zero-Spoiler），請切換至練習模式使用。');
+      return;
+    }
+    const ov = ensureDrawerDom();
+    const formulasHtml = CS_CFG.formulas.map(([lbl, tex]) => `
+      <div class="cs-formula-row">
+        <div class="cs-formula-label">${lbl}</div>
+        <div class="cs-formula-math">${renderCSMath(tex)}</div>
+      </div>`).join('');
+    const varsHtml = CS_CFG.vars.map(([k, v]) => `<div class="cs-kv"><strong>${k}</strong><div style="margin-top:2px;">${v}</div></div>`).join('');
+    const unitsHtml = CS_CFG.units.map(([k, v]) => `<div class="cs-kv"><strong>${k}</strong><div style="margin-top:2px;">${v}</div></div>`).join('');
+    ov.innerHTML = `
+      <div class="cs-drawer">
+        <div class="cs-head">
+          <div>
+            <div style="font-size:10px;font-weight:800;color:#34D399;letter-spacing:0.06em;text-transform:uppercase;">Symbolab Cheat Sheet · KaTeX</div>
+            <div style="font-size:15px;font-weight:800;color:#F8FAFC;margin-top:2px;">${CS_CFG.title}</div>
+          </div>
+          <button type="button" onclick="closeCheatSheetDrawer()" style="padding:6px 11px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(148,163,184,0.25);color:#F8FAFC;font-size:12px;font-weight:700;cursor:pointer;">✕ 關閉</button>
+        </div>
+        <div class="cs-body">
+          <div class="cs-section">
+            <h5 class="cs-sec-title">📐 核心工程公式（Core Formulas）</h5>
+            ${formulasHtml}
+          </div>
+          <div class="cs-section">
+            <h5 class="cs-sec-title">🧮 Casio fx-50FH / fx-3650P 變數與模式提醒</h5>
+            <div class="cs-kv-grid">${varsHtml}</div>
+          </div>
+          <div class="cs-section">
+            <h5 class="cs-sec-title">⚖️ 常用工程單位換算與失分陷阱</h5>
+            <div class="cs-kv-grid">${unitsHtml}</div>
+          </div>
+        </div>
+      </div>`;
+    ov.classList.add('open');
+  };
+  window.closeCheatSheetDrawer = function() {
+    const ov = document.getElementById('cheatSheetOverlay');
+    if (ov) ov.classList.remove('open');
+  };
+  window.syncCheatSheetExamGuard = function() {
+    const btn = document.getElementById('btnCheatSheet');
+    const locked = isExamLocked();
+    if (locked) window.closeCheatSheetDrawer();
+    if (btn) {
+      btn.title = locked ? '模擬考模式已鎖定公式速查' : '開啟本科核心公式與 Casio 變數速查抽屜';
+      btn.innerHTML = locked ? '🔒 公式鎖定' : '📐 公式速查';
+      btn.style.opacity = locked ? '0.55' : '1';
+    }
+  };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.closeCheatSheetDrawer(); });
+  window.addEventListener('load', () => window.syncCheatSheetExamGuard());
+})();
+</script>
 </body>
 </html>

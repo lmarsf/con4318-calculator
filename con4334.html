@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CON4334 Steelwork Design — Casio fx-50FH / fx-3650P 歷屆真題互動模擬器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #f1f5f9;
@@ -489,13 +492,272 @@ body.dark .lab34-qbtn { background: #0f172a; color: #cbd5e1; border-color: #3341
 .lab34-qhint.ok { background: #ecfdf5; color: #065f46; }
 .lab34-qhint.bad { background: #fffbeb; color: #92400e; }
 
+
+  /* === AYZZ DARK PRECISION DESIGN SYSTEM === */
+  :root {
+    --ayzz-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  html, body {
+    font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+  }
+  code, pre, .mono, .timer-pill, .score-pill {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  }
+  .topbar {
+    background: rgba(7, 11, 20, 0.88) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45) !important;
+  }
+  .brand-badge {
+    background: linear-gradient(135deg, #2563EB, #38BDF8) !important;
+    border-radius: 8px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em;
+  }
+  .home-link {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(148, 163, 184, 0.24) !important;
+    border-radius: 10px !important;
+    transition: all 0.2s var(--ayzz-ease) !important;
+  }
+  .home-link:hover {
+    background: rgba(56, 189, 248, 0.14) !important;
+    border-color: rgba(56, 189, 248, 0.45) !important;
+    transform: translateY(-1px);
+  }
+  .btn {
+    border-radius: 10px !important;
+    border: 1px solid rgba(148, 163, 184, 0.2) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    transition: all 0.2s var(--ayzz-ease) !important;
+  }
+  .btn:hover {
+    background: rgba(255, 255, 255, 0.14) !important;
+    border-color: rgba(56, 189, 248, 0.4) !important;
+    transform: translateY(-1px);
+  }
+  .btn.active {
+    background: #10B981 !important;
+    border-color: #34D399 !important;
+    color: #04130D !important;
+    font-weight: 800 !important;
+    box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35), 0 6px 18px rgba(16, 185, 129, 0.28) !important;
+  }
+  .btn-ok {
+    background: #10B981 !important;
+    border-color: #34D399 !important;
+    color: #04130D !important;
+    font-weight: 800 !important;
+  }
+  .btn-ok:hover {
+    background: #34D399 !important;
+  }
+
+  /* Upgrade Dark Mode to AyzZ Obsidian Blueprint System */
+  body.dark-mode {
+    background-color: #070B14 !important;
+    background-image:
+      linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 189, 248, 0.04) 1px, transparent 1px) !important;
+    background-size: 44px 44px !important;
+    color: #F8FAFC !important;
+  }
+  body.dark-mode .q-nav {
+    background: rgba(14, 22, 40, 0.86) !important;
+    backdrop-filter: blur(12px);
+    border-bottom-color: rgba(148, 163, 184, 0.14) !important;
+  }
+  body.dark-mode .q-tab,
+  body.dark-mode .yr-tab {
+    background: #131E35 !important;
+    border-color: rgba(148, 163, 184, 0.2) !important;
+    border-radius: 10px !important;
+    transition: all 0.2s var(--ayzz-ease) !important;
+  }
+  body.dark-mode .q-tab.active {
+    background: #10B981 !important;
+    border-color: #34D399 !important;
+    color: #04130D !important;
+    font-weight: 800 !important;
+  }
+  body.dark-mode .paper-card,
+  body.dark-mode .code-card {
+    background: #0E1628 !important;
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.48) !important;
+  }
+  body.dark-mode .calc-shell {
+    background: linear-gradient(165deg, #162138 0%, #0E1628 55%, #090F1D 100%) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55) !important;
+  }
+  body.dark-mode ::-webkit-scrollbar { width: 8px; height: 8px; }
+  body.dark-mode ::-webkit-scrollbar-track { background: #070B14; }
+  body.dark-mode ::-webkit-scrollbar-thumb { background: #263552; border-radius: 999px; }
+  body.dark-mode ::-webkit-scrollbar-thumb:hover { background: #38BDF8; }
+
+
+  /* === SYMBOLAB SHOW STEPS & VERIFY SOLUTION UI === */
+  .sym-card {
+    background: #0E1628;
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 16px;
+    color: #F8FAFC;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+    overflow: hidden;
+    margin-top: 18px;
+  }
+  .sym-header {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.1));
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sym-step-item {
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 12px;
+    background: #131E35;
+    overflow: hidden;
+    transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .sym-step-item.open { border-color: rgba(56, 189, 248, 0.45); }
+  .sym-step-btn {
+    width: 100%;
+    text-align: left;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: transparent;
+    color: #F8FAFC;
+    cursor: pointer;
+    border: none;
+  }
+  .sym-step-btn:hover { background: rgba(56, 189, 248, 0.08); }
+  .sym-step-body {
+    padding: 12px 14px 14px;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+    background: #0A1120;
+    color: #CBD5E1;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .sym-katex-box {
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 8px 0;
+    overflow-x: auto;
+    color: #F8FAFC;
+    text-align: center;
+  }
+  .sym-katex-box .katex { color: #F8FAFC; font-size: 1.05em; }
+  .sym-rule-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #7DD3FC;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .sym-verify-box {
+    background: #0A1120;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .sym-verify-pill {
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: #131E35;
+    color: #CBD5E1;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .sym-verify-pill.active {
+    background: #10B981;
+    border-color: #34D399;
+    color: #04130D;
+  }
+
+
+  /* === SYMBOLAB CHEAT SHEET DRAWER === */
+  .cs-overlay {
+    position: fixed; inset: 0; z-index: 90;
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(6px);
+    display: none; justify-content: flex-end;
+  }
+  .cs-overlay.open { display: flex; }
+  .cs-drawer {
+    width: min(500px, 94vw); height: 100%;
+    background: #0B1222;
+    border-left: 1px solid rgba(56, 189, 248, 0.28);
+    color: #F8FAFC;
+    display: flex; flex-direction: column;
+    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.65);
+  }
+  .cs-head {
+    padding: 16px 18px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.12));
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .cs-body {
+    flex: 1; overflow-y: auto; padding: 16px 18px 28px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .cs-section {
+    background: #111B30;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 14px; padding: 13px 14px;
+  }
+  .cs-sec-title {
+    font-size: 12px; font-weight: 800; color: #38BDF8;
+    letter-spacing: 0.03em; margin: 0 0 8px 0;
+  }
+  .cs-formula-row {
+    background: #070B14;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 10px; padding: 8px 10px; margin-bottom: 7px;
+  }
+  .cs-formula-label { font-size: 11px; font-weight: 700; color: #94A3B8; margin-bottom: 4px; }
+  .cs-formula-math { overflow-x: auto; color: #F8FAFC; font-size: 13px; }
+  .cs-formula-math .katex { color: #F8FAFC; }
+  .cs-kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .cs-kv {
+    background: #070B14; border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 8px; padding: 6px 9px; font-size: 11.5px; color: #CBD5E1;
+  }
+  .cs-kv strong { color: #34D399; font-family: "JetBrains Mono", monospace; }
+
 </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 </head>
 <body>
 
 <header class="topbar">
   <div class="brand">
-    <a class="home-link" href="./index.html" title="返回三科主頁">← 主頁</a>
+    <a class="home-link" href="./index.html" title="返回科目主頁">← 主頁</a>
     <span class="brand-badge">CON4334</span>
     <span class="beta-badge">🧪 測試版 BETA</span>
     <span>Steelwork Design — 24/25 &amp; 25/26 歷屆真題 Casio 模擬器</span>
@@ -509,6 +771,7 @@ body.dark .lab34-qbtn { background: #0f172a; color: #cbd5e1; border-color: #3341
     <button class="btn" id="btnSound" type="button" title="Web Audio 實體按鍵音效">🔊 音效</button>
     <button class="btn" id="btnTheme" type="button" title="切換夜間深色模式">🌙 深色</button>
     <button class="btn btn-fps" id="btnUnlockHeader" type="button">🔓 解鎖程式碼 (轉數快 $38)</button>
+    <button class="btn" id="btnCheatSheet" type="button" onclick="openCheatSheetDrawer()" title="開啟本科核心公式與 Casio 變數速查抽屜">📐 公式速查</button>
     <button class="btn" id="btnBackup" type="button">💾 備份 HTML</button>
   </div>
 </header>
@@ -1456,7 +1719,7 @@ body.dark .lab34-qbtn { background: #0f172a; color: #cbd5e1; border-color: #3341
   let activeInputEl = null;
 
   const STORAGE_KEY = 'con4334_sim_html5_v1';
-  let savedStore = { answers: {}, scores: {}, times: {}, rubrics: {}, errorLog: [], dispMode: 'Norm1', darkMode: false, soundOn: true, sbCode: '', sbInputs: '' };
+  let savedStore = { answers: {}, scores: {}, times: {}, rubrics: {}, errorLog: [], dispMode: 'Norm1', darkMode: true, soundOn: true, sbCode: '', sbInputs: '' };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) savedStore = Object.assign(savedStore, JSON.parse(raw));
@@ -2132,6 +2395,308 @@ body.dark .lab34-qbtn { background: #0f172a; color: #cbd5e1; border-color: #3341
     renderPaper();
   };
 
+  
+// =========================================================================
+// SYMBOLAB-STYLE SHOW STEPS (KaTeX) + VERIFY SOLUTION (CON4334 ZERO-SPOILER)
+// =========================================================================
+let sym34Open = {};
+let sym34SelKey = '';
+let sym34Fb = null;
+
+const SYMBOLAB_STEPS_4334 = {
+  aq1: {
+    subtitle: '受側向約束鋼梁設計（彎矩、剪力、截面分類與撓度，HK Steel Code 2011）',
+    steps: [
+      {
+        title: '設計荷載組合（ULS）與剪力／彎矩最大值',
+        rule: '荷載組合',
+        tex: String.raw`w_d = 1.4 G_k + 1.6 Q_k, \qquad V_{\max} = \frac{w_d L}{2}, \qquad M_{\max} = \frac{w_d L^2}{8}`,
+        explain: '先依 HK Steel Code 組合恆載與活載，若題目含自重（self-weight），記得把鋼梁每米自重乘以 $1.4$ 併入 $w_d$。'
+      },
+      {
+        title: '鋼材強度 $p_y$、截面分類 $\\varepsilon$ 與抗剪／抗彎承載力',
+        rule: '截面驗算',
+        tex: String.raw`\varepsilon = \sqrt{\frac{275}{p_y}}, \qquad V_c = 0.6\,p_y A_v, \qquad M_{cx} = p_y S_x \le 1.2\,p_y Z_x`,
+        explain: '先檢查翼緣厚度 $T$ 決定 $p_y$；若 $V \\le 0.6 V_c$ 屬於低剪力，抗彎力矩不需扣減，直接用 $M_{cx} = p_y S_x$（Class 1/2 塑性截面）。'
+      },
+      {
+        title: '活荷載撓度檢核（SLS）與 Casio Prog 1 核對',
+        rule: '正常使用極限',
+        tex: String.raw`\delta_{\text{live}} = \frac{5\,w_q L^4}{384\,E I_x} \le \frac{L}{360}\;(\text{或 }\frac{L}{200})`,
+        explain: '撓度驗算只代入**未乘係數的活荷載 $w_q$（SLS）**！留意 $E = 205\\text{ kN/mm}^2$ 與 $I_x$（$\\text{cm}^4 \\times 10^4 = \\text{mm}^4$）單位統一。'
+      }
+    ]
+  },
+  bq2: {
+    subtitle: '螺栓群與焊縫連接設計（剪切、承壓、塊狀剪斷與偏心扭轉）',
+    steps: [
+      {
+        title: '單顆螺栓抗剪 $P_s$ 與承壓 $P_{bb} / P_{bs}$ 控制值',
+        rule: '螺栓承載力',
+        tex: String.raw`P_s = p_s A_t, \qquad P_{bb} = d t_p p_{bb}, \qquad P_{bs} = \min\!\left(d t_p p_{bs},\; 0.5 e t_p p_{bs}\right)`,
+        explain: '每顆螺栓的單個控制承載力取 $\\min(P_s, P_{bb}, P_{bs})$；若為雙剪面連接，抗剪強度乘以 $2$，承壓則以較薄鋼板總厚度控制。'
+      },
+      {
+        title: '偏心連接之極慣性矩 $J$ 與最不利螺栓／焊縫合力',
+        rule: '偏心扭轉',
+        tex: String.raw`J = \sum (x_i^2 + y_i^2), \qquad F_x = \frac{M y_{\max}}{J}, \qquad F_R = \sqrt{(F_x)^2 + (F_v + F_y)^2}`,
+        explain: '將偏心荷載等效為形心處的直接剪力加上力矩 $M = P \\cdot e$，再以向量合成最遠角落螺栓或焊縫端點的總合力 $F_R$。'
+      },
+      {
+        title: '角焊縫設計強度與淨截面拉力驗算（Casio Prog 2）',
+        rule: '焊縫與淨截面',
+        tex: String.raw`P_w = p_w \cdot a \cdot L_{\text{eff}}, \qquad a = 0.7 s, \qquad P_t = p_y A_{\text{eff}}`,
+        explain: '角焊縫有效喉厚 $a = 0.7 s$（$s$ 為焊腳尺寸）；淨截面扣除螺栓孔徑 $D_h = d + 2\\text{ mm}$ 後核對拉力承載力 $P_t$。'
+      }
+    ]
+  },
+  bq3: {
+    subtitle: '雙向壓彎鋼柱設計（截面強度、整體屈曲與互動公式驗算）',
+    steps: [
+      {
+        title: '截面強度互動檢核（Cross-section Capacity）',
+        rule: '截面檢核',
+        tex: String.raw`\frac{F_c}{A_g p_y} + \frac{M_x}{M_{cx}} + \frac{M_y}{M_{cy}} \le 1.0`,
+        explain: '先確認柱端軸力 $F_c$ 與雙軸彎矩 $M_x, M_y$（含偏心產生彎矩 $F \\cdot e$），檢核最不利截面的綜合利用比不超過 $1.0$。'
+      },
+      {
+        title: '整體受壓屈曲（$\\lambda_y \\to p_c$）與側向扭轉屈曲（$\\lambda_{LT} \\to p_b$）',
+        rule: '整體屈曲',
+        tex: String.raw`\lambda_y = \frac{L_{Ey}}{r_y}, \qquad P_c = A_g p_c, \qquad M_b = p_b S_x`,
+        explain: '弱軸長細比 $\\lambda_y$ 通常控制柱的軸壓屈曲強度 $p_c$；同時求等效均勻彎矩係數 $m_{LT}$ 與抗側向扭轉屈曲力矩 $M_b$。'
+      },
+      {
+        title: '壓彎構件整體穩定互動公式（Casio Prog 3）',
+        rule: '穩定互動',
+        tex: String.raw`\frac{F_c}{P_c} + \frac{m_x M_x}{M_{cx}} + \frac{m_y M_y}{M_{cy}} \le 1.0, \qquad \frac{F_c}{P_{cy}} + \frac{m_{LT} M_{LT}}{M_b} + \frac{m_y M_y}{p_y Z_y} \le 1.0`,
+        explain: '兩條整體屈曲互動式皆須同時 $\\le 1.0$ 才算通過；留意 $M_b$ 對應 $m_{LT} M_{LT}$，切勿與 $M_{cx}$ 混淆。'
+      }
+    ]
+  },
+  bq4: {
+    subtitle: '非側向約束鋼梁設計（側向扭轉屈曲 LTB、$m_{LT}$ 與 $M_b$）',
+    steps: [
+      {
+        title: '支座反力與分段彎矩值（$M_2, M_3, M_4$ 與 $M_{\\max}$）',
+        rule: '彎矩包絡',
+        tex: String.raw`m_{LT} = 0.2 + \frac{0.15 M_2 + 0.5 M_3 + 0.15 M_4}{M_{\max}} \ge 0.44`,
+        explain: '在無側向約束段長度 $L_E$ 內取四等分點彎矩 $M_2, M_3, M_4$ 計算等效均勻彎矩係數 $m_{LT}$（不得小於 $0.44$）。'
+      },
+      {
+        title: '等效長細比 $\\lambda_{LT}$ 與彎曲屈曲強度 $p_b$',
+        rule: 'LTB 長細比',
+        tex: String.raw`\lambda_{LT} = u \cdot v \cdot \frac{L_E}{r_y} \cdot \sqrt{\beta_w}, \qquad M_b = p_b S_x`,
+        explain: '由無約束有效長度 $L_E$ 與鋼梁截面參數 $u, r_y, x$ 計算 $v$ 與 $\\lambda_{LT}$，再依 HK Steel Code 表查出對應的 $p_b$（$\\text{N/mm}^2$）。'
+      },
+      {
+        title: '抗側向扭轉屈曲檢核（Casio Prog 4）',
+        rule: '最終驗算',
+        tex: String.raw`m_{LT} M_x \le M_b \quad (\text{kNm})`,
+        explain: '若 $m_{LT} M_x \\le M_b$ 且 $M_{\\max} \\le M_{cx}$，即證明該段鋼梁在無側向約束下安全不致發生側向扭轉屈曲。'
+      }
+    ]
+  }
+};
+
+function renderKatex34(tex, displayMode = true) {
+  if (window.katex && typeof window.katex.renderToString === 'function') {
+    try { return window.katex.renderToString(tex, { displayMode, throwOnError: false, strict: false }); } catch (e) {}
+  }
+  return `<code style="font-size:12px;color:#7DD3FC;font-family:monospace;">${tex}</code>`;
+}
+
+function renderInlineKatex34(str) {
+  return String(str || '')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong style="color:#F8FAFC;">$1</strong>')
+    .replace(/`([^`]+)`/g, '<code style="padding:1px 5px;border-radius:4px;background:#1E293B;color:#7DD3FC;font-family:monospace;font-size:11px;">$1</code>')
+    .replace(/\$([^$]+)\$/g, (_, tex) => renderKatex34(tex, false));
+}
+
+function getSym34Key(idx) {
+  const q = currentPaper;
+  return `${q ? q.id : 'aq1'}_${q ? q.yr : '0'}_s${idx}`;
+}
+
+function toggleSym34Step(idx) {
+  const k = getSym34Key(idx);
+  sym34Open[k] = !sym34Open[k];
+  renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
+}
+
+function setAllSym34Steps(openFlag) {
+  for (let i = 0; i < 4; i++) sym34Open[getSym34Key(i)] = openFlag;
+  renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
+}
+
+function selectSym34Field(key) {
+  sym34SelKey = key;
+  sym34Fb = null;
+  renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
+}
+
+function runSym34Verify() {
+  if (document.body.classList.contains('exam-mode') || !currentPaper) return;
+  const ansMap = currentPaper.ans || {};
+  const keys = Object.keys(ansMap);
+  const k = keys.includes(sym34SelKey) ? sym34SelKey : keys[0];
+  if (!k) return;
+  const inp = document.getElementById('sym34VerifyInput');
+  const raw = inp ? inp.value.trim() : '';
+  if (!raw) {
+    sym34Fb = { level: 'warn', key: k, msg: '請先輸入你的計算數值，再按「核對答案」。' };
+    renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
+    return;
+  }
+  const v = parseFloat(raw);
+  if (!Number.isFinite(v)) {
+    sym34Fb = { level: 'err', key: k, msg: '輸入格式不是有效數字，請輸入純數值。' };
+    renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
+    return;
+  }
+  // Sync back to main paper input if present
+  const mainInp = document.querySelector(`.ans-input[data-ans-key="${k}"]`);
+  if (mainInp) { mainInp.value = raw; mainInp.dispatchEvent(new Event('input', { bubbles: true })); }
+
+  const expected = Number(ansMap[k]);
+  const tol = Math.max(Math.abs(expected) * 0.015, Math.abs(expected) < 1 ? 0.008 : 0.03);
+  const diff = Math.abs(v - expected);
+  const relPct = Math.abs(expected) > 1e-9 ? (diff / Math.abs(expected)) * 100 : diff * 100;
+  if (diff <= tol) {
+    sym34Fb = { level: 'ok', key: k, msg: `✓ 核對正確！你的答案 ${v} 位於容許誤差內（偏差 ${relPct.toFixed(2)}%），已同步填入上方答題格。` };
+  } else if (relPct <= 15) {
+    sym34Fb = { level: 'warn', key: k, msg: `⚠ 接近答案但略為${v > expected ? '偏高' : '偏低'}（偏差約 ${relPct.toFixed(1)}%）。提示：檢查查表內插（p_c / p_b）或中間四捨五入位數。` };
+  } else {
+    sym34Fb = { level: 'err', key: k, msg: `✗ 偏差較大（${v > expected ? '數值偏大' : '數值偏小'}）。留意單位換算（mm/cm/m、Nmm 轉 kNm）或展開下方 Show Steps 核對公式。` };
+  }
+  renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
+}
+
+function renderSymbolab34() {
+  const host = document.getElementById('symbolab34Host');
+  if (!host || !currentPaper) return;
+
+  // STRICT ZERO-SPOILER EXAM MODE ISOLATION
+  if (document.body.classList.contains('exam-mode')) {
+    host.innerHTML = `
+      <div class="no-print" style="margin-top:16px;padding:12px 16px;border-radius:12px;background:#0E1628;border:1px solid rgba(148,163,184,0.22);color:#CBD5E1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+        <div><span style="padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(16,185,129,0.2);color:#6EE7B7;border:1px solid rgba(52,211,153,0.35);margin-right:6px;">ZERO-SPOILER</span><strong>考試模式</strong>：Symbolab 逐步推導（Show Steps）與單步答案核對已自動鎖定，切換至「練習模式」即可開啟。</div>
+        <button type="button" onclick="document.getElementById('btnPractice').click()" style="padding:5px 12px;border-radius:8px;font-size:11px;font-weight:800;background:#F59E0B;color:#0F172A;border:none;cursor:pointer;">切換練習模式</button>
+      </div>`;
+    return;
+  }
+
+  const q = currentPaper;
+  const cfg = SYMBOLAB_STEPS_4334[q.id] || SYMBOLAB_STEPS_4334.aq1;
+  const keys = Object.keys(q.ans || {});
+  if (!sym34SelKey || !keys.includes(sym34SelKey)) sym34SelKey = keys[0] || '';
+  const mainInp = sym34SelKey ? document.querySelector(`.ans-input[data-ans-key="${sym34SelKey}"]`) : null;
+  const prefill = mainInp ? mainInp.value : '';
+  const allOpen = [0, 1, 2, 3].every(i => !!sym34Open[getSym34Key(i)]);
+
+  const stepsHtml = cfg.steps.map((st, idx) => {
+    const isOpen = !!sym34Open[getSym34Key(idx)];
+    return `
+      <div class="sym-step-item ${isOpen ? 'open' : ''}">
+        <button type="button" class="sym-step-btn" onclick="toggleSym34Step(${idx})">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span style="width:24px;height:24px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;background:${isOpen ? '#10B981' : 'rgba(56,189,248,0.16)'};color:${isOpen ? '#04130D' : '#7DD3FC'};">${idx + 1}</span>
+            <span style="font-size:13px;font-weight:700;color:#F1F5F9;">${renderInlineKatex34(st.title)}</span>
+            <span class="sym-rule-pill">${st.rule}</span>
+          </div>
+          <span style="font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;background:rgba(255,255,255,0.06);color:#94A3B8;flex-shrink:0;">${isOpen ? 'Hide Step ▲' : 'Show Step ▼'}</span>
+        </button>
+        ${isOpen ? `
+          <div class="sym-step-body">
+            <div class="sym-katex-box">${renderKatex34(st.tex, true)}</div>
+            <p style="margin:8px 0 0;font-size:12.5px;color:#CBD5E1;line-height:1.65;">${renderInlineKatex34(st.explain)}</p>
+          </div>
+        ` : ''}
+      </div>`;
+  }).join('');
+
+  const isStep4Open = !!sym34Open[getSym34Key(3)];
+  const step4Html = `
+    <div class="sym-step-item ${isStep4Open ? 'open' : ''}">
+      <button type="button" class="sym-step-btn" onclick="toggleSym34Step(3)">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <span style="width:24px;height:24px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;background:${isStep4Open ? '#10B981' : 'rgba(245,158,11,0.18)'};color:${isStep4Open ? '#04130D' : '#FCD34D'};">4</span>
+          <span style="font-size:13px;font-weight:700;color:#F1F5F9;">本題最終核對數值（Final Checkpoints · 展開前不洩題）</span>
+          <span class="sym-rule-pill" style="background:rgba(245,158,11,0.14);color:#FCD34D;border-color:rgba(245,158,11,0.3);">本題數值</span>
+        </div>
+        <span style="font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;background:rgba(255,255,255,0.06);color:#94A3B8;flex-shrink:0;">${isStep4Open ? 'Hide Answer ▲' : 'Reveal Checkpoints ▼'}</span>
+      </button>
+      ${isStep4Open ? `
+        <div class="sym-step-body">
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;">
+            ${keys.map(k => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:8px;background:#131E35;border:1px solid rgba(148,163,184,0.18);">
+                <span style="font-size:12px;font-weight:700;color:#CBD5E1;font-family:monospace;">${k}</span>
+                <span style="font-size:12px;font-weight:800;color:#6EE7B7;font-family:monospace;">${q.ans[k]}</span>
+              </div>
+            `).join('')}
+          </div>
+          <p style="margin:8px 0 0;font-size:11px;color:#94A3B8;">提示：以上數值會隨「🎲 隨機新題」即時重新計算。</p>
+        </div>
+      ` : ''}
+    </div>`;
+
+  let fbHtml = '';
+  if (sym34Fb && sym34Fb.key === sym34SelKey) {
+    const stMap = {
+      ok: 'background:rgba(16,185,129,0.15);border:1px solid rgba(52,211,153,0.4);color:#A7F3D0;',
+      warn: 'background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.4);color:#FDE68A;',
+      err: 'background:rgba(239,68,68,0.14);border:1px solid rgba(248,113,113,0.4);color:#FECACA;'
+    };
+    fbHtml = `<div style="margin-top:10px;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:600;line-height:1.5;${stMap[sym34Fb.level]}">${sym34Fb.msg}</div>`;
+  }
+
+  host.innerHTML = `
+    <div id="symbolabPanel" class="no-print sym-card">
+      <div class="sym-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;padding:2px 8px;border-radius:999px;background:rgba(56,189,248,0.18);color:#7DD3FC;border:1px solid rgba(56,189,248,0.32);">Symbolab Mode · KaTeX</span>
+            <h4 style="margin:0;font-size:14px;font-weight:800;color:#F8FAFC;">Show Steps 逐步推導 &amp; Verify Solution 答案核對</h4>
+          </div>
+          <p style="margin:4px 0 0;font-size:11px;color:#94A3B8;">${renderInlineKatex34(cfg.subtitle)}</p>
+        </div>
+        <button type="button" onclick="setAllSym34Steps(${allOpen ? 'false' : 'true'})"
+                style="padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);color:#7DD3FC;cursor:pointer;">
+          ${allOpen ? '▲ 全部收合 (Hide Steps)' : '▼ 展開全部步驟 (Show All Steps)'}
+        </button>
+      </div>
+      <div style="padding:14px 16px;display:flex;flex-direction:column;gap:12px;">
+        ${keys.length ? `
+          <div class="sym-verify-box">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;">
+              <span style="font-size:12px;font-weight:800;color:#6EE7B7;">✓ Verify Solution — 單步答案即時核對（不直接洩題）</span>
+              <span style="font-size:11px;color:#94A3B8;">點選目標變數並輸入你的手算或計數機數值</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              ${keys.map(k => `<button type="button" onclick="selectSym34Field('${k}')" class="sym-verify-pill ${k === sym34SelKey ? 'active' : ''}">${k}</button>`).join('')}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+              <input id="sym34VerifyInput" type="number" step="any" value="${prefill}"
+                     onkeydown="if(event.key==='Enter'){event.preventDefault();runSym34Verify();}"
+                     placeholder="輸入 ${sym34SelKey} 的數值..."
+                     style="flex:1;min-width:150px;padding:7px 11px;border-radius:8px;font-size:13px;font-family:monospace;font-weight:700;color:#F8FAFC;background:#131E35;border:1px solid rgba(148,163,184,0.28);outline:none;">
+              <button type="button" onclick="runSym34Verify()" style="padding:7px 14px;border-radius:8px;font-size:12px;font-weight:800;background:#10B981;color:#04130D;border:none;cursor:pointer;">核對答案 (Verify)</button>
+            </div>
+            ${fbHtml}
+          </div>
+        ` : ''}
+        <div style="display:flex;flex-direction:column;gap:8px;">${stepsHtml}${step4Html}</div>
+      </div>
+    </div>`;
+}
+
+window.toggleSym34Step = toggleSym34Step;
+window.setAllSym34Steps = setAllSym34Steps;
+window.selectSym34Field = selectSym34Field;
+window.runSym34Verify = runSym34Verify;
+window.renderSymbolab34 = renderSymbolab34;
+// END SYMBOLAB-STYLE-34
+
   function renderPaper() {
     const q = currentPaper, p = q.p;
     const el = document.getElementById('paperContainer');
@@ -2383,6 +2948,9 @@ body.dark .lab34-qbtn { background: #0f172a; color: #cbd5e1; border-color: #3341
     el.innerHTML = html;
     const cont = document.getElementById('paperContainer');
     cont.insertAdjacentHTML('beforeend', renderRubricBox(q) + renderWorkedSolutionShell(q));
+    cont.insertAdjacentHTML('beforeend', '<div id="symbolab34Host"></div>');
+    sym34Open = {}; sym34Fb = null;
+    renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
     bindAnswerInputs();
     bindRubricInputs(q);
     if (q.id === 'aq1' || q.id === 'bq4') initSfdBmdChart(q);
@@ -2941,10 +3509,10 @@ body.dark .lab34-qbtn { background: #0f172a; color: #cbd5e1; border-color: #3341
   });
 
   document.getElementById('btnPractice').addEventListener('click', () => {
-    document.body.classList.remove('exam-mode'); document.getElementById('btnPractice').classList.add('active'); document.getElementById('btnExam').classList.remove('active');
+    document.body.classList.remove('exam-mode'); document.getElementById('btnPractice').classList.add('active'); document.getElementById('btnExam').classList.remove('active'); renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
   });
   document.getElementById('btnExam').addEventListener('click', () => {
-    document.body.classList.add('exam-mode'); document.getElementById('btnExam').classList.add('active'); document.getElementById('btnPractice').classList.remove('active');
+    document.body.classList.add('exam-mode'); document.getElementById('btnExam').classList.add('active'); document.getElementById('btnPractice').classList.remove('active'); renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
     if (!examTimerId && examRemainSec > 0) toggleExamTimer();
   });
   document.getElementById('btnRandom').addEventListener('click', () => { loadCurrentPaper(true); showToast('已生成隨機變參數新題！'); });
@@ -4225,5 +4793,83 @@ body.dark .lab34-qbtn { background: #0f172a; color: #cbd5e1; border-color: #3341
 </script>
 <!-- /SILENT_IP_VISITOR_TRACKER_V1 -->
 
+
+<script id="symbolabCheatSheetScript">
+(function() {
+  const CS_CFG = {"title": "CON4334 鋼結構設計 · 公式與 Casio 速查表", "formulas": [["受約束鋼梁抗剪與抗彎", "V_c = 0.6\\,p_y A_v, \\quad M_{cx} = p_y S_x \\le 1.2\\,p_y Z_x"], ["活荷載撓度檢核 (SLS)", "\\delta_{\\text{live}} = \\frac{5\\,w_q L^4}{384\\,EI_x} \\le \\frac{L}{360}"], ["偏心螺栓群極慣性矩與合力", "J = \\sum(x_i^2 + y_i^2), \\quad F_R = \\sqrt{F_x^2 + (F_v + F_y)^2}"], ["壓彎鋼柱互動公式", "\\frac{F_c}{P_c} + \\frac{m_x M_x}{M_{cx}} + \\frac{m_y M_y}{M_{cy}} \\le 1.0"], ["側向扭轉屈曲 (LTB)", "m_{LT} = 0.2 + \\frac{0.15M_2 + 0.5M_3 + 0.15M_4}{M_{\\max}} \\ge 0.44, \\quad M_b = p_b S_x"]], "vars": [["E (鋼材)", "205 kN/mm² = 205,000 N/mm²"], ["ε 係數", "√(275 / p_y) 用於截面分類"], ["焊縫喉厚", "a = 0.7 × s（角焊腳尺寸）"], ["螺栓孔徑", "D_h = d + 2 mm（一般螺栓）"]], "units": [["彎矩換算", "p_y(N/mm²) × S_x(cm³) ÷ 10³ = kNm"], ["慣性矩", "I_x(cm⁴) × 10⁴ = mm⁴"], ["SLS 撓度", "僅代入未乘係數活載 Q_k"], ["低剪力條件", "V ≤ 0.6 V_c 不需折減 M_cx"]]};
+  function isExamLocked() { return document.body.classList.contains('exam-mode'); }
+  function renderCSMath(tex) {
+    if (window.katex && typeof window.katex.renderToString === 'function') {
+      try { return window.katex.renderToString(tex, { displayMode: true, throwOnError: false, strict: false }); } catch(e) {}
+    }
+    return '<code style="font-size:12px;color:#7DD3FC;font-family:monospace;">' + tex + '</code>';
+  }
+  function ensureDrawerDom() {
+    let ov = document.getElementById('cheatSheetOverlay');
+    if (ov) return ov;
+    ov = document.createElement('div');
+    ov.id = 'cheatSheetOverlay';
+    ov.className = 'cs-overlay no-print';
+    ov.addEventListener('click', (e) => { if (e.target === ov) window.closeCheatSheetDrawer(); });
+    document.body.appendChild(ov);
+    return ov;
+  }
+  window.openCheatSheetDrawer = function() {
+    if (isExamLocked()) {
+      if (typeof showToast === 'function') showToast('🔒 模擬考模式已鎖定公式速查抽屜（Zero-Spoiler），請切換至練習模式使用。');
+      return;
+    }
+    const ov = ensureDrawerDom();
+    const formulasHtml = CS_CFG.formulas.map(([lbl, tex]) => `
+      <div class="cs-formula-row">
+        <div class="cs-formula-label">${lbl}</div>
+        <div class="cs-formula-math">${renderCSMath(tex)}</div>
+      </div>`).join('');
+    const varsHtml = CS_CFG.vars.map(([k, v]) => `<div class="cs-kv"><strong>${k}</strong><div style="margin-top:2px;">${v}</div></div>`).join('');
+    const unitsHtml = CS_CFG.units.map(([k, v]) => `<div class="cs-kv"><strong>${k}</strong><div style="margin-top:2px;">${v}</div></div>`).join('');
+    ov.innerHTML = `
+      <div class="cs-drawer">
+        <div class="cs-head">
+          <div>
+            <div style="font-size:10px;font-weight:800;color:#34D399;letter-spacing:0.06em;text-transform:uppercase;">Symbolab Cheat Sheet · KaTeX</div>
+            <div style="font-size:15px;font-weight:800;color:#F8FAFC;margin-top:2px;">${CS_CFG.title}</div>
+          </div>
+          <button type="button" onclick="closeCheatSheetDrawer()" style="padding:6px 11px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(148,163,184,0.25);color:#F8FAFC;font-size:12px;font-weight:700;cursor:pointer;">✕ 關閉</button>
+        </div>
+        <div class="cs-body">
+          <div class="cs-section">
+            <h5 class="cs-sec-title">📐 核心工程公式（Core Formulas）</h5>
+            ${formulasHtml}
+          </div>
+          <div class="cs-section">
+            <h5 class="cs-sec-title">🧮 Casio fx-50FH / fx-3650P 變數與模式提醒</h5>
+            <div class="cs-kv-grid">${varsHtml}</div>
+          </div>
+          <div class="cs-section">
+            <h5 class="cs-sec-title">⚖️ 常用工程單位換算與失分陷阱</h5>
+            <div class="cs-kv-grid">${unitsHtml}</div>
+          </div>
+        </div>
+      </div>`;
+    ov.classList.add('open');
+  };
+  window.closeCheatSheetDrawer = function() {
+    const ov = document.getElementById('cheatSheetOverlay');
+    if (ov) ov.classList.remove('open');
+  };
+  window.syncCheatSheetExamGuard = function() {
+    const btn = document.getElementById('btnCheatSheet');
+    const locked = isExamLocked();
+    if (locked) window.closeCheatSheetDrawer();
+    if (btn) {
+      btn.title = locked ? '模擬考模式已鎖定公式速查' : '開啟本科核心公式與 Casio 變數速查抽屜';
+      btn.innerHTML = locked ? '🔒 公式鎖定' : '📐 公式速查';
+      btn.style.opacity = locked ? '0.55' : '1';
+    }
+  };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.closeCheatSheetDrawer(); });
+  window.addEventListener('load', () => window.syncCheatSheetExamGuard());
+})();
+</script>
 </body>
 </html>
