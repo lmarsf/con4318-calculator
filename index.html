@@ -134,7 +134,174 @@
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
     }
 
-  </style>
+  
+
+/* === AYZZ DARK PRECISION 2.0 (TASTE-SKILL × ANTI-SLOP FLAT HAIRLINE SYSTEM) === */
+:root {
+  --az-canvas: #09090B;
+  --az-surface-1: #111114;
+  --az-surface-2: #18181B;
+  --az-surface-3: #202024;
+  --az-border: rgba(255, 255, 255, 0.08);
+  --az-border-strong: rgba(255, 255, 255, 0.16);
+  --az-ink: #FAFAFA;
+  --az-ink-2: #A1A1AA;
+  --az-ink-3: #71717A;
+  --az-accent: #10B981;
+  --az-accent-deep: #059669;
+  --az-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* 1. True Matte Obsidian Canvas — Zero Neon Blobs or Grid Slop */
+body {
+  background-color: var(--az-canvas) !important;
+  background-image: none !important;
+  color: var(--az-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* 2. Tabular Numbers for Engineering Precision */
+table, td, th, input, .ans-input, .ml-fallback-input, .font-mono, .font-mono-tech,
+[id^="mlEvalPreview_"], [id^="ml34Prev_"], #sandboxOut {
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* 3. Flat Hairline Elevation — Zero Resting Neon Glows, Tight 8px/6px Geometry */
+.eng-card {
+  background: var(--az-surface-1) !important;
+  background-image: none !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  transition: border-color 140ms var(--az-ease), background-color 140ms var(--az-ease) !important;
+}
+.eng-card::before { display: none !important; }
+.eng-card:hover {
+  transform: none !important;
+  border-color: var(--az-border-strong) !important;
+  background: var(--az-surface-2) !important;
+  box-shadow: none !important;
+}
+
+/* 4. Tactile Buttons — Zero Neon Shadow, Physical :active Scale, Crisp :focus-visible */
+.btn-primary {
+  background: var(--az-accent-deep) !important;
+  color: #FAFAFA !important;
+  border: 1px solid rgba(16, 185, 129, 0.45) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+  transition: background-color 140ms var(--az-ease), transform 100ms var(--az-ease) !important;
+}
+.btn-primary:hover {
+  background: var(--az-accent) !important;
+  color: #04130D !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+.btn-secondary {
+  background: var(--az-surface-2) !important;
+  color: var(--az-ink) !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+  transition: border-color 140ms var(--az-ease), background-color 140ms var(--az-ease), transform 100ms var(--az-ease) !important;
+}
+.btn-secondary:hover {
+  background: var(--az-surface-3) !important;
+  border-color: var(--az-border-strong) !important;
+  transform: none !important;
+}
+button, a.btn-primary, a.btn-secondary {
+  transition-timing-function: var(--az-ease);
+}
+button:active:not(:disabled), a.btn-primary:active, a.btn-secondary:active {
+  transform: scale(0.975) !important;
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, math-field:focus-within {
+  outline: 2px solid var(--az-accent) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+/* 5. Kill Pill Badge Soup -> Crisp 4px Architectural Tags */
+.rounded-full:not([class*="w-5"]):not([class*="w-6"]):not([class*="w-7"]):not([class*="w-8"]):not([class*="w-2"]) {
+  border-radius: 4px !important;
+}
+
+/* 6. MathLive Formula Decomposition & Sandbox — Flat Precision Surface */
+.ml-decomp-card {
+  background: var(--az-surface-1) !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 8px !important;
+  padding: 12px 14px !important;
+  box-shadow: none !important;
+  transition: border-color 140ms var(--az-ease) !important;
+}
+.ml-decomp-card:hover { border-color: var(--az-border-strong) !important; }
+.ml-decomp-card.ok {
+  border-color: rgba(16, 185, 129, 0.5) !important;
+  background: rgba(16, 185, 129, 0.06) !important;
+}
+.ml-decomp-card.err {
+  border-color: rgba(239, 68, 68, 0.5) !important;
+  background: rgba(239, 68, 68, 0.06) !important;
+}
+math-field.ml-slot-field, math-field#civilMathField {
+  background: var(--az-canvas) !important;
+  color: var(--az-ink) !important;
+  border: 1px solid var(--az-border-strong) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  --caret-color: #10B981 !important;
+  --contains-highlight-background-color: rgba(16, 185, 129, 0.12) !important;
+}
+.ml-fallback-input {
+  background: var(--az-canvas) !important;
+  color: var(--az-ink) !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 6px !important;
+}
+.ml-fallback-input:focus {
+  border-color: var(--az-accent) !important;
+}
+
+/* 7. Symbolab Step Cards & Cheat Sheet Drawer — Flat Hairline Refinement */
+.sym-step-item {
+  background: var(--az-surface-1) !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+.plan-tab {
+  background: var(--az-surface-1) !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+.plan-tab.active {
+  background: var(--az-surface-2) !important;
+  border-color: var(--az-accent) !important;
+  color: var(--az-ink) !important;
+  box-shadow: none !important;
+}
+
+/* 8. Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .anim-hero, .reveal { opacity: 1 !important; transform: none !important; }
+}
+/* === END AYZZ DARK PRECISION 2.0 === */
+
+</style>
   <script defer src="https://cdn.jsdelivr.net/npm/mathlive@0.101.2/dist/mathlive.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@cortex-js/compute-engine@0.26.0/dist/compute-engine.min.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
@@ -331,7 +498,7 @@
             <div class="font-mono-tech text-xs font-bold uppercase tracking-wider text-sky-400 mb-1">Symbolab-Inspired · MathLive + Compute Engine</div>
             <h2 class="type-h2 text-slate-50">自由工程公式驗算沙盒</h2>
           </div>
-          <p class="text-xs sm:text-sm text-slate-400">純前端零後端運算：支援視覺數學鍵盤輸入、即場數值計算、代數化簡及方程求解。</p>
+          <p class="text-xs sm:text-sm text-slate-400">本機即場運算：支援數學鍵盤輸入、數值計算、代數化簡及方程求解。</p>
         </div>
 
         <div class="flex flex-wrap gap-2 mb-3.5">
@@ -347,13 +514,13 @@
             <input id="civilMathFallback" type="text" value="(25 * 6^2) / 8" placeholder="或直接輸入公式，例如 (25*6^2)/8 或 x^2 - 5x + 6 = 0"
                    class="w-full px-3.5 py-2 rounded-xl bg-slate-950/90 border border-slate-700/80 text-xs font-mono-tech text-slate-300 focus:outline-none focus:border-sky-400">
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="runCivilSandbox('eval')" class="btn-primary text-xs sm:text-sm py-2 px-4">= 數值計算 (Evaluate)</button>
-              <button type="button" onclick="runCivilSandbox('simplify')" class="btn-secondary text-xs sm:text-sm py-2 px-4">⚡ 代數化簡 (Simplify)</button>
-              <button type="button" onclick="runCivilSandbox('solve')" class="btn-secondary text-xs sm:text-sm py-2 px-4">🔍 求解 x (Solve)</button>
+              <button type="button" onclick="runCivilSandbox('eval')" class="btn-primary text-xs sm:text-sm py-2 px-4">數值計算 (Evaluate)</button>
+              <button type="button" onclick="runCivilSandbox('simplify')" class="btn-secondary text-xs sm:text-sm py-2 px-4">代數化簡 (Simplify)</button>
+              <button type="button" onclick="runCivilSandbox('solve')" class="btn-secondary text-xs sm:text-sm py-2 px-4">求解 x (Solve)</button>
             </div>
           </div>
 
-          <div class="lg:col-span-4 rounded-2xl p-4 flex flex-col justify-between" style="background:#070B14;border:1px solid rgba(148,163,184,0.18);">
+          <div class="lg:col-span-4 rounded-2xl p-4 flex flex-col justify-between" style="background:#09090B;border:1px solid rgba(148,163,184,0.18);">
             <div>
               <div class="flex items-center justify-between gap-2 mb-2">
                 <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-emerald-400">Result Output</span>

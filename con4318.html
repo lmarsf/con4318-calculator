@@ -769,6 +769,173 @@
     font-family: "JetBrains Mono", monospace; font-size: 12px;
   }
 
+
+
+/* === AYZZ DARK PRECISION 2.0 (TASTE-SKILL × ANTI-SLOP FLAT HAIRLINE SYSTEM) === */
+:root {
+  --az-canvas: #09090B;
+  --az-surface-1: #111114;
+  --az-surface-2: #18181B;
+  --az-surface-3: #202024;
+  --az-border: rgba(255, 255, 255, 0.08);
+  --az-border-strong: rgba(255, 255, 255, 0.16);
+  --az-ink: #FAFAFA;
+  --az-ink-2: #A1A1AA;
+  --az-ink-3: #71717A;
+  --az-accent: #10B981;
+  --az-accent-deep: #059669;
+  --az-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* 1. True Matte Obsidian Canvas — Zero Neon Blobs or Grid Slop */
+body {
+  background-color: var(--az-canvas) !important;
+  background-image: none !important;
+  color: var(--az-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* 2. Tabular Numbers for Engineering Precision */
+table, td, th, input, .ans-input, .ml-fallback-input, .font-mono, .font-mono-tech,
+[id^="mlEvalPreview_"], [id^="ml34Prev_"], #sandboxOut {
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* 3. Flat Hairline Elevation — Zero Resting Neon Glows, Tight 8px/6px Geometry */
+.eng-card {
+  background: var(--az-surface-1) !important;
+  background-image: none !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  transition: border-color 140ms var(--az-ease), background-color 140ms var(--az-ease) !important;
+}
+.eng-card::before { display: none !important; }
+.eng-card:hover {
+  transform: none !important;
+  border-color: var(--az-border-strong) !important;
+  background: var(--az-surface-2) !important;
+  box-shadow: none !important;
+}
+
+/* 4. Tactile Buttons — Zero Neon Shadow, Physical :active Scale, Crisp :focus-visible */
+.btn-primary {
+  background: var(--az-accent-deep) !important;
+  color: #FAFAFA !important;
+  border: 1px solid rgba(16, 185, 129, 0.45) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+  transition: background-color 140ms var(--az-ease), transform 100ms var(--az-ease) !important;
+}
+.btn-primary:hover {
+  background: var(--az-accent) !important;
+  color: #04130D !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+.btn-secondary {
+  background: var(--az-surface-2) !important;
+  color: var(--az-ink) !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+  transition: border-color 140ms var(--az-ease), background-color 140ms var(--az-ease), transform 100ms var(--az-ease) !important;
+}
+.btn-secondary:hover {
+  background: var(--az-surface-3) !important;
+  border-color: var(--az-border-strong) !important;
+  transform: none !important;
+}
+button, a.btn-primary, a.btn-secondary {
+  transition-timing-function: var(--az-ease);
+}
+button:active:not(:disabled), a.btn-primary:active, a.btn-secondary:active {
+  transform: scale(0.975) !important;
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, math-field:focus-within {
+  outline: 2px solid var(--az-accent) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+/* 5. Kill Pill Badge Soup -> Crisp 4px Architectural Tags */
+.rounded-full:not([class*="w-5"]):not([class*="w-6"]):not([class*="w-7"]):not([class*="w-8"]):not([class*="w-2"]) {
+  border-radius: 4px !important;
+}
+
+/* 6. MathLive Formula Decomposition & Sandbox — Flat Precision Surface */
+.ml-decomp-card {
+  background: var(--az-surface-1) !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 8px !important;
+  padding: 12px 14px !important;
+  box-shadow: none !important;
+  transition: border-color 140ms var(--az-ease) !important;
+}
+.ml-decomp-card:hover { border-color: var(--az-border-strong) !important; }
+.ml-decomp-card.ok {
+  border-color: rgba(16, 185, 129, 0.5) !important;
+  background: rgba(16, 185, 129, 0.06) !important;
+}
+.ml-decomp-card.err {
+  border-color: rgba(239, 68, 68, 0.5) !important;
+  background: rgba(239, 68, 68, 0.06) !important;
+}
+math-field.ml-slot-field, math-field#civilMathField {
+  background: var(--az-canvas) !important;
+  color: var(--az-ink) !important;
+  border: 1px solid var(--az-border-strong) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  --caret-color: #10B981 !important;
+  --contains-highlight-background-color: rgba(16, 185, 129, 0.12) !important;
+}
+.ml-fallback-input {
+  background: var(--az-canvas) !important;
+  color: var(--az-ink) !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 6px !important;
+}
+.ml-fallback-input:focus {
+  border-color: var(--az-accent) !important;
+}
+
+/* 7. Symbolab Step Cards & Cheat Sheet Drawer — Flat Hairline Refinement */
+.sym-step-item {
+  background: var(--az-surface-1) !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+.plan-tab {
+  background: var(--az-surface-1) !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+.plan-tab.active {
+  background: var(--az-surface-2) !important;
+  border-color: var(--az-accent) !important;
+  color: var(--az-ink) !important;
+  box-shadow: none !important;
+}
+
+/* 8. Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .anim-hero, .reveal { opacity: 1 !important; transform: none !important; }
+}
+/* === END AYZZ DARK PRECISION 2.0 === */
+
 </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -792,7 +959,7 @@
     <div class="flex flex-wrap items-center gap-2">
       <button id="btnCheatSheet" type="button" onclick="openCheatSheetDrawer()" title="開啟本科核心公式與 Casio 變數速查抽屜"
         class="text-[11px] bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 px-2.5 py-1 rounded-full text-sky-200 font-bold transition">
-        📐 公式速查
+        公式速查
       </button>
       <button onclick="downloadHtmlBackup()" title="將目前整份網頁下載成離線 HTML 備份檔"
         class="text-[11px] bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 px-2.5 py-1 rounded-full text-emerald-200 font-bold transition">
@@ -4839,7 +5006,7 @@ function renderSymbolabPanelHtml(p) {
   if (appMode === 'exam') {
     return `
       <div class="no-print mt-5 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2"
-           style="background:#0E1628;border:1px solid rgba(148,163,184,0.2);color:#CBD5E1;">
+           style="background:#111114;border:1px solid rgba(148,163,184,0.2);color:#CBD5E1;">
         <div class="flex items-center gap-2 text-xs">
           <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">ZERO-SPOILER</span>
           <span><strong>模擬考模式</strong>：Symbolab 逐步推導（Show Steps）與單步答案核對已自動鎖定，切換至「練習模式」即可開啟。</span>
@@ -4933,7 +5100,7 @@ function renderSymbolabPanelHtml(p) {
         </div>
         <button type="button" onclick="setAllSymSteps(${allOpen ? 'false' : 'true'})"
                 class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition"
-                style="background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);color:#7DD3FC;">
+                style="background:rgba(56,189,248,0.14);border:1px solid rgba(255,255,255,0.14);color:#7DD3FC;">
           ${allOpen ? '▲ 全部收合 (Hide Steps)' : '▼ 展開全部步驟 (Show All Steps)'}
         </button>
       </div>
@@ -5137,7 +5304,7 @@ function renderMathLiveDecompHtml(p) {
   return `
     <div id="mathLiveDecompWrap" class="space-y-2.5 mb-4">
       <div class="rounded-xl px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2"
-           style="background:#0A1120;border:1px solid rgba(56,189,248,0.25);color:#CBD5E1;">
+           style="background:#111114;border:1px solid rgba(255,255,255,0.10);color:#CBD5E1;">
         <div>
           <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-400/30 mr-1.5">MathLive · Compute Engine</span>
           ${appMode === 'exam'
@@ -5255,9 +5422,9 @@ function renderExamSheet() {
         <div class="flex flex-wrap items-center gap-2">
           <h3 class="text-sm font-extrabold text-slate-800">答題區</h3>
           <div class="inline-flex bg-slate-200/80 rounded-lg p-0.5 text-[11px] font-bold">
-            <button onclick="setAnsViewMode('eq')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'eq' ? 'bg-blue-800 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">📝 列式填空 (中空數字)</button>
-            <button onclick="setAnsViewMode('compact')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'compact' ? 'bg-blue-800 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">🔢 精簡數值 (原版)</button>
-            <button onclick="setAnsViewMode('mathlive')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'mathlive' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">✨ 公式拆解 (MathLive)</button>
+            <button onclick="setAnsViewMode('eq')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'eq' ? 'bg-blue-800 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">列式填空</button>
+            <button onclick="setAnsViewMode('compact')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'compact' ? 'bg-blue-800 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">精簡數值</button>
+            <button onclick="setAnsViewMode('mathlive')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'mathlive' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">公式拆解 (MathLive)</button>
           </div>
           <button onclick="toggleRefHighlight()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${refHighlightOn ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-slate-100 text-slate-500 border-slate-300'}">
             🔦 聯動亮題：${refHighlightOn ? '開' : '關'}
@@ -6242,7 +6409,7 @@ window.addEventListener('load', () => {
     if (locked) window.closeCheatSheetDrawer();
     if (btn) {
       btn.title = locked ? '模擬考模式已鎖定公式速查' : '開啟本科核心公式與 Casio 變數速查抽屜';
-      btn.innerHTML = locked ? '🔒 公式鎖定' : '📐 公式速查';
+      btn.innerHTML = locked ? '🔒 公式鎖定' : '公式速查';
       btn.style.opacity = locked ? '0.55' : '1';
     }
   };

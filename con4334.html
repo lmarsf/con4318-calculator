@@ -284,7 +284,7 @@
 .sb-reg b { color:#1d4ed8; margin-right:4px; }
 
 /* === HTML5 Upgrades: Timer, Interactive Canvas SFD/BMD, Dark Mode === */
-.timer-pill { display:inline-flex; align-items:center; gap:5px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:999px; padding:3px 9px; font-size:11.5px; font-weight:700; color:#0f172a; }
+.timer-pill { display:inline-flex; align-items:center; gap:5px; background:#f1f5f9; border:1px solid #cbd5e1; border-radius:4px; padding:3px 9px; font-size:11.5px; font-weight:700; color:#0f172a; }
 .timer-pill.warn { background:#fef3c7; border-color:#f59e0b; color:#92400e; }
 .timer-pill.over { background:#fee2e2; border-color:#ef4444; color:#991b1b; }
 .timer-sel { border:none; background:transparent; font-size:11px; font-weight:700; color:inherit; cursor:pointer; outline:none; }
@@ -779,6 +779,173 @@ body.dark .lab34-qbtn { background: #0f172a; color: #cbd5e1; border-color: #3341
     font-family: "JetBrains Mono", monospace; font-size: 12px;
   }
 
+
+
+/* === AYZZ DARK PRECISION 2.0 (TASTE-SKILL × ANTI-SLOP FLAT HAIRLINE SYSTEM) === */
+:root {
+  --az-canvas: #09090B;
+  --az-surface-1: #111114;
+  --az-surface-2: #18181B;
+  --az-surface-3: #202024;
+  --az-border: rgba(255, 255, 255, 0.08);
+  --az-border-strong: rgba(255, 255, 255, 0.16);
+  --az-ink: #FAFAFA;
+  --az-ink-2: #A1A1AA;
+  --az-ink-3: #71717A;
+  --az-accent: #10B981;
+  --az-accent-deep: #059669;
+  --az-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* 1. True Matte Obsidian Canvas — Zero Neon Blobs or Grid Slop */
+body {
+  background-color: var(--az-canvas) !important;
+  background-image: none !important;
+  color: var(--az-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* 2. Tabular Numbers for Engineering Precision */
+table, td, th, input, .ans-input, .ml-fallback-input, .font-mono, .font-mono-tech,
+[id^="mlEvalPreview_"], [id^="ml34Prev_"], #sandboxOut {
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* 3. Flat Hairline Elevation — Zero Resting Neon Glows, Tight 8px/6px Geometry */
+.eng-card {
+  background: var(--az-surface-1) !important;
+  background-image: none !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  transition: border-color 140ms var(--az-ease), background-color 140ms var(--az-ease) !important;
+}
+.eng-card::before { display: none !important; }
+.eng-card:hover {
+  transform: none !important;
+  border-color: var(--az-border-strong) !important;
+  background: var(--az-surface-2) !important;
+  box-shadow: none !important;
+}
+
+/* 4. Tactile Buttons — Zero Neon Shadow, Physical :active Scale, Crisp :focus-visible */
+.btn-primary {
+  background: var(--az-accent-deep) !important;
+  color: #FAFAFA !important;
+  border: 1px solid rgba(16, 185, 129, 0.45) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+  transition: background-color 140ms var(--az-ease), transform 100ms var(--az-ease) !important;
+}
+.btn-primary:hover {
+  background: var(--az-accent) !important;
+  color: #04130D !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+.btn-secondary {
+  background: var(--az-surface-2) !important;
+  color: var(--az-ink) !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+  transition: border-color 140ms var(--az-ease), background-color 140ms var(--az-ease), transform 100ms var(--az-ease) !important;
+}
+.btn-secondary:hover {
+  background: var(--az-surface-3) !important;
+  border-color: var(--az-border-strong) !important;
+  transform: none !important;
+}
+button, a.btn-primary, a.btn-secondary {
+  transition-timing-function: var(--az-ease);
+}
+button:active:not(:disabled), a.btn-primary:active, a.btn-secondary:active {
+  transform: scale(0.975) !important;
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, math-field:focus-within {
+  outline: 2px solid var(--az-accent) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+/* 5. Kill Pill Badge Soup -> Crisp 4px Architectural Tags */
+.rounded-full:not([class*="w-5"]):not([class*="w-6"]):not([class*="w-7"]):not([class*="w-8"]):not([class*="w-2"]) {
+  border-radius: 4px !important;
+}
+
+/* 6. MathLive Formula Decomposition & Sandbox — Flat Precision Surface */
+.ml-decomp-card {
+  background: var(--az-surface-1) !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 8px !important;
+  padding: 12px 14px !important;
+  box-shadow: none !important;
+  transition: border-color 140ms var(--az-ease) !important;
+}
+.ml-decomp-card:hover { border-color: var(--az-border-strong) !important; }
+.ml-decomp-card.ok {
+  border-color: rgba(16, 185, 129, 0.5) !important;
+  background: rgba(16, 185, 129, 0.06) !important;
+}
+.ml-decomp-card.err {
+  border-color: rgba(239, 68, 68, 0.5) !important;
+  background: rgba(239, 68, 68, 0.06) !important;
+}
+math-field.ml-slot-field, math-field#civilMathField {
+  background: var(--az-canvas) !important;
+  color: var(--az-ink) !important;
+  border: 1px solid var(--az-border-strong) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  --caret-color: #10B981 !important;
+  --contains-highlight-background-color: rgba(16, 185, 129, 0.12) !important;
+}
+.ml-fallback-input {
+  background: var(--az-canvas) !important;
+  color: var(--az-ink) !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 6px !important;
+}
+.ml-fallback-input:focus {
+  border-color: var(--az-accent) !important;
+}
+
+/* 7. Symbolab Step Cards & Cheat Sheet Drawer — Flat Hairline Refinement */
+.sym-step-item {
+  background: var(--az-surface-1) !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+.plan-tab {
+  background: var(--az-surface-1) !important;
+  border: 1px solid var(--az-border) !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+}
+.plan-tab.active {
+  background: var(--az-surface-2) !important;
+  border-color: var(--az-accent) !important;
+  color: var(--az-ink) !important;
+  box-shadow: none !important;
+}
+
+/* 8. Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .anim-hero, .reveal { opacity: 1 !important; transform: none !important; }
+}
+/* === END AYZZ DARK PRECISION 2.0 === */
+
 </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -803,7 +970,7 @@ body.dark .lab34-qbtn { background: #0f172a; color: #cbd5e1; border-color: #3341
     <button class="btn" id="btnSound" type="button" title="Web Audio 實體按鍵音效">🔊 音效</button>
     <button class="btn" id="btnTheme" type="button" title="切換夜間深色模式">🌙 深色</button>
     <button class="btn btn-fps" id="btnUnlockHeader" type="button">🔓 解鎖程式碼 (轉數快 $38)</button>
-    <button class="btn" id="btnCheatSheet" type="button" onclick="openCheatSheetDrawer()" title="開啟本科核心公式與 Casio 變數速查抽屜">📐 公式速查</button>
+    <button class="btn" id="btnCheatSheet" type="button" onclick="openCheatSheetDrawer()" title="開啟本科核心公式與 Casio 變數速查抽屜">公式速查</button>
     <button class="btn" id="btnBackup" type="button">💾 備份 HTML</button>
   </div>
 </header>
@@ -2738,12 +2905,12 @@ function renderML34Panel() {
   if (!keys.length) { host.innerHTML = ''; return; }
 
   const headerBtn = `
-    <div class="no-print" style="margin-top:16px;padding:12px 16px;border-radius:14px;background:#0A1120;border:1px solid rgba(56,189,248,0.28);color:#F8FAFC;">
+    <div class="no-print" style="margin-top:16px;padding:12px 16px;border-radius:14px;background:#111114;border:1px solid rgba(255,255,255,0.10);color:#F8FAFC;">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span style="padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(56,189,248,0.2);color:#7DD3FC;border:1px solid rgba(56,189,248,0.35);">MathLive · Compute Engine</span>
-          <strong style="font-size:13px;">✨ 公式拆解互動答題（雙向同步主試卷）</strong>
-          ${isExam ? '<span style="padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(16,185,129,0.2);color:#6EE7B7;border:1px solid rgba(52,211,153,0.35);">考試零洩題模式</span>' : ''}
+          <span style="padding:2px 8px;border-radius:4px;font-size:10px;font-weight:800;background:rgba(56,189,248,0.2);color:#7DD3FC;border:1px solid rgba(255,255,255,0.14);">MathLive · Compute Engine</span>
+          <strong style="font-size:13px;">公式拆解互動答題（雙向同步主試卷）</strong>
+          ${isExam ? '<span style="padding:2px 8px;border-radius:4px;font-size:10px;font-weight:800;background:rgba(16,185,129,0.2);color:#6EE7B7;border:1px solid rgba(52,211,153,0.35);">考試零洩題模式</span>' : ''}
         </div>
         <button type="button" onclick="window.toggleML34Panel()" style="padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;background:${ml34Open ? '#0284C7' : '#1E293B'};color:#F8FAFC;border:1px solid rgba(56,189,248,0.4);cursor:pointer;">
           ${ml34Open ? '收起公式拆解 ▲' : '開啟公式拆解 (MathLive) ▼'}
@@ -2768,7 +2935,7 @@ function renderML34Panel() {
               <div class="ml-decomp-card ${cardCls}" data-ml34-card="${k}">
                 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
                   <div style="display:flex;align-items:center;gap:8px;">
-                    <span style="width:20px;height:20px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;background:rgba(56,189,248,0.2);color:#7DD3FC;">${idx + 1}</span>
+                    <span style="width:20px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;background:rgba(56,189,248,0.2);color:#7DD3FC;">${idx + 1}</span>
                     <span style="font-size:12px;font-weight:700;color:#F8FAFC;">${label}</span>
                     <span style="font-size:11px;font-family:monospace;color:#94A3B8;">${unit}</span>
                   </div>
@@ -2824,8 +2991,8 @@ function renderSymbolab34() {
   // STRICT ZERO-SPOILER EXAM MODE ISOLATION
   if (document.body.classList.contains('exam-mode')) {
     host.innerHTML = `
-      <div class="no-print" style="margin-top:16px;padding:12px 16px;border-radius:12px;background:#0E1628;border:1px solid rgba(148,163,184,0.22);color:#CBD5E1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
-        <div><span style="padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(16,185,129,0.2);color:#6EE7B7;border:1px solid rgba(52,211,153,0.35);margin-right:6px;">ZERO-SPOILER</span><strong>考試模式</strong>：Symbolab 逐步推導（Show Steps）與單步答案核對已自動鎖定，切換至「練習模式」即可開啟。</div>
+      <div class="no-print" style="margin-top:16px;padding:12px 16px;border-radius:12px;background:#111114;border:1px solid rgba(255,255,255,0.10);color:#CBD5E1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+        <div><span style="padding:2px 8px;border-radius:4px;font-size:10px;font-weight:800;background:rgba(16,185,129,0.2);color:#6EE7B7;border:1px solid rgba(52,211,153,0.35);margin-right:6px;">ZERO-SPOILER</span><strong>考試模式</strong>：Symbolab 逐步推導（Show Steps）與單步答案核對已自動鎖定，切換至「練習模式」即可開啟。</div>
         <button type="button" onclick="document.getElementById('btnPractice').click()" style="padding:5px 12px;border-radius:8px;font-size:11px;font-weight:800;background:#F59E0B;color:#0F172A;border:none;cursor:pointer;">切換練習模式</button>
       </div>`;
     return;
@@ -2845,7 +3012,7 @@ function renderSymbolab34() {
       <div class="sym-step-item ${isOpen ? 'open' : ''}">
         <button type="button" class="sym-step-btn" onclick="toggleSym34Step(${idx})">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            <span style="width:24px;height:24px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;background:${isOpen ? '#10B981' : 'rgba(56,189,248,0.16)'};color:${isOpen ? '#04130D' : '#7DD3FC'};">${idx + 1}</span>
+            <span style="width:24px;height:24px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;background:${isOpen ? '#10B981' : 'rgba(56,189,248,0.16)'};color:${isOpen ? '#04130D' : '#7DD3FC'};">${idx + 1}</span>
             <span style="font-size:13px;font-weight:700;color:#F1F5F9;">${renderInlineKatex34(st.title)}</span>
             <span class="sym-rule-pill">${st.rule}</span>
           </div>
@@ -2865,7 +3032,7 @@ function renderSymbolab34() {
     <div class="sym-step-item ${isStep4Open ? 'open' : ''}">
       <button type="button" class="sym-step-btn" onclick="toggleSym34Step(3)">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-          <span style="width:24px;height:24px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;background:${isStep4Open ? '#10B981' : 'rgba(245,158,11,0.18)'};color:${isStep4Open ? '#04130D' : '#FCD34D'};">4</span>
+          <span style="width:24px;height:24px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;background:${isStep4Open ? '#10B981' : 'rgba(245,158,11,0.18)'};color:${isStep4Open ? '#04130D' : '#FCD34D'};">4</span>
           <span style="font-size:13px;font-weight:700;color:#F1F5F9;">本題最終核對數值（Final Checkpoints · 展開前不洩題）</span>
           <span class="sym-rule-pill" style="background:rgba(245,158,11,0.14);color:#FCD34D;border-color:rgba(245,158,11,0.3);">本題數值</span>
         </div>
@@ -2901,13 +3068,13 @@ function renderSymbolab34() {
       <div class="sym-header">
         <div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;padding:2px 8px;border-radius:999px;background:rgba(56,189,248,0.18);color:#7DD3FC;border:1px solid rgba(56,189,248,0.32);">Symbolab Mode · KaTeX</span>
+            <span style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;padding:2px 8px;border-radius:4px;background:rgba(56,189,248,0.18);color:#7DD3FC;border:1px solid rgba(56,189,248,0.32);">Symbolab Mode · KaTeX</span>
             <h4 style="margin:0;font-size:14px;font-weight:800;color:#F8FAFC;">Show Steps 逐步推導 &amp; Verify Solution 答案核對</h4>
           </div>
           <p style="margin:4px 0 0;font-size:11px;color:#94A3B8;">${renderInlineKatex34(cfg.subtitle)}</p>
         </div>
         <button type="button" onclick="setAllSym34Steps(${allOpen ? 'false' : 'true'})"
-                style="padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);color:#7DD3FC;cursor:pointer;">
+                style="padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;background:rgba(56,189,248,0.14);border:1px solid rgba(255,255,255,0.14);color:#7DD3FC;cursor:pointer;">
           ${allOpen ? '▲ 全部收合 (Hide Steps)' : '▼ 展開全部步驟 (Show All Steps)'}
         </button>
       </div>
@@ -5110,7 +5277,7 @@ window.renderSymbolab34 = renderSymbolab34;
     if (locked) window.closeCheatSheetDrawer();
     if (btn) {
       btn.title = locked ? '模擬考模式已鎖定公式速查' : '開啟本科核心公式與 Casio 變數速查抽屜';
-      btn.innerHTML = locked ? '🔒 公式鎖定' : '📐 公式速查';
+      btn.innerHTML = locked ? '🔒 公式鎖定' : '公式速查';
       btn.style.opacity = locked ? '0.55' : '1';
     }
   };
@@ -5118,5 +5285,11 @@ window.renderSymbolab34 = renderSymbolab34;
   window.addEventListener('load', () => window.syncCheatSheetExamGuard());
 })();
 </script>
+<style id="ayzz2Override34">
+html body, html body.dark-mode, html body.exam-mode {
+  background-color: #09090B !important;
+  background-image: none !important;
+}
+</style>
 </body>
 </html>
