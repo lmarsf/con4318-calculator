@@ -877,6 +877,10 @@ math-field.ml-slot-field, math-field#civilMathField {
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathlive@0.101.2/dist/mathlive.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@cortex-js/compute-engine@0.26.0/dist/compute-engine.min.js" crossorigin="anonymous"></script>
+<!-- PWA Workbox Manifest -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#09090B">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1495,8 +1499,8 @@ function toggleTabletStack() {
 const PROG_CODES = [
   {
     id: 1,
-    name: "Prog 1：Q.1(b) 兩層土 Rankine 擋土牆｜見字入數版（COMP + DEG｜~158 B）",
-    enc: 'fK3IpmsLB8/AwhIXDNW3pm8LCs/K3QBxfK3IpnELMlknPnsZBhofAXQY95+uydEJodjsPnFpFR8Fstu3G3UY1rCjcc/b7UkTaA4X1rWjYBcECH4fcNW5rh5zHM/K3Q6p1O1EGgYZfAYLeRLPtaV81qGTPxKuydEKeXCssqFoAhKk1sFuCQjTsqRzDycVYnple36ssqFoAlknPnsZBhofAXQY95+uydEJodjsPnFpFR8Fstu3G3UY1rCjcc/b7UkJaxdldWoYFR8Fstu3G3UY1rCjbc/b7UlldmcKH2sYec/AwgvPpJU7ABgIBRgNjfGpxd0K1qSTMmBtCHhp0aCTPnTTtJaO9qHN0Q2so5E7Cm6k2MkFcR7TsqRp17ruRQEKGmQW1rWjdc/R8lkDBh9pH3sYdM/K3Rup1O1EbBh1'
+    name: "Prog 1：Q.1(b) 兩層土 Rankine 擋土牆（自動切張力裂縫）｜見字入數版（COMP + DEG｜~198 B）",
+    enc: 'fK3IpmsLB8/AwhIXDNW3pm8LCs/K3QBxfK3IpnELMlknPnsZBhofAXQY95+uydEJodjsPnFpFR8Fstu3G3UY1rCjcc/b7UkTaA4X1rWjYBcECH4fcNW5rh5zHM/K3Q6p1O1EcA8B2qrUFzxZXBcADjwfAAUIZA5iAq3Ipn4Lf0IyP3MfCT19VloRBBcBcXOpxN1gAX7zimyF53tgHnMY1rCjeBdGAqHC53+ss6EB2qvUHWknf1VdFAQLeM/b7Ul0ocncdQkO2qvUCWkS0bGjdwwO16veDXlBGmJ3GgsA2qvUCWlZUlkZAAMcGxgOZoH5ocncdtGmmicECH4fcNW5rh5zHM/K3Qep1O1EdhtpE2wfeX4fcNW5rh5zHM/K3Rup1O1EcA8B2qrUFzxZXBcCDjwfAAUIZBtiAq3IpmsLf0IyP3MZCT19VloRBhcUcXOpxN1gAWvzimyF53t1HnMY1rCjbRdGF6HC53+ss6EB2qvUCGknf1VdFAILbc/b7Ul/bXZ+AXLzis/AwhfPpJU7eR1pHmmu2OFBAa3Pj/GI2qvUErG6kT0Dd9S5rwUOZqHN0Reso5E7emwfewvPtaV81qGTPwN5ZxtgDmYP1rWjYM/R8ll1GHM='
   },
   {
     id: 2,
@@ -1505,13 +1509,13 @@ const PROG_CODES = [
   },
   {
     id: 3,
-    name: "Prog 3：Q.4 淺基礎承載力與沉降一條龍｜見字入數版（COMP｜~226 B）",
-    enc: 'fK3IpnELB8/AwhAXDNW3pnILCs/K3RtxfK3IpmoLYXWk1sFgCQjTsqRoDycVYnple36ssqFoAmBtCXtpHm8Y1rCjeM/b7Ul0ocncdQkO2qvUCGlvam/TsqRpDycBDmgTodjsPmp1eQYestW/dw18dR1p16veDnlBfK3IpmsLYO7xEpCacNW3pm7Too9GDoD8G63Zljl12rrkWhfuhG/To5Q7Cs/K3RtxfK3IpnILB8/AwhcXOXVpHAccce/+ZoD8Aq3IpnILMhKk1sFpCQYBBAZwcc/b7Ul0ocncdQkO2qvUFGknfhxoddS3p2B2DmhldgussqFwAiceEhDuhB9zH3cY9ppkDGgKaq3IpmvTr49Mb7GroW4LeR0fAGlkFm5ybXd/HdG3qmCkx/EnDNW3pnULCs/K3QFxSX5+BANyfO7xeGIGcR7yo1peUgVkAmgTaoz5eRo='
+    name: "Prog 3：Q.4 淺基礎承載力 (Net FoS + c'N_c) 與沉降一條龍｜見字入數版（fx-50FH COMP｜~256 B）",
+    enc: 'fK3IpnELB8/AwhAXDNW3pnILCs/K3RtxfK3IpmoLYXWk1sFgCQjTsqRoDycVYnple36ssqFoAmBtCXtpHm8Y1rCjeM/b7Ul0ocncdQkO2qvUCGlvam/TsqRpDxKuydEOeRdlcdG3qnV8Wh5sGG/To5Q7bGmuydEOeRYKdRhp2qvUFGlgchxp1rCjdBdGcKHN0Rd0bPCGeu7xE7GroW/To5Q7HWxhAmqI9GcWGX4Y2rrkWhfPpJU7HHIccASP+GsTbgpn1qSTMhKk1sF1CQjTsqRwDxKuydEPeUUMbBsAFWmE4nruhHbTsqRwDydzrcXZB3V/BAMBeWmkx/EnDNW3pncLCs/K3QdxSQJlbXLTvr8LahIGHQJ11rCjdBdGFwEIgPhmdhhwEe7xeBAGch7TsqRp17ruRXypxd0XDn4aFhgCeAoAChkJBR/Ts78BrdTpSXCssqFyAhKk1sFvCT0ABAYBdmmP+Gt6aA1n96RdV0pueB4Gax7yg3sY'
   },
   {
     id: 4,
-    name: "Prog 4：Q.5 樁基礎黏土 α 法 / 砂土 Meyerhof 二合一｜見字入數版（COMP + DEG｜~209 B）",
-    enc: 'ACM8eVZcV18/amzPtaV1Dvmxcc/b7UllcXqBtHfzis/R8lkS0bGjdwxyCB2uyNEMLDshFAILMhKk1sFvCT19VloRBRdzrcXZG3UWCQPTv78BPydCEwULPgnTs78VdQJgbXoWbdG3qnR8YgoActW3pncLP+LMCwATGq3IpmsLB8/AwgoXOW9FVVgZd3RlrcXZG63Zljl8E3Wk1sFg0aCTPnFeQUJsf3lBDy0iFAELB8/AwgsXHQUE+7Z1958UrcXZAXVEdXHTvr8FssSPOQIBdkJQWwUVZqHN0Reso5E7exMestS/a9W3pnULP2ojOyxrcHVEeFFdGBx8b7GroW8LbAsB16reCCw/LG96DjkO2qvUE2kS0bGjdgw7+q0IFwEIocncbNGmmicLewvPtaV81qGTP2ojOyxrcnVEeFFdGBl8b7GroW8LGgQE+q0IjfETAK3IpnDTr49MHDFBEwQLdx1816veDKHc4UVx1rWjYBcFk+R1'
+    name: "Prog 4：Q.5 樁基礎黏土 α 法 / 砂土 Meyerhof (含 10MPa 上限)｜見字入數版（COMP + DEG｜~222 B）",
+    enc: 'ACM8eVZcV18/amzPtaV1Dvmxcc/b7UllcXqBtHfzis/R8lkS0bGjdwxyCB2uyNEMLDshFAILMhKk1sFvCT19VloRBRdzrcXZG3UWCQPTv78BPydCEwULPgnTs78VdQJgbXoWbdG3qnR8YgoActW3pncLP+LMCwATGq3IpmsLB8/AwgoXOW9FVVgZd3RlrcXZG63Zljl8E3Wk1sFg0aCTPnFeQUJsf3lBDy0iFAELB8/AwgsXHQUE+7Z1958UrcXZAXVEdXHTvr8FssSPOQIBdkJQWwUVZqHN0Rd0PgzTvr8fagoTA9W2phgDAOLMC4H5Gq3IpmsLMnWkx/EncAlp1rGjbc/K3QBxSQghQFwRCxdMHDFBEwYLC9S3p3V2F357ocjcc1xFVw1yalkS0bGjdwwO16veDXlBjM8KbHFy2qvUCLG6kT18H27Ts78BrdTpSQghQFwRCRdMHDFBEwMLC9S3p3V2YXF+jM8K9oFpe8/AwhDPpJU7eFRdFR52DGgGocncd9Gmmid5stW/aw1y94Fp'
   },
   {
     id: 5,
@@ -1521,7 +1525,7 @@ const PROG_CODES = [
   {
     id: 6,
     name: "Prog 6：Q.3 固結試驗雙模式 Root/Log-Time (cv, mv, k)｜見字入數版（COMP｜~104 B）",
-    enc: 'fK3IpnILB8/AwhEXDNW3pnULCs/K3QdxfK3IpmsLB8/AwgoXOXUcd9S3p2B2ZwJmbXoDHfCGCR12YJCaa9W3pm7Too9GFn17ocjcGgsFAO7xCZGf0bGjbQxoCR2uyNFlcnZ594QZFQQfstW/ag1p9oTyohh+enV7cxassqFo2rrkWh7uhHbyg3LTs78IrdTpSXZgDAJofO7xY2IYAAEBBAY='
+    enc: 'fK3IpnILB8/AwhEXDNW3pnULCs/K3QdxfK3IpmsLB8/AwgoXOXUcd9S3p2B2ZwJmbXoDHfCGCR12YJCaa9W3pm7Too9GFn17ocjcGgsFAO7xCZGf0bGjbQxoCR2uyNFlcnZ494QZFQQfstW/ag1p9oTyohh+enV7cxassqFo2rrkWh7uhHbyg3LTs78IrdTpSXZgDAJofO7xY2IYAAEBBAY='
   },
   {
     id: 7,
@@ -1975,9 +1979,13 @@ function runProg1Step(val) {
     setDisp(REG.M, "Disp 3: σ'ha(H₁⁻) 上層底土壓", 'σha1-');
   }
   else if (s === 7) {
-    REG.M = 0.5 * (REG.D + REG.M) * REG.A;
+    if (REG.D < 0) {
+      REG.M = REG.M > 0 ? 0.5 * REG.M * REG.M * REG.A / (REG.M - REG.D) : 0;
+    } else {
+      REG.M = 0.5 * (REG.D + REG.M) * REG.A;
+    }
     calcState.step = 8;
-    setDisp(REG.M, 'Disp 4: Soil 1 主動推力 Pa₁ (kN/m)', 'Pa1');
+    setDisp(REG.M, "Disp 4: Soil 1 主動推力 Pa₁（已切張力裂縫）(kN/m)", 'Pa1');
   }
   else if (s === 8) { calcState.step = 9; setPrompt('A', '輸入 Soil 2 層厚 H₂ (m)'); }
   else if (s === 9) { REG.A = val; calcState.step = 10; setPrompt('Y', '輸入 Soil 2 飽和重 γ_sat2 (直接照抄，會自減 9.81)'); }
@@ -2000,9 +2008,13 @@ function runProg1Step(val) {
     setDisp(REG.X, "Disp 7: σ'ha(底) 底部主動土壓", 'σha2');
   }
   else if (s === 15) {
-    REG.X = 0.5 * (REG.D + REG.X) * REG.A;
+    if (REG.D < 0) {
+      REG.X = REG.X > 0 ? 0.5 * REG.X * REG.X * REG.A / (REG.X - REG.D) : 0;
+    } else {
+      REG.X = 0.5 * (REG.D + REG.X) * REG.A;
+    }
     calcState.step = 16;
-    setDisp(REG.X, 'Disp 8: Soil 2 主動推力 Pa₂ (kN/m)', 'Pa2');
+    setDisp(REG.X, "Disp 8: Soil 2 主動推力 Pa₂（已切張力裂縫）(kN/m)", 'Pa2');
   }
   else if (s === 16) {
     REG.D = 0.5 * GW * REG.A * REG.A;
@@ -2143,8 +2155,14 @@ function runProg3Step(val) {
   else if (s === 7) { REG.A = val; calcState.step = 8; setPrompt('X', '輸入 k_γ×N_γ（直接打 0.5×Nγ 或 0.4×Nγ）'); }
   else if (s === 8) {
     REG.X = REG.B * REG.Y * val;
+    calcState.step = 80;
+    setPrompt('E', "輸入 c'×N_c (kPa)（砂土 c'=0 直接輸 0）");
+  }
+  else if (s === 80) {
+    REG.X = REG.X + val;
     const qu1 = REG.M * REG.A + REG.X;
-    REG.D = REG.Y * REG.D * REG.A + REG.X; // qu2 (GWL at GL)
+    REG.E = REG.Y * REG.D; // q2 (effective surcharge, GWL at GL)
+    REG.D = REG.E * REG.A + REG.X; // qu2 (GWL at GL)
     REG.A = qu1;
     calcState.step = 9;
     setDisp(qu1, 'Disp 2: (a)(i) 原水位 q_u1 (kPa)', 'qu1');
@@ -2157,7 +2175,7 @@ function runProg3Step(val) {
   }
   else if (s === 11) {
     calcState.step = 12;
-    setDisp(REG.A / REG.X, 'Disp 4: (a)(ii) 原水位 FoS₁', 'FoS1');
+    setDisp((REG.A - REG.M) / (REG.X - REG.M), 'Disp 4: (a)(ii) 原水位 Net FoS₁', 'FoS1');
   }
   else if (s === 12) {
     calcState.step = 13;
@@ -2165,7 +2183,7 @@ function runProg3Step(val) {
   }
   else if (s === 13) {
     calcState.step = 14;
-    setDisp(REG.D / REG.X, 'Disp 6: (a)(iii) 水位升至地面 FoS₂', 'FoS2');
+    setDisp((REG.D - REG.E) / (REG.X - REG.E), 'Disp 6: (a)(iii) 水位升至地面 Net FoS₂', 'FoS2');
   }
   else if (s === 14) { calcState.step = 15; setPrompt('X', '【Part b】輸入均佈基底荷載 q₀ (kPa)'); }
   else if (s === 15) { REG.X = val; calcState.step = 16; setPrompt('A', '輸入上層彈性模量 E_s (kN/m²)'); }
@@ -2282,9 +2300,14 @@ function runProg4Step(val) {
   }
   else if (s === 21) {
     REG.X = 50 * REG.B * Math.tan(REG.Y * DEG2RAD);
+    calcState.step = 22;
+    setPrompt('Y', '端承上限 q_lim (kPa)（輸 0 用 Meyerhof；港標鑽孔樁輸 10000）');
+  }
+  else if (s === 22) {
+    if (val > 0) REG.X = 0.25 * Math.PI * REG.D * REG.D * val;
     if (REG.C > REG.X) REG.C = REG.X;
     calcState.step = 40;
-    setDisp(REG.X, '極限端承力 q_l·A_p (已自動取小值)', 'Qp_lim');
+    setDisp(REG.X, val > 0 ? '上限端承力 q_lim·A_p (已取小值)' : 'Meyerhof 極限端承力 q_l·A_p (已取小值)', 'Qp_lim');
   }
   // Clay branch (見字入數: C = cu, B = α)
   else if (s === 30) {
@@ -2413,7 +2436,7 @@ function runProg6Step(val) {
   } else if (s === 6) {
     const isLogTime = REG.Y < 0;
     REG.Y = isLogTime
-      ? (0.197 * REG.X * REG.X * 525600) / Math.abs(REG.Y)
+      ? (0.196 * REG.X * REG.X * 525600) / Math.abs(REG.Y)
       : (0.848 * REG.X * REG.X * 525600) / (REG.Y * REG.Y);
     calcState.step = 7;
     setDisp(REG.Y, isLogTime ? 'Disp 2: 固結係數 c_v [Log-Time] (m²/yr)' : 'Disp 2: 固結係數 c_v [Root-Time] (m²/yr)', 'c_v');
@@ -3850,9 +3873,10 @@ function buildFoundationPaper(key) {
   const q = gd * dw + gp * (Df - dw);
   const qu1 = q * Nq + 0.5 * gp * B * Ng;
   const qApp = P / (B * L);
-  const fos1 = qu1 / qApp;
-  const qu2 = (gp * Df) * Nq + 0.5 * gp * B * Ng;
-  const fos2 = qu2 / qApp;
+  const q2 = gp * Df;
+  const fos1 = (qu1 - q) / (qApp - q);
+  const qu2 = q2 * Nq + 0.5 * gp * B * Ng;
+  const fos2 = (qu2 - q2) / (qApp - q2);
   const Se = 1000 * (B * q0 / Es) * (1 - mu * mu) * alphaR;
   const zMid = H1 + 0.5 * Hc;
   const dp = (q0 * B * L) / ((B + zMid) * (L + zMid));
@@ -3946,7 +3970,7 @@ function buildFoundationPaper(key) {
         <div><b>③ General Bearing Capacity Eq（Table 2 係數，與 Terzaghi 不同）：</b><i>q</i><sub>u</sub> = <i>cN</i><sub>c</sub><i>F</i><sub>cs</sub><i>F</i><sub>cd</sub><i>F</i><sub>ci</sub> + <i>qN</i><sub>q</sub><i>F</i><sub>qs</sub><i>F</i><sub>qd</sub><i>F</i><sub>qi</sub> + 0.5γ<i>BN</i><sub>γ</sub><i>F</i><sub>γs</sub><i>F</i><sub>γd</sub><i>F</i><sub>γi</sub><br/>
         Shape：<i>F</i><sub>cs</sub>=1+(<i>B</i>/<i>L</i>)(<i>N</i><sub>q</sub>/<i>N</i><sub>c</sub>)、<i>F</i><sub>qs</sub>=1+(<i>B</i>/<i>L</i>)tanφ、<i>F</i><sub>γs</sub>=1−0.4(<i>B</i>/<i>L</i>)；Depth（<i>D</i><sub>f</sub>/<i>B</i>&gt;1 時 tan⁻¹ 取<b>弧度 rad</b>，<i>F</i><sub>γd</sub>=1）；Inclination：<i>F</i><sub>ci</sub>=<i>F</i><sub>qi</sub>=(1−β°/90°)²、<i>F</i><sub>γi</sub>=(1−β/φ)²。</div>
         <div><b>④ Net FoS、Skempton（φ<sub>u</sub>=0）與偏心荷載：</b>
-          Net FoS = (<i>q</i><sub>u</sub>−<i>q</i>)/(<i>p</i>−<i>q</i>)（註：本卷 Q.4a 按歷屆答案採用 Gross FoS = <i>q</i><sub>u</sub>/<i>q</i><sub>app</sub>）；
+          Net FoS = (<i>q</i><sub>u</sub>−<i>q</i>)/(<i>p</i>−<i>q</i>)（已對齊 IVE 官方講義 C6 p.6-24 Eq.15）；
           Skempton 飽和黏土 <i>q</i><sub>u</sub> = <i>c</i><sub>u</sub><i>N</i><sub>c</sub> + γ<i>D</i><sub>f</sub>（查 Fig.6）；
           偏心荷載 <i>B</i>' = <i>B</i> − 2<i>e</i>，<i>q</i><sub>max/min</sub> = <i>P</i>/(<i>BL</i>) ± 6<i>Pe</i>/(<i>B</i>²<i>L</i>)，無拉應力條件為 <b><i>e</i> &lt; <i>B</i>/6</b>（講義 p.6-28 印作 &gt; 屬筆誤）。
         </div>
@@ -4039,12 +4063,12 @@ function buildFoundationPaper(key) {
       <div class="eq-line">
         <span>• (ii) <i>q</i><sub>app</sub> = <i>P</i>/(<i>BL</i>) =</span> ${renderSubBlank('s_P', 'P', 52)} <span>/ (${B}×${L}) =</span>
         ${renderInlineBlank('qApp', 'Disp 3', 70)} <span class="eq-unit">kPa</span>
-        <span>⇒ <b>FoS<sub>1</sub></b> = <i>q</i><sub>u1</sub> / <i>q</i><sub>app</sub> =</span> ${renderInlineBlank('fos1', 'Disp 4', 66)}
+        <span>⇒ <b>FoS<sub>1</sub></b> = (<i>q</i><sub>u1</sub>−<i>q</i><sub>1</sub>)/(<i>p</i>−<i>q</i><sub>1</sub>) =</span> ${renderInlineBlank('fos1', 'Disp 4', 66)}
         ${renderRefEq(`q_app = ${qApp.toFixed(2)} kPa ⇒ FoS1 = ${fos1.toFixed(2)}`)}
       </div>
       <div class="eq-line font-bold">
         <span>• (iii) G.W.L. at G.L.: <i>q</i><sub>u2</sub> =</span> ${renderInlineBlank('qu2', 'Disp 5', 78)} <span class="eq-unit">kPa</span>
-        <span>⇒ <b>FoS<sub>2</sub></b> =</span> ${renderInlineBlank('fos2', 'Disp 6', 66)}
+        <span>⇒ <b>FoS<sub>2</sub></b> = (<i>q</i><sub>u2</sub>−<i>q</i><sub>2</sub>)/(<i>p</i>−<i>q</i><sub>2</sub>) =</span> ${renderInlineBlank('fos2', 'Disp 6', 66)}
         ${renderRefEq(`qu2 = ${qu2.toFixed(2)} kPa ⇒ FoS2 = ${fos2.toFixed(2)}`)}
       </div>
     </div>
@@ -4461,9 +4485,9 @@ function buildOedometerPaper(key) {
     const Hav = H0 - 0.5 * dH;        // 18.895 mm
     const Hdr = (Hav / 1000) / Nd;    // 0.0094475 m
     const d0 = 7.37, d100 = 5.46, d50 = 6.415, t50 = 6.48;
-    const cv = (0.197 * Hdr * Hdr * 525600) / t50; // 1.4257 m2/yr
+    const cv = (0.196 * Hdr * Hdr * 525600) / t50; // 1.4185 m2/yr
     const mv = (dH / H0) / dSig;                   // 9.208e-4 m2/kN
-    const k = (cv * mv * GW) / 31536000;           // 4.084e-10 m/s
+    const k = (cv * mv * GW) / 31536000;           // 4.063e-10 m/s
 
     // Generate clean semi-log SVG for Figure Q.3 (X: log10(t) from 0.1 to 10000; Y: Reading 7.50 down to 5.00)
     const pts = [
@@ -4558,7 +4582,7 @@ function buildOedometerPaper(key) {
         </svg>
       </div>
       <ol class="list-[lower-alpha] pl-6 text-sm space-y-1">
-        <li>The coefficient of consolidation, <i>c</i><sub>v</sub> (m²/year) of the soil by using the <b>Log-Time method</b>. (Consider one year is 365 days, T<sub>50</sub> = 0.197) <span class="float-right text-xs font-bold">(10 marks)</span></li>
+        <li>The coefficient of consolidation, <i>c</i><sub>v</sub> (m²/year) of the soil by using the <b>Log-Time method</b>. (Consider one year is 365 days, T<sub>50</sub> = 0.196) <span class="float-right text-xs font-bold">(10 marks)</span></li>
         <li>The coefficient of compressibility, <i>m</i><sub>v</sub> (m²/kN). <span class="float-right text-xs font-bold">(5 marks)</span></li>
         <li>The permeability, <i>k</i> (m/s). <span class="float-right text-xs font-bold">(5 marks)</span></li>
         <li>Briefly describe the assumptions of <u>One-Dimensional</u> consolidation theory. <span class="float-right text-xs font-bold">(5 marks · 見標準答案核對)</span></li>
@@ -4598,7 +4622,7 @@ function buildOedometerPaper(key) {
         </div>
         <div class="eq-line font-bold">
           <span>• H_dr = H_avg / 2 =</span> ${renderInlineBlank('Hdr', '0.00945', 78)} <span class="eq-unit">m</span> ;
-          <span>c_v = 0.197 H_dr² / t₅₀ =</span> ${renderInlineBlank('cv', '1.43', 72)} <span class="eq-unit">m²/yr</span>
+          <span>c_v = 0.196 H_dr² / t₅₀ =</span> ${renderInlineBlank('cv', '1.42', 72)} <span class="eq-unit">m²/yr</span>
           ${renderRefEq(`H_avg = ${Hav.toFixed(3)} mm ⇒ c_v = ${cv.toFixed(3)} m²/yr`)}
         </div>
       </div>
@@ -4609,21 +4633,21 @@ function buildOedometerPaper(key) {
           ${renderRefEq(`(2.21/20)/120 = ${mv.toExponential(4)} m²/kN`)}
         </div>
         <div class="eq-line font-bold">
-          <span>• k = c_v · m_v · γ_w =</span> ${renderInlineBlank('k', '4.08e-10', 92)} <span class="eq-unit">m/s</span>
+          <span>• k = c_v · m_v · γ_w =</span> ${renderInlineBlank('k', '4.06e-10', 92)} <span class="eq-unit">m/s</span>
           ${renderRefEq(`k = ${k.toExponential(3)} m/s`)}
         </div>
       </div>`;
 
     const practiceGuide = `<b>練習指引（按 Prog 6 雙模式 — Casagrande Log-Time 一條龍）：</b><br>
       1) 點選上方「切換 Casagrande 作圖輔助線」讀出 <b>d₀ ≈ 7.37 mm</b>、<b>d₁₀₀ ≈ 5.46 mm</b>、<b>d₅₀ = 6.42 mm → t₅₀ ≈ 6.48 min</b>。<br>
-      2) 按右側計算機 <b>Prog 6</b>，依序輸入 <code>A?(20)</code> → <code>B?(7.60)</code> → <code>C?(5.39)</code> → <code>D?(120)</code> → <code>X?(2)</code> → <code>Y?(-6.48)</code>（<b>輸入負數即自動切換 Log-Time T₅₀=0.197</b>），連續顯示 <b>H_dr → c_v → m_v → k (m/s)</b>。`;
+      2) 按右側計算機 <b>Prog 6</b>，依序輸入 <code>A?(20)</code> → <code>B?(7.60)</code> → <code>C?(5.39)</code> → <code>D?(120)</code> → <code>X?(2)</code> → <code>Y?(-6.48)</code>（<b>輸入負數即自動切換 Log-Time T₅₀=0.196</b>），連續顯示 <b>H_dr → c_v → m_v → k (m/s)</b>。`;
 
     const modelHtml = `
       <div class="text-xs font-mono space-y-1.5">
         <div><b>(a) Log-Time Method:</b> t₁=0.50 min (d₁=7.10), 4t₁=2.00 min (d₂≈6.83) ⇒ <b>d₀ = 7.37 mm</b>; Tangent intersection ⇒ <b>d₁₀₀ = 5.46 mm</b>; <b>d₅₀ = 6.42 mm ⇒ t₅₀ ≈ 6.48 min</b>.</div>
-        <div>&nbsp;&nbsp;&nbsp; ΔH = 7.60 − 5.39 = 2.21 mm ⇒ H_avg = 18.895 mm ⇒ <b>H_dr = 0.009448 m</b> ⇒ <b>c_v = 1.43 m²/yr</b> (若取 H₀=20 mm 則 1.60 m²/yr).</div>
+        <div>&nbsp;&nbsp;&nbsp; ΔH = 7.60 − 5.39 = 2.21 mm ⇒ H_avg = 18.895 mm ⇒ <b>H_dr = 0.009448 m</b> ⇒ <b>c_v = 1.42 m²/yr</b> (若取 H₀=20 mm 則 1.59 m²/yr).</div>
         <div><b>(b) Compressibility:</b> m_v = (2.21 / 20) / (200 − 80) = <b>9.21 × 10⁻⁴ m²/kN</b>.</div>
-        <div><b>(c) Permeability:</b> k = (1.426 / 31536000) × 9.208×10⁻⁴ × 9.81 = <b>4.08 × 10⁻¹⁰ m/s</b> (若取 H₀=20 mm 則 4.58 × 10⁻¹⁰ m/s).</div>
+        <div><b>(c) Permeability:</b> k = (1.418 / 31536000) × 9.208×10⁻⁴ × 9.81 = <b>4.06 × 10⁻¹⁰ m/s</b> (若取 H₀=20 mm 則 4.55 × 10⁻¹⁰ m/s).</div>
         <div><b>(d) Terzaghi 1D Consolidation Assumptions (5 marks):</b> (1) Homogeneous &amp; 100% saturated soil; (2) Incompressible soil grains &amp; pore water; (3) 1D vertical compression &amp; drainage only; (4) Darcy's law valid; (5) Constant k, m_v and c_v; (6) Small strains &amp; linear e–σ' relation (neglecting secondary compression).</div>
       </div>`;
 
@@ -6666,11 +6690,158 @@ if (typeof selectPaper === 'function') {
   };
 }
 
+// --- FSRS-6 Spaced Repetition Scheduler (open-spaced-repetition/ts-fsrs v6 DSR model) ---
+const FSRS6_DEADLINE_KEY = 'con4342_fsrs_deadline';
+let mistakeFilterDueOnly = false;
+
+const FSRS6 = (function () {
+  // Official FSRS-6 default 21 weights (w0..w20)
+  const W = [
+    0.212, 1.2931, 2.3065, 8.2956,
+    6.4133, 0.8334, 3.0194, 0.001,
+    1.8722, 0.1666, 0.796, 1.4835,
+    0.0614, 0.2629, 1.6483, 0.6014,
+    1.8729, 0.5425, 0.0912, 0.0658,
+    0.1542
+  ];
+  const DECAY = -W[20];
+  const FACTOR = Math.pow(0.9, 1 / DECAY) - 1;
+  const TARGET_R = 0.9;
+  const DAY_MS = 86400000;
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+  function initCard(now) {
+    return { state: 0, due: now || Date.now(), stability: 0, difficulty: 0, reps: 0, lapses: 0, lastReview: 0 };
+  }
+
+  function retrievability(card, now) {
+    if (!card || !card.stability || !card.lastReview) return 0;
+    const elapsedDays = Math.max(0, ((now || Date.now()) - card.lastReview) / DAY_MS);
+    return Math.pow(1 + FACTOR * (elapsedDays / card.stability), DECAY);
+  }
+
+  function nextIntervalDays(S) {
+    const ivl = (S / FACTOR) * (Math.pow(TARGET_R, 1 / DECAY) - 1);
+    return Math.max(1, Math.round(ivl));
+  }
+
+  function initDifficulty(rating) {
+    return clamp(W[4] - Math.exp(W[5] * (rating - 1)) + 1, 1, 10);
+  }
+
+  function nextDifficulty(D, rating) {
+    const d0Easy = initDifficulty(4);
+    const delta = -W[6] * (rating - 3);
+    const dNext = D + delta * ((10 - D) / 9);
+    return clamp(W[7] * d0Easy + (1 - W[7]) * dNext, 1, 10);
+  }
+
+  function schedule(cardIn, rating, now, deadlineMs) {
+    const ts = now || Date.now();
+    const c = Object.assign(initCard(ts), cardIn || {});
+    let S, D, intervalDays, due, state, lapses = c.lapses || 0;
+
+    if (c.state === 0 || !c.stability) {
+      S = Math.max(0.1, W[rating - 1]);
+      D = initDifficulty(rating);
+      if (rating === 1) {
+        state = 1; // Learning (10 min)
+        intervalDays = 10 / 1440;
+        due = ts + 10 * 60 * 1000;
+      } else if (rating === 2) {
+        state = 1; // Learning (12 hr)
+        intervalDays = 0.5;
+        due = ts + 12 * 3600 * 1000;
+      } else {
+        state = 2; // Review
+        intervalDays = nextIntervalDays(S);
+        due = ts + intervalDays * DAY_MS;
+      }
+    } else {
+      const R = retrievability(c, ts);
+      D = nextDifficulty(c.difficulty || initDifficulty(3), rating);
+      if (rating === 1) {
+        lapses += 1;
+        state = 3; // Relearning
+        S = Math.max(0.1, W[11] * Math.pow(D, -W[12]) * (Math.pow(c.stability + 1, W[13]) - 1) * Math.exp(W[14] * (1 - R)));
+        intervalDays = 10 / 1440;
+        due = ts + 10 * 60 * 1000;
+      } else {
+        state = 2;
+        const hardPenalty = rating === 2 ? W[15] : 1;
+        const easyBonus = rating === 4 ? W[16] : 1;
+        const inc = Math.exp(W[8]) * (11 - D) * Math.pow(c.stability, -W[9]) * (Math.exp(W[10] * (1 - R)) - 1) * hardPenalty * easyBonus;
+        S = Math.max(c.stability + 0.05, c.stability * (1 + inc));
+        intervalDays = nextIntervalDays(S);
+        due = ts + intervalDays * DAY_MS;
+      }
+    }
+
+    // Exam Deadline clamping: ensure every card gets reviewed at least 1 day before exam
+    if (deadlineMs && deadlineMs > ts + 12 * 3600 * 1000) {
+      const maxDue = Math.max(ts + 12 * 3600 * 1000, deadlineMs - DAY_MS);
+      if (due > maxDue) {
+        due = maxDue;
+        intervalDays = Math.max(0.5, (due - ts) / DAY_MS);
+      }
+    }
+
+    return {
+      card: {
+        state,
+        due,
+        stability: +S.toFixed(3),
+        difficulty: +D.toFixed(2),
+        reps: (c.reps || 0) + 1,
+        lapses,
+        lastReview: ts
+      },
+      intervalDays
+    };
+  }
+
+  function fmtInterval(days) {
+    if (days < 1 / 24) return Math.max(1, Math.round(days * 1440)) + ' 分鐘';
+    if (days < 1) return Math.round(days * 24) + ' 小時';
+    return Math.round(days) + ' 天';
+  }
+
+  return { initCard, retrievability, schedule, fmtInterval };
+})();
+
+function getFsrsDeadlineMs() {
+  try {
+    const v = localStorage.getItem(FSRS6_DEADLINE_KEY) || '';
+    if (!v) return 0;
+    const ms = new Date(v + 'T09:00:00').getTime();
+    return Number.isFinite(ms) ? ms : 0;
+  } catch (e) { return 0; }
+}
+
+function setFsrsDeadline(dateStr) {
+  try {
+    if (dateStr) localStorage.setItem(FSRS6_DEADLINE_KEY, dateStr);
+    else localStorage.removeItem(FSRS6_DEADLINE_KEY);
+  } catch (e) {}
+  openMistakeModal();
+}
+
+function toggleMistakeDueFilter() {
+  mistakeFilterDueOnly = !mistakeFilterDueOnly;
+  openMistakeModal();
+}
+
 function getMistakes() {
   try {
     const raw = localStorage.getItem(MISTAKE_STORAGE_KEY);
     const arr = raw ? JSON.parse(raw) : [];
-    return Array.isArray(arr) ? arr : [];
+    if (!Array.isArray(arr)) return [];
+    const now = Date.now();
+    return arr.map(m => {
+      if (!m.fsrs) m.fsrs = FSRS6.initCard(now);
+      return m;
+    });
   } catch (e) { return []; }
 }
 
@@ -6681,7 +6852,13 @@ function saveMistakes(arr) {
 
 function updateMistakeBadge() {
   const btn = document.getElementById('btnMistakeLog');
-  if (btn) btn.textContent = `📒 錯題本 (${getMistakes().length})`;
+  if (!btn) return;
+  const list = getMistakes();
+  const now = Date.now();
+  const dueCount = list.filter(m => !m.fsrs || m.fsrs.due <= now).length;
+  btn.textContent = dueCount > 0
+    ? `📒 錯題本 (${dueCount}到期/${list.length})`
+    : `📒 錯題本 (${list.length})`;
 }
 
 if (typeof gradePaper === 'function') {
@@ -6692,13 +6869,18 @@ if (typeof gradePaper === 'function') {
     try {
       const activeFields = typeof getActiveFields === 'function' ? getActiveFields() : [];
       const curList = getMistakes();
-      const nowStr = new Date().toLocaleString('zh-HK', { hour12: false });
-      let added = 0;
+      const now = Date.now();
+      const nowStr = new Date(now).toLocaleString('zh-HK', { hour12: false });
+      const deadlineMs = getFsrsDeadlineMs();
       activeFields.forEach(f => {
         const st = gradeState && gradeState[f.id];
         if (st && !st.ok) {
           const key = `${currentTopic}_${typeof currentPaperIdx !== 'undefined' ? currentPaperIdx : (currentPaper ? currentPaper.key : '0')}_${f.id}`;
           const idx = curList.findIndex(m => m.key === key);
+          const prevFsrs = idx >= 0 && curList[idx].fsrs ? curList[idx].fsrs : null;
+          const fsrsState = prevFsrs
+            ? FSRS6.schedule(prevFsrs, 1, now, deadlineMs).card
+            : FSRS6.initCard(now);
           const rec = {
             key,
             topic: currentTopic,
@@ -6707,10 +6889,11 @@ if (typeof gradePaper === 'function') {
             fieldLabel: f.label || f.id,
             got: (userAns[f.id] || '').trim() || '(未填)',
             expected: String(f.ans),
-            time: nowStr
+            time: nowStr,
+            fsrs: fsrsState
           };
           if (idx >= 0) curList[idx] = rec;
-          else { curList.unshift(rec); added++; }
+          else curList.unshift(rec);
         }
       });
       saveMistakes(curList);
@@ -6718,24 +6901,87 @@ if (typeof gradePaper === 'function') {
   };
 }
 
+function rateMistakeFsrs(key, rating) {
+  const list = getMistakes();
+  const idx = list.findIndex(m => m.key === key);
+  if (idx < 0) return;
+  const now = Date.now();
+  const res = FSRS6.schedule(list[idx].fsrs, rating, now, getFsrsDeadlineMs());
+  list[idx].fsrs = res.card;
+  saveMistakes(list);
+  openMistakeModal();
+}
+
 function openMistakeModal() {
   const modal = document.getElementById('mistakeModal');
   const body = document.getElementById('mistakeListBody');
   if (!modal || !body) return;
   const list = getMistakes();
-  if (!list.length) {
-    body.innerHTML = '<div class="text-center py-8 text-slate-400 font-bold">🎉 目前未有錯題記錄！提交評分後答錯的欄位會自動收錄於此。</div>';
+  const now = Date.now();
+  const deadlineMs = getFsrsDeadlineMs();
+  const deadlineVal = localStorage.getItem(FSRS6_DEADLINE_KEY) || '';
+  const dueCount = list.filter(m => !m.fsrs || m.fsrs.due <= now).length;
+
+  const summaryEl = document.getElementById('fsrsHeaderSummary');
+  if (summaryEl) {
+    summaryEl.textContent = `FSRS-6 智能排程｜今日到期：${dueCount} 題 ／ 總錯題：${list.length} 題`;
+  }
+  const dlInput = document.getElementById('fsrsDeadlineInput');
+  if (dlInput && dlInput.value !== deadlineVal) dlInput.value = deadlineVal;
+  const filterBtn = document.getElementById('btnFsrsFilterDue');
+  if (filterBtn) {
+    filterBtn.textContent = mistakeFilterDueOnly ? '顯示全部錯題' : `只看到期 (${dueCount})`;
+  }
+
+  const sorted = list.slice().sort((a, b) => {
+    const da = (a.fsrs && a.fsrs.due) || 0;
+    const db = (b.fsrs && b.fsrs.due) || 0;
+    return da - db;
+  });
+  const visible = mistakeFilterDueOnly ? sorted.filter(m => !m.fsrs || m.fsrs.due <= now) : sorted;
+
+  if (!visible.length) {
+    body.innerHTML = list.length
+      ? '<div class="text-center py-8 text-emerald-700 font-bold">✓ 今日到期錯題已全部完成！切換「顯示全部錯題」可提前複習。</div>'
+      : '<div class="text-center py-8 text-slate-400 font-bold">🎉 目前未有錯題記錄！提交評分後答錯的欄位會自動收錄並啟動 FSRS-6 排程。</div>';
   } else {
-    body.innerHTML = list.map((m, i) => `
-      <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-2 shadow-sm">
-        <div class="space-y-0.5">
-          <div class="font-extrabold text-slate-800">${escapeHtmlLite(m.paperTitle)} · <span class="text-rose-700">${escapeHtmlLite(m.fieldLabel)}</span></div>
-          <div class="text-slate-600">你的答案：<span class="font-mono font-bold text-rose-600">${escapeHtmlLite(m.got)}</span> ｜ 正確答案：<span class="font-mono font-bold text-emerald-700">${escapeHtmlLite(m.expected)}</span></div>
-          <div class="text-[10px] text-slate-400">記錄時間：${escapeHtmlLite(m.time)}</div>
+    body.innerHTML = visible.map(m => {
+      const c = m.fsrs || FSRS6.initCard(now);
+      const isDue = c.due <= now;
+      const rPct = c.stability ? Math.round(FSRS6.retrievability(c, now) * 100) : 0;
+      const dueStr = isDue ? '立即重練' : new Date(c.due).toLocaleDateString('zh-HK', { month: 'numeric', day: 'numeric' });
+      const statusBadge = isDue
+        ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">到期重練</span>'
+        : `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">下次 ${dueStr} · R=${rPct}%</span>`;
+      const metaFsrs = c.stability
+        ? `穩定度 S=${c.stability}d · 難度 D=${c.difficulty} · 複習 ${c.reps} 次`
+        : '新錯題（尚未評級）';
+      const p1 = FSRS6.fmtInterval(FSRS6.schedule(c, 1, now, deadlineMs).intervalDays);
+      const p2 = FSRS6.fmtInterval(FSRS6.schedule(c, 2, now, deadlineMs).intervalDays);
+      const p3 = FSRS6.fmtInterval(FSRS6.schedule(c, 3, now, deadlineMs).intervalDays);
+      const p4 = FSRS6.fmtInterval(FSRS6.schedule(c, 4, now, deadlineMs).intervalDays);
+      const safeKey = String(m.key).replace(/'/g, "\'");
+      return `
+      <div class="bg-white border ${isDue ? 'border-rose-300' : 'border-slate-200'} rounded-xl p-3 space-y-2 shadow-sm">
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-0.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-extrabold text-slate-800">${escapeHtmlLite(m.paperTitle)} · <span class="text-rose-700">${escapeHtmlLite(m.fieldLabel)}</span></span>
+              ${statusBadge}
+            </div>
+            <div class="text-slate-600">你的答案：<span class="font-mono font-bold text-rose-600">${escapeHtmlLite(m.got)}</span> ｜ 正確答案：<span class="font-mono font-bold text-emerald-700">${escapeHtmlLite(m.expected)}</span></div>
+            <div class="text-[10px] text-slate-400">${metaFsrs} ｜ 記錄：${escapeHtmlLite(m.time)}</div>
+          </div>
+          <button onclick="jumpToMistake(${m.topic}, ${m.paperIdx})" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white font-bold text-[11px] shrink-0">前往該題 →</button>
         </div>
-        <button onclick="jumpToMistake(${m.topic}, ${m.paperIdx})" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white font-bold text-[11px] shrink-0">前往該題 →</button>
-      </div>
-    `).join('');
+        <div class="grid grid-cols-4 gap-1.5 pt-1.5 border-t border-slate-100">
+          <button onclick="rateMistakeFsrs('${safeKey}', 1)" class="py-1 px-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px] leading-tight">重來<div class="font-mono font-normal opacity-80">${p1}</div></button>
+          <button onclick="rateMistakeFsrs('${safeKey}', 2)" class="py-1 px-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[10px] leading-tight">困難<div class="font-mono font-normal opacity-80">${p2}</div></button>
+          <button onclick="rateMistakeFsrs('${safeKey}', 3)" class="py-1 px-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[10px] leading-tight">良好<div class="font-mono font-normal opacity-80">${p3}</div></button>
+          <button onclick="rateMistakeFsrs('${safeKey}', 4)" class="py-1 px-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-[10px] leading-tight">簡單<div class="font-mono font-normal opacity-80">${p4}</div></button>
+        </div>
+      </div>`;
+    }).join('');
   }
   modal.classList.remove('hidden');
   modal.classList.add('flex');
@@ -6885,12 +7131,21 @@ window.addEventListener('load', () => {
 <!-- Step 3: Mistake Log Modal -->
 <div id="mistakeModal" onclick="if(event.target===this)closeMistakeModal()" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4">
   <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[82vh] flex flex-col overflow-hidden border border-slate-200">
-    <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
-      <div>
-        <h3 class="text-base font-extrabold tracking-tight">📒 錯題本（本機自動記錄）</h3>
-        <p class="text-[11px] text-rose-300 mt-0.5">每次評分自動收錄答錯欄位，方便考前重溫</p>
+    <div class="bg-slate-900 text-white px-5 py-3.5 space-y-2">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold tracking-tight">📒 CON4342 錯題本 · FSRS-6 智能排程</h3>
+          <p id="fsrsHeaderSummary" class="text-[11px] text-emerald-300 mt-0.5">FSRS-6 記憶曲線排程，考前自動安排到期重練</p>
+        </div>
+        <button onclick="closeMistakeModal()" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
       </div>
-      <button onclick="closeMistakeModal()" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700/80 text-[11px]">
+        <label class="flex items-center gap-1.5 text-slate-300">
+          <span>考期截止日：</span>
+          <input id="fsrsDeadlineInput" type="date" onchange="setFsrsDeadline(this.value)" class="rounded bg-slate-800 border border-slate-600 px-2 py-0.5 text-white font-mono text-[11px]">
+        </label>
+        <button id="btnFsrsFilterDue" onclick="toggleMistakeDueFilter()" class="px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-600 font-bold text-[11px]">只看到期</button>
+      </div>
     </div>
     <div id="mistakeListBody" class="p-4 overflow-y-auto space-y-2.5 text-xs flex-1 bg-slate-50"></div>
     <div class="px-4 py-3 bg-white border-t border-slate-200 flex items-center justify-between">
@@ -7489,6 +7744,23 @@ function finishMnemonicDrill() {
   };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.closeCheatSheetDrawer(); });
   window.addEventListener('load', () => window.syncCheatSheetExamGuard());
+})();
+</script>
+<!-- PWA Service Worker Registration (Workbox 7.4.1) -->
+<script>
+(function(){
+  if (window.__ivePwaRegistered) return;
+  window.__ivePwaRegistered = true;
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function(reg) {
+        window.__iveSwReg = reg;
+        if (typeof window.updatePwaStatusUI === 'function') window.updatePwaStatusUI('ready');
+      }).catch(function() {
+        if (typeof window.updatePwaStatusUI === 'function') window.updatePwaStatusUI('error');
+      });
+    });
+  }
 })();
 </script>
 </body>

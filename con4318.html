@@ -941,6 +941,10 @@ math-field.ml-slot-field, math-field#civilMathField {
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathlive@0.101.2/dist/mathlive.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@cortex-js/compute-engine@0.26.0/dist/compute-engine.min.js" crossorigin="anonymous"></script>
+<!-- PWA Workbox Manifest -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#09090B">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -5842,11 +5846,156 @@ if (typeof selectPaper === 'function') {
   };
 }
 
+// --- FSRS-6 Spaced Repetition Scheduler (open-spaced-repetition/ts-fsrs v6 DSR model) ---
+const FSRS6_DEADLINE_KEY = 'con4318_fsrs_deadline';
+let mistakeFilterDueOnly = false;
+
+const FSRS6 = (function () {
+  const W = [
+    0.212, 1.2931, 2.3065, 8.2956,
+    6.4133, 0.8334, 3.0194, 0.001,
+    1.8722, 0.1666, 0.796, 1.4835,
+    0.0614, 0.2629, 1.6483, 0.6014,
+    1.8729, 0.5425, 0.0912, 0.0658,
+    0.1542
+  ];
+  const DECAY = -W[20];
+  const FACTOR = Math.pow(0.9, 1 / DECAY) - 1;
+  const TARGET_R = 0.9;
+  const DAY_MS = 86400000;
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+  function initCard(now) {
+    return { state: 0, due: now || Date.now(), stability: 0, difficulty: 0, reps: 0, lapses: 0, lastReview: 0 };
+  }
+
+  function retrievability(card, now) {
+    if (!card || !card.stability || !card.lastReview) return 0;
+    const elapsedDays = Math.max(0, ((now || Date.now()) - card.lastReview) / DAY_MS);
+    return Math.pow(1 + FACTOR * (elapsedDays / card.stability), DECAY);
+  }
+
+  function nextIntervalDays(S) {
+    const ivl = (S / FACTOR) * (Math.pow(TARGET_R, 1 / DECAY) - 1);
+    return Math.max(1, Math.round(ivl));
+  }
+
+  function initDifficulty(rating) {
+    return clamp(W[4] - Math.exp(W[5] * (rating - 1)) + 1, 1, 10);
+  }
+
+  function nextDifficulty(D, rating) {
+    const d0Easy = initDifficulty(4);
+    const delta = -W[6] * (rating - 3);
+    const dNext = D + delta * ((10 - D) / 9);
+    return clamp(W[7] * d0Easy + (1 - W[7]) * dNext, 1, 10);
+  }
+
+  function schedule(cardIn, rating, now, deadlineMs) {
+    const ts = now || Date.now();
+    const c = Object.assign(initCard(ts), cardIn || {});
+    let S, D, intervalDays, due, state, lapses = c.lapses || 0;
+
+    if (c.state === 0 || !c.stability) {
+      S = Math.max(0.1, W[rating - 1]);
+      D = initDifficulty(rating);
+      if (rating === 1) {
+        state = 1;
+        intervalDays = 10 / 1440;
+        due = ts + 10 * 60 * 1000;
+      } else if (rating === 2) {
+        state = 1;
+        intervalDays = 0.5;
+        due = ts + 12 * 3600 * 1000;
+      } else {
+        state = 2;
+        intervalDays = nextIntervalDays(S);
+        due = ts + intervalDays * DAY_MS;
+      }
+    } else {
+      const R = retrievability(c, ts);
+      D = nextDifficulty(c.difficulty || initDifficulty(3), rating);
+      if (rating === 1) {
+        lapses += 1;
+        state = 3;
+        S = Math.max(0.1, W[11] * Math.pow(D, -W[12]) * (Math.pow(c.stability + 1, W[13]) - 1) * Math.exp(W[14] * (1 - R)));
+        intervalDays = 10 / 1440;
+        due = ts + 10 * 60 * 1000;
+      } else {
+        state = 2;
+        const hardPenalty = rating === 2 ? W[15] : 1;
+        const easyBonus = rating === 4 ? W[16] : 1;
+        const inc = Math.exp(W[8]) * (11 - D) * Math.pow(c.stability, -W[9]) * (Math.exp(W[10] * (1 - R)) - 1) * hardPenalty * easyBonus;
+        S = Math.max(c.stability + 0.05, c.stability * (1 + inc));
+        intervalDays = nextIntervalDays(S);
+        due = ts + intervalDays * DAY_MS;
+      }
+    }
+
+    if (deadlineMs && deadlineMs > ts + 12 * 3600 * 1000) {
+      const maxDue = Math.max(ts + 12 * 3600 * 1000, deadlineMs - DAY_MS);
+      if (due > maxDue) {
+        due = maxDue;
+        intervalDays = Math.max(0.5, (due - ts) / DAY_MS);
+      }
+    }
+
+    return {
+      card: {
+        state,
+        due,
+        stability: +S.toFixed(3),
+        difficulty: +D.toFixed(2),
+        reps: (c.reps || 0) + 1,
+        lapses,
+        lastReview: ts
+      },
+      intervalDays
+    };
+  }
+
+  function fmtInterval(days) {
+    if (days < 1 / 24) return Math.max(1, Math.round(days * 1440)) + ' 分鐘';
+    if (days < 1) return Math.round(days * 24) + ' 小時';
+    return Math.round(days) + ' 天';
+  }
+
+  return { initCard, retrievability, schedule, fmtInterval };
+})();
+
+function getFsrsDeadlineMs() {
+  try {
+    const v = localStorage.getItem(FSRS6_DEADLINE_KEY) || '';
+    if (!v) return 0;
+    const ms = new Date(v + 'T09:00:00').getTime();
+    return Number.isFinite(ms) ? ms : 0;
+  } catch (e) { return 0; }
+}
+
+function setFsrsDeadline(dateStr) {
+  try {
+    if (dateStr) localStorage.setItem(FSRS6_DEADLINE_KEY, dateStr);
+    else localStorage.removeItem(FSRS6_DEADLINE_KEY);
+  } catch (e) {}
+  openMistakeModal();
+}
+
+function toggleMistakeDueFilter() {
+  mistakeFilterDueOnly = !mistakeFilterDueOnly;
+  openMistakeModal();
+}
+
 function getMistakes() {
   try {
     const raw = localStorage.getItem(MISTAKE_STORAGE_KEY);
     const arr = raw ? JSON.parse(raw) : [];
-    return Array.isArray(arr) ? arr : [];
+    if (!Array.isArray(arr)) return [];
+    const now = Date.now();
+    return arr.map(m => {
+      if (!m.fsrs) m.fsrs = FSRS6.initCard(now);
+      return m;
+    });
   } catch (e) { return []; }
 }
 
@@ -5857,7 +6006,13 @@ function saveMistakes(arr) {
 
 function updateMistakeBadge() {
   const btn = document.getElementById('btnMistakeLog');
-  if (btn) btn.textContent = `📒 錯題本 (${getMistakes().length})`;
+  if (!btn) return;
+  const list = getMistakes();
+  const now = Date.now();
+  const dueCount = list.filter(m => !m.fsrs || m.fsrs.due <= now).length;
+  btn.textContent = dueCount > 0
+    ? `📒 錯題本 (${dueCount}到期/${list.length})`
+    : `📒 錯題本 (${list.length})`;
 }
 
 if (typeof gradePaper === 'function') {
@@ -5868,25 +6023,31 @@ if (typeof gradePaper === 'function') {
     try {
       const activeFields = typeof getActiveFields === 'function' ? getActiveFields() : [];
       const curList = getMistakes();
-      const nowStr = new Date().toLocaleString('zh-HK', { hour12: false });
-      let added = 0;
+      const now = Date.now();
+      const nowStr = new Date(now).toLocaleString('zh-HK', { hour12: false });
+      const deadlineMs = getFsrsDeadlineMs();
       activeFields.forEach(f => {
         const st = gradeState && gradeState[f.id];
         if (st && !st.ok) {
-          const key = `${currentTopic}_${typeof currentPaperIdx !== 'undefined' ? currentPaperIdx : (currentPaper ? (currentPaper.key || currentPaper.id || '0') : '0')}_${f.id}`;
+          const key = `${currentTopic}_${typeof currentPaperIdx !== 'undefined' ? currentPaperIdx : (currentPaper ? currentPaper.key : '0')}_${f.id}`;
           const idx = curList.findIndex(m => m.key === key);
+          const prevFsrs = idx >= 0 && curList[idx].fsrs ? curList[idx].fsrs : null;
+          const fsrsState = prevFsrs
+            ? FSRS6.schedule(prevFsrs, 1, now, deadlineMs).card
+            : FSRS6.initCard(now);
           const rec = {
             key,
             topic: currentTopic,
-            paperIdx: (typeof currentPaperIdx !== 'undefined' ? currentPaperIdx : 0),
+            paperIdx: currentPaperIdx,
             paperTitle: (currentPaper && (currentPaper.shortTitle || currentPaper.title)) || ('Topic ' + currentTopic),
             fieldLabel: f.label || f.id,
             got: (userAns[f.id] || '').trim() || '(未填)',
             expected: String(f.ans),
-            time: nowStr
+            time: nowStr,
+            fsrs: fsrsState
           };
           if (idx >= 0) curList[idx] = rec;
-          else { curList.unshift(rec); added++; }
+          else curList.unshift(rec);
         }
       });
       saveMistakes(curList);
@@ -5894,24 +6055,87 @@ if (typeof gradePaper === 'function') {
   };
 }
 
+function rateMistakeFsrs(key, rating) {
+  const list = getMistakes();
+  const idx = list.findIndex(m => m.key === key);
+  if (idx < 0) return;
+  const now = Date.now();
+  const res = FSRS6.schedule(list[idx].fsrs, rating, now, getFsrsDeadlineMs());
+  list[idx].fsrs = res.card;
+  saveMistakes(list);
+  openMistakeModal();
+}
+
 function openMistakeModal() {
   const modal = document.getElementById('mistakeModal');
   const body = document.getElementById('mistakeListBody');
   if (!modal || !body) return;
   const list = getMistakes();
-  if (!list.length) {
-    body.innerHTML = '<div class="text-center py-8 text-slate-400 font-bold">🎉 目前未有錯題記錄！提交評分後答錯的欄位會自動收錄於此。</div>';
+  const now = Date.now();
+  const deadlineMs = getFsrsDeadlineMs();
+  const deadlineVal = localStorage.getItem(FSRS6_DEADLINE_KEY) || '';
+  const dueCount = list.filter(m => !m.fsrs || m.fsrs.due <= now).length;
+
+  const summaryEl = document.getElementById('fsrsHeaderSummary');
+  if (summaryEl) {
+    summaryEl.textContent = `FSRS-6 智能排程｜今日到期：${dueCount} 題 ／ 總錯題：${list.length} 題`;
+  }
+  const dlInput = document.getElementById('fsrsDeadlineInput');
+  if (dlInput && dlInput.value !== deadlineVal) dlInput.value = deadlineVal;
+  const filterBtn = document.getElementById('btnFsrsFilterDue');
+  if (filterBtn) {
+    filterBtn.textContent = mistakeFilterDueOnly ? '顯示全部錯題' : `只看到期 (${dueCount})`;
+  }
+
+  const sorted = list.slice().sort((a, b) => {
+    const da = (a.fsrs && a.fsrs.due) || 0;
+    const db = (b.fsrs && b.fsrs.due) || 0;
+    return da - db;
+  });
+  const visible = mistakeFilterDueOnly ? sorted.filter(m => !m.fsrs || m.fsrs.due <= now) : sorted;
+
+  if (!visible.length) {
+    body.innerHTML = list.length
+      ? '<div class="text-center py-8 text-emerald-700 font-bold">✓ 今日到期錯題已全部完成！切換「顯示全部錯題」可提前複習。</div>'
+      : '<div class="text-center py-8 text-slate-400 font-bold">🎉 目前未有錯題記錄！提交評分後答錯的欄位會自動收錄並啟動 FSRS-6 排程。</div>';
   } else {
-    body.innerHTML = list.map((m, i) => `
-      <div class="bg-white border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-2 shadow-sm">
-        <div class="space-y-0.5">
-          <div class="font-extrabold text-slate-800">${escapeHtmlLite(m.paperTitle)} · <span class="text-rose-700">${escapeHtmlLite(m.fieldLabel)}</span></div>
-          <div class="text-slate-600">你的答案：<span class="font-mono font-bold text-rose-600">${escapeHtmlLite(m.got)}</span> ｜ 正確答案：<span class="font-mono font-bold text-emerald-700">${escapeHtmlLite(m.expected)}</span></div>
-          <div class="text-[10px] text-slate-400">記錄時間：${escapeHtmlLite(m.time)}</div>
+    body.innerHTML = visible.map(m => {
+      const c = m.fsrs || FSRS6.initCard(now);
+      const isDue = c.due <= now;
+      const rPct = c.stability ? Math.round(FSRS6.retrievability(c, now) * 100) : 0;
+      const dueStr = isDue ? '立即重練' : new Date(c.due).toLocaleDateString('zh-HK', { month: 'numeric', day: 'numeric' });
+      const statusBadge = isDue
+        ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[10px]">到期重練</span>'
+        : `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[10px]">下次 ${dueStr} · R=${rPct}%</span>`;
+      const metaFsrs = c.stability
+        ? `穩定度 S=${c.stability}d · 難度 D=${c.difficulty} · 複習 ${c.reps} 次`
+        : '新錯題（尚未評級）';
+      const p1 = FSRS6.fmtInterval(FSRS6.schedule(c, 1, now, deadlineMs).intervalDays);
+      const p2 = FSRS6.fmtInterval(FSRS6.schedule(c, 2, now, deadlineMs).intervalDays);
+      const p3 = FSRS6.fmtInterval(FSRS6.schedule(c, 3, now, deadlineMs).intervalDays);
+      const p4 = FSRS6.fmtInterval(FSRS6.schedule(c, 4, now, deadlineMs).intervalDays);
+      const safeKey = String(m.key).replace(/'/g, "\\'");
+      return `
+      <div class="bg-white border ${isDue ? 'border-rose-300' : 'border-slate-200'} rounded-xl p-3 space-y-2 shadow-sm">
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-0.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-extrabold text-slate-800">${escapeHtmlLite(m.paperTitle)} · <span class="text-rose-700">${escapeHtmlLite(m.fieldLabel)}</span></span>
+              ${statusBadge}
+            </div>
+            <div class="text-slate-600">你的答案：<span class="font-mono font-bold text-rose-600">${escapeHtmlLite(m.got)}</span> ｜ 正確答案：<span class="font-mono font-bold text-emerald-700">${escapeHtmlLite(m.expected)}</span></div>
+            <div class="text-[10px] text-slate-400">${metaFsrs} ｜ 記錄：${escapeHtmlLite(m.time)}</div>
+          </div>
+          <button onclick="jumpToMistake(${m.topic}, ${m.paperIdx})" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white font-bold text-[11px] shrink-0">前往該題 →</button>
         </div>
-        <button onclick="jumpToMistake(${m.topic}, ${m.paperIdx})" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white font-bold text-[11px] shrink-0">前往該題 →</button>
-      </div>
-    `).join('');
+        <div class="grid grid-cols-4 gap-1.5 pt-1.5 border-t border-slate-100">
+          <button onclick="rateMistakeFsrs('${safeKey}', 1)" class="py-1 px-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px] leading-tight">重來<div class="font-mono font-normal opacity-80">${p1}</div></button>
+          <button onclick="rateMistakeFsrs('${safeKey}', 2)" class="py-1 px-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[10px] leading-tight">困難<div class="font-mono font-normal opacity-80">${p2}</div></button>
+          <button onclick="rateMistakeFsrs('${safeKey}', 3)" class="py-1 px-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[10px] leading-tight">良好<div class="font-mono font-normal opacity-80">${p3}</div></button>
+          <button onclick="rateMistakeFsrs('${safeKey}', 4)" class="py-1 px-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-[10px] leading-tight">簡單<div class="font-mono font-normal opacity-80">${p4}</div></button>
+        </div>
+      </div>`;
+    }).join('');
   }
   modal.classList.remove('hidden');
   modal.classList.add('flex');
@@ -6062,12 +6286,21 @@ window.addEventListener('load', () => {
 <!-- Step 3: Mistake Log Modal -->
 <div id="mistakeModal" onclick="if(event.target===this)closeMistakeModal()" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4">
   <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[82vh] flex flex-col overflow-hidden border border-slate-200">
-    <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
-      <div>
-        <h3 class="text-base font-extrabold tracking-tight">📒 錯題本（本機自動記錄）</h3>
-        <p class="text-[11px] text-rose-300 mt-0.5">每次評分自動收錄答錯欄位，方便考前重溫</p>
+    <div class="bg-slate-900 text-white px-5 py-3.5 space-y-2">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold tracking-tight">📒 CON4318 錯題本 · FSRS-6 智能排程</h3>
+          <p id="fsrsHeaderSummary" class="text-[11px] text-emerald-300 mt-0.5">FSRS-6 記憶曲線排程，考前自動安排到期重練</p>
+        </div>
+        <button onclick="closeMistakeModal()" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
       </div>
-      <button onclick="closeMistakeModal()" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700/80 text-[11px]">
+        <label class="flex items-center gap-1.5 text-slate-300">
+          <span>考期截止日：</span>
+          <input id="fsrsDeadlineInput" type="date" onchange="setFsrsDeadline(this.value)" class="rounded bg-slate-800 border border-slate-600 px-2 py-0.5 text-white font-mono text-[11px]">
+        </label>
+        <button id="btnFsrsFilterDue" onclick="toggleMistakeDueFilter()" class="px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-600 font-bold text-[11px]">只看到期</button>
+      </div>
     </div>
     <div id="mistakeListBody" class="p-4 overflow-y-auto space-y-2.5 text-xs flex-1 bg-slate-50"></div>
     <div class="px-4 py-3 bg-white border-t border-slate-200 flex items-center justify-between">
@@ -6415,6 +6648,23 @@ window.addEventListener('load', () => {
   };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.closeCheatSheetDrawer(); });
   window.addEventListener('load', () => window.syncCheatSheetExamGuard());
+})();
+</script>
+<!-- PWA Service Worker Registration (Workbox 7.4.1) -->
+<script>
+(function(){
+  if (window.__ivePwaRegistered) return;
+  window.__ivePwaRegistered = true;
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function(reg) {
+        window.__iveSwReg = reg;
+        if (typeof window.updatePwaStatusUI === 'function') window.updatePwaStatusUI('ready');
+      }).catch(function() {
+        if (typeof window.updatePwaStatusUI === 'function') window.updatePwaStatusUI('error');
+      });
+    });
+  }
 })();
 </script>
 </body>

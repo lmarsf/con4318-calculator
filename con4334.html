@@ -951,6 +951,10 @@ math-field.ml-slot-field, math-field#civilMathField {
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathlive@0.101.2/dist/mathlive.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@cortex-js/compute-engine@0.26.0/dist/compute-engine.min.js" crossorigin="anonymous"></script>
+<!-- PWA Workbox Manifest -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#09090B">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 </head>
 <body>
 
@@ -1919,12 +1923,146 @@ math-field.ml-slot-field, math-field#civilMathField {
 
   const STORAGE_KEY = 'con4334_sim_html5_v1';
   let savedStore = { answers: {}, scores: {}, times: {}, rubrics: {}, errorLog: [], dispMode: 'Norm1', darkMode: true, soundOn: true, sbCode: '', sbInputs: '' };
+  const FSRS6_DEADLINE_KEY = 'con4334_fsrs_deadline';
+  let c34FilterDueOnly = false;
+  const FSRS6 = (function () {
+  const W = [
+    0.212, 1.2931, 2.3065, 8.2956,
+    6.4133, 0.8334, 3.0194, 0.001,
+    1.8722, 0.1666, 0.796, 1.4835,
+    0.0614, 0.2629, 1.6483, 0.6014,
+    1.8729, 0.5425, 0.0912, 0.0658,
+    0.1542
+  ];
+  const DECAY = -W[20];
+  const FACTOR = Math.pow(0.9, 1 / DECAY) - 1;
+  const TARGET_R = 0.9;
+  const DAY_MS = 86400000;
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+  function initCard(now) {
+    return { state: 0, due: now || Date.now(), stability: 0, difficulty: 0, reps: 0, lapses: 0, lastReview: 0 };
+  }
+
+  function retrievability(card, now) {
+    if (!card || !card.stability || !card.lastReview) return 0;
+    const elapsedDays = Math.max(0, ((now || Date.now()) - card.lastReview) / DAY_MS);
+    return Math.pow(1 + FACTOR * (elapsedDays / card.stability), DECAY);
+  }
+
+  function nextIntervalDays(S) {
+    const ivl = (S / FACTOR) * (Math.pow(TARGET_R, 1 / DECAY) - 1);
+    return Math.max(1, Math.round(ivl));
+  }
+
+  function initDifficulty(rating) {
+    return clamp(W[4] - Math.exp(W[5] * (rating - 1)) + 1, 1, 10);
+  }
+
+  function nextDifficulty(D, rating) {
+    const d0Easy = initDifficulty(4);
+    const delta = -W[6] * (rating - 3);
+    const dNext = D + delta * ((10 - D) / 9);
+    return clamp(W[7] * d0Easy + (1 - W[7]) * dNext, 1, 10);
+  }
+
+  function schedule(cardIn, rating, now, deadlineMs) {
+    const ts = now || Date.now();
+    const c = Object.assign(initCard(ts), cardIn || {});
+    let S, D, intervalDays, due, state, lapses = c.lapses || 0;
+
+    if (c.state === 0 || !c.stability) {
+      S = Math.max(0.1, W[rating - 1]);
+      D = initDifficulty(rating);
+      if (rating === 1) {
+        state = 1;
+        intervalDays = 10 / 1440;
+        due = ts + 10 * 60 * 1000;
+      } else if (rating === 2) {
+        state = 1;
+        intervalDays = 0.5;
+        due = ts + 12 * 3600 * 1000;
+      } else {
+        state = 2;
+        intervalDays = nextIntervalDays(S);
+        due = ts + intervalDays * DAY_MS;
+      }
+    } else {
+      const R = retrievability(c, ts);
+      D = nextDifficulty(c.difficulty || initDifficulty(3), rating);
+      if (rating === 1) {
+        lapses += 1;
+        state = 3;
+        S = Math.max(0.1, W[11] * Math.pow(D, -W[12]) * (Math.pow(c.stability + 1, W[13]) - 1) * Math.exp(W[14] * (1 - R)));
+        intervalDays = 10 / 1440;
+        due = ts + 10 * 60 * 1000;
+      } else {
+        state = 2;
+        const hardPenalty = rating === 2 ? W[15] : 1;
+        const easyBonus = rating === 4 ? W[16] : 1;
+        const inc = Math.exp(W[8]) * (11 - D) * Math.pow(c.stability, -W[9]) * (Math.exp(W[10] * (1 - R)) - 1) * hardPenalty * easyBonus;
+        S = Math.max(c.stability + 0.05, c.stability * (1 + inc));
+        intervalDays = nextIntervalDays(S);
+        due = ts + intervalDays * DAY_MS;
+      }
+    }
+
+    if (deadlineMs && deadlineMs > ts + 12 * 3600 * 1000) {
+      const maxDue = Math.max(ts + 12 * 3600 * 1000, deadlineMs - DAY_MS);
+      if (due > maxDue) {
+        due = maxDue;
+        intervalDays = Math.max(0.5, (due - ts) / DAY_MS);
+      }
+    }
+
+    return {
+      card: {
+        state,
+        due,
+        stability: +S.toFixed(3),
+        difficulty: +D.toFixed(2),
+        reps: (c.reps || 0) + 1,
+        lapses,
+        lastReview: ts
+      },
+      intervalDays
+    };
+  }
+
+  function fmtInterval(days) {
+    if (days < 1 / 24) return Math.max(1, Math.round(days * 1440)) + ' 分鐘';
+    if (days < 1) return Math.round(days * 24) + ' 小時';
+    return Math.round(days) + ' 天';
+  }
+
+  return { initCard, retrievability, schedule, fmtInterval };
+})();
+  function getFsrsDeadlineMs() {
+    try {
+      const v = localStorage.getItem(FSRS6_DEADLINE_KEY) || '';
+      if (!v) return 0;
+      const ms = new Date(v + 'T09:00:00').getTime();
+      return Number.isFinite(ms) ? ms : 0;
+    } catch (e) { return 0; }
+  }
+  function syncCon4334MistakeMirror() {
+    try {
+      const now = Date.now();
+      const mirrored = (savedStore.errorLog || []).map(e => {
+        if (!e.fsrs) e.fsrs = FSRS6.initCard(now);
+        return { key: `${e.yr}_${e.qId}_${e.key}`, yr: e.yr, qId: e.qId, field: e.key, exp: e.exp, count: e.count, fsrs: e.fsrs };
+      });
+      localStorage.setItem('examcalc_mistakes_CON4334', JSON.stringify(mirrored.slice(0, 80)));
+    } catch (e) {}
+  }
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) savedStore = Object.assign(savedStore, JSON.parse(raw));
   } catch (e) {}
   function saveStore() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedStore)); } catch (e) {}
+    syncCon4334MistakeMirror();
   }
   const paperKey = () => `${currentYear}:${currentQId}`;
 
@@ -3437,9 +3575,15 @@ window.renderSymbolab34 = renderSymbolab34;
     savedStore.scores[paperKey()] = { ok, total: keys.length, pct };
     if (wrongKeys.length) {
       wrongKeys.forEach(wk => {
-        const idx = savedStore.errorLog.findIndex(e => e.yr === currentYear && e.qId === currentQId && e.key === wk);
-        if (idx >= 0) { savedStore.errorLog[idx].count++; savedStore.errorLog[idx].exp = q.ans[wk]; }
-        else savedStore.errorLog.unshift({ yr: currentYear, qId: currentQId, key: wk, exp: q.ans[wk], count: 1 });
+          const idx = savedStore.errorLog.findIndex(e => e.yr === currentYear && e.qId === currentQId && e.key === wk);
+          const _nowFsrs = Date.now(), _dlFsrs = getFsrsDeadlineMs();
+          if (idx >= 0) {
+            savedStore.errorLog[idx].count++;
+            savedStore.errorLog[idx].exp = q.ans[wk];
+            savedStore.errorLog[idx].fsrs = FSRS6.schedule(savedStore.errorLog[idx].fsrs || FSRS6.initCard(_nowFsrs), 1, _nowFsrs, _dlFsrs).card;
+          } else {
+            savedStore.errorLog.unshift({ yr: currentYear, qId: currentQId, key: wk, exp: q.ans[wk], count: 1, fsrs: FSRS6.initCard(_nowFsrs) });
+          }
       });
       if (savedStore.errorLog.length > 40) savedStore.errorLog.length = 40;
     }
@@ -4523,8 +4667,11 @@ window.renderSymbolab34 = renderSymbolab34;
   function updateErrBadge() {
     const b = document.getElementById('errLogBadge');
     if (!b) return;
-    const n = (savedStore.errorLog || []).length;
-    b.textContent = String(n);
+    const list = savedStore.errorLog || [];
+    const n = list.length;
+    const now = Date.now();
+    const due = list.filter(e => !e.fsrs || e.fsrs.due <= now).length;
+    b.textContent = due > 0 ? `${due}到期/${n}` : String(n);
     b.style.display = n > 0 ? 'inline-block' : 'none';
   }
 
@@ -4822,14 +4969,43 @@ window.renderSymbolab34 = renderSymbolab34;
       </tr>`;
     }).join('');
     const overallPct = totAll ? Math.round(totOk / totAll * 100) : 0;
-    const errItems = (savedStore.errorLog || []).slice(0, 12).map(e => `
-      <div class="err-log-item">
-        <span><b>${YR_NAMES[e.yr] || e.yr}｜${Q_NAMES[e.qId] || e.qId}</b> — 欄位 <code>${e.key}</code>（標準值 ${e.exp}，累計錯 ${e.count} 次）</span>
-        <span style="display:flex;gap:4px;">
-          <button class="sb-preset-btn" data-jump-yr="${e.yr}" data-jump-q="${e.qId}" data-jump-rand="0" type="button">重練原題</button>
-          <button class="sb-preset-btn" data-jump-yr="${e.yr}" data-jump-q="${e.qId}" data-jump-rand="1" type="button">🎲 隨機特訓</button>
-        </span>
-      </div>`).join('');
+    const _now = Date.now(), _dlMs = getFsrsDeadlineMs();
+    const _dlVal = localStorage.getItem(FSRS6_DEADLINE_KEY) || '';
+    (savedStore.errorLog || []).forEach(e => { if (!e.fsrs) e.fsrs = FSRS6.initCard(_now); });
+    const _allErrs = (savedStore.errorLog || []).slice().sort((a, b) => ((a.fsrs && a.fsrs.due) || 0) - ((b.fsrs && b.fsrs.due) || 0));
+    const _dueCount = _allErrs.filter(e => !e.fsrs || e.fsrs.due <= _now).length;
+    const _visErrs = c34FilterDueOnly ? _allErrs.filter(e => !e.fsrs || e.fsrs.due <= _now) : _allErrs;
+    const errItems = _visErrs.slice(0, 20).map(e => {
+      const c = e.fsrs || FSRS6.initCard(_now);
+      const isDue = c.due <= _now;
+      const rPct = c.stability ? Math.round(FSRS6.retrievability(c, _now) * 100) : 0;
+      const dueStr = isDue ? '到期重練' : ('下次 ' + new Date(c.due).toLocaleDateString('zh-HK', { month: 'numeric', day: 'numeric' }) + ' · R=' + rPct + '%');
+      const badgeStyle = isDue
+        ? 'background:#ffe4e6;color:#be123c;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;'
+        : 'background:#dcfce7;color:#15803d;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;';
+      const metaFsrs = c.stability ? `S=${c.stability}d · D=${c.difficulty} · 複習${c.reps}次` : '新錯題';
+      const p1 = FSRS6.fmtInterval(FSRS6.schedule(c, 1, _now, _dlMs).intervalDays);
+      const p2 = FSRS6.fmtInterval(FSRS6.schedule(c, 2, _now, _dlMs).intervalDays);
+      const p3 = FSRS6.fmtInterval(FSRS6.schedule(c, 3, _now, _dlMs).intervalDays);
+      const p4 = FSRS6.fmtInterval(FSRS6.schedule(c, 4, _now, _dlMs).intervalDays);
+      const eUid = `${e.yr}__${e.qId}__${e.key}`;
+      return `
+      <div class="err-log-item" style="flex-direction:column;align-items:stretch;gap:6px;${isDue ? 'border-color:#fda4af;' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span><b>${YR_NAMES[e.yr] || e.yr}｜${Q_NAMES[e.qId] || e.qId}</b> — 欄位 <code>${e.key}</code>（標準值 ${e.exp}，錯 ${e.count} 次） <span style="${badgeStyle}">${dueStr}</span> <span style="font-size:10px;color:#64748b;">${metaFsrs}</span></span>
+          <span style="display:flex;gap:4px;">
+            <button class="sb-preset-btn" data-jump-yr="${e.yr}" data-jump-q="${e.qId}" data-jump-rand="0" type="button">重練原題</button>
+            <button class="sb-preset-btn" data-jump-yr="${e.yr}" data-jump-q="${e.qId}" data-jump-rand="1" type="button">🎲 隨機特訓</button>
+          </span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;">
+          <button class="sb-preset-btn" data-fsrs-id="${eUid}" data-fsrs-r="1" type="button" style="color:#be123c;border-color:#fecdd3;">重來 (${p1})</button>
+          <button class="sb-preset-btn" data-fsrs-id="${eUid}" data-fsrs-r="2" type="button" style="color:#b45309;border-color:#fde68a;">困難 (${p2})</button>
+          <button class="sb-preset-btn" data-fsrs-id="${eUid}" data-fsrs-r="3" type="button" style="color:#15803d;border-color:#bbf7d0;">良好 (${p3})</button>
+          <button class="sb-preset-btn" data-fsrs-id="${eUid}" data-fsrs-r="4" type="button" style="color:#0369a1;border-color:#bae6fd;">簡單 (${p4})</button>
+        </div>
+      </div>`;
+    }).join('');
 
     body.innerHTML = `
       <div style="font-size:12px;font-weight:700;color:#475569;">目前卷別：${YR_NAMES[currentYear] || currentYear}</div>
@@ -4842,9 +5018,13 @@ window.renderSymbolab34 = renderSymbolab34;
         <thead><tr><th>題目</th><th>得分格數</th><th>正確率</th><th>耗時</th><th>操作</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
-      <div class="sb-row" style="margin-top:6px;">
-        <strong style="font-size:12.5px;">📌 跨卷錯題重練本（共 ${(savedStore.errorLog || []).length} 項）</strong>
-        <button class="sb-preset-btn" id="btnClearErrLog" type="button">清除錯題紀錄</button>
+      <div class="sb-row" style="margin-top:8px;flex-wrap:wrap;gap:6px;">
+        <strong style="font-size:12.5px;">📌 跨卷錯題重練本 · FSRS-6（今日到期 ${_dueCount} ／ 共 ${_allErrs.length} 項）</strong>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <label style="font-size:11px;color:#475569;display:flex;align-items:center;gap:4px;">考期：<input id="c34FsrsDeadline" type="date" value="${_dlVal}" style="font-size:11px;padding:2px 4px;border:1px solid #cbd5e1;border-radius:4px;"></label>
+          <button class="sb-preset-btn" id="btnC34FilterDue" type="button">${c34FilterDueOnly ? '顯示全部' : '只看到期 (' + _dueCount + ')'}</button>
+          <button class="sb-preset-btn" id="btnClearErrLog" type="button">清除錯題紀錄</button>
+        </div>
       </div>
       <div>${errItems || '<div style="font-size:12px;color:#64748b;">暫無錯題紀錄！完成「自動評分」後，答錯的欄位會自動收錄於此。</div>'}</div>`;
 
@@ -4862,6 +5042,27 @@ window.renderSymbolab34 = renderSymbolab34;
     if (clr) clr.addEventListener('click', () => {
       savedStore.errorLog = []; saveStore(); updateErrBadge(); renderMockReport();
       showToast('已清除錯題紀錄');
+    });
+    body.querySelectorAll('[data-fsrs-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const uid = btn.dataset.fsrsId;
+        const rating = Number(btn.dataset.fsrsR);
+        const target = (savedStore.errorLog || []).find(e => `${e.yr}__${e.qId}__${e.key}` === uid);
+        if (!target) return;
+        target.fsrs = FSRS6.schedule(target.fsrs || FSRS6.initCard(Date.now()), rating, Date.now(), getFsrsDeadlineMs()).card;
+        saveStore(); updateErrBadge(); renderMockReport();
+      });
+    });
+    const dlEl = document.getElementById('c34FsrsDeadline');
+    if (dlEl) dlEl.addEventListener('change', () => {
+      if (dlEl.value) localStorage.setItem(FSRS6_DEADLINE_KEY, dlEl.value);
+      else localStorage.removeItem(FSRS6_DEADLINE_KEY);
+      renderMockReport();
+    });
+    const fltEl = document.getElementById('btnC34FilterDue');
+    if (fltEl) fltEl.addEventListener('click', () => {
+      c34FilterDueOnly = !c34FilterDueOnly;
+      renderMockReport();
     });
   }
   document.getElementById('btnMockReport').addEventListener('click', () => { renderMockReport(); document.getElementById('reportModal').classList.add('open'); });
@@ -5312,5 +5513,22 @@ html body, html body.dark-mode, html body.exam-mode {
 }
 
 </style>
+<!-- PWA Service Worker Registration (Workbox 7.4.1) -->
+<script>
+(function(){
+  if (window.__ivePwaRegistered) return;
+  window.__ivePwaRegistered = true;
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function(reg) {
+        window.__iveSwReg = reg;
+        if (typeof window.updatePwaStatusUI === 'function') window.updatePwaStatusUI('ready');
+      }).catch(function() {
+        if (typeof window.updatePwaStatusUI === 'function') window.updatePwaStatusUI('error');
+      });
+    });
+  }
+})();
+</script>
 </body>
 </html>

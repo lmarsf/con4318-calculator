@@ -311,6 +311,11 @@ math-field.ml-slot-field, math-field#civilMathField {
   <script defer src="https://cdn.jsdelivr.net/npm/@cortex-js/compute-engine@0.26.0/dist/compute-engine.min.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<!-- PWA Workbox Manifest -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#09090B">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js" defer></script>
 </head>
 <body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
@@ -594,7 +599,54 @@ math-field.ml-slot-field, math-field#civilMathField {
         </div>
       </div>
     </section>
-  </main>
+  
+  <!-- Workbox PWA + lz-string Cross-Device Sync & 4-Subject Mistake/FSRS Dashboard -->
+  <section id="syncHubSection" class="mt-10 rounded-xl border border-zinc-800 bg-[#111114] p-5 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-zinc-800/90">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-emerald-400">OFFLINE PWA · LZ-STRING SYNC</span>
+          <span id="pwaStatusBadge" class="font-mono-tech text-[10px] px-2 py-0.5 rounded border border-zinc-700 bg-zinc-900 text-zinc-300">檢查離線快取中…</span>
+        </div>
+        <h2 class="text-lg sm:text-xl font-bold text-zinc-100 mt-1">跨裝置進度同步與全科錯題 / FSRS-6 儀表板</h2>
+        <p class="text-xs text-zinc-400 mt-0.5">免登入、零後端：透過 <code class="text-zinc-300">lz-string</code> 將 4 科錯題本、4 科 FSRS-6 重練排程與解鎖狀態壓縮為同步連結或 JSON 備份。</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnPwaInstall" type="button" onclick="triggerPwaInstall()" class="hidden px-3 py-1.5 rounded-lg border border-emerald-500/50 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-xs font-bold transition">安裝離線 App</button>
+        <button type="button" onclick="refreshSyncDashboard()" class="px-3 py-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-xs font-semibold transition">重新整理統計</button>
+      </div>
+    </div>
+
+    <!-- 4-Subject Mistake & FSRS Summary Grid -->
+    <div id="syncSubjGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4"></div>
+
+    <!-- lz-string Sync Controls -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-5 pt-4 border-t border-zinc-800/80">
+      <div class="space-y-2.5">
+        <div class="text-xs font-bold text-zinc-200">匯出至另一部裝置（電腦 ⇄ iPad / 手機）</div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="generateSyncLink()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">產生同步連結並複製</button>
+          <button type="button" onclick="exportBackupJson()" class="px-3 py-2 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-xs font-semibold transition">下載 JSON 備份</button>
+          <label class="px-3 py-2 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-zinc-200 text-xs font-semibold cursor-pointer transition">
+            匯入 JSON
+            <input type="file" accept="application/json,.json" onchange="importBackupJson(event)" class="hidden">
+          </label>
+        </div>
+        <textarea id="syncExportOut" rows="2" readonly placeholder="按「產生同步連結」後會顯示壓縮同步網址，可直接傳送到手機或 iPad 開啟…" class="w-full rounded-lg border border-zinc-800 bg-[#09090B] px-3 py-2 font-mono-tech text-[11px] text-zinc-300 focus:outline-none focus:border-emerald-500"></textarea>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="text-xs font-bold text-zinc-200">匯入同步連結或同步碼（智能合併，不覆蓋已解鎖範圍）</div>
+        <textarea id="syncImportIn" rows="2" placeholder="貼上完整同步網址（含 #sync=...）或純同步碼…" class="w-full rounded-lg border border-zinc-800 bg-[#09090B] px-3 py-2 font-mono-tech text-[11px] text-zinc-200 focus:outline-none focus:border-sky-500"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <span id="syncStatusMsg" class="text-[11px] text-zinc-400">支援自動偵測網址 #sync= 參數</span>
+          <button type="button" onclick="applySyncInput()" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition shrink-0">合併匯入進度</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
 
   <footer class="border-t border-slate-800/80 py-8 text-center text-xs text-slate-500">
     <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
@@ -1350,5 +1402,266 @@ window.addEventListener('storage', renderPortalStatus);
   // END MATHLIVE SANDBOX
 
   </script>
+<!-- PWA Service Worker Registration (Workbox 7.4.1) -->
+<script>
+(function(){
+  if (window.__ivePwaRegistered) return;
+  window.__ivePwaRegistered = true;
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function(reg) {
+        window.__iveSwReg = reg;
+        if (typeof window.updatePwaStatusUI === 'function') window.updatePwaStatusUI('ready');
+      }).catch(function() {
+        if (typeof window.updatePwaStatusUI === 'function') window.updatePwaStatusUI('error');
+      });
+    });
+  }
+})();
+</script>
+
+<!-- lz-string Cross-Device Sync & PWA Controller -->
+<script>
+(function(){
+  if (window.__iveSyncHubLoaded) return;
+  window.__iveSyncHubLoaded = true;
+
+  const SYNC_KEYS = [
+    'examcalc_unlocked_scopes_v1',
+    'examcalc_mistakes_CON4318',
+    'examcalc_mistakes_CON4342',
+    'examcalc_mistakes_CON4334',
+    'examcalc_mistakes_CON4388',
+    'con4318_fsrs_deadline',
+    'con4342_fsrs_deadline',
+    'con4334_fsrs_deadline',
+    'con4388_fsrs_deadline',
+    'con4334_sim_html5_v1',
+    'con4342_drill_best_v1',
+    'examcalc_lcd_fmt',
+    'examcalc_sound'
+  ];
+
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById('btnPwaInstall');
+    if (btn) btn.classList.remove('hidden');
+  });
+
+  window.triggerPwaInstall = function() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(function() {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('btnPwaInstall');
+      if (btn) btn.classList.add('hidden');
+    });
+  };
+
+  window.updatePwaStatusUI = function(state) {
+    const el = document.getElementById('pwaStatusBadge');
+    if (!el) return;
+    if (state === 'ready') {
+      el.textContent = navigator.onLine ? 'Workbox 離線就緒' : '離線模式運行中';
+      el.className = 'font-mono-tech text-[10px] px-2 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+    } else {
+      el.textContent = '本機瀏覽模式';
+      el.className = 'font-mono-tech text-[10px] px-2 py-0.5 rounded border border-zinc-700 bg-zinc-900 text-zinc-400';
+    }
+  };
+  window.addEventListener('online', function(){ window.updatePwaStatusUI('ready'); });
+  window.addEventListener('offline', function(){ window.updatePwaStatusUI('ready'); });
+
+  function lzEncode(str) {
+    if (window.LZString && typeof window.LZString.compressToEncodedURIComponent === 'function') {
+      return 'lz1.' + window.LZString.compressToEncodedURIComponent(str);
+    }
+    return 'b64.' + btoa(unescape(encodeURIComponent(str)));
+  }
+
+  function lzDecode(code) {
+    const raw = (code || '').trim();
+    if (!raw) return null;
+    if (raw.startsWith('lz1.') && window.LZString && typeof window.LZString.decompressFromEncodedURIComponent === 'function') {
+      return window.LZString.decompressFromEncodedURIComponent(raw.slice(4));
+    }
+    if (raw.startsWith('b64.')) {
+      return decodeURIComponent(escape(atob(raw.slice(4))));
+    }
+    if (window.LZString && typeof window.LZString.decompressFromEncodedURIComponent === 'function') {
+      const d = window.LZString.decompressFromEncodedURIComponent(raw);
+      if (d) return d;
+    }
+    return null;
+  }
+
+  function collectSyncPayload() {
+    const data = {};
+    SYNC_KEYS.forEach(function(k) {
+      const v = localStorage.getItem(k);
+      if (v !== null && v !== '') data[k] = v;
+    });
+    return { v: 1, ts: Date.now(), data };
+  }
+
+  function mergeSyncPayload(payload) {
+    if (!payload || typeof payload !== 'object' || !payload.data) throw new Error('格式無效');
+    let mergedCount = 0;
+    Object.keys(payload.data).forEach(function(k) {
+      if (!SYNC_KEYS.includes(k)) return;
+      const incoming = payload.data[k];
+      if (k === 'examcalc_unlocked_scopes_v1') {
+        try {
+          const cur = JSON.parse(localStorage.getItem(k) || '[]');
+          const inc = JSON.parse(incoming || '[]');
+          const merged = Array.from(new Set([].concat(Array.isArray(cur) ? cur : [], Array.isArray(inc) ? inc : [])));
+          localStorage.setItem(k, JSON.stringify(merged));
+          mergedCount++;
+        } catch (e) {}
+      } else if (k.startsWith('examcalc_mistakes_')) {
+        try {
+          const cur = JSON.parse(localStorage.getItem(k) || '[]');
+          const inc = JSON.parse(incoming || '[]');
+          const map = new Map();
+          (Array.isArray(cur) ? cur : []).forEach(function(item) { if (item && item.key) map.set(item.key, item); });
+          (Array.isArray(inc) ? inc : []).forEach(function(item) {
+            if (!item || !item.key) return;
+            const prev = map.get(item.key);
+            const prevRev = (prev && prev.fsrs && prev.fsrs.lastReview) || 0;
+            const incRev = (item.fsrs && item.fsrs.lastReview) || 0;
+            if (!prev || incRev >= prevRev) map.set(item.key, item);
+          });
+          localStorage.setItem(k, JSON.stringify(Array.from(map.values()).slice(0, 80)));
+          mergedCount++;
+        } catch (e) {}
+      } else {
+        localStorage.setItem(k, incoming);
+        mergedCount++;
+      }
+    });
+    return mergedCount;
+  }
+
+  window.refreshSyncDashboard = function() {
+    const grid = document.getElementById('syncSubjGrid');
+    if (!grid) return;
+    const now = Date.now();
+    const subjects = [
+      { code: 'CON4318', title: '臨時工程', href: 'con4318.html', key: 'examcalc_mistakes_CON4318', dlKey: 'con4318_fsrs_deadline', fsrs: true },
+      { code: 'CON4342', title: '岩土工程', href: 'con4342.html', key: 'examcalc_mistakes_CON4342', dlKey: 'con4342_fsrs_deadline', fsrs: true },
+      { code: 'CON4334', title: '鋼結構設計', href: 'con4334.html', key: 'examcalc_mistakes_CON4334', dlKey: 'con4334_fsrs_deadline', fsrs: true },
+      { code: 'CON4388', title: '流體力學', href: 'con4388.html', key: 'examcalc_mistakes_CON4388', dlKey: 'con4388_fsrs_deadline', fsrs: true }
+    ];
+    grid.innerHTML = subjects.map(function(s) {
+      let arr = [];
+      try { arr = JSON.parse(localStorage.getItem(s.key) || '[]'); } catch (e) {}
+      const total = Array.isArray(arr) ? arr.length : 0;
+      let due = 0;
+      if (s.fsrs && total > 0) {
+        due = arr.filter(function(m) {
+          return !m.fsrs || !m.fsrs.due || m.fsrs.due <= now;
+        }).length;
+      }
+      const badge = s.fsrs
+        ? (due > 0
+            ? '<span class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40">' + due + ' 題到期</span>'
+            : '<span class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">FSRS-6</span>')
+        : '<span class="font-mono-tech text-[10px] text-zinc-500">錯題本</span>';
+      const _dl = localStorage.getItem(s.dlKey) || ''; const subLine = _dl ? ('考期：' + _dl) : (total > 0 ? '點擊進入 FSRS 重練' : '目前零錯題');
+      return '<a href="' + s.href + '" class="block rounded-lg border border-zinc-800 bg-[#09090B] hover:border-zinc-600 p-3 transition">'
+        + '<div class="flex items-center justify-between gap-1">'
+        + '<span class="font-mono-tech text-xs font-bold text-zinc-100">' + s.code + '</span>'
+        + badge
+        + '</div>'
+        + '<div class="text-[11px] text-zinc-400 mt-1">' + s.title + ' · <span class="font-mono-tech text-zinc-200 font-bold">' + total + '</span> 錯題</div>'
+        + '<div class="text-[10px] text-zinc-500 mt-0.5 font-mono-tech">' + subLine + '</div>'
+        + '</a>';
+    }).join('');
+  };
+
+  window.generateSyncLink = function() {
+    const out = document.getElementById('syncExportOut');
+    const msg = document.getElementById('syncStatusMsg');
+    try {
+      const json = JSON.stringify(collectSyncPayload());
+      const encoded = lzEncode(json);
+      const baseUrl = location.href.split('#')[0];
+      const fullUrl = baseUrl + '#sync=' + encoded;
+      if (out) out.value = fullUrl;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullUrl).catch(function(){});
+      }
+      if (msg) {
+        msg.textContent = '✓ 已複製同步連結（' + json.length + ' B → ' + encoded.length + ' 字元）';
+        msg.className = 'text-[11px] text-emerald-400 font-semibold';
+      }
+    } catch (e) {
+      if (msg) { msg.textContent = '✕ 產生同步碼失敗：' + e.message; msg.className = 'text-[11px] text-rose-400'; }
+    }
+  };
+
+  window.applySyncInput = function(overrideCode) {
+    const inp = document.getElementById('syncImportIn');
+    const msg = document.getElementById('syncStatusMsg');
+    try {
+      let raw = typeof overrideCode === 'string' ? overrideCode : (inp ? inp.value.trim() : '');
+      const hashIdx = raw.indexOf('#sync=');
+      if (hashIdx >= 0) raw = raw.slice(hashIdx + 6);
+      const jsonStr = lzDecode(raw);
+      if (!jsonStr) throw new Error('無法解壓縮，請確認同步碼完整');
+      const payload = JSON.parse(jsonStr);
+      const n = mergeSyncPayload(payload);
+      window.refreshSyncDashboard();
+      if (typeof renderUnlockStatus === 'function') renderUnlockStatus();
+      if (inp && !overrideCode) inp.value = '';
+      if (msg) {
+        msg.textContent = '✓ 已成功合併 ' + n + ' 項跨裝置紀錄！';
+        msg.className = 'text-[11px] text-emerald-400 font-semibold';
+      }
+    } catch (e) {
+      if (msg) { msg.textContent = '✕ 匯入失敗：' + e.message; msg.className = 'text-[11px] text-rose-400'; }
+    }
+  };
+
+  window.exportBackupJson = function() {
+    const blob = new Blob([JSON.stringify(collectSyncPayload(), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ive-civil-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  };
+
+  window.importBackupJson = function(evt) {
+    const file = evt && evt.target && evt.target.files && evt.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function() {
+      const msg = document.getElementById('syncStatusMsg');
+      try {
+        const n = mergeSyncPayload(JSON.parse(String(reader.result || '{}')));
+        window.refreshSyncDashboard();
+        if (typeof renderUnlockStatus === 'function') renderUnlockStatus();
+        if (msg) { msg.textContent = '✓ JSON 還原完成（已合併 ' + n + ' 項）'; msg.className = 'text-[11px] text-emerald-400 font-semibold'; }
+      } catch (e) {
+        if (msg) { msg.textContent = '✕ JSON 格式錯誤'; msg.className = 'text-[11px] text-rose-400'; }
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  window.addEventListener('DOMContentLoaded', function() {
+    window.refreshSyncDashboard();
+    if (location.hash && location.hash.startsWith('#sync=')) {
+      const code = location.hash.slice(6);
+      window.applySyncInput(code);
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
