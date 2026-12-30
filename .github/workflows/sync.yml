@@ -36,7 +36,7 @@ jobs:
           if os.path.exists(dl_dir):
               shutil.rmtree(dl_dir)
 
-          files = gdown.download_folder(id=folder_id, output=dl_dir, quiet=False)
+          files = [invalid URL]_folder(id=folder_id, output=dl_dir, quiet=False)
           if not files:
               print("No files downloaded from Public_Deploy folder.")
               sys.exit(1)
@@ -55,12 +55,15 @@ jobs:
           print(f"Latest deploy package: {latest_zip}")
 
           with zipfile.ZipFile(latest_zip, "r") as zf:
-              html_files = [n for n in zf.namelist() if n.endswith(".html") and "/" not in n]
-              if "index.html" not in html_files:
+              sync_files = [
+                  n for n in zf.namelist()
+                  if "/" not in n and n.endswith((".html", ".js", ".webmanifest", ".svg"))
+              ]
+              if "index.html" not in sync_files:
                   raise RuntimeError("index.html not found inside zip")
-              for fn in html_files:
-                  data = zf.read(fn).decode("utf-8")
-                  if "<!DOCTYPE html>" not in data or "</html>" not in data:
+              for fn in sync_files:
+                  data = [invalid URL](fn).decode("utf-8")
+                  if fn.endswith(".html") and ("<!DOCTYPE html>" not in data or "</html>" not in data):
                       raise RuntimeError(f"Extracted {fn} failed integrity check")
                   with open(fn, "w", encoding="utf-8") as f:
                       f.write(data)
@@ -69,14 +72,14 @@ jobs:
           shutil.rmtree(dl_dir, ignore_errors=True)
           EOF
 
-      - name: Commit and push if HTML files changed
+      - name: Commit and push if site files changed
         run: |
-          if [ -z "$(git status --porcelain *.html)" ]; then
-            echo "HTML files are already up to date."
+          if [ -z "$(git status --porcelain *.html *.js *.webmanifest *.svg)" ]; then
+            echo "Site files are already up to date."
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add *.html
-          git commit -m "Auto-sync latest CON4318 build from Google Drive"
+          git config [invalid URL] "github-actions[bot]"
+          git config [invalid URL] "41898282+github-actions[bot]@users.noreply.github.com"
+          git add *.html *.js *.webmanifest *.svg
+          git commit -m "Auto-sync latest CON4318 build and PWA assets from Google Drive"
           git push
