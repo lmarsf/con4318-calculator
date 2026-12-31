@@ -3078,14 +3078,17 @@ const TOPIC_PAPERS = {
     { key: 'rand', label: '🎲 隨機仿試卷新題' }
   ],
   2: [
-    { key: '2425', label: 'AY 24/25 Q2 (Bishop)' },
+    { key: '2425', label: 'AY 24/25 2 Jan Q2 (Bishop)' },
+    { key: '2324_10jan', label: 'AY 23/24 10 Jan Q2 (Bishop)' },
+    { key: '2324_9jan', label: 'AY 23/24 9 Jan Q2 (Fellenius)' },
     { key: '2526', label: 'AY 25/26 Q2 (Fellenius)' },
     { key: '2627', label: 'AY 26/27 Test Q2 (Fellenius)' },
     { key: 'rand', label: '🎲 隨機仿試卷新題' }
   ],
   3: [
-    { key: '2425', label: 'AY 24/25 Q4 (3×5m)' },
-    { key: '2526', label: 'AY 25/26 Q4 (2×4m)' },
+    { key: '2425', label: 'AY 24/25 2 Jan Q4 (3×5m)' },
+    { key: '2526', label: 'AY 25/26 2 Jan Q4 (2×4m)' },
+    { key: '2324_9jan', label: 'AY 23/24 9 Jan Q4 (6×6m 方基)' },
     { key: 'rand', label: '🎲 隨機仿試卷新題' }
   ],
   4: [
@@ -3098,9 +3101,12 @@ const TOPIC_PAPERS = {
     { key: 'rand', label: '🎲 隨機仿試卷新題' }
   ],
   6: [
+    { key: '2425_2jan', label: 'AY 24/25 2 Jan Q3 (Root-Time 120→180)' },
+    { key: '2324_9jan', label: 'AY 23/24 9 Jan Q3 (Root-Time 150→300)' },
+    { key: 'logtime_q3', label: 'AY 25/26 2 Jan Q3 (Log-Time 80→200)' },
+    { key: '2324_10jan', label: 'AY 23/24 10 Jan Q3 (Log-Time 120→200)' },
     { key: '2627', label: 'AY 26/27 Test Q3(a) (Root-Time)' },
-    { key: 'logtime_q3', label: 'Past Paper Q.3 (Log-Time 80→200 kPa)' },
-    { key: 'rand', label: '隨機仿試卷新題' }
+    { key: 'rand', label: '🎲 隨機仿試卷新題' }
   ],
   7: [
     { key: '2627', label: 'AY 26/27 Test Q3(b)' },
@@ -3354,14 +3360,34 @@ function buildRankinePaper(key) {
 function buildSlopePaper(key) {
   let title, method, g, c, phi, q5, targetF, slices, hasPartB = true;
   if (key === '2425') {
-    title = 'Q.2 — Slope Stability: Simplified Bishop Method (AY 2024/25 · 25 marks)';
+    title = 'Q.2 — Slope Stability: Simplified Bishop Method (AY 2024/25 · 2 Jan · 25 marks)';
     method = 'bishop'; g = 18; c = 2; phi = 30; q5 = 0; targetF = 1.2;
     slices = [
       { no: 1, b: 2.0, h: 2.0, hw: 1.8, a: -15 },
-      { no: 2, b: 2.5, h: 2.0, hw: 2.0, a: -5 },
-      { no: 3, b: 3.0, h: 2.0, hw: 2.5, a: 5 },
-      { no: 4, b: 4.0, h: 2.0, hw: 2.0, a: 25 },
-      { no: 5, b: 3.0, h: 2.0, hw: 1.8, a: 45 }
+      { no: 2, b: 2.0, h: 2.5, hw: 2.0, a: -5 },
+      { no: 3, b: 2.0, h: 3.0, hw: 2.5, a: 5 },
+      { no: 4, b: 2.0, h: 4.0, hw: 2.0, a: 25 },
+      { no: 5, b: 2.0, h: 3.0, hw: 1.8, a: 45 }
+    ];
+  } else if (key === '2324_10jan') {
+    title = 'Q.2 — Slope Stability: Simplified Bishop Method (AY 2023/24 · 10 Jan · 25 marks)';
+    method = 'bishop'; g = 18; c = 2; phi = 32; q5 = 0; targetF = 1.4;
+    slices = [
+      { no: 1, b: 2.0, h: 2.0, hw: 1.8, a: -20 },
+      { no: 2, b: 2.0, h: 3.0, hw: 2.8, a: -10 },
+      { no: 3, b: 2.0, h: 4.0, hw: 3.5, a: 10 },
+      { no: 4, b: 2.0, h: 5.0, hw: 3.0, a: 20 },
+      { no: 5, b: 2.0, h: 4.0, hw: 2.0, a: 45 }
+    ];
+  } else if (key === '2324_9jan') {
+    title = 'Q.2 — Slope Stability: Ordinary/Fellenius Method (AY 2023/24 · 9 Jan · 25 marks)';
+    method = 'fellenius'; g = 21; c = 5; phi = 36; q5 = 20; targetF = 1.4; hasPartB = false;
+    slices = [
+      { no: 1, b: 2.0, h: 2.0, hw: 1.5, a: -5 },
+      { no: 2, b: 2.0, h: 3.0, hw: 2.0, a: -10 },
+      { no: 3, b: 2.0, h: 5.0, hw: 2.2, a: 10 },
+      { no: 4, b: 2.0, h: 4.5, hw: 2.0, a: 35 },
+      { no: 5, b: 2.0, h: 3.8, hw: 1.0, a: 45 }
     ];
   } else if (key === '2526') {
     title = 'Q.2 — Slope Stability: Fellenius Method (AY 2025/26 · 25 marks)';
@@ -3843,17 +3869,23 @@ function buildSlopePaper(key) {
 // TOPIC 3: Q.4 — SHALLOW FOUNDATION (TERZAGHI + SETTLEMENTS, 25 MARKS)
 // -------------------------------------------------------------------------
 function buildFoundationPaper(key) {
-  let title, B, L, Df, dw, gd, gsat, phi, Nc, Nq, Ng, P, q0, Es, mu, alphaR, H1, Hc, gsatC, Cc, e0, soilName;
+  let title, B, L, Df, dw, gd, gsat, phi, Nc, Nq, Ng, P, q0, Es, mu, alphaR, H1, Hc, gsatC, Cc, e0, soilName, isSquare = false;
   if (key === '2425') {
-    title = 'Q.4 — Shallow Foundation: Terzaghi Bearing & Settlements (AY 2024/25 · 25 marks)';
+    title = 'Q.4 — Shallow Foundation: Terzaghi Bearing & Settlements (AY 2024/25 · 2 Jan · 25 marks)';
     B = 3; L = 5; Df = 4; dw = 3; gd = 17.8; gsat = 20; phi = 28; soilName = 'Fill';
     Nc = 31.61; Nq = 17.81; Ng = 13.70; P = 8000; q0 = 600;
-    Es = 30000; mu = 0.24; alphaR = 1.10; H1 = 8; Hc = 10; gsatC = 21; Cc = 0.26; e0 = 0.45;
+    Es = 30000; mu = 0.24; alphaR = 1.20; H1 = 8; Hc = 10; gsatC = 21; Cc = 0.26; e0 = 0.45;
   } else if (key === '2526') {
-    title = 'Q.4 — Shallow Foundation: Terzaghi Bearing & Settlements (AY 2025/26 · 25 marks)';
+    title = 'Q.4 — Shallow Foundation: Terzaghi Bearing & Settlements (AY 2025/26 · 2 Jan · 25 marks)';
     B = 2; L = 4; Df = 3; dw = 2; gd = 19.0; gsat = 20; phi = 32; soilName = 'Sandy Soil';
     Nc = 44.04; Nq = 28.52; Ng = 26.87; P = 5000; q0 = 625;
-    Es = 30000; mu = 0.24; alphaR = 1.20; H1 = 5; Hc = 4; gsatC = 21; Cc = 0.26; e0 = 0.45;
+    Es = 30000; mu = 0.24; alphaR = 1.24; H1 = 5; Hc = 4; gsatC = 21; Cc = 0.26; e0 = 0.45;
+  } else if (key === '2324_9jan') {
+    title = 'Q.4 — Shallow Foundation: Terzaghi Square Footing & Settlements (AY 2023/24 · 9 Jan · 25 marks)';
+    isSquare = true;
+    B = 6; L = 6; Df = 5; dw = 3; gd = 19.0; gsat = 20; phi = 31; soilName = 'Sand';
+    Nc = 40.41; Nq = 25.28; Ng = 22.65; P = 30000; q0 = 4000;
+    Es = 30000; mu = 0.25; alphaR = 0.90; H1 = 10; Hc = 12; gsatC = 21; Cc = 0.25; e0 = 0.44;
   } else {
     title = 'Q.4 — Shallow Foundation (Simulated Exam Paper · 25 marks)';
     const pair = randPick([[2, 4, 1.20], [3, 6, 1.20], [2.5, 5, 1.20], [3, 4.5, 1.04]]);
@@ -3869,13 +3901,14 @@ function buildFoundationPaper(key) {
     gsatC = 21; Cc = 0.26; e0 = 0.45;
   }
 
+  const kG = isSquare ? 0.4 : 0.5;
   const gp = gsat - GW;
   const q = gd * dw + gp * (Df - dw);
-  const qu1 = q * Nq + 0.5 * gp * B * Ng;
+  const qu1 = q * Nq + kG * gp * B * Ng;
   const qApp = P / (B * L);
   const q2 = gp * Df;
   const fos1 = (qu1 - q) / (qApp - q);
-  const qu2 = q2 * Nq + 0.5 * gp * B * Ng;
+  const qu2 = q2 * Nq + kG * gp * B * Ng;
   const fos2 = (qu2 - q2) / (qApp - q2);
   const Se = 1000 * (B * q0 / Es) * (1 - mu * mu) * alphaR;
   const zMid = H1 + 0.5 * Hc;
@@ -3889,9 +3922,9 @@ function buildFoundationPaper(key) {
       <span class="text-xs font-bold">(25 marks)</span>
     </div>
     <p class="text-sm mb-2">
-      A rectangular footing (<b class="q-ref" data-qref="BL">${B} m × ${L} m</b>) is founded at <b class="q-ref" data-qref="Df">${Df} m</b> below ground level in ${soilName}
+      A ${isSquare ? 'square' : 'rectangular'} footing (<b class="q-ref" data-qref="BL">${B} m × ${L} m</b>) is founded at <b class="q-ref" data-qref="Df">${Df} m</b> below ground level in ${soilName}
       with G.W.L. at <b class="q-ref" data-qref="dw">${dw} m</b> below G.L. (see Fig. Q.4).
-      Using Terzaghi's bearing capacity equation (<i>q</i><sub>u</sub> = <i>cN</i><sub>c</sub> + <i>qN</i><sub>q</sub> + 0.5γ'<i>BN</i><sub>γ</sub>) with
+      Using Terzaghi's bearing capacity equation (<i>q</i><sub>u</sub> = ${isSquare ? '1.3' : ''}<i>cN</i><sub>c</sub> + <i>qN</i><sub>q</sub> + ${kG}γ'<i>BN</i><sub>γ</sub>) with
       <b class="q-ref" data-qref="Nc"><i>N</i><sub>c</sub> = ${Nc}</b>, <b class="q-ref" data-qref="Nq"><i>N</i><sub>q</sub> = ${Nq}</b> and <b class="q-ref" data-qref="Ng"><i>N</i><sub>γ</sub> = ${Ng}</b>:
     </p>
     <div class="border border-slate-300 rounded-lg p-2.5 my-2 bg-white text-center">
@@ -4056,9 +4089,9 @@ function buildFoundationPaper(key) {
       </div>
       <div class="eq-line">
         <span>• (i) <i>q</i><sub>u1</sub> = <i>q</i>·</span>${renderSubBlank('s_Nq', 'Nq', 46)}
-        <span>+ 0.5·γ'(${gp.toFixed(2)})·<i>B</i>(${B})·</span>${renderSubBlank('s_Ng', 'Nγ', 46)}
+        <span>+ ${kG}·γ'(${gp.toFixed(2)})·<i>B</i>(${B})·</span>${renderSubBlank('s_Ng', 'Nγ', 46)}
         <span>=</span> ${renderInlineBlank('qu1', 'Disp 2', 78)} <span class="eq-unit">kPa</span>
-        ${renderRefEq(`Case I 浸水 γ'=${gsat}−9.81=${gp.toFixed(2)}, B=${B} ⇒ ${q.toFixed(2)}(${Nq}) + 0.5(${gp.toFixed(2)})(${B})(${Ng}) = ${qu1.toFixed(2)} kPa`)}
+        ${renderRefEq(`Case I 浸水 γ'=${gsat}−9.81=${gp.toFixed(2)}, B=${B} ⇒ ${q.toFixed(2)}(${Nq}) + ${kG}(${gp.toFixed(2)})(${B})(${Ng}) = ${qu1.toFixed(2)} kPa`)}
       </div>
       <div class="eq-line">
         <span>• (ii) <i>q</i><sub>app</sub> = <i>P</i>/(<i>BL</i>) =</span> ${renderSubBlank('s_P', 'P', 52)} <span>/ (${B}×${L}) =</span>
@@ -4478,16 +4511,77 @@ function buildTriaxialPaper(key) {
 // TOPIC 6: Q.3(a) — OEDOMETER ROOT-TIME METHOD (15 MARKS)
 // -------------------------------------------------------------------------
 function buildOedometerPaper(key) {
+  if (key === '2324_10jan') {
+    const H0 = 20, R0 = 7.50, Rf = 5.25, sig1 = 120, sig2 = 200, Nd = 2;
+    const dH = +(R0 - Rf).toFixed(2); // 2.25 mm
+    const dSig = sig2 - sig1;         // 80 kPa
+    const Hav = H0 - 0.5 * dH;        // 18.875 mm
+    const Hdr = (Hav / 1000) / Nd;    // 0.0094375 m
+    const d0 = 7.20, d100 = 5.38, d50 = 6.29, t50 = 7.0;
+    const cv = (0.196 * Hdr * Hdr * 525600) / t50; // 1.3108 m2/yr
+    const mv = (dH / H0) / dSig;                   // 1.406e-3 m2/kN
+    const k = (cv * mv * GW) / 31536000;           // 5.734e-10 m/s
+
+    const bodyHtml = `
+      <div class="border-b-2 border-slate-900 pb-2 mb-3 flex flex-wrap justify-between items-baseline gap-2">
+        <h2 class="text-base font-bold">Q.3 — Oedometer Test: Casagrande Log-Time Method (AY 2023/24 · 10 Jan · 25 marks)</h2>
+        <span class="text-xs font-bold">(25 marks)</span>
+      </div>
+      <p class="text-sm mb-2">
+        In an oedometer test on a saturated clay sample (initial thickness <b class="q-ref" data-qref="H0">H₀ = 20 mm</b>, <b class="q-ref" data-qref="Nd">two-way drainage, N_d = 2</b>)
+        subjected to a pressure change from <b class="q-ref" data-qref="sig1">120 kPa</b> to <b class="q-ref" data-qref="sig2">200 kPa</b>:
+        initial reading <b class="q-ref" data-qref="R0">R₀ = 7.50 mm</b>, final reading <b class="q-ref" data-qref="Rf">R_f = 5.25 mm</b>.
+        From the semi-log curve: <b>Point A</b> at <i>t</i><sub>1</sub> = 0.25 min (Reading = 7.05 mm), <b>Point B</b> at <i>t</i><sub>2</sub> = 4<i>t</i><sub>1</sub> = 1.0 min (Reading = 6.90 mm),
+        primary consolidation end <b>U<sub>100%</sub> = 5.38 mm</b>, and corresponding <b><i>t</i><sub>50</sub> = 7.0 min</b>. (1 year = 365 days, T<sub>50</sub> = 0.196, γ<sub>w</sub> = 9.81 kN/m³)
+      </p>
+      <ol class="list-[lower-alpha] pl-6 text-sm space-y-1">
+        <li>Determine the coefficient of consolidation, <i>c</i><sub>v</sub> (m²/year) using the <b>Log-Time method</b>. <span class="float-right text-xs font-bold">(10 marks)</span></li>
+        <li>Determine the coefficient of volume compressibility, <i>m</i><sub>v</sub> (m²/kN). <span class="float-right text-xs font-bold">(5 marks)</span></li>
+        <li>Determine the permeability, <i>k</i> (m/s). <span class="float-right text-xs font-bold">(5 marks)</span></li>
+      </ol>
+    `;
+    const fields = [
+      { id: 'd0', label: '(a) Corrected initial reading U₀%', unit: 'mm', ans: d0, tol: 0.05, marks: 2 },
+      { id: 'd50', label: '(a) 50% consolidation reading U₅₀%', unit: 'mm', ans: d50, tol: 0.05, marks: 2 },
+      { id: 'Hdr', label: '(a) Drainage path H_dr', unit: 'm', ans: Hdr, tol: 0.0005, marks: 2 },
+      { id: 'cv', label: '(a) Coefficient of consolidation c_v', unit: 'm²/yr', ans: cv, tol: 0.06, marks: 4 },
+      { id: 'mv', label: '(b) Compressibility m_v', unit: 'm²/kN', ans: mv, tol: 0.00004, marks: 5 },
+      { id: 'k', label: '(c) Permeability k', unit: 'm/s', ans: k, tol: 0.3e-10, marks: 5 }
+    ];
+    const eqFields = fields;
+    const fieldRefs = { d0: ['R0'], d50: ['R0', 'Rf'], Hdr: ['H0', 'R0', 'Rf', 'Nd'], cv: ['H0', 'R0', 'Rf', 'Nd'], mv: ['H0', 'R0', 'Rf', 'sig1', 'sig2'], k: ['H0', 'sig1', 'sig2'] };
+    const subSpecs = { sub_dH: { ans: dH, refs: ['R0', 'Rf'] } };
+    const renderEqHtml = () => `
+      <div class="eq-step-card">
+        <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(a) Casagrande Log-Time Construction &amp; c_v (10 marks)</div>
+        <div class="eq-line"><span>• x = 7.05 − 6.90 = 0.15 mm ⇒ U₀% = 7.05 + 0.15 =</span> ${renderInlineBlank('d0', '7.20', 64)} <span class="eq-unit">mm</span></div>
+        <div class="eq-line"><span>• U₅₀% = (U₀% + U₁₀₀%)/2 = (7.20 + 5.38)/2 =</span> ${renderInlineBlank('d50', '6.29', 64)} <span class="eq-unit">mm (t₅₀ = 7.0 min)</span></div>
+        <div class="eq-line font-bold"><span>• ΔH = 7.50 − 5.25 = 2.25 mm ⇒ H_dr =</span> ${renderInlineBlank('Hdr', 'Disp 1', 76)} <span class="eq-unit">m ; c_v =</span> ${renderInlineBlank('cv', 'Disp 2', 74)} <span class="eq-unit">m²/yr</span></div>
+      </div>
+      <div class="eq-step-card">
+        <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(b) m_v &amp; (c) Permeability k (10 marks)</div>
+        <div class="eq-line font-bold"><span>• m_v = ΔH / (H₀·Δσ) =</span> ${renderInlineBlank('mv', 'Disp 3', 88)} <span class="eq-unit">m²/kN ; k = c_v·m_v·γ_w =</span> ${renderInlineBlank('k', 'Disp 4', 94)} <span class="eq-unit">m/s</span></div>
+      </div>`;
+    const practiceGuide = `<b>📘 Casio Prog 6 按鍵（AY 23/24 10 Jan Log-Time）：</b><br>1. <code>A(Mode) = 2</code>（T₅₀ = 0.196），<code>H₀ = 20</code>，<code>R₀ = 7.50</code>，<code>R_f = 5.25</code>，<code>N_d = 2</code>，<code>t₅₀ = 7</code>。<br>2. 續輸 <code>σ₁ = 120</code>，<code>σ₂ = 200</code> → 依序讀出 <b>H_dr = 0.009438 m</b>、<b>c_v = 1.311 m²/yr</b>、<b>m_v = 1.406×10⁻³ m²/kN</b>、<b>k = 5.734×10⁻¹⁰ m/s</b>。`;
+    const modelHtml = `<div class="text-xs font-mono space-y-1">
+      <div>(a) x = 7.05 − 6.90 = 0.15 mm ⇒ U₀% = <b>7.20 mm</b>; U₅₀% = (7.20 + 5.38)/2 = <b>6.29 mm</b> ⇒ t₅₀ = <b>7.0 min</b> (1.3318×10⁻⁵ yr)</div>
+      <div>&nbsp;&nbsp;&nbsp;&nbsp;ΔH = 2.25 mm, H_av = 18.875 mm, H_dr = <b>0.0094375 m</b> ⇒ c_v = 0.196×0.0094375² / 1.3318×10⁻⁵ = <b>1.311 m²/yr</b></div>
+      <div>(b) m_v = 2.25 / (20 × 80) = <b>1.406×10⁻³ m²/kN</b> (取整 0.0014 時 k = 5.705×10⁻¹⁰ m/s)</div>
+      <div>(c) k = (1.3108 / 31536000) × 1.4063×10⁻³ × 9.81 = <b>5.734×10⁻¹⁰ m/s</b></div>
+    </div>`;
+    return { topic: 6, progId: 6, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
+  }
+
   if (key === 'logtime_q3') {
     const H0 = 20, R0 = 7.60, Rf = 5.39, sig1 = 80, sig2 = 200, Nd = 2;
     const dH = +(R0 - Rf).toFixed(2); // 2.21 mm
     const dSig = sig2 - sig1;         // 120 kPa
     const Hav = H0 - 0.5 * dH;        // 18.895 mm
     const Hdr = (Hav / 1000) / Nd;    // 0.0094475 m
-    const d0 = 7.37, d100 = 5.46, d50 = 6.415, t50 = 6.48;
-    const cv = (0.196 * Hdr * Hdr * 525600) / t50; // 1.4185 m2/yr
+    const d0 = 7.37, d100 = 5.48, d50 = 6.425, t50 = 6.25;
+    const cv = (0.196 * Hdr * Hdr * 525600) / t50; // 1.4712 m2/yr
     const mv = (dH / H0) / dSig;                   // 9.208e-4 m2/kN
-    const k = (cv * mv * GW) / 31536000;           // 4.063e-10 m/s
+    const k = (cv * mv * GW) / 31536000;           // 4.214e-10 m/s
 
     // Generate clean semi-log SVG for Figure Q.3 (X: log10(t) from 0.1 to 10000; Y: Reading 7.50 down to 5.00)
     const pts = [
@@ -4655,7 +4749,13 @@ function buildOedometerPaper(key) {
   }
 
   let title, H0, R0, Rf, sig1, sig2, Nd, rt90;
-  if (key === '2627') {
+  if (key === '2425_2jan') {
+    title = 'Q.3 — Oedometer Test: Root-Time Method (AY 2024/25 · 2 Jan · 25 marks)';
+    H0 = 20; R0 = 8.60; Rf = 5.69; sig1 = 120; sig2 = 180; Nd = 2; rt90 = 4.0;
+  } else if (key === '2324_9jan') {
+    title = 'Q.3 — Oedometer Test: Root-Time Method (AY 2023/24 · 9 Jan · 25 marks)';
+    H0 = 20; R0 = 8.80; Rf = 5.69; sig1 = 150; sig2 = 300; Nd = 2; rt90 = 4.5;
+  } else if (key === '2627') {
     title = 'Q.3 (a) — Oedometer Test: Root-Time Method (AY 2026/27 Test · 15 marks)';
     H0 = 20; R0 = 7.60; Rf = 5.05; sig1 = 20; sig2 = 60; Nd = 2; rt90 = 5.0;
   } else {
