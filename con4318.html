@@ -2848,6 +2848,7 @@ const TOPIC_PAPERS = {
     { key: '2425', label: 'AY 24/25 B1 (樓板多跨)' },
     { key: '2324', label: 'AY 23/24 B2 (樓板多跨)' },
     { key: 'ss',   label: '變體：Primary 單跨簡支' },
+    { key: 'wall_q3', label: '牆身模板 Q.3 (P=45 kN/m²)' },
     { key: '1a',   label: 'Assignment 1A (牆模反求)' },
     { key: 'rand', label: '🎲 隨機仿試卷新題' }
   ],
@@ -3709,7 +3710,7 @@ function buildFormworkPaper(key) {
   }
 
   // Soffit Formwork Forward Check Papers
-  let title, tmm, qc, D = 400, comps;
+  let title, tmm, qc, D = 400, comps, isWall = false, wallP = 45;
   if (key === '2425') {
     title = 'Section B — Question B1 (AY 2024/25 · Soffit Formwork · 25 marks)';
     tmm = 250; qc = 2.3;
@@ -3725,6 +3726,14 @@ function buildFormworkPaper(key) {
       { id: 'ply', name: '19 mm Plywood Sheeting', s: 1.0, L: 0.5, Mp: 0.42, Vp: 7.86, EI: 3.5, kM: 0.1, kV: 0.6, kD: 0.007, unitM: 'kNm/m', unitV: 'kN/m' },
       { id: 'sec', name: 'Secondary Bearers', s: 0.5, L: 1.0, Mp: 2.025, Vp: 9.80, EI: 129.5, kM: 0.1, kV: 0.6, kD: 0.004, unitM: 'kNm', unitV: 'kN' },
       { id: 'pri', name: 'Primary Bearers', s: 1.0, L: 2.0, Mp: 10.50, Vp: 45.50, EI: 360.0, kM: 0.1, kV: 0.6, kD: 0.004, unitM: 'kNm', unitV: 'kN' }
+    ];
+  } else if (key === 'wall_q3') {
+    title = 'Q.3 — Wall Formwork Adequacy Check (3.6m × 8.0m × 400mm Wall · P = 45 kN/m²)';
+    isWall = true; wallP = 45.0; tmm = 400; qc = 0; D = 360;
+    comps = [
+      { id: 'ply', name: 'Plywood Sheeting (Continuous)', s: 1.0, L: 0.4, Mp: 1.2, Vp: 12.0, EI: 9.6, kM: 0.1, kV: 0.6, kD: 0.00632, unitM: 'kNm/m', unitV: 'kN/m' },
+      { id: 'sec', name: 'Vertical Studs (400mm c/c)', s: 0.4, L: 1.2, Mp: 4.5, Vp: 16.0, EI: 85.0, kM: 0.1, kV: 0.6, kD: 0.00632, unitM: 'kNm', unitV: 'kN' },
+      { id: 'pri', name: 'Horizontal Walers (1.2m c/c)', s: 1.2, L: 1.6, Mp: 20.0, Vp: 65.0, EI: 900.0, kM: 0.1, kV: 0.6, kD: 0.00632, unitM: 'kNm', unitV: 'kN' }
     ];
   } else if (key === 'ss') {
     title = 'Section B — Variation: Primary Bearer Simply Supported (25 marks)';
@@ -3748,8 +3757,8 @@ function buildFormworkPaper(key) {
     ];
   }
 
-  const qSw = 25 * (tmm / 1000);
-  const q = qSw + qc;
+  const qSw = isWall ? wallP : 25 * (tmm / 1000);
+  const q = isWall ? wallP : (qSw + qc);
   const results = comps.map(c => {
     const w = q * c.s;
     const M = c.kM * w * c.L * c.L;
@@ -3766,11 +3775,17 @@ function buildFormworkPaper(key) {
       <h2 class="text-base font-bold">${title}</h2>
       <span class="text-xs font-bold">(25 marks)</span>
     </div>
+    ${isWall ? `
+    <p class="text-sm mb-2">
+      A <b>3.6 m high × 8.0 m width × 400 mm thick</b> reinforced concrete wall is to be cast by a formwork system (Vertical studs at <b>400 mm c/c</b>, Horizontal walers at <b>1.2 m c/c</b>, Tie rods at <b>1.6 m c/c</b>).
+      Concrete pressure on formwork = <b class="q-ref" data-qref="rho">${wallP.toFixed(1)} kN/m²</b> (all 3 layers ≥ 3-span continuous beams).
+      Allowable deflection limit for all members = <b class="q-ref" data-qref="D_lim"><i>L</i> / ${D}</b>.
+    </p>` : `
     <p class="text-sm mb-2">
       Check the structural adequacy of the soffit formwork supporting a <b class="q-ref" data-qref="tmm">${tmm} mm</b> thick reinforced concrete slab.
       Unit weight of wet concrete = <b class="q-ref" data-qref="rho">25 kN/m³</b>; construction live load = <b class="q-ref" data-qref="qc">${qc.toFixed(1)} kN/m²</b>.
       Allowable deflection limit for all members = <b class="q-ref" data-qref="D_lim"><i>L</i> / ${D}</b>.
-    </p>
+    </p>`}
     <div class="overflow-x-auto my-2">
       <table class="exam-table text-xs text-center">
         <thead>
@@ -3790,6 +3805,60 @@ function buildFormworkPaper(key) {
         </tbody>
       </table>
     </div>
+    ${!isWall ? `
+    <div class="mt-2 p-2.5 rounded border border-slate-300 bg-slate-50 text-xs">
+      <div class="font-bold text-slate-900 mb-1">(i) Sketch <u>Section A-A</u> to show the perpendicular view of the formwork and falsework layout. <span class="text-slate-500 font-normal">(4 marks)</span></div>
+      <details class="mt-1">
+        <summary class="cursor-pointer font-semibold text-blue-700 hover:underline select-none">點擊展開參考草圖：Section A-A（垂直剖面圖＋4 分評分要點）</summary>
+        <div class="mt-2 bg-white p-2 rounded border border-slate-200 overflow-x-auto">
+          <svg viewBox="0 0 560 225" width="560" height="225" class="mx-auto block">
+            <!-- Concrete slab -->
+            <rect x="35" y="18" width="490" height="24" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/>
+            <text x="280" y="34" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">${tmm} mm Reinforced Concrete Slab</text>
+            <!-- Plywood sheeting -->
+            <rect x="35" y="42" width="490" height="10" fill="#fef3c7" stroke="#92400e" stroke-width="1.2"/>
+            <!-- Secondary timber bearer (LONGITUDINAL continuous view in Section A-A!) -->
+            <rect x="35" y="52" width="490" height="18" fill="#fde68a" stroke="#78350f" stroke-width="1.4"/>
+            <text x="280" y="64" font-size="9.5" font-weight="700" fill="#78350f" text-anchor="middle">Secondary Timber Bearers (Continuous longitudinal view)</text>
+            <!-- Primary bearers in CROSS-SECTION (at L_sec c/c) -->
+            ${[110, 280, 450].map(cx => `
+              <rect x="${cx-13}" y="70" width="26" height="22" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
+              <line x1="${cx-13}" y1="70" x2="${cx+13}" y2="92" stroke="#0f172a" stroke-width="1"/>
+              <line x1="${cx+13}" y1="70" x2="${cx-13}" y2="92" stroke="#0f172a" stroke-width="1"/>
+              <!-- U-head / Forkhead -->
+              <path d="M ${cx-16} 88 L ${cx-16} 95 L ${cx+16} 95 L ${cx+16} 88" fill="none" stroke="#1e293b" stroke-width="2"/>
+              <!-- Vertical Prop -->
+              <rect x="${cx-4}" y="95" width="8" height="74" fill="#334155"/>
+              <!-- Baseplate / Sole plate -->
+              <rect x="${cx-16}" y="169" width="32" height="5" fill="#475569"/>
+            `).join('')}
+            <!-- Horizontal bracing / ledger -->
+            <line x1="94" y1="138" x2="466" y2="138" stroke="#64748b" stroke-width="2" stroke-dasharray="6,3"/>
+            <!-- Ground line -->
+            <line x1="25" y1="174" x2="535" y2="174" stroke="#0f172a" stroke-width="2"/>
+            <!-- Dimension lines -->
+            <line x1="110" y1="184" x2="110" y2="198" stroke="#475569" stroke-width="1"/>
+            <line x1="280" y1="184" x2="280" y2="198" stroke="#475569" stroke-width="1"/>
+            <line x1="450" y1="184" x2="450" y2="198" stroke="#475569" stroke-width="1"/>
+            <line x1="110" y1="192" x2="450" y2="192" stroke="#0f172a" stroke-width="1"/>
+            <text x="195" y="189" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">${Math.round(comps[1].L * 1000)} mm</text>
+            <text x="365" y="189" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">${Math.round(comps[1].L * 1000)} mm</text>
+            <!-- Callout labels -->
+            <text x="35" y="12" font-size="9.5" fill="#92400e" font-weight="700">20 mm Plywood Sheeting</text>
+            <text x="128" y="85" font-size="9.5" fill="#0f172a" font-weight="700">Primary Bearers (cross-section ☒ @ ${comps[1].L} m c/c)</text>
+            <text x="292" y="125" font-size="9.5" fill="#334155" font-weight="700">Props @ ${comps[1].L} m c/c (w/ U-head &amp; sole plate)</text>
+            <text x="280" y="216" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">SECTION A-A (Perpendicular View — Not to Scale)</text>
+          </svg>
+          <div class="mt-2 text-slate-700 leading-relaxed">
+            <b>4 分給分要點：</b>
+            ① 頂部畫出 <b>Plywood Sheeting</b>（1 分）；
+            ② <b>Secondary Bearers</b> 轉成<b>縱向連續長條</b>緊貼夾板底（1 分）；
+            ③ <b>Primary Bearers</b> 轉成<b>橫切面（☒）</b>並標明間距 <b>${comps[1].L} m c/c</b>（1 分）；
+            ④ <b>Props</b> 垂直撐於每條 Primary Bearer 下方，標示 U-head、底板/墊板及 <b>${Math.round(comps[1].L * 1000)} mm</b> 尺寸線（1 分）。
+          </div>
+        </div>
+      </details>
+    </div>` : ''}
   `;
 
   const fields = [
@@ -3805,8 +3874,10 @@ function buildFormworkPaper(key) {
   // Exact 25.0 marks across loading (1.5) + 3 components (23.5)
   const compDeltaMark = 23.5 / results.length - 6.0;
   const eqFields = [
-    { id: 'q_sw', label: 'Wet Concrete Self-weight', unit: 'kN/m²', ans: qSw, marks: 0.5 },
-    { id: 'q', label: 'Total Design UDL q', unit: 'kN/m²', ans: q, marks: 1 },
+    ...(isWall ? [{ id: 'q', label: 'Concrete Pressure P', unit: 'kN/m²', ans: q, marks: 1.5 }] : [
+      { id: 'q_sw', label: 'Wet Concrete Self-weight', unit: 'kN/m²', ans: qSw, marks: 0.5 },
+      { id: 'q', label: 'Total Design UDL q', unit: 'kN/m²', ans: q, marks: 1 }
+    ]),
     ...results.flatMap(r => [
       { id: `${r.id}_w`, label: `${r.name.split(' ')[0]} w`, unit: 'kN/m', ans: r.w, marks: 1.5 },
       { id: `${r.id}_M`, label: `${r.name.split(' ')[0]} M`, unit: r.unitM, ans: r.M, marks: 2 },
@@ -3852,6 +3923,15 @@ function buildFormworkPaper(key) {
   });
 
   const renderEqHtml = () => `
+    ${isWall ? `
+    <div class="eq-step-card">
+      <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1">Design Concrete Pressure（牆身側壓）</div>
+      <div class="eq-line font-bold">
+        <span>• Given concrete pressure, <i>P</i> =</span>
+        ${renderInlineBlank('q', '45', 64)} <span class="eq-unit">kN/m²</span>
+        ${renderRefEq(`P = ${q.toFixed(1)} kN/m² (direct input to Prog 3)`)}
+      </div>
+    </div>` : `
     <div class="eq-step-card">
       <div class="sans-ui text-xs font-extrabold text-blue-900 mb-1">Design Loading（共用面荷載）</div>
       <div class="eq-line">
@@ -3866,7 +3946,7 @@ function buildFormworkPaper(key) {
         <span>=</span> ${renderInlineBlank('q', 'Y 顯示', 70)} <span class="eq-unit">kN/m²</span>
         ${renderRefEq(`${qSw.toFixed(2)} + ${qc} = ${q.toFixed(2)} kN/m²`)}
       </div>
-    </div>
+    </div>`}
 
     ${results.map((r, idx) => `
       <div class="eq-step-card">
@@ -3915,7 +3995,7 @@ function buildFormworkPaper(key) {
 
   const modelHtml = `
     <div class="text-xs font-mono space-y-1">
-      <div>q = 25 × ${(tmm / 1000).toFixed(3)} + ${qc} = <b>${q.toFixed(2)} kN/m²</b></div>
+      ${isWall ? `<div>Concrete Pressure P = <b>${q.toFixed(1)} kN/m²</b> (Wall Formwork, L/${D})</div>` : `<div>(i) Section A-A：Plywood → Secondary Bearers (長條縱向) → Primary Bearers (橫切面 ☒ @ ${comps[1].L} m c/c) → Props (@ ${comps[1].L} m c/c)</div><div>q = 25 × ${(tmm / 1000).toFixed(3)} + ${qc} = <b>${q.toFixed(2)} kN/m²</b></div>`}
       ${results.map(r => `<div>• <b>${r.name}</b>: w=${r.w.toFixed(3)} | M=${r.M.toFixed(3)} ${r.unitM} (${r.M <= r.Mp ? 'OK' : 'FAIL'}) | V=${r.V.toFixed(3)} ${r.unitV} (${r.V <= r.Vp ? 'OK' : 'FAIL'}) | δ=${r.delta.toFixed(3)} mm vs ${r.allow.toFixed(2)} mm (${r.delta <= r.allow ? 'OK' : 'FAIL'})</div>`).join('')}
     </div>`;
 
