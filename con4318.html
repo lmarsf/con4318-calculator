@@ -3731,9 +3731,9 @@ function buildFormworkPaper(key) {
     title = 'Q.3 — Wall Formwork Adequacy Check (3.6m × 8.0m × 400mm Wall · P = 45 kN/m²)';
     isWall = true; wallP = 45.0; tmm = 400; qc = 0; D = 360;
     comps = [
-      { id: 'ply', name: 'Plywood Sheeting (Continuous)', s: 1.0, L: 0.4, Mp: 1.2, Vp: 12.0, EI: 9.6, kM: 0.1, kV: 0.6, kD: 0.00632, unitM: 'kNm/m', unitV: 'kN/m' },
-      { id: 'sec', name: 'Vertical Studs (400mm c/c)', s: 0.4, L: 1.2, Mp: 4.5, Vp: 16.0, EI: 85.0, kM: 0.1, kV: 0.6, kD: 0.00632, unitM: 'kNm', unitV: 'kN' },
-      { id: 'pri', name: 'Horizontal Walers (1.2m c/c)', s: 1.2, L: 1.6, Mp: 20.0, Vp: 65.0, EI: 900.0, kM: 0.1, kV: 0.6, kD: 0.00632, unitM: 'kNm', unitV: 'kN' }
+      { id: 'ply', name: 'Plywood Sheeting (>3 spans, 20 spans)', s: 1.0, L: 0.4, Mp: 1.2, Vp: 12.0, EI: 9.6, kM: 0.107, kV: 0.607, kD: 0.00632, unitM: 'kNm/m', unitV: 'kN/m' },
+      { id: 'sec', name: 'Vertical Studs (3-span, 400mm c/c)', s: 0.4, L: 1.2, Mp: 4.5, Vp: 16.0, EI: 85.0, kM: 0.100, kV: 0.600, kD: 0.00677, unitM: 'kNm', unitV: 'kN', reactionFactor: 1.1 },
+      { id: 'pri', name: 'Horizontal Walers (>3 spans, 5 spans)', s: 1.2, L: 1.6, Mp: 20.0, Vp: 65.0, EI: 900.0, kM: 0.107, kV: 0.607, kD: 0.00632, unitM: 'kNm', unitV: 'kN' }
     ];
   } else if (key === 'ss') {
     title = 'Section B — Variation: Primary Bearer Simply Supported (25 marks)';
@@ -3778,7 +3778,8 @@ function buildFormworkPaper(key) {
     ${isWall ? `
     <p class="text-sm mb-2">
       A <b>3.6 m high × 8.0 m width × 400 mm thick</b> reinforced concrete wall is to be cast by a formwork system (Vertical studs at <b>400 mm c/c</b>, Horizontal walers at <b>1.2 m c/c</b>, Tie rods at <b>1.6 m c/c</b>).
-      Concrete pressure on formwork = <b class="q-ref" data-qref="rho">${wallP.toFixed(1)} kN/m²</b> (all 3 layers ≥ 3-span continuous beams).
+      Concrete pressure on formwork = <b class="q-ref" data-qref="rho">${wallP.toFixed(1)} kN/m²</b>.
+      Per <b>Formwork Design Notes p. 13</b>: Plywood (8.0/0.4 = 20 spans) &amp; Horizontal Walers (8.0/1.6 = 5 spans) use <b>&gt;3-span</b> coefficients (<code>0.107 / 0.607 / 0.00632</code>); Vertical Studs (3.6/1.2 = <b>3 spans</b>) use <b>3-span</b> coefficients (<code>0.100 / 0.600 / 0.00677</code>, max support reaction = <b>1.1<i>wL</i></b>).
       Allowable deflection limit for all members = <b class="q-ref" data-qref="D_lim"><i>L</i> / ${D}</b>.
     </p>` : `
     <p class="text-sm mb-2">
@@ -3984,10 +3985,18 @@ function buildFormworkPaper(key) {
           <span>) × 1000 =</span> ${renderInlineBlank(`${r.id}_d`, 'Disp 5', 70)} <span class="eq-unit">mm</span>
           ${renderRefEq(`${fmtCoeff(r.kD)} × (${r.w.toFixed(3)} × ${r.L}⁴ / ${r.EI}) × 1000 = ${r.delta.toFixed(3)} mm`)}
         </div>
+        ${r.reactionFactor ? `
+        <div class="eq-line text-amber-800 bg-amber-50/70 rounded px-2 py-1 mt-1 border border-amber-200/80">
+          <span>📌 <b>3-Span Max Support Reaction (Notes p. 13):</b> <i>R</i><sub>max</sub> = ${r.reactionFactor}<i>wL</i> = ${r.reactionFactor} × ${r.w.toFixed(2)} × ${r.L} = <b>${(r.reactionFactor * r.w * r.L).toFixed(2)} kN</b>（支座反力係數 1.1×）</span>
+        </div>` : ''}
       </div>
     `).join('')}`;
 
-  const practiceGuide = `
+  const practiceGuide = isWall ? `
+    <b>📘 練習指引（按 Prog 3 專格留值終版 · Notes p. 13 精確係數）：</b><br>
+    1. 開頭直接輸側壓 <code>Y = ${q.toFixed(1)}</code> → <code>D = ${D}</code>。<br>
+    2. <b>Plywood（20 跨 &gt;3 spans）</b>：輸 <code>A=0.107</code>、<code>B=0.607</code>、<code>C=0.00632</code>；<b>Vertical Studs（3 跨）</b>：改輸 <code>A=0.100</code>、<code>B=0.600</code>、<code>C=0.00677</code>（支座反力 <b>1.1×wL = 23.76 kN</b>）；<b>Horizontal Walers（5 跨 &gt;3 spans）</b>：改回 <code>A=0.107</code>、<code>B=0.607</code>、<code>C=0.00632</code>。
+  ` : `
     <b>📘 練習指引（按 Prog 3 專格留值終版）：</b><br>
     1. 開頭：<code>Y = 25×${(tmm / 1000).toFixed(3)}+${qc}</code>（顯示 <b>q=${q.toFixed(2)}</b>）→ <code>D=${D}</code>。<br>
     2. 第 1 件輸入係數 <code>A, B, C</code> 後，第 2、3 件只要係數不變就<b>直接按 EXE 留值</b>；若改簡支樑則輸 <code>1÷8</code>、<code>0.5</code>、<code>5÷384</code>。
@@ -3996,7 +4005,7 @@ function buildFormworkPaper(key) {
   const modelHtml = `
     <div class="text-xs font-mono space-y-1">
       ${isWall ? `<div>Concrete Pressure P = <b>${q.toFixed(1)} kN/m²</b> (Wall Formwork, L/${D})</div>` : `<div>(i) Section A-A：Plywood → Secondary Bearers (長條縱向) → Primary Bearers (橫切面 ☒ @ ${comps[1].L} m c/c) → Props (@ ${comps[1].L} m c/c)</div><div>q = 25 × ${(tmm / 1000).toFixed(3)} + ${qc} = <b>${q.toFixed(2)} kN/m²</b></div>`}
-      ${results.map(r => `<div>• <b>${r.name}</b>: w=${r.w.toFixed(3)} | M=${r.M.toFixed(3)} ${r.unitM} (${r.M <= r.Mp ? 'OK' : 'FAIL'}) | V=${r.V.toFixed(3)} ${r.unitV} (${r.V <= r.Vp ? 'OK' : 'FAIL'}) | δ=${r.delta.toFixed(3)} mm vs ${r.allow.toFixed(2)} mm (${r.delta <= r.allow ? 'OK' : 'FAIL'})</div>`).join('')}
+      ${results.map(r => `<div>• <b>${r.name}</b>: w=${r.w.toFixed(3)} | M=${r.M.toFixed(3)} ${r.unitM} (${r.M <= r.Mp ? 'OK' : 'FAIL'}) | V=${r.V.toFixed(3)} ${r.unitV} (${r.V <= r.Vp ? 'OK' : 'FAIL'}) | δ=${r.delta.toFixed(3)} mm vs ${r.allow.toFixed(2)} mm (${r.delta <= r.allow ? 'OK' : 'FAIL'})${r.reactionFactor ? ` | R_max=${r.reactionFactor}wL=${(r.reactionFactor * r.w * r.L).toFixed(2)} kN` : ''}</div>`).join('')}
     </div>`;
 
   return { topic: 3, progId: 3, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
