@@ -4511,6 +4511,52 @@ function buildTriaxialPaper(key) {
 // -------------------------------------------------------------------------
 // TOPIC 6: Q.3(a) — OEDOMETER ROOT-TIME METHOD (15 MARKS)
 // -------------------------------------------------------------------------
+let log5bDrawTimer = null;
+function setLog5bDrawStep(step) {
+  if (log5bDrawTimer) { clearInterval(log5bDrawTimer); log5bDrawTimer = null; }
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('q3Log5bStep' + i);
+    if (el) el.style.opacity = i <= step ? '1' : '0';
+  }
+  const caps = [
+    '已清空作圖線：只顯示原始半對數實驗曲線（Δh vs log t）。請按 ① 開始畫線。',
+    'Step 1（藍線）：揀 4:1 時間點 t₁=0.25 (0.233) 與 4t₁=1.00 (0.390)，垂直差 x = 0.157 mm；由 t₁ 向上量同一距離 x 得 U₀% = 0.076 mm。',
+    'Step 2（紅虛線）：用間尺緊貼中段最陡直線（2.25 ~ 9.0 min）畫出主固結切線並向下延伸。',
+    'Step 3（橙虛線）：沿尾段次固結直線（64 ~ 1440 min）向左延伸，與紅線相交得 U₁₀₀% ≈ 1.24 mm（t₁₀₀ ≈ 21.9 min）。',
+    'Step 4（綠實線）：取中點 d₅₀ = (0.076+1.238)/2 = 0.657 mm，向右撞曲線後垂直落軸讀得 t₅₀ ≈ 3.31–3.33 min → 右側 Prog 6 的 Y? 輸 -3.31！'
+  ];
+  const cap = document.getElementById('q3Log5bCaption');
+  if (cap) cap.textContent = caps[step] || caps[0];
+  document.querySelectorAll('#q3Log5bCtrl button[data-dstep]').forEach(btn => {
+    const active = Number(btn.dataset.dstep) === step;
+    btn.style.outline = active ? '2px solid #0f172a' : 'none';
+  });
+}
+function playLog5bDrawAnim() {
+  setLog5bDrawStep(0);
+  let cur = 0;
+  log5bDrawTimer = setInterval(() => {
+    cur++;
+    for (let i = 1; i <= 4; i++) {
+      const el = document.getElementById('q3Log5bStep' + i);
+      if (el) el.style.opacity = i <= cur ? '1' : '0';
+    }
+    const caps = [
+      '',
+      'Step 1（藍線）：揀 4:1 時間點 t₁=0.25 與 4t₁=1.00，向上量 x=0.157 mm 定 U₀% = 0.076 mm。',
+      'Step 2（紅虛線）：沿曲線最陡中段畫主固結延伸切線。',
+      'Step 3（橙虛線）：沿尾段畫次固結切線，兩線相交定 U₁₀₀% ≈ 1.24 mm。',
+      'Step 4（綠實線）：取中點 d₅₀ = 0.657 mm 撞曲線落軸，讀得 t₅₀ ≈ 3.31 min → Prog 6 輸 Y = -3.31！'
+    ];
+    const cap = document.getElementById('q3Log5bCaption');
+    if (cap) cap.textContent = caps[cur];
+    document.querySelectorAll('#q3Log5bCtrl button[data-dstep]').forEach(btn => {
+      btn.style.outline = Number(btn.dataset.dstep) === cur ? '2px solid #0f172a' : 'none';
+    });
+    if (cur >= 4) { clearInterval(log5bDrawTimer); log5bDrawTimer = null; }
+  }, 1150);
+}
+
 function buildOedometerPaper(key) {
   if (key === 'notes_5b_logtime') {
     // Official IVE CON4342 C4 Consolidation Notes pp. 4-26 to 4-28: Learning Activity 5b (Whitlow)
@@ -4554,20 +4600,32 @@ function buildOedometerPaper(key) {
     ).join('');
 
     const showGuideBtn = (typeof appMode === 'undefined' || appMode !== 'exam');
+    // Exact mathematical Casagrande tangent lines matching Learning Activity 5b (d0=0.076, d100=1.238 @ t100=21.88, d50=0.657 @ t50=3.33)
+    const d100Exact = 1.238, t100Exact = 21.88, d50Exact = 0.657, t50Exact = 3.33;
     const guideGroup = showGuideBtn ? `
-      <g id="q3Log5bGuides">
-        <line x1="${ml}" y1="${yMap(d0).toFixed(1)}" x2="${W-mr}" y2="${yMap(d0).toFixed(1)}" stroke="#2563EB" stroke-width="1.4" stroke-dasharray="5,3"/>
-        <line x1="${xMap(0.25).toFixed(1)}" y1="${yMap(d0).toFixed(1)}" x2="${xMap(0.25).toFixed(1)}" y2="${yMap(0.233).toFixed(1)}" stroke="#2563EB" stroke-width="1.4"/>
-        <line x1="${xMap(1.0).toFixed(1)}" y1="${yMap(0.233).toFixed(1)}" x2="${xMap(1.0).toFixed(1)}" y2="${yMap(0.390).toFixed(1)}" stroke="#2563EB" stroke-width="1.4"/>
-        <text x="${xMap(1.5).toFixed(1)}" y="${(yMap(d0)+12).toFixed(1)}" font-size="10" font-weight="bold" fill="#1D4ED8">U₀% ≈ 0.08 mm（t₁=0.25, 4t₁=1.0, x=0.157）</text>
-        <line x1="${xMap(2.0).toFixed(1)}" y1="${yMap(0.50).toFixed(1)}" x2="${xMap(45).toFixed(1)}" y2="${yMap(1.52).toFixed(1)}" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="5,3"/>
-        <line x1="${xMap(12).toFixed(1)}" y1="${yMap(1.18).toFixed(1)}" x2="${xMap(2000).toFixed(1)}" y2="${yMap(1.50).toFixed(1)}" stroke="#EA580C" stroke-width="1.4" stroke-dasharray="5,3"/>
-        <circle cx="${xMap(21).toFixed(1)}" cy="${yMap(d100).toFixed(1)}" r="4.2" fill="#DC2626"/>
-        <text x="${xMap(28).toFixed(1)}" y="${(yMap(d100)-6).toFixed(1)}" font-size="10" font-weight="bold" fill="#B91C1C">U₁₀₀% ≈ 1.22 mm</text>
-        <line x1="${ml}" y1="${yMap(d50).toFixed(1)}" x2="${xMap(t50).toFixed(1)}" y2="${yMap(d50).toFixed(1)}" stroke="#059669" stroke-width="1.8"/>
-        <line x1="${xMap(t50).toFixed(1)}" y1="${yMap(d50).toFixed(1)}" x2="${xMap(t50).toFixed(1)}" y2="${H-mb}" stroke="#059669" stroke-width="1.8"/>
-        <circle cx="${xMap(t50).toFixed(1)}" cy="${yMap(d50).toFixed(1)}" r="4.6" fill="#059669"/>
-        <text x="${(xMap(t50)+7).toFixed(1)}" y="${(yMap(d50)-6).toFixed(1)}" font-size="10" font-weight="bold" fill="#047857">U₅₀% ≈ 0.65 mm → log t₅₀=0.52 (t₅₀=3.31 min)</text>
+      <g id="q3Log5bStep1" style="opacity:0;transition:opacity 0.45s ease;">
+        <line x1="${ml}" y1="${yMap(d0).toFixed(1)}" x2="${W-mr}" y2="${yMap(d0).toFixed(1)}" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="5,3"/>
+        <line x1="${xMap(0.25).toFixed(1)}" y1="${yMap(d0).toFixed(1)}" x2="${xMap(0.25).toFixed(1)}" y2="${yMap(0.233).toFixed(1)}" stroke="#2563EB" stroke-width="1.8"/>
+        <line x1="${xMap(1.0).toFixed(1)}" y1="${yMap(0.233).toFixed(1)}" x2="${xMap(1.0).toFixed(1)}" y2="${yMap(0.390).toFixed(1)}" stroke="#2563EB" stroke-width="1.8"/>
+        <line x1="${xMap(0.25).toFixed(1)}" y1="${yMap(0.233).toFixed(1)}" x2="${xMap(1.0).toFixed(1)}" y2="${yMap(0.233).toFixed(1)}" stroke="#2563EB" stroke-width="1.1" stroke-dasharray="3,2"/>
+        <text x="${xMap(1.3).toFixed(1)}" y="${(yMap(0.31)).toFixed(1)}" font-size="9.5" font-weight="bold" fill="#1D4ED8">x=0.157 (t₁=0.25, 4t₁=1.0)</text>
+        <text x="${xMap(12).toFixed(1)}" y="${(yMap(d0)+11).toFixed(1)}" font-size="9.8" font-weight="bold" fill="#1D4ED8">Step 1: U₀% = 0.076 mm</text>
+      </g>
+      <g id="q3Log5bStep2" style="opacity:0;transition:opacity 0.45s ease;">
+        <line x1="${xMap(1.25).toFixed(1)}" y1="${yMap(0.37).toFixed(1)}" x2="${xMap(42).toFixed(1)}" y2="${yMap(1.435).toFixed(1)}" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="6,3"/>
+        <text x="${xMap(4.5).toFixed(1)}" y="${(yMap(0.55)).toFixed(1)}" font-size="9.5" font-weight="bold" fill="#DC2626">Step 2: 主固結最陡切線</text>
+      </g>
+      <g id="q3Log5bStep3" style="opacity:0;transition:opacity 0.45s ease;">
+        <line x1="${xMap(8).toFixed(1)}" y1="${yMap(1.18).toFixed(1)}" x2="${xMap(2500).toFixed(1)}" y2="${yMap(1.515).toFixed(1)}" stroke="#EA580C" stroke-width="1.8" stroke-dasharray="6,3"/>
+        <line x1="${ml}" y1="${yMap(d100Exact).toFixed(1)}" x2="${xMap(t100Exact).toFixed(1)}" y2="${yMap(d100Exact).toFixed(1)}" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="3,2"/>
+        <circle cx="${xMap(t100Exact).toFixed(1)}" cy="${yMap(d100Exact).toFixed(1)}" r="4.8" fill="#DC2626"/>
+        <text x="${xMap(30).toFixed(1)}" y="${(yMap(d100Exact)-7).toFixed(1)}" font-size="9.8" font-weight="bold" fill="#B91C1C">Step 3: 交點 U₁₀₀% ≈ 1.24 mm</text>
+      </g>
+      <g id="q3Log5bStep4" style="opacity:0;transition:opacity 0.45s ease;">
+        <line x1="${ml}" y1="${yMap(d50Exact).toFixed(1)}" x2="${xMap(t50Exact).toFixed(1)}" y2="${yMap(d50Exact).toFixed(1)}" stroke="#059669" stroke-width="2.2"/>
+        <line x1="${xMap(t50Exact).toFixed(1)}" y1="${yMap(d50Exact).toFixed(1)}" x2="${xMap(t50Exact).toFixed(1)}" y2="${H-mb}" stroke="#059669" stroke-width="2.2"/>
+        <circle cx="${xMap(t50Exact).toFixed(1)}" cy="${yMap(d50Exact).toFixed(1)}" r="5" fill="#059669"/>
+        <text x="${(xMap(t50Exact)+7).toFixed(1)}" y="${(yMap(d50Exact)+14).toFixed(1)}" font-size="9.8" font-weight="bold" fill="#047857">Step 4: U₅₀%=0.66 mm → t₅₀≈3.31 min (Prog 6 輸 Y=-3.31)</text>
       </g>` : '';
 
     const bodyHtml = `
@@ -4603,13 +4661,22 @@ function buildOedometerPaper(key) {
       </div>
       <div class="my-3 p-2.5 rounded-lg bg-white border border-slate-300">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-          <span class="text-xs font-bold text-slate-800">Casagrande Log-Time 示範作圖（Δh vs log t）</span>
-          ${showGuideBtn ? `<button type="button" onclick="const g=document.getElementById('q3Log5bGuides');if(g){g.style.display=g.style.display==='none'?'':'none';}" class="px-2.5 py-1 rounded text-[11px] font-bold bg-slate-900 text-white hover:bg-slate-700">顯示／隱藏作圖輔助線</button>` : '<span class="text-[11px] font-semibold text-slate-500">考試模式：輔助線已鎖定</span>'}
+          <span class="text-xs font-bold text-slate-800">📏 Casagrande Log-Time 互動模擬畫線（Δh vs log t）</span>
+          ${showGuideBtn ? `
+          <div class="flex flex-wrap items-center gap-1" id="q3Log5bCtrl">
+            <button type="button" onclick="setLog5bDrawStep(0)" data-dstep="0" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 text-slate-800 hover:bg-slate-300">清空</button>
+            <button type="button" onclick="setLog5bDrawStep(1)" data-dstep="1" class="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-900 hover:bg-blue-200">① 4:1 定 U₀%</button>
+            <button type="button" onclick="setLog5bDrawStep(2)" data-dstep="2" class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-900 hover:bg-rose-200">② 主固結切線</button>
+            <button type="button" onclick="setLog5bDrawStep(3)" data-dstep="3" class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-900 hover:bg-amber-200">③ 次固結定 U₁₀₀%</button>
+            <button type="button" onclick="setLog5bDrawStep(4)" data-dstep="4" class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-900 hover:bg-emerald-200">④ 中點落垂線讀 t₅₀</button>
+            <button type="button" onclick="playLog5bDrawAnim()" class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-slate-900 text-white hover:bg-slate-700">▶ 自動逐線示範</button>
+          </div>` : '<span class="text-[11px] font-semibold text-slate-500">考試模式：輔助線已鎖定</span>'}
         </div>
-        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" style="max-height:290px;">
+        ${showGuideBtn ? `<div id="q3Log5bCaption" class="text-[11px] font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded px-2.5 py-1.5 mb-2">點擊上方 <b>① → ④</b> 或 <b>▶ 自動逐線示範</b>，逐步在半對數坐標紙上模擬畫出 Casagrande 4 條作圖線。</div>` : ''}
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" style="max-height:295px;">
           <rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}" fill="#F8FAFC" stroke="#64748B" stroke-width="1"/>
           ${svgGrid}
-          <polyline points="${polyPts}" fill="none" stroke="#0F172A" stroke-width="2"/>
+          <polyline points="${polyPts}" fill="none" stroke="#0F172A" stroke-width="2.1"/>
           ${svgDots}
           ${guideGroup}
           <text x="${(ml+W-mr)/2}" y="${H-6}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A">Time (min, log scale)</text>
