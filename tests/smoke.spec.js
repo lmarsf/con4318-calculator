@@ -106,6 +106,10 @@ for (const p of PAGES) {
         const sensorBar = document.getElementById('progSensorBar');
         if (!sensorBar || !sensorBar.classList.contains('hidden')) return { ok: false, step: 'exam_sensor_should_hide' };
         if (document.querySelectorAll('.q-ref.q-calc-sensor').length !== 0) return { ok: false, step: 'exam_sensor_should_not_light' };
+        // Verify mid-program Exam -> Practice switch immediately lights diagram without re-pressing Prog 1
+        window.setAppMode('practice');
+        if (document.querySelectorAll('.q-ref.q-calc-sensor').length < 1) return { ok: false, step: 'mid_program_switch_sync_failed' };
+        window.setAppMode('exam');
         window.pressAC();
         window.setActiveField('s_phi1', 'sub');
         window.fillSubField('s_phi1', 28);
@@ -129,6 +133,16 @@ for (const p of PAGES) {
         const ka1Lit = document.querySelector('input[data-ans-input="Ka1"].ans-calc-sensor');
         if (!ka1Lit) return { ok: false, step: 'disp1_ka1_not_lit' };
         window.pressAC();
+
+        // 2b. Verify Prog 2 (Slope), Prog 3 (Shallow), Prog 4 (Pile), Prog 5 (Triaxial), Prog 6 (Consol) PROMPT diagram lighting
+        for (const [topicId, progId] of [[2, 2], [3, 3], [4, 4], [5, 5], [6, 6]]) {
+          window.selectTopic(topicId);
+          window.startProgram(progId);
+          if (document.querySelectorAll('.q-ref.q-calc-sensor').length < 1) {
+            return { ok: false, step: `prog${progId}_prompt_qref_not_lit` };
+          }
+          window.pressAC();
+        }
 
         // 3. Verify all past papers & Topic 6 drag-ruler practice
         const checks = [

@@ -2851,28 +2851,132 @@ function updateCalcUI() {
 // =========================================================================
 const __prevRegSnapshot = { A: 0, B: 0, C: 0, D: 0, X: 0, Y: 0, M: 0 };
 
-const PROG1_PROMPT_QREF = {
-  0: { qref: ['q'], label: 'Surcharge q' },
-  1: { qref: ['H1'], label: 'Soil 1 層厚 H₁' },
-  2: { qref: ['gd1'], label: 'Soil 1 γ_d1' },
-  3: { qref: ['c1'], label: 'Soil 1 c₁' },
-  4: { qref: ['phi1'], label: "Soil 1 φ₁'" },
-  9: { qref: ['H2'], label: 'Soil 2 層厚 H₂' },
-  10: { qref: ['gs2'], label: 'Soil 2 γ_sat2' },
-  11: { qref: ['c2'], label: 'Soil 2 c₂' },
-  12: { qref: ['phi2'], label: "Soil 2 φ₂'" },
-};
+function getProgPromptQrefInfo(pid, step) {
+  if (pid === 1) {
+    const map1 = {
+      0: { qref: ['q'], label: 'Surcharge q' },
+      1: { qref: ['H1'], label: 'Soil 1 層厚 H₁' },
+      2: { qref: ['gd1'], label: 'Soil 1 γ_d1' },
+      3: { qref: ['c1'], label: 'Soil 1 c₁' },
+      4: { qref: ['phi1'], label: "Soil 1 φ₁'" },
+      9: { qref: ['H2'], label: 'Soil 2 層厚 H₂' },
+      10: { qref: ['gsat2', 'gs2'], label: 'Soil 2 γ_sat2' },
+      11: { qref: ['c2'], label: 'Soil 2 c₂' },
+      12: { qref: ['phi2'], label: "Soil 2 φ₂'" },
+    };
+    return map1[step] || null;
+  }
+  if (pid === 2) {
+    const sl = (calcState.p2 && calcState.p2.slice) ? calcState.p2.slice : 1;
+    const map2 = {
+      0: { qref: ['c'], label: "凝聚力 c'" },
+      1: { qref: ['phi'], label: "內摩擦角 φ'" },
+      3: { qref: [`s${sl}_a`], label: `Slice ${sl} 底傾角 α` },
+      4: { qref: [`s${sl}_h`, ...(sl === 5 ? ['q5'] : [])], label: `Slice ${sl} 條片重 W` },
+      6: { qref: [`s${sl}_b`], label: `Slice ${sl} 條片寬 b` },
+      7: { qref: [`s${sl}_hw`], label: `Slice ${sl} 水頭 h_w` },
+      10: { qref: [`s${sl}_b`], label: `Slice ${sl} 條片寬 b` },
+      12: { qref: [`s${sl}_hw`], label: `Slice ${sl} 水頭 h_w` },
+    };
+    return map2[step] || null;
+  }
+  if (pid === 3) {
+    const map3 = {
+      0: { qref: ['BL'], label: '基礎寬度 B' },
+      1: { qref: ['BL'], label: '基礎長度 L' },
+      2: { qref: ['Df'], label: '埋置深度 D_f' },
+      3: { qref: ['dw'], label: '地下水位 d_w' },
+      4: { qref: ['gd'], label: '上層乾重 γ_d' },
+      5: { qref: ['gsat'], label: '上層飽和重 γ_sat' },
+      7: { qref: ['Nq'], label: '承載力係數 N_q' },
+      8: { qref: ['Ng'], label: '承載力係數 k_γ·N_γ' },
+      80: { qref: ['Nc'], label: "凝聚力項 c'·N_c" },
+      10: { qref: ['P'], label: '柱軸力 P' },
+      15: { qref: ['q0'], label: '均佈荷載 q₀' },
+      16: { qref: ['Es'], label: '彈性模量 E_s' },
+      17: { qref: ['mu'], label: '泊松比 μ_s' },
+      18: { qref: ['alphaR', 'ar'], label: '剛性係數 α_r' },
+      20: { qref: ['H1'], label: '砂/填土層厚 H₁' },
+      21: { qref: ['Hc'], label: '黏土層厚 H_c' },
+      23: { qref: ['gsatC'], label: '黏土飽和重 γ_sat,c' },
+      25: { qref: ['Cc'], label: '壓縮指數 C_c' },
+      26: { qref: ['e0'], label: '初始孔隙比 e₀' },
+    };
+    return map3[step] || null;
+  }
+  if (pid === 4) {
+    const ly = (calcState.p4 && calcState.p4.layer) ? calcState.p4.layer : 1;
+    const map4 = {
+      0: { qref: ['D'], label: '樁徑 D' },
+      3: { qref: ['K'], label: '土質切換 (0=黏土 / K=砂土)' },
+      10: { qref: ['dR'], label: "界面摩擦角比例 δ/φ'" },
+      11: { qref: [`L${ly}`], label: `砂土第 ${ly} 層厚 ΔL` },
+      12: { qref: [`g${ly}`], label: `砂土第 ${ly} 層重 γ'` },
+      13: { qref: [`p${ly}`], label: `砂土第 ${ly} 層 φ'` },
+      20: { qref: ['Nstar'], label: '端承係數 N_q*' },
+      30: { qref: [`L${ly}`], label: `黏土第 ${ly} 層厚 ΔL` },
+      31: { qref: [`cu${ly}`], label: `黏土第 ${ly} 層 c_u` },
+      32: { qref: [`a${ly}`], label: `黏土第 ${ly} 層 α` },
+      35: { qref: ['Nstar'], label: '端承係數 N_c*' },
+      42: { qref: ['FoS'], label: '安全係數 FoS' },
+    };
+    return map4[step] || null;
+  }
+  if (pid === 5) {
+    const t = (calcState.p5 && calcState.p5.test) ? calcState.p5.test : 1;
+    const map5 = {
+      0: { qref: [`t${t}_s3`], label: `Test #${t} 圍壓 σ₃` },
+      1: { qref: [`t${t}_ds`], label: `Test #${t} 主應力差 (σ₁−σ₃)` },
+      2: { qref: [`t${t}_u`], label: `Test #${t} 孔隙水壓 u` },
+    };
+    return map5[step] || null;
+  }
+  if (pid === 6) {
+    const map6 = {
+      0: { qref: ['H0'], label: '初始試樣高 H₀' },
+      1: { qref: ['R0'], label: '初始讀數 R₀' },
+      2: { qref: ['Rf'], label: '最終讀數 R_f' },
+      3: { qref: ['dSig', 'sig1', 'sig2'], label: '壓力增量 Δσ' },
+      4: { qref: ['Nd'], label: '排水面數 N_d' },
+      5: { qref: ['rt90'], label: '√t₉₀ 或 -t₅₀' },
+    };
+    return map6[step] || null;
+  }
+  if (pid === 7) {
+    const map7 = {
+      0: { qref: ['BL'], label: '基礎寬度 B' },
+      1: { qref: ['BL'], label: '基礎長度 L' },
+      2: { qref: ['q0'], label: '均佈荷載 q₀' },
+      3: { qref: ['Es'], label: '彈性模量 E_s' },
+      4: { qref: ['mu'], label: '泊松比 μ_s' },
+      5: { qref: ['ar', 'alphaR'], label: '形狀係數 α_r' },
+      7: { qref: ['dw'], label: '地下水位 d_w' },
+      8: { qref: ['gd'], label: '砂土乾重 γ_d' },
+      9: { qref: ['Df'], label: '基礎埋深 D_f' },
+      10: { qref: ['H1'], label: '砂層厚 H₁' },
+      11: { qref: ['gsat'], label: '砂土飽和重 γ_sat' },
+      12: { qref: ['Hc'], label: '黏土層厚 H_c' },
+      13: { qref: ['gsatC'], label: '黏土飽和重 γ_sat,c' },
+      16: { qref: ['Cc'], label: '壓縮指數 C_c' },
+      17: { qref: ['e0'], label: '初始孔隙比 e₀' },
+    };
+    return map7[step] || null;
+  }
+  return null;
+}
 
 const DISP_TAG_TO_FIELD = {
   Ka1: 'Ka1', 'σha0': 'sha0', 'σha1-': 'sha1m', Pa1: 'Pa1',
   Ka2: 'Ka2', 'σha1+': 'sha1p', 'σha2': 'sha2', Pa2: 'Pa2',
   Pw: 'Pw', Pa_tot: 'PaTot', Kp2: 'Kp2', 'σhp0': 'shp0',
   'σhp2': 'shp2', Pp: 'Pp', Pp_tot: 'PpTot',
-  'ΣWsin': 'sumWs', 'ΣRi': 'sumRa', F: 'F_a',
-  q: 'q', qu1: 'qu1', qu2: 'qu2', Se: 'Se', dp: 'dp', p0: 'p0', Sc: 'Sc',
-  p: 'p', Ap: 'Ap', Qs: 'Qs', Qp: 'Qp', Qu: 'Qu', Qall: 'Qall',
-  tanA: 'tanA', aEff: 'aEff', alpha: 'alpha', phi: 'phi', cEff: 'cEff',
-  Hdr: 'Hdr', cv: 'cv', mv: 'mv', k: 'k',
+  'ΣWsin': 'sumWs', 'ΣWs': 'sumWs', 'ΣRi': 'sumRa', F: 'F_a',
+  q: 'q', qu1: 'qu1', q_app: 'qApp', FoS1: 'FoS1', qu2: 'qu2', FoS2: 'FoS2',
+  Se: 'Se', 'Se(mm)': 'Se', 'S_e': 'Se', dp: 'dp', "Δp'": 'dp', p0: 'p0', "p0'": 'p0', "p'₀": 'p0',
+  Sc: 'Sc', 'Sc(mm)': 'Sc', 'S_c': 'Sc',
+  p: 'p', Ap: 'Ap', Qs1: 'Qs1', Qs2: 'Qs2', Qs: 'Qs', 'ΣQs': 'Qs', Qp_raw: 'QpRaw', Qp_lim: 'Qp', Qp: 'Qp', Qu: 'Qu', Qall: 'Qall',
+  tanA: 'tanA', "tanα'": 'tanA', aEff: 'aEff', "a'": 'aEff', alpha: 'alpha', "α'": 'alpha', phi: 'phi', "φ'": 'phi', cEff: 'cEff', "c'": 'cEff',
+  Hdr: 'Hdr', H_dr: 'Hdr', cv: 'cv', c_v: 'cv', mv: 'mv', m_v: 'mv', k: 'k',
 };
 
 const TOPIC_TO_PROG = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 };
@@ -2948,8 +3052,7 @@ function syncProgSensor() {
     if (calcState.phase === 'PROMPT') {
       if (dot) dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400 shrink-0 animate-pulse';
       if (badge) badge.textContent = `P${pid} · ${calcState.promptVar || '?'}?`;
-      let promptInfo = null;
-      if (pid === 1) promptInfo = PROG1_PROMPT_QREF[calcState.step] || null;
+      const promptInfo = getProgPromptQrefInfo(pid, calcState.step);
       if (promptInfo && paperEl) {
         const tagSet = new Set(promptInfo.qref);
         let matched = 0;
@@ -6925,6 +7028,8 @@ function setAppMode(mode) {
   updateCalcUI();
   renderHistoryChips();
   renderExamSheet();
+  if (typeof syncProgSensor === 'function') syncProgSensor();
+  if (mode === 'exam') clearLeaderOverlay(); else scheduleQRefLeaderUpdate();
 }
 
 function selectTopic(topicId) {
