@@ -98,16 +98,21 @@ for (const p of PAGES) {
         if (typeof window.setConsolDrawStep !== 'function') return { ok: false, step: 'missing_setConsolDrawStep' };
         if (typeof window.setAppMode !== 'function') return { ok: false, step: 'missing_setAppMode' };
 
-        // 1. Verify Exam Mode locks reactive auto-calc by default
+        // 1. Verify Exam Mode locks reactive auto-calc AND hides PROGRAM sensor
         window.selectTopic(1);
         window.loadPaper('2425');
         window.setAppMode('exam');
+        window.startProgram(1);
+        const sensorBar = document.getElementById('progSensorBar');
+        if (!sensorBar || !sensorBar.classList.contains('hidden')) return { ok: false, step: 'exam_sensor_should_hide' };
+        if (document.querySelectorAll('.q-ref.q-calc-sensor').length !== 0) return { ok: false, step: 'exam_sensor_should_not_light' };
+        window.pressAC();
         window.setActiveField('s_phi1', 'sub');
         window.fillSubField('s_phi1', 28);
         const ka1Exam = document.querySelector('input[data-ans-input="Ka1"]');
         if (!ka1Exam || ka1Exam.value !== '') return { ok: false, step: 'exam_mode_should_lock', val: ka1Exam?.value };
 
-        // 2. Verify Practice Mode enables reactive auto-calc & SVG leader-line overlay
+        // 2. Verify Practice Mode enables reactive auto-calc & Bi-Directional PROGRAM Sensor
         window.setAppMode('practice');
         window.setActiveField('s_phi1', 'sub');
         window.fillSubField('s_phi1', 28);
@@ -115,6 +120,15 @@ for (const p of PAGES) {
         if (!ka1Practice || Math.abs(Number(ka1Practice.value) - 0.361) > 0.002) {
           return { ok: false, step: 'practice_autocalc_failed', val: ka1Practice?.value };
         }
+        // Start Prog 1 in practice mode -> sensor bar visible, 7 LEDs, q highlighted, feed 5 values -> Disp 1 lights Ka1
+        window.startProgram(1);
+        if (sensorBar.classList.contains('hidden')) return { ok: false, step: 'practice_sensor_hidden' };
+        if (document.querySelectorAll('#progRegLedStrip .reg-led-chip').length !== 7) return { ok: false, step: 'missing_7_reg_leds' };
+        if (document.querySelectorAll('.q-ref.q-calc-sensor').length < 1) return { ok: false, step: 'prompt_qref_not_lit' };
+        for (const v of [10, 3, 18.9, 0, 28]) window.feedNumberToCalcPrompt(v);
+        const ka1Lit = document.querySelector('input[data-ans-input="Ka1"].ans-calc-sensor');
+        if (!ka1Lit) return { ok: false, step: 'disp1_ka1_not_lit' };
+        window.pressAC();
 
         // 3. Verify all past papers & Topic 6 drag-ruler practice
         const checks = [
