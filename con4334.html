@@ -1374,11 +1374,11 @@ math-field.ml-slot-field, math-field#civilMathField {
               <option value="CON4342">CON4342 — CON4342 全套 4 條（HK$152）</option>
             </optgroup>
             <optgroup label="CON4334 鋼結構設計（HK$38 / 條）">
-              <option value="4334P1">4334P1 — CON4334 AQ.1 簡支鋼樑全套</option>
-              <option value="4334P2A">4334P2A — CON4334 BQ.2A 軸壓鋼柱</option>
-              <option value="4334P2B">4334P2B — CON4334 BQ.2B 壓彎構件</option>
-              <option value="4334P3">4334P3 — CON4334 BQ.3 螺栓群連接</option>
-              <option value="4334P4">4334P4 — CON4334 BQ.4 焊縫群連接</option>
+              <option value="4334P1">4334P1 — CON4334 AQ.1 簡支鋼梁全套 (B1+B2)</option>
+              <option value="4334P2A">4334P2A — CON4334 BQ.2A 雙角鋼螺栓＋托架銲道</option>
+              <option value="4334P2B">4334P2B — CON4334 BQ.2B 偏心螺栓群＋四邊圍銲</option>
+              <option value="4334P3">4334P3 — CON4334 BQ.3 壓彎鋼柱挫屈檢核</option>
+              <option value="4334P4">4334P4 — CON4334 BQ.4 鋼梁側向扭轉挫屈 (LTB)</option>
               <option value="CON4334">CON4334 — CON4334 全套 5 條（HK$190）</option>
             </optgroup>
             <optgroup label="全站通用（三科全解鎖）">
@@ -2270,7 +2270,7 @@ math-field.ml-slot-field, math-field#civilMathField {
         ? '雙側 B1 搭接 B2 跨中（集中力 = 2V₁）'
         : p.singleMid ? 'B-2 跨中單支 B-1 集中力' : 'B2 雙集中力樓板框架';
       return `<svg viewBox="0 0 560 156" width="560" height="156"><rect x="10" y="8" width="540" height="140" fill="#fff" stroke="#cbd5e1" rx="6"/>
-        <text x="24" y="25" font-size="11.5" font-weight="700" fill="#0f172a">樓板鋼梁平面（${modeTitle}｜S355 側向完全束制）</text>
+        <text x="24" y="25" font-size="11.5" font-weight="700" fill="#0f172a">Figure AQ1 — 樓板鋼梁平面（${modeTitle}｜S355 側向完全束制）</text>
         <line x1="65" y1="42" x2="65" y2="122" stroke="#0f172a" stroke-width="3.2"/>
         <line x1="485" y1="42" x2="485" y2="122" stroke="#0f172a" stroke-width="3.2"/>
         <rect x="61" y="50" width="8" height="8" fill="#0f172a"/><rect x="481" y="50" width="8" height="8" fill="#0f172a"/>
@@ -2367,21 +2367,42 @@ math-field.ml-slot-field, math-field#civilMathField {
           <text x="415" y="137" font-size="10" fill="#334155" text-anchor="middle">DL=${p.DLw}, LL=${p.LLw}｜S355+Class 42 (p_w=${p.pw})</text>
         </svg>`;
       }
-      return `<svg viewBox="0 0 560 156" width="560" height="156">
-        <rect x="10" y="8" width="265" height="140" fill="#fff" stroke="#cbd5e1" rx="6"/>
-        <text x="22" y="25" font-size="11" font-weight="700">(a) 雙角鋼螺栓連接 (P=${p.Pu} kN)</text>
-        <rect x="35" y="46" width="130" height="58" fill="#e2e8f0" stroke="#334155"/>
-        <rect x="95" y="55" width="150" height="40" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
-        <circle cx="118" cy="67" r="4" fill="#1d4ed8"/><circle cx="148" cy="67" r="4" fill="#1d4ed8"/>
-        <circle cx="118" cy="84" r="4" fill="#1d4ed8"/><circle cx="148" cy="84" r="4" fill="#1d4ed8"/>
-        <text x="142" y="132" font-size="10" fill="#334155" text-anchor="middle">${p.nBolts}×M${p.d} Gr8.8｜e=${p.eBolt}｜p=${p.pBolt}｜t_p=${p.tp}</text>
-        <rect x="285" y="8" width="265" height="140" fill="#fff" stroke="#cbd5e1" rx="6"/>
-        <text x="297" y="25" font-size="11" font-weight="700">(b) 鋼托架角銲道 (P=${p.Pw}kN, e=${p.ew})</text>
-        <rect x="308" y="42" width="16" height="82" fill="#cbd5e1" stroke="#0f172a"/>
-        <rect x="324" y="52" width="120" height="60" fill="#f8fafc" stroke="#0f172a" stroke-width="1.8"/>
-        <line x1="324" y1="52" x2="324" y2="112" stroke="#dc2626" stroke-width="4"/>
-        <line x1="444" y1="34" x2="444" y2="52" stroke="#1d4ed8" stroke-width="2.5"/><polygon points="444,54 440,46 448,46" fill="#1d4ed8"/>
-        <text x="418" y="132" font-size="10" fill="#334155" text-anchor="middle">翼板 ${p.sf}×${p.B0}｜腹板 2×${p.sw}×${p.a0}｜p_w=${p.pw}</text>
+      return `<svg viewBox="0 0 560 198" width="560" height="198">
+        <rect x="8" y="6" width="268" height="186" fill="#fff" stroke="#cbd5e1" rx="6"/>
+        <text x="18" y="22" font-size="10.5" font-weight="700" fill="#0f172a">Figure BQ2a — 雙角鋼螺栓連接 (P=${p.Pu} kN)</text>
+        <rect x="26" y="46" width="92" height="66" fill="#e2e8f0" stroke="#334155" stroke-width="1.3"/>
+        <rect x="72" y="54" width="118" height="50" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+        <circle cx="94" cy="68" r="3.6" fill="#1d4ed8"/><circle cx="126" cy="68" r="3.6" fill="#1d4ed8"/>
+        <circle cx="94" cy="90" r="3.6" fill="#1d4ed8"/><circle cx="126" cy="90" r="3.6" fill="#1d4ed8"/>
+        <line x1="18" y1="79" x2="26" y2="79" stroke="#dc2626" stroke-width="2.2"/><polygon points="15,79 22,75 22,83" fill="#dc2626"/>
+        <line x1="190" y1="79" x2="202" y2="79" stroke="#dc2626" stroke-width="2.2"/><polygon points="205,79 198,75 198,83" fill="#dc2626"/>
+        <text x="110" y="42" font-size="8.8" fill="#475569" text-anchor="middle">水平 50 / 60 / 50 mm</text>
+        <text x="110" y="128" font-size="8.8" fill="#475569" text-anchor="middle">垂直 100 / 60 / 40 mm</text>
+        <rect x="212" y="44" width="54" height="72" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="3,2" rx="4"/>
+        <text x="239" y="56" font-size="8.5" font-weight="700" fill="#0f172a" text-anchor="middle">Section A-A</text>
+        <rect x="236" y="62" width="6" height="44" fill="#cbd5e1" stroke="#334155" stroke-width="1"/>
+        <path d="M222,66 H235 V102 H231 V70 H222 Z" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1"/>
+        <path d="M256,66 H243 V102 H247 V70 H256 Z" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1"/>
+        <text x="239" y="114" font-size="7.8" fill="#334155" text-anchor="middle">20mm 節點板</text>
+        <text x="142" y="152" font-size="9.2" fill="#334155" text-anchor="middle">2×${p.L1}×${p.L2}×${p.tAng} 角鋼｜${p.nBolts}×M${p.d} Gr8.8 (孔 18mm)</text>
+        <text x="142" y="172" font-size="9.2" fill="#475569" text-anchor="middle">e=${p.eBolt} mm｜p=${p.pBolt} mm｜t_p=${p.tp} mm｜S355</text>
+
+        <rect x="284" y="6" width="268" height="186" fill="#fff" stroke="#cbd5e1" rx="6"/>
+        <text x="294" y="22" font-size="10.5" font-weight="700" fill="#0f172a">Figure BQ2b — 鋼托架角銲道 (533×210×122 UB)</text>
+        <rect x="304" y="42" width="18" height="96" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.4"/>
+        <rect x="322" y="54" width="128" height="72" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>
+        <line x1="322" y1="54" x2="322" y2="62" stroke="#dc2626" stroke-width="5"/>
+        <line x1="322" y1="118" x2="322" y2="126" stroke="#dc2626" stroke-width="5"/>
+        <line x1="322" y1="64" x2="322" y2="116" stroke="#ea580c" stroke-width="3"/>
+        <line x1="450" y1="34" x2="450" y2="52" stroke="#1d4ed8" stroke-width="2.5"/><polygon points="450,55 445,46 455,46" fill="#1d4ed8"/>
+        <text x="456" y="45" font-size="9.5" font-weight="700" fill="#1d4ed8">P=${p.Pw} kN</text>
+        <line x1="322" y1="138" x2="450" y2="138" stroke="#0f172a" stroke-width="1.1"/>
+        <line x1="322" y1="133" x2="322" y2="143" stroke="#0f172a" stroke-width="1.1"/>
+        <line x1="450" y1="133" x2="450" y2="143" stroke="#0f172a" stroke-width="1.1"/>
+        <text x="386" y="151" font-size="9.2" font-weight="700" fill="#0f172a" text-anchor="middle">e = ${p.ew} mm</text>
+        <text x="386" y="84" font-size="8.8" fill="#dc2626" font-weight="700" text-anchor="middle">翼板 ${p.sf}mm (B=${p.B0})</text>
+        <text x="386" y="102" font-size="8.8" fill="#ea580c" font-weight="700" text-anchor="middle">腹板 2×${p.sw}mm (a=${p.a0})</text>
+        <text x="418" y="172" font-size="9.2" fill="#475569" text-anchor="middle">S355 + Class 35 (p_w=${p.pw} N/mm²)｜D=${p.Dbr}</text>
       </svg>`;
     }
     if (q.id === 'bq3') {
@@ -2396,17 +2417,26 @@ math-field.ml-slot-field, math-field#civilMathField {
           <text x="155" y="118" font-size="11" font-weight="700" fill="#15803d">柱底：M_x = ${p.MxBot > 0 ? '+' : ''}${p.MxBot} kNm ｜ M_y = ${p.MyBot > 0 ? '+' : ''}${p.MyBot} kNm</text>
         </svg>`;
       }
-      return `<svg viewBox="0 0 560 156" width="560" height="156"><rect x="10" y="8" width="540" height="140" fill="#fff" stroke="#cbd5e1" rx="6"/>
-        <text x="24" y="25" font-size="11.5" font-weight="700" fill="#0f172a">偏心受壓鋼柱斷面：${p.sec}（L=${p.L}m, L_E=${p.LE}m）</text>
-        <line x1="110" y1="84" x2="290" y2="84" stroke="#94a3b8" stroke-dasharray="4,3"/>
-        <line x1="200" y1="36" x2="200" y2="132" stroke="#94a3b8" stroke-dasharray="4,3"/>
-        <path d="M162,48 H238 V60 H207 V108 H238 V120 H162 V108 H193 V60 H162 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
-        <text x="200" y="88" font-size="10.5" font-weight="700" text-anchor="middle">P=${p.P}</text>
-        <text x="102" y="88" font-size="9.5" fill="#64748b" text-anchor="end">x-x</text>
-        <text x="200" y="142" font-size="9.5" fill="#64748b" text-anchor="middle">y-y</text>
-        <text x="308" y="56" font-size="10.5" fill="#dc2626" font-weight="700">● Py2 = ${p.Py2} kN (ey = ${p.ey2} mm)</text>
-        <text x="308" y="88" font-size="10.5" fill="#15803d" font-weight="700">● Px1 = ${p.Px1} kN (ex = ${p.ex} mm)</text>
-        <text x="308" y="118" font-size="10.5" fill="#1d4ed8" font-weight="700">● Py1 = ${p.Py1} kN (ey = ${p.ey1} mm)</text>
+      return `<svg viewBox="0 0 560 186" width="560" height="186"><rect x="10" y="8" width="540" height="170" fill="#fff" stroke="#cbd5e1" rx="6"/>
+        <text x="24" y="25" font-size="11.2" font-weight="700" fill="#0f172a">Figure BQ3 — 偏心受壓鋼柱斷面：${p.sec}（H=${p.L} m, L_E=${p.LE} m）</text>
+        <line x1="78" y1="98" x2="296" y2="98" stroke="#94a3b8" stroke-dasharray="4,3"/>
+        <line x1="188" y1="38" x2="188" y2="160" stroke="#94a3b8" stroke-dasharray="4,3"/>
+        <path d="M150,62 H226 V74 H195 V122 H226 V134 H150 V122 H181 V74 H150 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="188" cy="98" r="4" fill="#0f172a"/>
+        <text x="168" y="92" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="end">P=${p.P}</text>
+        <circle cx="188" cy="48" r="4.5" fill="#dc2626"/>
+        <text x="200" y="51" font-size="9.2" font-weight="700" fill="#dc2626">Py2 (ey=${p.ey2})</text>
+        <circle cx="188" cy="148" r="4.5" fill="#1d4ed8"/>
+        <text x="200" y="151" font-size="9.2" font-weight="700" fill="#1d4ed8">Py1 (ey=${p.ey1})</text>
+        <circle cx="268" cy="98" r="4.5" fill="#15803d"/>
+        <line x1="188" y1="112" x2="268" y2="112" stroke="#15803d" stroke-width="1.2"/>
+        <text x="228" y="124" font-size="9" font-weight="700" fill="#15803d" text-anchor="middle">ex=${p.ex}</text>
+        <text x="72" y="101" font-size="9.2" fill="#64748b" text-anchor="end">x-x</text>
+        <text x="188" y="172" font-size="9.2" fill="#64748b" text-anchor="middle">y-y</text>
+        <text x="318" y="62" font-size="10.2" fill="#dc2626" font-weight="700">● Py2 = ${p.Py2} kN (ey = ${p.ey2} mm)</text>
+        <text x="318" y="92" font-size="10.2" fill="#15803d" font-weight="700">● Px1 = ${p.Px1} kN (ex = ${p.ex} mm)</text>
+        <text x="318" y="122" font-size="10.2" fill="#1d4ed8" font-weight="700">● Py1 = ${p.Py1} kN (ey = ${p.ey1} mm)</text>
+        <text x="318" y="152" font-size="9.5" fill="#475569">P-Δ-δ 放大係數 = 1.1｜m_x = m_y = m_LT = 1.0</text>
       </svg>`;
     }
     if (p.kind === 'ch3_q5_cantilever_ltb') {
@@ -2462,7 +2492,7 @@ math-field.ml-slot-field, math-field#civilMathField {
       </svg>`;
     }
     return `<svg viewBox="0 0 560 156" width="560" height="156"><rect x="10" y="8" width="540" height="140" fill="#fff" stroke="#cbd5e1" rx="6"/>
-      <text x="24" y="25" font-size="11.5" font-weight="700" fill="#0f172a">簡支鋼梁 A–B–C–D–E（${p.sec}，總跨 8 m，每段 2 m）</text>
+      <text x="24" y="25" font-size="11.2" font-weight="700" fill="#0f172a">Figure BQ4 — 簡支鋼梁 A–B–C–D–E（${p.sec}，2m+2m+2m+2m = 8 m）</text>
       <rect x="65" y="73" width="430" height="14" fill="#dbeafe" stroke="#2563eb" stroke-dasharray="3,2"/>
       <text x="280" y="84" font-size="10" font-weight="700" fill="#1e40af" text-anchor="middle">UDL w = ${p.w} kN/m｜B, C, D 各受 ${p.P} kN</text>
       <line x1="65" y1="90" x2="495" y2="90" stroke="#0f172a" stroke-width="4"/>
@@ -3383,16 +3413,27 @@ window.renderSymbolab34 = renderSymbolab34;
         <div class="answer-section">
           <h3>答題簿列式填空（14 格）</h3>
           <div class="part-block">
-            <div class="part-title">(a)(i)–(iii) 荷載與內力 <span class="formula-hint">${p.singleMid ? 'Prog 1：B-2 單集中力請於 M? 輸 0.5×V1、D? 輸 0.5×L2' : 'Prog 1 一條龍'}</span></div>
+            <div class="part-title">(a)(i)–(iii) 荷載 (5m)、內力 (10m) 與斷面等級 (4m) <span class="formula-hint">${p.singleMid ? 'Prog 1：B-2 單集中力請於 M? 輸 0.5×V1、D? 輸 0.5×L2' : 'Prog 1 一條龍'}</span></div>
             <div class="formula-row">w_d = ${blank('wd','slab,ll','kPa')} ｜ ε = ${blank('eps','py','')}</div>
             <div class="formula-row">B1：w₁ = ${blank('w1','b1S,b1m','kN/m')} ｜ V₁ = ${blank('v1','b1L,b1S,b1m','kN')} ｜ M₁ = ${blank('m1','b1L,b1S,b1m','kNm')}</div>
             <div class="formula-row">B2：w_sw = ${blank('wsw2','b2m','kN/m')} ｜ V₂ = ${blank('v2','b2L,b2m','kN')} ｜ M₂ = ${blank('m2','b2L,b2a,b2m','kNm')}</div>
           </div>
           <div class="part-block">
-            <div class="part-title">(a)(iv)–(v) 剪力、彎矩與撓度檢核</div>
+            <div class="part-title">(a)(iv) B1 剪力/彎矩/撓度 (11m) ｜ (a)(v) B2 剪力/彎矩 (8m)</div>
             <div class="formula-row">B1：V_c = ${blank('vc1','py,b1tD','kN')} ｜ M_cx = ${blank('mcx1','py,b1SZ','kNm')}</div>
             <div class="formula-row">B2：V_c = ${blank('vc2','py,b2tD','kN')} ｜ M_cx = ${blank('mcx2','py,b2SZ','kNm')}</div>
             <div class="formula-row">${p.singleMid ? 'B-2 跨中活載撓度 Δ (PL³/48EI)' : 'B1 活載撓度 Δ (5w\'L⁴/384EI)'} = ${blank('delta','ll,b1S,b1L,b1Ix,b2L,b2Ix','mm')} ｜ 限值 L/360 = ${blank('deltaLim','b1L,b2L','mm')}</div>
+          </div>
+          <div class="part-block">
+            <div class="part-title">(b) Explain how to rectify the design deficiency for beams of the above figure. (2 marks)</div>
+            <details id="aq1bDeficiencyRef" style="margin-top:6px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px 10px;font-size:12.5px;line-height:1.55;">
+              <summary style="cursor:pointer;font-weight:700;color:#1d4ed8;">點此展開官方 2 分論述參考要點（改善設計不足方案）</summary>
+              <ul style="margin:6px 0 0 18px;padding:0;color:#334155;">
+                <li><strong>加大鋼梁截面尺寸（最直接做法）：</strong>若 B1 撓度超過 L/360 或 B2 彎矩超過 M_cx，改選更深／慣性矩 I_x 與塑性模量 S_x 更大的 UB 截面（例如 B1 升級至 305×165 UB 或更大；B2 升級至 533×210 UB）。</li>
+                <li><strong>改善結構佈局以減小跨度／荷載：</strong>縮短次梁 B1 間距 s、或於主梁／次梁下方增設中間支承柱以縮短有效跨距 L（撓度與 L⁴ 成正比、彎矩與 L² 成正比，效果最顯著）。</li>
+                <li><strong>提高鋼材等級（僅對強度不足有效）：</strong>改用更高強度鋼材（如 S460）可提升 M_cx 與 V_c，但因彈性模量 E = 205 kN/mm² 不變，對解決撓度超限並無幫助。</li>
+              </ul>
+            </details>
           </div>
         </div>`;
     } else if (q.id === 'bq2') {
@@ -3455,12 +3496,12 @@ window.renderSymbolab34 = renderSymbolab34;
           <div class="answer-section">
             <h3>答題簿列式填空（11 格）</h3>
             <div class="part-block">
-              <div class="part-title">(a) 螺栓與雙角鋼承載力 <span class="formula-hint">Prog 2A 模式 1 (X=1)</span></div>
+              <div class="part-title">(a) 螺栓與雙角鋼承載力 (i) 2m / (ii) 2m / (iii) 6m / (iv) 7m（共 17 marks） <span class="formula-hint">Prog 2A 模式 1 (X=1)</span></div>
               <div class="formula-row">總剪力 = ${blank('psTot','nb','kN')} ｜ 總承壓 = ${blank('pbbTot','nb,tp','kN')} ｜ 角鋼單顆控制 = ${blank('pbsMin','tp,eb,pb','kN')} ｜ 總角鋼承壓 = ${blank('pbsTot','nb,tp,eb,pb','kN')}</div>
               <div class="formula-row">全截面淨面積 A_net = ${blank('An1','ang','mm²')} ｜ 有效面積 A_e = ${blank('Ae1','ang','mm²')} ｜ 抗拉容量 P_t = ${blank('Pt','ang','kN')}</div>
             </div>
             <div class="part-block">
-              <div class="part-title">(b) 鋼托架角銲道 <span class="formula-hint">Prog 2A 模式 2 (X=2)</span></div>
+              <div class="part-title">(b) 鋼托架角銲道檢核（13 marks） <span class="formula-hint">Prog 2A 模式 2 (X=2)</span></div>
               <div class="formula-row">F_T = ${blank('FT','Pw,ew','kN/mm')} ｜ s_req(翼板) = ${blank('sreqF','Pw,ew,pw','mm')} ｜ F_v = ${blank('Fv','Pw','kN/mm')} ｜ s_req(腹板) = ${blank('sreqW','Pw,pw','mm')}</div>
             </div>
           </div>`;
@@ -3506,12 +3547,12 @@ window.renderSymbolab34 = renderSymbolab34;
           <div class="answer-section">
             <h3>答題簿列式填空（11 格）</h3>
             <div class="part-block">
-              <div class="part-title">(a)–(b) 內力與斷面承載力 <span class="formula-hint">Prog 3 模式 1</span></div>
+              <div class="part-title">(a) 總軸力與彎矩 (3 marks) ｜ (b) 斷面承載力 (8 marks) <span class="formula-hint">Prog 3 模式 1</span></div>
               <div class="formula-row">F_c = ${blank('Fc','Fc','kN')} ｜ M_x = ${blank('Mx','Fc','kNm')} ｜ M_y = ${blank('My','Fc','kNm')}</div>
               <div class="formula-row">M_cx = ${blank('Mcx','py,SZx','kNm')} ｜ M_cy = ${blank('Mcy','py,SZy','kNm')} ｜ 複合總和 = ${blank('csTot','Fc,Ag,py,SZx,SZy','≤ 1.0')}</div>
             </div>
             <div class="part-block">
-              <div class="part-title">(c) 挫屈與 LTB <span class="formula-hint">Prog 3 模式 2</span></div>
+              <div class="part-title">(c) 整體挫屈與 LTB 檢核（19 marks） <span class="formula-hint">Prog 3 模式 2</span></div>
               <div class="formula-row">λ_y = ${blank('lamY','LE,rxy','')} ｜ λ_LT = ${blank('lamLT','L,rxy','')} ｜ 檢核一 = ${blank('chk1','Fc,Ag,pc,SZx,SZy','≤ 1.0')} ｜ M_b = ${blank('Mb','pb,SZx','kNm')} ｜ 檢核二 = ${blank('chk2','Fc,Ag,pc,pb,SZx,SZy','≤ 1.0')}</div>
             </div>
           </div>`;
@@ -3608,15 +3649,15 @@ window.renderSymbolab34 = renderSymbolab34;
           <div class="answer-section">
             <h3>答題簿列式填空（12 格）</h3>
             <div class="part-block">
-              <div class="part-title">(a)–(b) 反力與彎矩</div>
+              <div class="part-title">(a) 支座反力 (3 marks) ｜ (b) 剪力圖 SFD 與彎矩圖 BMD (4 marks，見上方互動圖)</div>
               <div class="formula-row">V_A = ${blank('VA','w,P','kN')} ｜ M_B = ${blank('MB','w,P','kNm')} ｜ M_C = ${blank('MC','w,P','kNm')}</div>
             </div>
             <div class="part-block">
-              <div class="part-title">(c) 全跨 L_E = 8 m <span class="formula-hint">Prog 4 模式 1 → 模式 2</span></div>
+              <div class="part-title">(c) 全跨 L_E = 8 m 精確 u、v 挫屈檢核 (13 marks) <span class="formula-hint">Prog 4 模式 1 → 模式 2</span></div>
               <div class="formula-row">m_LT = ${blank('mLT_c','w,P','')} ｜ m_LT·M_x = ${blank('mLT_Mx_c','w,P','kNm')} ｜ λ_LT = ${blank('lamLT_c','ry,ux','')} ｜ p_b = ${blank('pb_c','tbc','N/mm²')} ｜ M_b = ${blank('Mb_c','tbc,Sx','kNm')}</div>
             </div>
             <div class="part-block">
-              <div class="part-title">(d) BC 段 L_E = 2 m（m_LT = 0.9）</div>
+              <div class="part-title">(d) B/C/D 加設束制後 BC 段 L_E = 2 m (10 marks) — 線性查表 m_LT = 0.90（β=0.75）；四分點公式精算 0.903（385.7 kNm）皆 PASS</div>
               <div class="formula-row">m_LT·M_x = ${blank('mLT_Mx_d','w,P','kNm')} ｜ λ_LT = ${blank('lamLT_d','ry,ux','')} ｜ p_b = ${blank('pb_d','tbd','N/mm²')} ｜ M_b = ${blank('Mb_d','tbd,Sx','kNm')}</div>
             </div>
           </div>`;

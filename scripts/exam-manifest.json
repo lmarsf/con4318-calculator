@@ -35,7 +35,13 @@
         "3",
         "4"
       ],
-      "requiredFigures": []
+      "requiredFigures": [
+        "Figure AQ1",
+        "Figure BQ2a",
+        "Figure BQ2b",
+        "Figure BQ3",
+        "Figure BQ4"
+      ]
     },
     {
       "file": "con4342.html",

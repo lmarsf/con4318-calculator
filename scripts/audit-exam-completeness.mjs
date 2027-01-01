@@ -111,6 +111,23 @@ for (const req of c4342Required) {
   }
 }
 
+// Gate F: CON4334 AY 2025/26 Official Parity Checklist (AQ.1, BQ.2a/b, BQ.3, BQ.4 + FPS Labels)
+const c4334 = fs.readFileSync(path.join(ROOT, 'con4334.html'), 'utf8');
+const c4334Required = [
+  { label: 'AQ.1(b) 2-mark deficiency rectification card', pattern: /id="aq1bDeficiencyRef"/ },
+  { label: 'Figure BQ2a Section A-A diagram', pattern: /Figure BQ2a[\s\S]{0,1200}Section A-A/ },
+  { label: 'Figure BQ2b 533×210×122 UB weld diagram', pattern: /Figure BQ2b — 鋼托架角銲道 \(533×210×122 UB\)/ },
+  { label: 'Figure BQ3 eccentric UC column diagram', pattern: /Figure BQ3 — 偏心受壓鋼柱斷面/ },
+  { label: 'Figure BQ4 8m LTB beam diagram', pattern: /Figure BQ4 — 簡支鋼梁 A–B–C–D–E/ },
+  { label: 'BQ.4(d) m_LT 0.90 vs 0.903 comparison note', pattern: /線性查表 m_LT = 0\.90.*0\.903/ },
+  { label: 'FPS dropdown corrected Prog 2A–4 labels', pattern: /4334P2A — CON4334 BQ\.2A 雙角鋼螺栓＋托架銲道[\s\S]{0,300}4334P4 — CON4334 BQ\.4 鋼梁側向扭轉挫屈/ },
+];
+for (const req of c4334Required) {
+  if (!req.pattern.test(c4334)) {
+    errors.push(`con4334.html omission detected: missing ${req.label}`);
+  }
+}
+
 if (errors.length > 0) {
   console.error('FAIL [audit:completeness]:');
   for (const e of errors) console.error('  -', e);
