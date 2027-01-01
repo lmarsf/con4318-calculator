@@ -4516,53 +4516,275 @@ function buildTriaxialPaper(key) {
 // TOPIC 6: Q.3(a) — OEDOMETER ROOT-TIME METHOD (15 MARKS)
 // -------------------------------------------------------------------------
 let log5bDrawTimer = null;
-function setLog5bDrawStep(step) {
+window.__consolDrawCaps = null;
+
+function setConsolDrawStep(step) {
   if (log5bDrawTimer) { clearInterval(log5bDrawTimer); log5bDrawTimer = null; }
   for (let i = 1; i <= 4; i++) {
-    const el = document.getElementById('q3Log5bStep' + i);
+    const el = document.getElementById('q3ConsolStep' + i) || document.getElementById('q3Log5bStep' + i);
     if (el) el.style.opacity = i <= step ? '1' : '0';
   }
-  const caps = [
+  const defaultCaps = [
     '已清空作圖線：只顯示原始半對數實驗曲線（Δh vs log t）。請按 ① 開始畫線。',
     'Step 1（藍線）：揀 4:1 時間點 t₁=0.25 (0.233) 與 4t₁=1.00 (0.390)，垂直差 x = 0.157 mm；由 t₁ 向上量同一距離 x 得 U₀% = 0.076 mm。',
     'Step 2（紅虛線）：用間尺緊貼中段最陡直線（2.25 ~ 9.0 min）畫出主固結切線並向下延伸。',
     'Step 3（橙虛線）：沿尾段次固結直線（64 ~ 1440 min）向左延伸，與紅線相交得 U₁₀₀% ≈ 1.24 mm（t₁₀₀ ≈ 21.9 min）。',
     'Step 4（綠實線）：取中點 d₅₀ = (0.076+1.238)/2 = 0.657 mm，向右撞曲線後垂直落軸讀得 t₅₀ ≈ 3.31–3.33 min → 右側 Prog 6 的 Y? 輸 -3.31！'
   ];
-  const cap = document.getElementById('q3Log5bCaption');
+  const caps = Array.isArray(window.__consolDrawCaps) && window.__consolDrawCaps.length === 5 ? window.__consolDrawCaps : defaultCaps;
+  const cap = document.getElementById('q3ConsolCaption') || document.getElementById('q3Log5bCaption');
   if (cap) cap.textContent = caps[step] || caps[0];
-  document.querySelectorAll('#q3Log5bCtrl button[data-dstep]').forEach(btn => {
+  document.querySelectorAll('#q3ConsolCtrl button[data-dstep], #q3Log5bCtrl button[data-dstep]').forEach(btn => {
     const active = Number(btn.dataset.dstep) === step;
     btn.style.outline = active ? '2px solid #0f172a' : 'none';
   });
 }
-function playLog5bDrawAnim() {
-  setLog5bDrawStep(0);
+function playConsolDrawAnim() {
+  setConsolDrawStep(0);
   let cur = 0;
   log5bDrawTimer = setInterval(() => {
     cur++;
     for (let i = 1; i <= 4; i++) {
-      const el = document.getElementById('q3Log5bStep' + i);
+      const el = document.getElementById('q3ConsolStep' + i) || document.getElementById('q3Log5bStep' + i);
       if (el) el.style.opacity = i <= cur ? '1' : '0';
     }
-    const caps = [
+    const defaultCaps = [
       '',
       'Step 1（藍線）：揀 4:1 時間點 t₁=0.25 與 4t₁=1.00，向上量 x=0.157 mm 定 U₀% = 0.076 mm。',
       'Step 2（紅虛線）：沿曲線最陡中段畫主固結延伸切線。',
       'Step 3（橙虛線）：沿尾段畫次固結切線，兩線相交定 U₁₀₀% ≈ 1.24 mm。',
       'Step 4（綠實線）：取中點 d₅₀ = 0.657 mm 撞曲線落軸，讀得 t₅₀ ≈ 3.31 min → Prog 6 輸 Y = -3.31！'
     ];
-    const cap = document.getElementById('q3Log5bCaption');
-    if (cap) cap.textContent = caps[cur];
-    document.querySelectorAll('#q3Log5bCtrl button[data-dstep]').forEach(btn => {
+    const caps = Array.isArray(window.__consolDrawCaps) && window.__consolDrawCaps.length === 5 ? window.__consolDrawCaps : defaultCaps;
+    const cap = document.getElementById('q3ConsolCaption') || document.getElementById('q3Log5bCaption');
+    if (cap) cap.textContent = caps[cur] || '';
+    document.querySelectorAll('#q3ConsolCtrl button[data-dstep], #q3Log5bCtrl button[data-dstep]').forEach(btn => {
       btn.style.outline = Number(btn.dataset.dstep) === cur ? '2px solid #0f172a' : 'none';
     });
     if (cur >= 4) { clearInterval(log5bDrawTimer); log5bDrawTimer = null; }
   }, 1150);
 }
+function setLog5bDrawStep(step) { return setConsolDrawStep(step); }
+function playLog5bDrawAnim() { return playConsolDrawAnim(); }
+
+function renderLogTimeDrawWidget(cfg) {
+  const { titleLabel, pts, t1, r1, t2, r2, d0, d100, t100, d50, t50, yMax, yMin, yTicks, tan1, tan2 } = cfg;
+  const xDiff = +(r1 - r2).toFixed(2);
+  const showGuideBtn = (typeof appMode === 'undefined' || appMode !== 'exam');
+  window.__consolDrawCaps = [
+    '已清空作圖線：只顯示原始半對數實驗曲線（Reading vs log t）。請按 ① 開始畫線。',
+    `Step 1（藍線）：揀 4:1 時間點 t₁=${t1} (${r1.toFixed(2)}) 與 4t₁=${t2} (${r2.toFixed(2)})，垂直差 x = ${xDiff.toFixed(2)} mm；由 t₁ 向上量同一距離 x 得 U₀% = ${d0.toFixed(2)} mm。`,
+    'Step 2（紅虛線）：用間尺緊貼中段最陡直線畫出主固結切線並向下延伸。',
+    `Step 3（橙虛線）：沿尾段次固結直線向左延伸，與紅線相交得 U₁₀₀% = ${d100.toFixed(2)} mm（t₁₀₀ ≈ ${t100} min）。`,
+    `Step 4（綠實線）：取中點 U₅₀% = (${d0.toFixed(2)}+${d100.toFixed(2)})/2 = ${d50.toFixed(2)} mm，撞曲線垂直落軸讀得 t₅₀ = ${t50} min → 右側 Prog 6 的 Y? 輸 -${t50}！`
+  ];
+  const W = 640, H = 315, ml = 54, mr = 20, mt = 18, mb = 38;
+  const xMap = tv => ml + ((Math.log10(tv) - (-1)) / 5) * (W - ml - mr);
+  const yMap = dv => mt + ((yMax - dv) / (yMax - yMin)) * (H - mt - mb);
+  const polyPts = pts.map(([tv, dv]) => `${xMap(tv).toFixed(1)},${yMap(dv).toFixed(1)}`).join(' ');
+  const xTicks = [0.1, 1, 10, 100, 1000, 10000];
+  const svgGrid = [
+    ...xTicks.map(tv => {
+      const x = xMap(tv).toFixed(1);
+      return `<line x1="${x}" y1="${mt}" x2="${x}" y2="${H-mb}" stroke="#CBD5E1" stroke-width="0.9"/>
+              <text x="${x}" y="${H-mb+15}" text-anchor="middle" font-size="10" fill="#334155" font-family="monospace">${tv}</text>`;
+    }),
+    ...yTicks.map(dv => {
+      const y = yMap(dv).toFixed(1);
+      return `<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="#CBD5E1" stroke-width="0.9"/>
+              <text x="${ml-7}" y="${(+y+3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#334155" font-family="monospace">${dv.toFixed(2)}</text>`;
+    })
+  ].join('');
+  const svgDots = pts.map(([tv, dv]) =>
+    `<circle cx="${xMap(tv).toFixed(1)}" cy="${yMap(dv).toFixed(1)}" r="${tv === t1 ? 4.4 : 2.7}" fill="${tv === t1 ? '#1D4ED8' : '#0F172A'}"/>`
+  ).join('');
+  const guides = showGuideBtn ? `
+    <g id="q3ConsolStep1" style="opacity:1;transition:opacity .35s ease;">
+      <line x1="${ml}" y1="${yMap(d0).toFixed(1)}" x2="${W-mr}" y2="${yMap(d0).toFixed(1)}" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <line x1="${xMap(t1).toFixed(1)}" y1="${yMap(d0).toFixed(1)}" x2="${xMap(t1).toFixed(1)}" y2="${yMap(r1).toFixed(1)}" stroke="#2563EB" stroke-width="1.4"/>
+      <line x1="${xMap(t2).toFixed(1)}" y1="${yMap(r1).toFixed(1)}" x2="${xMap(t2).toFixed(1)}" y2="${yMap(r2).toFixed(1)}" stroke="#2563EB" stroke-width="1.4"/>
+      <circle cx="${xMap(t1).toFixed(1)}" cy="${yMap(r1).toFixed(1)}" r="4" fill="#2563EB"/>
+      <circle cx="${xMap(t2).toFixed(1)}" cy="${yMap(r2).toFixed(1)}" r="4" fill="#2563EB"/>
+      <text x="${ml+6}" y="${(yMap(d0)-5).toFixed(1)}" font-size="10" font-weight="bold" fill="#1D4ED8">U₀% = ${d0.toFixed(2)} mm (x = ${xDiff.toFixed(2)} mm)</text>
+    </g>
+    <g id="q3ConsolStep2" style="opacity:1;transition:opacity .35s ease;">
+      <line x1="${xMap(tan1[0]).toFixed(1)}" y1="${yMap(tan1[1]).toFixed(1)}" x2="${xMap(tan1[2]).toFixed(1)}" y2="${yMap(tan1[3]).toFixed(1)}" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="6,3"/>
+      <text x="${(xMap(tan1[0])+6).toFixed(1)}" y="${(yMap(tan1[1])-5).toFixed(1)}" font-size="9.5" font-weight="bold" fill="#DC2626">主固結切線</text>
+    </g>
+    <g id="q3ConsolStep3" style="opacity:1;transition:opacity .35s ease;">
+      <line x1="${xMap(tan2[0]).toFixed(1)}" y1="${yMap(tan2[1]).toFixed(1)}" x2="${xMap(tan2[2]).toFixed(1)}" y2="${yMap(tan2[3]).toFixed(1)}" stroke="#EA580C" stroke-width="1.6" stroke-dasharray="6,3"/>
+      <circle cx="${xMap(t100).toFixed(1)}" cy="${yMap(d100).toFixed(1)}" r="4.5" fill="#DC2626"/>
+      <text x="${(xMap(t100)+8).toFixed(1)}" y="${(yMap(d100)-6).toFixed(1)}" font-size="10" font-weight="bold" fill="#B91C1C">U₁₀₀% = ${d100.toFixed(2)} mm (t₁₀₀≈${t100})</text>
+    </g>
+    <g id="q3ConsolStep4" style="opacity:1;transition:opacity .35s ease;">
+      <line x1="${ml}" y1="${yMap(d50).toFixed(1)}" x2="${xMap(t50).toFixed(1)}" y2="${yMap(d50).toFixed(1)}" stroke="#059669" stroke-width="1.8"/>
+      <line x1="${xMap(t50).toFixed(1)}" y1="${yMap(d50).toFixed(1)}" x2="${xMap(t50).toFixed(1)}" y2="${H-mb}" stroke="#059669" stroke-width="1.8"/>
+      <circle cx="${xMap(t50).toFixed(1)}" cy="${yMap(d50).toFixed(1)}" r="4.8" fill="#059669"/>
+      <text x="${(xMap(t50)+7).toFixed(1)}" y="${(yMap(d50)-6).toFixed(1)}" font-size="10" font-weight="bold" fill="#047857">U₅₀%=${d50.toFixed(2)} → t₅₀=${t50} min</text>
+    </g>` : '';
+  return `
+    <div class="my-3 p-2.5 rounded-lg bg-white border border-slate-300">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+        <span class="text-xs font-bold text-slate-800">📏 ${titleLabel}</span>
+        ${showGuideBtn ? `<div id="q3ConsolCtrl" class="flex flex-wrap gap-1">
+          <button type="button" onclick="setConsolDrawStep(0)" data-dstep="0" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 text-slate-800 hover:bg-slate-300">清空</button>
+          <button type="button" onclick="setConsolDrawStep(1)" data-dstep="1" class="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-900 hover:bg-blue-200">① 找 U₀%</button>
+          <button type="button" onclick="setConsolDrawStep(2)" data-dstep="2" class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-900 hover:bg-rose-200">② 主固結切線</button>
+          <button type="button" onclick="setConsolDrawStep(3)" data-dstep="3" class="px-2 py-0.5 rounded text-[11px] font-bold bg-orange-100 text-orange-900 hover:bg-orange-200">③ 交點 U₁₀₀%</button>
+          <button type="button" onclick="setConsolDrawStep(4)" data-dstep="4" class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-900 hover:bg-emerald-200" style="outline:2px solid #0f172a">④ 中點讀 t₅₀</button>
+          <button type="button" onclick="playConsolDrawAnim()" class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-slate-900 text-white hover:bg-slate-700">▶ 自動逐線示範</button>
+        </div>` : '<span class="text-[11px] font-semibold text-slate-500">考試模式：作圖輔助線已鎖定</span>'}
+      </div>
+      ${showGuideBtn ? `<div id="q3ConsolCaption" class="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 rounded px-2.5 py-1.5 mb-2">${window.__consolDrawCaps[4]}</div>` : ''}
+      <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" style="max-height:295px;">
+        <rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}" fill="#F8FAFC" stroke="#64748B" stroke-width="1"/>
+        ${svgGrid}
+        <polyline points="${polyPts}" fill="none" stroke="#0F172A" stroke-width="2.1"/>
+        ${svgDots}
+        <text x="${(xMap(t1)-14).toFixed(1)}" y="${(yMap(r1)-6).toFixed(1)}" font-size="10.5" font-weight="bold" fill="#1D4ED8">A</text>
+        ${guides}
+        <text x="${(ml+W-mr)/2}" y="${H-6}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A">Time t (min, log scale)</text>
+        <text x="14" y="${(mt+H-mb)/2}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A" transform="rotate(-90 14 ${(mt+H-mb)/2})">Dial Reading (mm)</text>
+      </svg>
+    </div>`;
+}
+
+function renderRootTimeDrawWidget(cfg) {
+  const { titleLabel, R0, Rf, rt90 } = cfg;
+  const dH = R0 - Rf;
+  const d0 = +(R0 - 0.08 * dH).toFixed(2);
+  const d100 = +(Rf + 0.06 * dH).toFixed(2);
+  const span = d0 - d100;
+  const d90 = +(d0 - 0.90 * span).toFixed(2);
+  // Taylor 1.15x geometry: line 2 passes (0, d0) -> (rt90, d90), so line 1 hits d90 at x1 = rt90 / 1.15
+  const x1At90 = rt90 / 1.15;
+  const m1 = span * 0.90 / x1At90; // slope magnitude of initial linear segment
+  const xMax = Math.max(8, Math.ceil(rt90 * 1.9));
+  const yMax = +(Math.ceil((R0 + 0.2) * 2) / 2).toFixed(1);
+  const yMin = +(Math.floor((Rf - 0.2) * 2) / 2).toFixed(1);
+
+  // Build smooth Terzaghi-shaped Root-Time experimental curve hitting (0, R0), linear up to 60% U, passing exact (rt90, d90), settling to Rf
+  const pts = [];
+  const xSamples = [0, 0.25, 0.5, 0.8, 1.2, 1.6, 2.0, 2.5, 3.0, 3.5, rt90, rt90 * 1.25, rt90 * 1.5, xMax];
+  const uniqX = [...new Set(xSamples.filter(v => v <= xMax))].sort((a, b) => a - b);
+  for (const x of uniqX) {
+    let y;
+    if (x === 0) {
+      y = R0;
+    } else {
+      const s = x / rt90; // s=1 at sqrt(t90)
+      if (s <= 0.62) {
+        // Initial compression + linear Terzaghi zone matching line 1 slope
+        const initDrop = 0.08 * dH * Math.min(1, x / 0.35);
+        y = R0 - initDrop - m1 * x;
+      } else {
+        // Smooth exponential-hyperbolic transition passing exactly through (rt90, d90) and approaching Rf
+        const yLin62 = d0 - m1 * (0.62 * rt90);
+        const targetAt1 = d90;
+        const t = (s - 0.62) / (1.0 - 0.62);
+        if (s <= 1.0) {
+          // Smooth quadratic blend from linear slope at s=0.62 to (rt90, d90)
+          const yLin = d0 - m1 * x;
+          y = yLin + (targetAt1 - (d0 - m1 * rt90)) * (t * t);
+        } else {
+          const tailSpan = d90 - Rf;
+          y = Rf + tailSpan * Math.exp(-2.1 * (s - 1.0));
+        }
+      }
+    }
+    pts.push([+x.toFixed(2), +Math.max(Rf, Math.min(R0, y)).toFixed(3)]);
+  }
+
+  const showGuideBtn = (typeof appMode === 'undefined' || appMode !== 'exam');
+  window.__consolDrawCaps = [
+    '已清空作圖線：只顯示原始平方根時間實驗曲線（Reading vs √t）。請按 ① 開始畫線。',
+    `Step 1（藍線）：用間尺緊貼前段直線斜段向上延伸，交縱軸（√t = 0）得修正零點 d₀ ≈ ${d0.toFixed(2)} mm（線段 AB）。`,
+    `Step 2（紅虛線）：由 d₀ 出發，將直線段各點橫距乘以 1.15 倍畫出 Taylor 1.15× 斜線（AC = 1.15 × AB）。`,
+    `Step 3（橙圓點）：找出 1.15× 紅虛線與實測固結曲線的交點，即為 90% 固結度點 U₉₀%（d₉₀ ≈ ${d90.toFixed(2)} mm）。`,
+    `Step 4（綠實線）：由交點垂直落回橫軸讀得 √t₉₀ = ${rt90.toFixed(1)} min⁰·⁵（t₉₀ = ${(rt90*rt90).toFixed(2)} min）→ 右側 Prog 6 的 Y? 直接輸正數 ${rt90.toFixed(1)}！`
+  ];
+
+  const W = 640, H = 315, ml = 54, mr = 20, mt = 18, mb = 38;
+  const xMap = xv => ml + (xv / xMax) * (W - ml - mr);
+  const yMap = yv => mt + ((yMax - yv) / (yMax - yMin)) * (H - mt - mb);
+  const polyPts = pts.map(([xv, yv]) => `${xMap(xv).toFixed(1)},${yMap(yv).toFixed(1)}`).join(' ');
+  const xTicks = [];
+  for (let xt = 0; xt <= xMax; xt += (xMax > 10 ? 2 : 1)) xTicks.push(xt);
+  const yTicks = [];
+  const yStep = (yMax - yMin) > 3.5 ? 1.0 : 0.5;
+  for (let yt = yMin; yt <= yMax + 0.001; yt += yStep) yTicks.push(+yt.toFixed(2));
+
+  const svgGrid = [
+    ...xTicks.map(xv => {
+      const x = xMap(xv).toFixed(1);
+      return `<line x1="${x}" y1="${mt}" x2="${x}" y2="${H-mb}" stroke="#CBD5E1" stroke-width="0.9"/>
+              <text x="${x}" y="${H-mb+15}" text-anchor="middle" font-size="10" fill="#334155" font-family="monospace">${xv}</text>`;
+    }),
+    ...yTicks.map(yv => {
+      const y = yMap(yv).toFixed(1);
+      return `<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="#CBD5E1" stroke-width="0.9"/>
+              <text x="${ml-7}" y="${(+y+3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#334155" font-family="monospace">${yv.toFixed(2)}</text>`;
+    })
+  ].join('');
+  const svgDots = pts.map(([xv, yv]) =>
+    `<circle cx="${xMap(xv).toFixed(1)}" cy="${yMap(yv).toFixed(1)}" r="2.7" fill="#0F172A"/>`
+  ).join('');
+
+  const x1End = Math.min(xMax, (d0 - yMin) / m1);
+  const y1End = d0 - m1 * x1End;
+  const x2End = Math.min(xMax, rt90 * 1.12);
+  const y2End = d0 - (m1 / 1.15) * x2End;
+
+  const guides = showGuideBtn ? `
+    <g id="q3ConsolStep1" style="opacity:1;transition:opacity .35s ease;">
+      <line x1="${xMap(0).toFixed(1)}" y1="${yMap(d0).toFixed(1)}" x2="${xMap(x1End).toFixed(1)}" y2="${yMap(y1End).toFixed(1)}" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="5,3"/>
+      <circle cx="${xMap(0).toFixed(1)}" cy="${yMap(d0).toFixed(1)}" r="4.2" fill="#2563EB"/>
+      <text x="${(xMap(0)+8).toFixed(1)}" y="${(yMap(d0)-5).toFixed(1)}" font-size="10" font-weight="bold" fill="#1D4ED8">d₀ ≈ ${d0.toFixed(2)} mm（直線段 AB）</text>
+    </g>
+    <g id="q3ConsolStep2" style="opacity:1;transition:opacity .35s ease;">
+      <line x1="${xMap(0).toFixed(1)}" y1="${yMap(d0).toFixed(1)}" x2="${xMap(x2End).toFixed(1)}" y2="${yMap(y2End).toFixed(1)}" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="6,3"/>
+      <line x1="${xMap(x1At90).toFixed(1)}" y1="${yMap(d90).toFixed(1)}" x2="${xMap(rt90).toFixed(1)}" y2="${yMap(d90).toFixed(1)}" stroke="#DC2626" stroke-width="1.3"/>
+      <text x="${(xMap(rt90)+8).toFixed(1)}" y="${(yMap(d90)-16).toFixed(1)}" font-size="9.5" font-weight="bold" fill="#DC2626">1.15× 斜線 (AC = 1.15·AB)</text>
+    </g>
+    <g id="q3ConsolStep3" style="opacity:1;transition:opacity .35s ease;">
+      <circle cx="${xMap(rt90).toFixed(1)}" cy="${yMap(d90).toFixed(1)}" r="5" fill="#EA580C"/>
+      <text x="${(xMap(rt90)+8).toFixed(1)}" y="${(yMap(d90)+3).toFixed(1)}" font-size="10" font-weight="bold" fill="#C2410C">交點 U₉₀% (d₉₀≈${d90.toFixed(2)})</text>
+    </g>
+    <g id="q3ConsolStep4" style="opacity:1;transition:opacity .35s ease;">
+      <line x1="${xMap(rt90).toFixed(1)}" y1="${yMap(d90).toFixed(1)}" x2="${xMap(rt90).toFixed(1)}" y2="${H-mb}" stroke="#059669" stroke-width="2"/>
+      <circle cx="${xMap(rt90).toFixed(1)}" cy="${(H-mb).toFixed(1)}" r="4" fill="#059669"/>
+      <text x="${(xMap(rt90)+7).toFixed(1)}" y="${(H-mb-8).toFixed(1)}" font-size="10.5" font-weight="bold" fill="#047857">√t₉₀ = ${rt90.toFixed(1)} min⁰·⁵</text>
+    </g>` : '';
+
+  return `
+    <div class="my-3 p-2.5 rounded-lg bg-white border border-slate-300">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+        <span class="text-xs font-bold text-slate-800">📏 ${titleLabel}</span>
+        ${showGuideBtn ? `<div id="q3ConsolCtrl" class="flex flex-wrap gap-1">
+          <button type="button" onclick="setConsolDrawStep(0)" data-dstep="0" class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-200 text-slate-800 hover:bg-slate-300">清空</button>
+          <button type="button" onclick="setConsolDrawStep(1)" data-dstep="1" class="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-100 text-blue-900 hover:bg-blue-200">① 直線定 d₀</button>
+          <button type="button" onclick="setConsolDrawStep(2)" data-dstep="2" class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-900 hover:bg-rose-200">② 畫 1.15× 線</button>
+          <button type="button" onclick="setConsolDrawStep(3)" data-dstep="3" class="px-2 py-0.5 rounded text-[11px] font-bold bg-orange-100 text-orange-900 hover:bg-orange-200">③ 交點 U₉₀%</button>
+          <button type="button" onclick="setConsolDrawStep(4)" data-dstep="4" class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-900 hover:bg-emerald-200" style="outline:2px solid #0f172a">④ 落軸讀 √t₉₀</button>
+          <button type="button" onclick="playConsolDrawAnim()" class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-slate-900 text-white hover:bg-slate-700">▶ 自動逐線示範</button>
+        </div>` : '<span class="text-[11px] font-semibold text-slate-500">考試模式：作圖輔助線已鎖定</span>'}
+      </div>
+      ${showGuideBtn ? `<div id="q3ConsolCaption" class="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 rounded px-2.5 py-1.5 mb-2">${window.__consolDrawCaps[4]}</div>` : ''}
+      <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" style="max-height:295px;">
+        <rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}" fill="#F8FAFC" stroke="#64748B" stroke-width="1"/>
+        ${svgGrid}
+        <polyline points="${polyPts}" fill="none" stroke="#0F172A" stroke-width="2.1"/>
+        ${svgDots}
+        ${guides}
+        <text x="${(ml+W-mr)/2}" y="${H-6}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A">Square Root of Time √t (min⁰·⁵)</text>
+        <text x="14" y="${(mt+H-mb)/2}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A" transform="rotate(-90 14 ${(mt+H-mb)/2})">Dial Reading (mm)</text>
+      </svg>
+    </div>`;
+}
 
 function buildOedometerPaper(key) {
   if (key === 'notes_5b_logtime') {
+    window.__consolDrawCaps = null;
     // Official IVE CON4342 C4 Consolidation Notes pp. 4-26 to 4-28: Learning Activity 5b (Whitlow)
     const Hf = 17.53, dH = 1.482, H0 = +(Hf + dH).toFixed(3); // 19.012 mm
     const dSig = 100, Nd = 2;
@@ -4758,6 +4980,14 @@ function buildOedometerPaper(key) {
         From the semi-log curve: <b>Point A</b> at <i>t</i><sub>1</sub> = 0.25 min (Reading = 7.05 mm), <b>Point B</b> at <i>t</i><sub>2</sub> = 4<i>t</i><sub>1</sub> = 1.0 min (Reading = 6.90 mm),
         primary consolidation end <b>U<sub>100%</sub> = 5.38 mm</b>, and corresponding <b><i>t</i><sub>50</sub> = 7.0 min</b>. (1 year = 365 days, T<sub>50</sub> = 0.196, γ<sub>w</sub> = 9.81 kN/m³)
       </p>
+      ${renderLogTimeDrawWidget({
+        titleLabel: 'Casagrande Log-Time 互動模擬畫線（AY 23/24 · 10 Jan Q.3）',
+        pts: [[0.1,7.14],[0.25,7.05],[0.5,6.98],[1.0,6.90],[2.25,6.72],[4.0,6.52],[7.0,6.29],[12,6.00],[20,5.72],[36,5.48],[49,5.40],[81,5.36],[200,5.32],[600,5.28],[1440,5.25]],
+        t1: 0.25, r1: 7.05, t2: 1.0, r2: 6.90,
+        d0: 7.20, d100: 5.38, t100: 45, d50: 6.29, t50: 7.0,
+        yMax: 7.50, yMin: 5.00, yTicks: [7.5, 7.0, 6.5, 6.0, 5.5, 5.0],
+        tan1: [3.2, 6.66, 72, 5.16], tan2: [14, 5.42, 2000, 5.24]
+      })}
       <ol class="list-[lower-alpha] pl-6 text-sm space-y-1">
         <li>Determine the coefficient of consolidation, <i>c</i><sub>v</sub> (m²/year) using the <b>Log-Time method</b>. <span class="float-right text-xs font-bold">(10 marks)</span></li>
         <li>Determine the coefficient of volume compressibility, <i>m</i><sub>v</sub> (m²/kN). <span class="float-right text-xs font-bold">(5 marks)</span></li>
@@ -4883,22 +5113,14 @@ function buildOedometerPaper(key) {
           </tbody>
         </table>
       </div>
-      <div class="my-3 p-2.5 rounded-lg bg-white border border-slate-300">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-          <span class="text-xs font-bold text-slate-800">Figure Q.3 — Reading (mm) vs. Time (log scale)</span>
-          ${showGuideBtn ? `<button type="button" onclick="const g=document.getElementById('q3LogTimeGuides');if(g){g.style.display=g.style.display==='none'?'':'none';}" class="px-2.5 py-1 rounded text-[11px] font-bold bg-slate-900 text-white hover:bg-slate-700">切換 Casagrande 作圖輔助線</button>` : '<span class="text-[11px] font-semibold text-slate-500">考試模式：作圖輔助線已鎖定</span>'}
-        </div>
-        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" style="max-height:290px;">
-          <rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}" fill="#F8FAFC" stroke="#64748B" stroke-width="1"/>
-          ${svgGrid}
-          <polyline points="${polyPts}" fill="none" stroke="#0F172A" stroke-width="2"/>
-          ${svgDots}
-          <text x="${(xMap(0.5)-14).toFixed(1)}" y="${(yMap(7.10)-6).toFixed(1)}" font-size="11" font-weight="bold" fill="#1D4ED8">A</text>
-          ${guideGroup}
-          <text x="${(ml+W-mr)/2}" y="${H-6}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A">Time (min, log scale)</text>
-          <text x="14" y="${(mt+H-mb)/2}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A" transform="rotate(-90 14 ${(mt+H-mb)/2})">Reading (mm)</text>
-        </svg>
-      </div>
+      ${renderLogTimeDrawWidget({
+        titleLabel: 'Casagrande Log-Time 互動模擬畫線（AY 25/26 · 2 Jan Q.3）',
+        pts,
+        t1: 0.50, r1: 7.10, t2: 2.0, r2: 6.83,
+        d0: 7.37, d100: 5.48, t100: 42, d50: 6.425, t50: 6.25,
+        yMax: 7.50, yMin: 5.00, yTicks: [7.5, 7.0, 6.5, 6.0, 5.5, 5.0],
+        tan1: [4.2, 6.62, 70, 5.22], tan2: [15, 5.50, 2000, 5.38]
+      })}
       <ol class="list-[lower-alpha] pl-6 text-sm space-y-1">
         <li>The coefficient of consolidation, <i>c</i><sub>v</sub> (m²/year) of the soil by using the <b>Log-Time method</b>. (Consider one year is 365 days, T<sub>50</sub> = 0.196) <span class="float-right text-xs font-bold">(10 marks)</span></li>
         <li>The coefficient of compressibility, <i>m</i><sub>v</sub> (m²/kN). <span class="float-right text-xs font-bold">(5 marks)</span></li>
@@ -5014,6 +5236,10 @@ function buildOedometerPaper(key) {
       <b class="q-ref" data-qref="Rf">R_f = ${Rf.toFixed(2)} mm</b>. From the plotted Root-Time curve, <b class="q-ref" data-qref="rt90">√t₉₀ = ${rt90.toFixed(1)} min<sup>0.5</sup></b>.
       (Consider 1 year = 365 days, γ<sub>w</sub> = 9.81 kN/m³, T<sub>v90</sub> = 0.848)
     </p>
+    ${renderRootTimeDrawWidget({
+      titleLabel: 'Taylor Root-Time 互動模擬畫線（Reading vs √t）',
+      R0, Rf, rt90
+    })}
     <ol class="list-[lower-roman] pl-6 text-sm space-y-1">
       <li>Determine the coefficient of consolidation, <i>c</i><sub>v</sub> (in m²/year). <span class="float-right text-xs font-bold">(7 marks)</span></li>
       <li>Determine the coefficient of volume compressibility, <i>m</i><sub>v</sub> (in m²/kN). <span class="float-right text-xs font-bold">(5 marks)</span></li>

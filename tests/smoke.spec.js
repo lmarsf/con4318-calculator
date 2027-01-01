@@ -66,14 +66,17 @@ for (const p of PAGES) {
     }
 
     if (p.path === '/con4342.html') {
-      const log5bOk = await page.evaluate(() => {
-        if (typeof window.setLog5bDrawStep !== 'function') return false;
+      const allT6Ok = await page.evaluate(() => {
+        if (typeof window.setConsolDrawStep !== 'function') return false;
         window.selectTopic(6);
-        window.loadPaper('notes_5b_logtime');
-        for (let step = 0; step <= 4; step++) window.setLog5bDrawStep(step);
+        const t6Papers = ['notes_5b_logtime', 'logtime_q3', '2324_10jan', '2425_2jan', '2324_9jan', '2627'];
+        for (const k of t6Papers) {
+          window.loadPaper(k);
+          for (let step = 0; step <= 4; step++) window.setConsolDrawStep(step);
+        }
         return true;
       });
-      expect(log5bOk).toBe(true);
+      expect(allT6Ok).toBe(true);
     }
 
     if (p.path === '/con4388.html') {
