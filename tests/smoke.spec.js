@@ -111,8 +111,8 @@ for (const p of PAGES) {
         window.pressAC();
         window.gradePaper();
 
-        // Anti-omission & SVG text overlap check on Question B1 (AY 2024/25)
-        window.selectTopic(1);
+        // Anti-omission & SVG text overlap check on Question B1 (AY 2024/25 — Topic 3 Soffit Formwork)
+        window.selectTopic(3);
         window.loadPaper('2425');
         const detailsEl = document.querySelector('#secAASvg')?.closest('details');
         if (detailsEl) detailsEl.open = true;
