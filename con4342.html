@@ -873,6 +873,12 @@ math-field.ml-slot-field, math-field#civilMathField {
 }
 /* === END AYZZ DARK PRECISION 2.0 === */
 
+
+  .q-ref.q-highlight { cursor: pointer !important; text-decoration: underline dotted #ea580c; }
+  .q-ref.q-highlight:hover { filter: drop-shadow(0 0 5px rgba(234,88,12,0.75)); }
+  .ans-autocalc { background: #ecfdf5 !important; border-color: #10b981 !important; color: #065f46 !important; font-weight: 700; }
+  @keyframes qLeaderDash { to { stroke-dashoffset: -24; } }
+  .q-leader-path { animation: qLeaderDash 0.9s linear infinite; }
 </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -2888,40 +2894,330 @@ function setActiveField(fieldId, type = 'ans') {
   highlightQuestionRefs(fieldId, type);
 }
 
+let __qLeaderRaf = null;
+function extractQRefNumber(el) {
+  const txt = (el.textContent || '').replace(/,/g, '').trim();
+  const eqIdx = txt.lastIndexOf('=');
+  const seg = eqIdx >= 0 ? txt.slice(eqIdx + 1) : txt;
+  const m = seg.match(/-?\d+(?:\.\d+)?/);
+  return m ? Number(m[0]) : null;
+}
+
+function clearLeaderOverlay() {
+  const grp = document.getElementById('qRefLeaderGroup');
+  if (grp) grp.innerHTML = '';
+  const pill = document.getElementById('qRefStickyPill');
+  if (pill) pill.classList.add('hidden');
+}
+
+function updateQRefLeaderOverlay() {
+  const grp = document.getElementById('qRefLeaderGroup');
+  const pill = document.getElementById('qRefStickyPill');
+  if (!grp) return;
+  grp.innerHTML = '';
+  if (pill) pill.classList.add('hidden');
+  if (!refHighlightOn || appMode === 'exam' || !activeFieldId) return;
+
+  const targetInp = activeTargetType === 'sub'
+    ? document.querySelector(`input[data-sub-input="${activeFieldId}"]`)
+    : document.querySelector(`input[data-ans-input="${activeFieldId}"]`);
+  const paperEl = document.getElementById('examPaper');
+  if (!targetInp || !paperEl) return;
+
+  const tRect = targetInp.getBoundingClientRect();
+  if (tRect.width === 0 || tRect.bottom < 0 || tRect.top > window.innerHeight) return;
+
+  const refs = Array.from(paperEl.querySelectorAll('.q-ref.q-highlight'));
+  if (!refs.length) return;
+
+  // Prefer diagram SVG ref if present, else first highlighted ref
+  const primaryRef = refs.find(el => el.closest('svg')) || refs[0];
+  const rRect = primaryRef.getBoundingClientRect();
+
+  // If primary ref is scrolled above viewport, show sticky callout pill with 1-click fill
+  if (rRect.bottom < 56 || rRect.top > window.innerHeight) {
+    if (pill) {
+      const txtEl = document.getElementById('qRefStickyText');
+      const btnEl = document.getElementById('qRefStickyFillBtn');
+      const labelTxt = (primaryRef.textContent || '').trim().replace(/\s+/g, ' ');
+      const num = extractQRefNumber(primaryRef);
+      if (txtEl) txtEl.textContent = `📍 題圖數值：${labelTxt}`;
+      if (btnEl) {
+        if (num !== null) {
+          btnEl.classList.remove('hidden');
+          btnEl.textContent = `一鍵填入 ${num}`;
+          btnEl.onclick = () => applyQRefClickFill(num);
+        } else {
+          btnEl.classList.add('hidden');
+        }
+      }
+      pill.classList.remove('hidden');
+    }
+    return;
+  }
+
+  // Draw smooth Bezier leader line(s) from up to 2 visible highlighted refs to the focused input
+  const visibleRefs = refs.filter(el => {
+    const b = el.getBoundingClientRect();
+    return b.width > 0 && b.bottom >= 0 && b.top <= window.innerHeight;
+  }).slice(0, 2);
+
+  const tx = tRect.left + tRect.width * 0.5;
+  const ty = tRect.top - 2;
+  let paths = '';
+  for (const el of visibleRefs) {
+    const b = el.getBoundingClientRect();
+    const sx = b.left + b.width * 0.5;
+    const sy = b.bottom + 2;
+    const dy = Math.max(28, Math.abs(ty - sy) * 0.48);
+    const c1y = sy + dy;
+    const c2y = ty - dy;
+    paths += `
+      <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4" fill="#ea580c" opacity="0.9"/>
+      <path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${sx.toFixed(1)} ${c1y.toFixed(1)}, ${tx.toFixed(1)} ${c2y.toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}"
+        fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="6,6" stroke-linecap="round"
+        opacity="0.82" marker-end="url(#qLeaderArrow)" class="q-leader-path"/>`;
+  }
+  grp.innerHTML = paths;
+}
+
+function scheduleQRefLeaderUpdate() {
+  if (__qLeaderRaf) cancelAnimationFrame(__qLeaderRaf);
+  __qLeaderRaf = requestAnimationFrame(() => {
+    __qLeaderRaf = null;
+    updateQRefLeaderOverlay();
+  });
+}
+
+function applyQRefClickFill(numVal) {
+  if (numVal === null || !Number.isFinite(numVal) || !activeFieldId) return;
+  if (activeTargetType === 'sub') {
+    fillSubField(activeFieldId, numVal, true);
+  } else {
+    fillAnswerField(activeFieldId, numVal, true);
+  }
+}
+
+window.addEventListener('scroll', scheduleQRefLeaderUpdate, { passive: true });
+window.addEventListener('resize', scheduleQRefLeaderUpdate, { passive: true });
+document.addEventListener('click', ev => {
+  const refEl = ev.target && ev.target.closest ? ev.target.closest('.q-ref.q-highlight') : null;
+  if (!refEl || !refHighlightOn || appMode === 'exam' || !activeFieldId) return;
+  const num = extractQRefNumber(refEl);
+  if (num !== null) applyQRefClickFill(num);
+});
+
 function highlightQuestionRefs(targetId, type = 'ans') {
   const paperEl = document.getElementById('examPaper');
   if (!paperEl) return;
-  paperEl.querySelectorAll('.q-ref.q-highlight').forEach(el => el.classList.remove('q-highlight'));
-  if (!refHighlightOn || !targetId || !currentPaper) return;
+  paperEl.querySelectorAll('.q-ref.q-highlight').forEach(el => {
+    el.classList.remove('q-highlight');
+    el.removeAttribute('title');
+  });
+  if (!refHighlightOn || !targetId || !currentPaper) {
+    clearLeaderOverlay();
+    return;
+  }
   const tags = type === 'sub'
     ? (currentPaper.subSpecs && currentPaper.subSpecs[targetId] ? currentPaper.subSpecs[targetId].refs : null)
     : (currentPaper.fieldRefs ? currentPaper.fieldRefs[targetId] : null);
-  if (!tags || !tags.length) return;
+  if (!tags || !tags.length) {
+    clearLeaderOverlay();
+    return;
+  }
   const tagSet = new Set(tags);
   paperEl.querySelectorAll('[data-qref]').forEach(el => {
     const tokens = (el.getAttribute('data-qref') || '').split(/\s+/).filter(Boolean);
-    if (tokens.some(t => tagSet.has(t))) el.classList.add('q-highlight');
+    if (tokens.some(t => tagSet.has(t))) {
+      el.classList.add('q-highlight');
+      if (appMode !== 'exam') el.setAttribute('title', '點此直接將數值填入目前空格');
+    }
   });
+  scheduleQRefLeaderUpdate();
 }
 
 function toggleRefHighlight() {
   refHighlightOn = !refHighlightOn;
   renderExamSheet();
-  showToast(refHighlightOn ? '已開啟：聚焦空格自動變色題目數字' : '已關閉題目數字聯動變色');
+  if (!refHighlightOn) clearLeaderOverlay();
+  showToast(refHighlightOn ? '已開啟：弧線導引＋點圖即填＋吸頂提示' : '已關閉題目數字聯動亮題');
 }
 
-function onAnsChange(fieldId, val) { userAns[fieldId] = val; }
-function onSubChange(subId, val) { userSub[subId] = val; }
+function setAutoCalcAns(fieldId, val, dec = 3) {
+  if (!Number.isFinite(val)) return;
+  const fmt = Math.abs(val) > 0 && Math.abs(val) < 0.001
+    ? val.toExponential(3)
+    : String(Number(val.toFixed(dec)));
+  userAns[fieldId] = fmt;
+  const inp = document.querySelector(`input[data-ans-input="${fieldId}"]`);
+  if (inp) {
+    inp.value = fmt;
+    inp.classList.add('ans-autocalc');
+  }
+}
 
-function fillSubField(subId, numVal) {
+function readNum(map, key) {
+  const raw = map[key];
+  if (raw === undefined || raw === null || String(raw).trim() === '') return null;
+  const n = Number(String(raw).trim());
+  return Number.isFinite(n) ? n : null;
+}
+
+function runReactiveAutoCalc() {
+  if (appMode === 'exam' || !currentPaper) return;
+  const topic = currentPaper.topic;
+
+  if (topic === 1) {
+    // Topic 1: 2-Layer Rankine Retaining Wall (reactive chain from user's own typed numbers)
+    const phi1 = readNum(userSub, 's_phi1');
+    const q = readNum(userSub, 's_q');
+    const H1 = readNum(userSub, 's_H1');
+    const gd1 = readNum(userSub, 's_gd1');
+    const phi2 = readNum(userSub, 's_phi2');
+    const c2a = readNum(userSub, 's_c2a');
+    const gs2 = readNum(userSub, 's_gs2');
+    const H2a = readNum(userSub, 's_H2a');
+    const H2w = readNum(userSub, 's_H2w');
+    const c2p = readNum(userSub, 's_c2p');
+    const H2p = readNum(userSub, 's_H2p');
+
+    let Ka1 = readNum(userAns, 'Ka1');
+    if (phi1 !== null) {
+      Ka1 = Math.pow(Math.tan((45 - 0.5 * phi1) * DEG2RAD), 2);
+      setAutoCalcAns('Ka1', Ka1, 3);
+    }
+    let sha0 = readNum(userAns, 'sha0');
+    if (Ka1 !== null && q !== null) {
+      sha0 = Ka1 * q;
+      setAutoCalcAns('sha0', sha0, 2);
+    }
+    let sv1 = (q !== null && H1 !== null && gd1 !== null) ? (q + H1 * gd1) : null;
+    let sha1m = readNum(userAns, 'sha1m');
+    if (Ka1 !== null && sv1 !== null) {
+      sha1m = Ka1 * sv1;
+      setAutoCalcAns('sha1m', sha1m, 2);
+    }
+    let Pa1 = readNum(userAns, 'Pa1');
+    if (sha0 !== null && sha1m !== null && H1 !== null) {
+      Pa1 = 0.5 * (sha0 + sha1m) * H1;
+      setAutoCalcAns('Pa1', Pa1, 2);
+    }
+
+    let Ka2 = readNum(userAns, 'Ka2');
+    let Kp2 = readNum(userAns, 'Kp2');
+    if (phi2 !== null) {
+      Ka2 = Math.pow(Math.tan((45 - 0.5 * phi2) * DEG2RAD), 2);
+      Kp2 = 1 / Ka2;
+      setAutoCalcAns('Ka2', Ka2, 3);
+      setAutoCalcAns('Kp2', Kp2, 3);
+    }
+    let sha1p = readNum(userAns, 'sha1p');
+    if (Ka2 !== null && sv1 !== null && c2a !== null) {
+      sha1p = Ka2 * sv1 - 2 * c2a * Math.sqrt(Ka2);
+      setAutoCalcAns('sha1p', sha1p, 2);
+    }
+    let gp2 = gs2 !== null ? (gs2 - GW) : null;
+    let sha2 = readNum(userAns, 'sha2');
+    if (Ka2 !== null && sv1 !== null && c2a !== null && gp2 !== null && H2a !== null) {
+      sha2 = Ka2 * (sv1 + H2a * gp2) - 2 * c2a * Math.sqrt(Ka2);
+      setAutoCalcAns('sha2', sha2, 2);
+    }
+    let Pa2 = readNum(userAns, 'Pa2');
+    if (sha1p !== null && sha2 !== null && H2a !== null) {
+      Pa2 = sha1p < 0
+        ? (sha2 > 0 ? 0.5 * sha2 * sha2 * H2a / (sha2 - sha1p) : 0)
+        : 0.5 * (sha1p + sha2) * H2a;
+      setAutoCalcAns('Pa2', Pa2, 2);
+    }
+    let Pw = readNum(userAns, 'Pw');
+    if (H2w !== null) {
+      Pw = 0.5 * GW * H2w * H2w;
+      setAutoCalcAns('Pw', Pw, 2);
+    }
+    if (Pa1 !== null && Pa2 !== null && Pw !== null) {
+      setAutoCalcAns('PaTot', Pa1 + Pa2 + Pw, 2);
+    }
+
+    let shp0 = readNum(userAns, 'shp0');
+    if (Kp2 !== null && c2p !== null) {
+      shp0 = 2 * c2p * Math.sqrt(Kp2);
+      setAutoCalcAns('shp0', shp0, 2);
+    }
+    let shp2 = readNum(userAns, 'shp2');
+    if (Kp2 !== null && gp2 !== null && H2p !== null && shp0 !== null) {
+      shp2 = Kp2 * gp2 * H2p + shp0;
+      setAutoCalcAns('shp2', shp2, 2);
+    }
+    let Pp = readNum(userAns, 'Pp');
+    if (shp0 !== null && shp2 !== null && H2p !== null) {
+      Pp = 0.5 * (shp0 + shp2) * H2p;
+      setAutoCalcAns('Pp', Pp, 2);
+    }
+    if (Pp !== null && Pw !== null) {
+      setAutoCalcAns('PpTot', Pp + Pw, 2);
+    }
+  } else if (topic === 4) {
+    // Topic 4: Pile Foundation
+    const D = readNum(userSub, 's_Dm');
+    if (D !== null && D > 0) {
+      setAutoCalcAns('p', Math.PI * D, 4);
+      setAutoCalcAns('Ap', 0.25 * Math.PI * D * D, 4);
+    }
+    const Qs1 = readNum(userAns, 'Qs1');
+    const Qs2 = readNum(userAns, 'Qs2');
+    let Qs = readNum(userAns, 'Qs');
+    if (Qs1 !== null && Qs2 !== null) {
+      Qs = Qs1 + Qs2;
+      setAutoCalcAns('Qs', Qs, 2);
+    }
+    const Qp = readNum(userAns, 'Qp');
+    let Qu = readNum(userAns, 'Qu');
+    if (Qp !== null && Qs !== null) {
+      Qu = Qp + Qs;
+      setAutoCalcAns('Qu', Qu, 2);
+    }
+    const FoS = readNum(userSub, 's_FoS');
+    if (Qu !== null && FoS !== null && FoS > 0) {
+      setAutoCalcAns('Qall', Qu / FoS, 2);
+    }
+  }
+}
+
+function onAnsChange(fieldId, val) {
+  userAns[fieldId] = val;
+  const inp = document.querySelector(`input[data-ans-input="${fieldId}"]`);
+  if (inp) inp.classList.remove('ans-autocalc');
+  runReactiveAutoCalc();
+}
+
+function onSubChange(subId, val) {
+  userSub[subId] = val;
+  runReactiveAutoCalc();
+}
+
+function fillSubField(subId, numVal, autoAdvance = false) {
   const formatted = formatForFill(numVal);
   userSub[subId] = formatted;
   const input = document.querySelector(`input[data-sub-input="${subId}"]`);
   const card = document.querySelector(`[data-sub-card="${subId}"]`);
   if (input) input.value = formatted;
   if (card) { card.classList.remove('drop-flash'); void card.offsetWidth; card.classList.add('drop-flash'); }
-  setActiveField(subId, 'sub');
+  runReactiveAutoCalc();
   showToast(`已填入列式代入格：${formatted}`);
+
+  if (autoAdvance && currentPaper && currentPaper.subSpecs) {
+    const subIds = Object.keys(currentPaper.subSpecs);
+    const curIdx = subIds.indexOf(subId);
+    const nextEmpty = subIds.slice(curIdx + 1).find(id => !(userSub[id] || '').trim())
+      || subIds.find(id => !(userSub[id] || '').trim());
+    if (nextEmpty) {
+      setActiveField(nextEmpty, 'sub');
+      const nextInp = document.querySelector(`input[data-sub-input="${nextEmpty}"]`);
+      if (nextInp) nextInp.focus();
+      return;
+    }
+  }
+  setActiveField(subId, 'sub');
 }
 
 function fillAnswerField(fieldId, numVal, autoAdvance = false) {
@@ -8472,5 +8768,18 @@ function finishMnemonicDrill() {
 </script>
 <!-- PWA Service Worker Registration (Workbox 7.4.1) -->
 <script type="module" src="/src/shared/pwa-register.js"></script>
+
+<svg id="qRefLeaderSvg" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:45;overflow:visible;">
+  <defs>
+    <marker id="qLeaderArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+    </marker>
+  </defs>
+  <g id="qRefLeaderGroup"></g>
+</svg>
+<div id="qRefStickyPill" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50/95 border-2 border-amber-400 shadow-lg text-xs font-bold text-amber-950 backdrop-blur">
+  <span id="qRefStickyText">📍 題圖亮燈</span>
+  <button type="button" id="qRefStickyFillBtn" class="px-2 py-0.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold">一鍵填入</button>
+</div>
 </body>
 </html>

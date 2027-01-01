@@ -68,6 +68,13 @@ for (const p of PAGES) {
     if (p.path === '/con4342.html') {
       const allNewPapersOk = await page.evaluate(() => {
         if (typeof window.setConsolDrawStep !== 'function') return false;
+        // Verify Topic 1 Reactive Auto-Calc & Leader-Line overlay on AY 24/25
+        window.selectTopic(1);
+        window.loadPaper('2425');
+        window.setActiveField('s_phi1', 'sub');
+        window.fillSubField('s_phi1', 28);
+        const ka1Inp = document.querySelector('input[data-ans-input="Ka1"]');
+        if (!ka1Inp || Math.abs(Number(ka1Inp.value) - 0.361) > 0.002) return false;
         const checks = [
           [1, ['1617_2nc09', '1617_2nc10', 'test_sol_q2', 'a1_q3']],
           [2, ['test_sol_q4']],
