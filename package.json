@@ -27,5 +27,8 @@
     "vite": "^6.3.5",
     "vite-plugin-pwa": "^1.0.0",
     "vite-plugin-sri-gen": "^1.7.6"
+  },
+  "dependencies": {
+    "katex": "^0.16.11"
   }
 }

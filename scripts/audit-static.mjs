@@ -163,6 +163,25 @@ for (const file of htmlFiles) {
     }
   }
 
+
+  // 13. Enforce local Vite-bundled KaTeX on all 5 pages & shared workspace CSS/JS on 4318/4342/4388
+  if (!src.includes('/src/shared/katex-local.js')) {
+    console.error(`[FAIL] Missing local KaTeX bundle '/src/shared/katex-local.js' in ${file}`);
+    errors++;
+  }
+  if (src.includes('cdn.jsdelivr.net/npm/katex@')) {
+    console.error(`[FAIL] External KaTeX CDN tag still present in ${file} (must use /src/shared/katex-local.js)`);
+    errors++;
+  }
+  if (file === 'con4318.html' || file === 'con4342.html' || file === 'con4388.html') {
+    for (const reqShared of ['/src/styles/exam-workspace.css', '/src/shared/workspace-core.js']) {
+      if (!src.includes(reqShared)) {
+        console.error(`[FAIL] Missing '${reqShared}' in ${file}`);
+        errors++;
+      }
+    }
+  }
+
   console.log(`[OK] ${file} (${idx} inline scripts verified)`);
 }
 
