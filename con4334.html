@@ -952,9 +952,11 @@ math-field.ml-slot-field, math-field#civilMathField {
   <script defer src="https://cdn.jsdelivr.net/npm/mathlive@0.101.2/dist/mathlive.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@cortex-js/compute-engine@0.26.0/dist/compute-engine.min.js" crossorigin="anonymous"></script>
 <!-- PWA Workbox Manifest -->
-<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#09090B">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <script type="module" src="/src/shared/safe-math.js"></script>
+  <script type="module" src="/src/shared/license-core.js"></script>
 </head>
 <body>
 
@@ -1376,7 +1378,7 @@ math-field.ml-slot-field, math-field#civilMathField {
     const open = (s.match(/\(/g) || []).length, close = (s.match(/\)/g) || []).length;
     if (open > close) s += ')'.repeat(open - close);
     if (/[^0-9+\-*/().,eEMathsqlg10r\s]/.test(s)) throw new Error('Syntax ERROR');
-    const res = new Function('"use strict"; return (' + s + ');')();
+    const res = window.safeEvalMath(s);
     if (typeof res !== 'number' || !Number.isFinite(res)) throw new Error('Math ERROR');
     return res;
   }
@@ -1385,7 +1387,7 @@ math-field.ml-slot-field, math-field#civilMathField {
   // ==================== CODE-ONLY FPS (3714615) LICENSE & XOR OBFUSCATION ====================
   const LICENSE_SALT = 'EC-A7227BF7393B79B4';
   const LIC_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const VALID_SCOPES = ['PROG1', 'PROG2', 'PROG3', 'PROG4', 'CON4318', '4342P1', '4342P2', '4342P3', '4342P4', 'CON4342', '4334P1', '4334P2A', '4334P2B', '4334P3', '4334P4', 'CON4334', 'ALL'];
+  const VALID_SCOPES = ['PROG1', 'PROG2', 'PROG3', 'PROG4', 'CON4318', '4342P1', '4342P2', '4342P3', '4342P4', '4342P5', '4342P6', '4342P7', 'CON4342', '4334P1', '4334P2A', '4334P2B', '4334P3', '4334P4', 'CON4334', '4388P1', '4388P2', '4388P3', '4388P4', 'CON4388', 'ALL'];
   const LIC_STORAGE_KEY = 'examcalc_unlocked_scopes_v1';
   const CODE_XOR_KEY = 'CON4318-FPS-3714615-LOCK';
   const PROG_SCOPE_MAP = { '1':'4334P1', '2a':'4334P2A', '2b':'4334P2B', '3':'4334P3', '4':'4334P4' };
@@ -4252,8 +4254,7 @@ window.renderSymbolab34 = renderSymbolab34;
     s = s.replace(/([A-DMXY])([A-DMXY])/g, '$1*$2'); // catch 3 adjacent vars like CAB -> C*A*B
     s = s.replace(/([A-DMXY])(\(|Math\.)/g, '$1*$2');
     s = s.replace(/__ANS__/g, `(${ans})`);
-    const fn = new Function('A','B','C','D','X','Y','M', `"use strict"; return (${s});`);
-    const v = fn(vars.A, vars.B, vars.C, vars.D, vars.X, vars.Y, vars.M);
+    const v = window.safeEvalMath(s, vars);
     if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error('Math ERROR');
     return v;
   }
@@ -5499,80 +5500,7 @@ window.renderSymbolab34 = renderSymbolab34;
 </script>
 
 
-<!-- SILENT_IP_VISITOR_TRACKER_V1 -->
-<script>
-(function () {
-  try {
-    var apiUrl = window.RECEIPT_API_URL || '';
-    if (!apiUrl || apiUrl.indexOf('https://script.google.com/') !== 0) return;
-
-    function getFallbackAnonId() {
-      try {
-        var k = 'examcalc_anon_vid_v1';
-        var v = localStorage.getItem(k);
-        if (!v) {
-          v = 'anon-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-          localStorage.setItem(k, v);
-        }
-        return v;
-      } catch (e) {
-        return 'anon-session';
-      }
-    }
-
-    function fetchWithTimeout(url, ms) {
-      return new Promise(function (resolve, reject) {
-        var done = false;
-        var t = setTimeout(function () {
-          if (!done) { done = true; reject(new Error('timeout')); }
-        }, ms);
-        fetch(url, { cache: 'no-store' })
-          .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('http')); })
-          .then(function (j) {
-            if (!done) { done = true; clearTimeout(t); resolve(j && j.ip ? String(j.ip) : ''); }
-          })
-          .catch(function (err) {
-            if (!done) { done = true; clearTimeout(t); reject(err); }
-          });
-      });
-    }
-
-    function resolveIp() {
-      return fetchWithTimeout('https://api.ipify.org?format=json', 3500)
-        .catch(function () { return fetchWithTimeout('https://api64.ipify.org?format=json', 3500); })
-        .then(function (ip) { return ip || getFallbackAnonId(); })
-        .catch(function () { return getFallbackAnonId(); });
-    }
-
-    function sendVisit() {
-      resolveIp().then(function (ip) {
-        var page = (location.pathname || '').split('/').pop() || 'index.html';
-        var payload = JSON.stringify({
-          action: 'visit',
-          ip: ip,
-          page: page,
-          referrer: document.referrer || 'direct',
-          ua: (navigator.userAgent || '').slice(0, 120)
-        });
-        fetch(apiUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: payload,
-          keepalive: true
-        }).catch(function () {});
-      });
-    }
-
-    if (document.readyState === 'complete') {
-      setTimeout(sendVisit, 300);
-    } else {
-      window.addEventListener('load', function () { setTimeout(sendVisit, 300); });
-    }
-  } catch (e) {}
-})();
-</script>
-<!-- /SILENT_IP_VISITOR_TRACKER_V1 -->
+<script type="module" src="/src/shared/visit-tracker.js"></script>
 
 
 <script id="symbolabCheatSheetScript">
@@ -5680,21 +5608,6 @@ html body, html body.dark-mode, html body.exam-mode {
 
 </style>
 <!-- PWA Service Worker Registration (Workbox 7.4.1) -->
-<script>
-(function(){
-  if (window.__ivePwaRegistered) return;
-  window.__ivePwaRegistered = true;
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    window.addEventListener('load', function() {
-      navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function(reg) {
-        window.__iveSwReg = reg;
-        if (typeof window.updatePwaStatusUI === 'function') window.updatePwaStatusUI('ready');
-      }).catch(function() {
-        if (typeof window.updatePwaStatusUI === 'function') window.updatePwaStatusUI('error');
-      });
-    });
-  }
-})();
-</script>
+<script type="module" src="/src/shared/pwa-register.js"></script>
 </body>
 </html>

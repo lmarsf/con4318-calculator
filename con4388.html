@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>CON4388 Casio fx-50FH / fx-3650P 道路、交通與排水試卷實戰計數機模擬器</title>
-<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="/src/styles/main.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -875,9 +875,11 @@ math-field.ml-slot-field, math-field#civilMathField {
   <script defer src="https://cdn.jsdelivr.net/npm/mathlive@0.101.2/dist/mathlive.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@cortex-js/compute-engine@0.26.0/dist/compute-engine.min.js" crossorigin="anonymous"></script>
 <!-- PWA Workbox Manifest -->
-<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#09090B">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <script type="module" src="/src/shared/safe-math.js"></script>
+  <script type="module" src="/src/shared/license-core.js"></script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -946,7 +948,7 @@ math-field.ml-slot-field, math-field#civilMathField {
       <div class="flex items-center justify-between mb-2">
         <div>
           <div class="text-xs font-extrabold tracking-widest text-slate-200">CASIO <span class="text-emerald-400">fx-50FH</span> <span class="text-[10px] font-normal text-slate-400">/ 3650P</span></div>
-          <div class="text-[10px] text-slate-400">CON4342 GEOTECHNICAL · TWO-WAY POWER</div>
+          <div class="text-[10px] text-slate-400">CON4388 HIGHWAY & TRANSPORT · TWO-WAY POWER</div>
         </div>
         <div class="solar-panel w-20 h-5 rounded"></div>
       </div>
@@ -1293,22 +1295,21 @@ function evalCasioExpr(raw) {
   const __acos = x => Math.acos(x) / DEG2RAD;
   const __atan = x => Math.atan(x) / DEG2RAD;
 
-  const fn = new Function('__sin', '__cos', '__tan', '__asin', '__acos', '__atan', `return (${s});`);
-  const res = fn(__sin, __cos, __tan, __asin, __acos, __atan);
+  const res = window.safeEvalMath(s, {}, { __sin, __cos, __tan, __asin, __acos, __atan });
   if (typeof res !== 'number' || !Number.isFinite(res)) throw new Error('Math ERROR');
   return res;
 }
 
 // =========================================================================
-// 2. CASIO fx-50FH / fx-3650P 4-PROGRAM STATE MACHINE (CON4342)
+// 2. CASIO fx-50FH / fx-3650P 4-PROGRAM STATE MACHINE (CON4388)
 // =========================================================================
 // =========================================================================
 // Code-Only FPS (轉數快 3714615) Offline License & XOR/Base64 Obfuscation
-// All 4 CON4342 Topics & Simulator Programs remain 100% FREE; ONLY Casio P1-P4 codes are locked.
+// All 4 CON4388 Topics & Simulator Programs remain 100% FREE; ONLY Casio P1-P4 codes are locked.
 // =========================================================================
 const LICENSE_SALT = 'EC-A7227BF7393B79B4';
 const LIC_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const VALID_SCOPES = ['PROG1', 'PROG2', 'PROG3', 'PROG4', 'CON4318', '4342P1', '4342P2', '4342P3', '4342P4', '4342P5', '4342P6', '4342P7', 'CON4342', '4388P1', '4388P2', '4388P3', '4388P4', 'CON4388', '4334P1', '4334P2A', '4334P2B', '4334P3', '4334P4', 'CON4334', 'ALL'];
+const VALID_SCOPES = ['PROG1', 'PROG2', 'PROG3', 'PROG4', 'CON4318', '4342P1', '4342P2', '4342P3', '4342P4', '4342P5', '4342P6', '4342P7', 'CON4342', '4334P1', '4334P2A', '4334P2B', '4334P3', '4334P4', 'CON4334', '4388P1', '4388P2', '4388P3', '4388P4', 'CON4388', 'ALL'];
 const STORAGE_KEY = 'examcalc_unlocked_scopes_v1';
 const CODE_XOR_KEY = 'CON4318-FPS-3714615-LOCK';
 
@@ -1418,8 +1419,8 @@ function renderUnlockStatusBadges() {
   wrap.innerHTML = [1, 2, 3, 4].map(id => {
     const ok = isCodeUnlocked(id);
     return ok
-      ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold">✓ 4342 P${id} 已解鎖</span>`
-      : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-300 text-[11px] font-bold">🔒 4342 P${id} 未解鎖</span>`;
+      ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold">✓ 4388 P${id} 已解鎖</span>`
+      : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-300 text-[11px] font-bold">🔒 4388 P${id} 未解鎖</span>`;
   }).join('');
 }
 
@@ -1428,7 +1429,7 @@ function updateUnlockUI() {
   const hdrBtn = document.getElementById('btnUnlockHeader');
   if (hdrBtn) {
     if (cnt === 4) {
-      hdrBtn.textContent = '✓ CON4342 程式碼全解鎖';
+      hdrBtn.textContent = '✓ CON4388 程式碼全解鎖';
       hdrBtn.className = 'text-[11px] bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/60 px-2.5 py-1 rounded-full text-emerald-200 font-extrabold transition shadow-sm';
     } else if (cnt > 0) {
       hdrBtn.textContent = `🔓 已解鎖 ${cnt}/4 程式碼`;
@@ -2294,7 +2295,7 @@ function downloadHtmlBackup() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `CON4342_Simulator_Backup_${stamp}.html`;
+    a.download = `CON4388_Simulator_Backup_${stamp}.html`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -2315,7 +2316,7 @@ function saveProgressBackup() {
       userAns,
       userSub
     };
-    localStorage.setItem('con4342_sim_backup_v1', JSON.stringify(payload));
+    localStorage.setItem('con4388_sim_backup_v1', JSON.stringify(payload));
     showToast(`已備份目前作答快照 (${payload.savedAt}) ✓`);
   } catch {
     showToast('瀏覽器禁止本地儲存，無法建立快照');
@@ -2324,7 +2325,7 @@ function saveProgressBackup() {
 
 function restoreProgressBackup() {
   try {
-    const raw = localStorage.getItem('con4342_sim_backup_v1');
+    const raw = localStorage.getItem('con4388_sim_backup_v1');
     if (!raw) { showToast('尚未找到任何已儲存的作答快照'); return; }
     const payload = JSON.parse(raw);
     const sameRand = payload.paperKey === 'rand' && currentPaperKey === 'rand' && currentTopic === (payload.topic || 1);
@@ -3247,7 +3248,7 @@ function showCodeTab(id) {
   } else {
     if (metaEl) metaEl.textContent = `${p.name}（🔒 需解鎖程式碼）`;
     if (preEl) {
-      preEl.textContent = `🔒 CON4342 Prog ${p.id} Casio 計數機程式碼已上鎖
+      preEl.textContent = `🔒 CON4388 Prog ${p.id} Casio 計數機程式碼已上鎖
 
 • 全套 4 題網頁模擬器免費任用，可直接練習及核對列式。
 • 如欲查看及複製 Prog ${p.id} 實體計數機輸入碼（HK$38 / 條），請點擊上方「🔓 轉數快 $38 解鎖」透過 FPS 3714615 付款並輸入授權碼永久離線解鎖。`;
@@ -4659,7 +4660,7 @@ window.addEventListener('load', () => {
   <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
     <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
       <div>
-        <h3 class="text-base font-extrabold tracking-tight">🔓 解鎖 CON4342 計數機程式碼</h3>
+        <h3 class="text-base font-extrabold tracking-tight">🔓 解鎖 CON4388 計數機程式碼</h3>
         <p id="fpsModalSubtitle" class="text-[11px] text-amber-300 mt-0.5">全套 4 題模擬器免費試用｜P1–P4 程式碼 HK$38 / 條</p>
       </div>
       <button onclick="closeUnlockModal()" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
@@ -4672,7 +4673,7 @@ window.addEventListener('load', () => {
         </div>
         <div class="text-2xl font-mono font-black tracking-wider text-slate-900">3714615</div>
         <div class="text-xs text-amber-900 leading-relaxed">
-          • <strong>費用：</strong>HK$38 / 1 條計數機程式碼（支援 4342P1–4342P4、CON4342 或 ALL 全科）<br>
+          • <strong>費用：</strong>HK$38 / 1 條計數機程式碼（支援 4388P1–4388P4、CON4388 或 ALL 全科）<br>
           • <strong>說明：</strong>4 題網頁計數機模擬器與列式練習<strong>完全免費</strong>；付款後獲發離線授權碼，永久解鎖對應 Casio fx-50FH / fx-3650P 程式碼，並跨科目主頁自動同步。
         </div>
       </div>
@@ -4696,7 +4697,7 @@ window.addEventListener('load', () => {
       </div>
 
       <div class="pt-2 border-t border-slate-200">
-        <div class="text-[11px] font-bold text-slate-500 mb-1.5">目前 CON4342 程式碼解鎖狀態：</div>
+        <div class="text-[11px] font-bold text-slate-500 mb-1.5">目前 CON4388 程式碼解鎖狀態：</div>
         <div id="unlockStatusBadges" class="flex flex-wrap gap-1.5"></div>
       </div>
     
@@ -4716,12 +4717,12 @@ window.addEventListener('load', () => {
               <option value="PROG3">PROG3 — CON4318 Q3 腳手架與支撐</option>
               <option value="PROG4">PROG4 — CON4318 Q4 承台與斜撐</option>
             </optgroup>
-            <optgroup label="CON4342 岩土工程（HK$38 / 條）">
-              <option value="4342P1">4342P1 — CON4342 Q1 擋土牆抗滑抗傾</option>
-              <option value="4342P2">4342P2 — CON4342 Q2 淺基礎承載力</option>
-              <option value="4342P3">4342P3 — CON4342 Q3 樁基礎承載力</option>
-              <option value="4342P4">4342P4 — CON4342 Q4 固結沉降計算</option>
-              <option value="CON4342">CON4342 — CON4342 全套 4 條（HK$152）</option>
+            <optgroup label="CON4388 公路及運輸工程（HK$38 / 條）">
+              <option value="4388P1">4388P1 — CON4388 B1 交通年增長率與時空圖</option>
+              <option value="4388P2">4388P2 — CON4388 B2 停車視距 SSD 與豎曲線</option>
+              <option value="4388P3">4388P3 — CON4388 B3 路面設計交通荷載 RD/GN042</option>
+              <option value="4388P4">4388P4 — CON4388 B4(b) 排水管 Colebrook-White</option>
+              <option value="CON4388">CON4388 — CON4388 全套 4 條（HK$152）</option>
             </optgroup>
             <optgroup label="CON4334 鋼結構設計（HK$38 / 條）">
               <option value="4334P1">4334P1 — CON4334 AQ.1 簡支鋼樑全套</option>
@@ -4988,14 +4989,14 @@ window.addEventListener('load', () => {
 
 
 <!-- ========================================================================= -->
-<!-- 60-SECOND 「見字入數」 SPEED DRILL MODAL (CON4342)                         -->
+<!-- 60-SECOND 「見字入數」 SPEED DRILL MODAL (CON4388)                         -->
 <!-- ========================================================================= -->
 <div id="mnemonicDrillModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
   <div class="bg-slate-900 border border-teal-500/50 rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden text-slate-100">
     <!-- Header -->
     <div class="bg-slate-800/90 border-b border-slate-700 px-4 py-3 flex items-center justify-between">
       <div>
-        <div class="text-sm font-extrabold text-teal-300">⚡ CON4342 見字入數 60 秒速測</div>
+        <div class="text-sm font-extrabold text-teal-300">⚡ CON4388 見字入數 60 秒速測</div>
         <div class="text-[11px] text-slate-400">考前特訓：Prog 1–4 變數口訣＋同字母連問 ①/② 防呆＋單位陷阱</div>
       </div>
       <button onclick="closeMnemonicDrill()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-slate-200">✕ 關閉</button>
@@ -5030,32 +5031,21 @@ window.addEventListener('load', () => {
 
 <script>
 // =========================================================================
-// CON4342 「見字入數」 60-SECOND SPEED DRILL ENGINE
+// CON4388 「見字入數」 60-SECOND SPEED DRILL ENGINE
 // =========================================================================
-const DRILL_BANK_4342 = [
-  { prog: 'Prog 1 擋土牆', lcd: 'Y?', q: 'Soil 1 彈出 Y? 時，應輸入哪一個參數？', opts: ['上層乾重 γ_d1 (kN/m³)', '上層層厚 H₁ (m)', '上層凝聚力 c₁ (kPa)', '上層摩擦角 φ₁\' (°)'], ans: 0, exp: '見 Y 入 γ（土重），Soil 1 先入 γ_d1，Soil 2 再入 γ_sat2。' },
-  { prog: 'Prog 1 擋土牆', lcd: 'Y?', q: 'Soil 2（地下水位以下）彈出 Y? 時，應該怎樣輸入？', opts: ['直接照抄 γ_sat2，程式會自動減 9.81', '自己先手算 γ_sat2 − 9.81 再輸入', '輸入水的單位重 9.81', '輸入主動土壓係數 Ka₂'], ans: 0, exp: 'Prog 1 內建 Y-9.81→Y，照抄題目 γ_sat2 即可，切勿重複減 9.81！' },
-  { prog: 'Prog 1 擋土牆', lcd: 'B?', q: 'Prog 1 最後彈出 B? 時，應輸入什麼？', opts: ['摩擦角 φ\' (°)', '基礎寬度 B (m)', '凝聚力 c (kPa)', '地表載重 q (kPa)'], ans: 0, exp: '擋土牆與邊坡統一「見 B 入 φ\'」，C 入 c、Y 入 γ。' },
-  { prog: 'Prog 1 擋土牆', lcd: 'X?', q: '按下 Prog 1 第一個彈出的 X? 是什麼？', opts: ['地表附加載重 Surcharge q (kN/m²)', 'Soil 1 層厚 H₁ (m)', '靜水壓推力 Pw', '被動係數 Kp₂'], ans: 0, exp: 'Prog 1 順序：X(q) → A(H₁) → Y(γ_d1) → C(c₁) → B(φ₁\')。' },
-  { prog: 'Prog 2 邊坡穩定', lcd: 'C?', q: '按下 Prog 2 第一個彈出的 C? 應輸入什麼？', opts: ['土壤凝聚力 c\' (kN/m²)', '條片傾角 α (°)', '水頭高度 h_w (m)', '內摩擦角 φ\' (°)'], ans: 0, exp: '見字入數重構後，Prog 2 開頭直接 C?(c\') → B?(φ\') → D?(模式/試算F)。' },
-  { prog: 'Prog 2 邊坡穩定', lcd: 'D?', q: '使用 Prog 2 計算 Fellenius Method 時，D? 應輸入多少？', opts: ['0', '1.0', '1.2', '9.81'], ans: 0, exp: 'D=0 進入 Fellenius 分支；D>0 則為 Simplified Bishop 試算 F 值。' },
-  { prog: 'Prog 2 邊坡穩定', lcd: 'A?', q: '每片條片迴圈剛開始彈出 A?，應輸入哪個參數？', opts: ['條片底傾角 α (°，負角按 (-))', '條片面積 A (m²)', '凝聚力 c\' (kPa)', '條片寬度 b (m)'], ans: 0, exp: '見 A 入 Angle（傾角 α），同一片結尾的 A? 再輸入水頭 h_w。' },
-  { prog: 'Prog 2 邊坡穩定', lcd: 'A?', q: '同一條片輸入完條片寬 b 後，再次彈出 A? 應輸入什麼？', opts: ['水頭高度 h_w (m)', '再輸一次傾角 α', '條片重 W (kN/m)', '試算安全係數 F'], ans: 0, exp: '每片輸入順序：A?(α) → X?(W) → X?(b) → A?(h_w)。' },
-  { prog: 'Prog 3 淺基礎', lcd: 'Y? ①/②', q: '【連問防呆】開頭連續出現兩次 Y?，第 1 次 Y? 應輸入？', opts: ['上層土乾重 γ_d（先乾後飽）', '上層土飽和重 γ_sat（先飽後乾）', '下層黏土飽和重 γ_sat,clay', '有效土重 γ\''], ans: 0, exp: '口訣「先乾後飽」：① Y? = γ_d，② Y? = γ_sat（程式自動減 9.81）。' },
-  { prog: 'Prog 3 淺基礎', lcd: 'Y? ②/②', q: '【連問防呆】開頭第 2 次 Y? 應輸入？', opts: ['上層土飽和重 γ_sat (kN/m³)', '上層土乾重 γ_d (kN/m³)', '水頭高度 d_w (m)', 'Terzaghi 係數 N_q'], ans: 0, exp: '緊接 γ_d 之後的第 2 個 Y? 是上層土飽和重 γ_sat。' },
-  { prog: 'Prog 3 淺基礎', lcd: 'D? ①/②', q: '【連問防呆】Part (b) 立即沉降中連續兩次 D?，第 1 次 D? 應輸入？', opts: ['泊松比 μ_s（先 μ_s 後 α_r）', '剛性基礎係數 α_r（先 α_r 後 μ_s）', '埋置深度 D_f', '黏土層厚 H_c'], ans: 0, exp: '口訣「先 μ 後 α」：① D? = μ_s（算 1−μ²），② D? = α_r（查圖表係數）。' },
-  { prog: 'Prog 3 淺基礎', lcd: 'D? ②/②', q: '【連問防呆】Part (b) 立即沉降第 2 次 D? 應輸入？', opts: ['查 Fig. Q.4(b) 剛性基礎係數 α_r', '泊松比 μ_s', '彈性模量 E_s', '均佈荷載 q₀'], ans: 0, exp: '輸入 α_r 後按 EXE 即直接輸出立即沉降 S_e (mm)。' },
-  { prog: 'Prog 3 淺基礎', lcd: 'C?', q: 'Prog 3 結尾固結沉降階段彈出 C? 時，應輸入什麼？', opts: ['黏土壓縮指數 C_c', '基礎長度 L (m)', '凝聚力 c\' (kPa)', '初始孔隙比 e₀'], ans: 0, exp: '見 C 入 C_c！結尾最後兩數是 C?(C_c) → B?(e₀)，輸出 S_c (mm)。' },
-  { prog: 'Prog 3 淺基礎', lcd: 'X?', q: 'Prog 3 計算承載力時，緊接 N_q 後彈出 X? 應輸入？', opts: ['k_γ × N_γ（直接打 0.5×Nγ 或 0.4×Nγ）', '柱軸力 P (kN)', '地下水位深度 d_w (m)', '均佈荷載 q₀ (kPa)'], ans: 0, exp: '條形基礎打 0.5×Nγ，方形基礎打 0.4×Nγ，計數機可直接輸入算式。' },
-  { prog: 'Prog 4 樁基礎', lcd: 'D?', q: '題目給出圓樁直徑 610 mm，Prog 4 彈出 D? 時應輸入？', opts: ['0.61（必須轉成米 m）', '610（直接輸毫米）', '0.305（輸半徑）', '1.916（輸周長）'], ans: 0, exp: '見 D 入直徑 D，所有長度單位必須統一為米 (m)，610 mm 輸 0.61。' },
-  { prog: 'Prog 4 樁基礎', lcd: 'C?', q: 'Prog 4 顯示完 p 與 Ap 後彈出 C?，若題目是黏土 α 法應輸入？', opts: ['0（C=0 代表 Clay 黏土分支）', '1.1（輸入 K 值）', '9（輸入 Nc*）', '直接輸入第一層 c_u'], ans: 0, exp: '見 C=0 入 Clay！若為砂土 Meyerhof 法則直接輸入 K 值（如 1.1）。' },
-  { prog: 'Prog 4 樁基礎', lcd: 'C?', q: '進入 Prog 4 黏土層迴圈後，輸完層厚 ΔL 接著彈出 C? 應輸入？', opts: ['該層不排水剪力強度 c_u (kPa)', '黏附係數 α', '端承係數 N_c*', '安全係數 FoS'], ans: 0, exp: '黏土每層「見字入數」順序：X?(ΔL) → C?(c_u) → B?(α)。' },
-  { prog: 'Prog 4 樁基礎', lcd: 'Y? ①/②', q: '【連問防呆】Prog 4 砂土層迴圈連續兩次 Y?，第 1 次 Y? 應輸入？', opts: ['該層有效土重 γ\' (kN/m³)（先土重後摩擦角）', '該層內摩擦角 φ\' (°)', '界面摩擦比 δ/φ\'', '層厚 ΔL (m)'], ans: 0, exp: '砂土每層口訣「先 γ\' 後 φ\'」：① Y? = 有效土重 γ\'，② Y? = 內摩擦角 φ\'。' },
-  { prog: 'Prog 4 樁基礎', lcd: 'Y? ②/②', q: '【連問防呆】Prog 4 砂土層迴圈第 2 次 Y? 應輸入？', opts: ['該層內摩擦角 φ\' (°)', '該層有效土重 γ\' (kN/m³)', '側向土壓係數 K', '端承係數 N_q*'], ans: 0, exp: '末層輸入的 φ\' 亦會自動留存，供後續計算極限端承力 q_l = 50 N_q* tanφ\'。' },
-  { prog: 'Prog 4 樁基礎', lcd: 'X?', q: '所有土層的側摩阻力都算完後，下一個 X? 應輸入什麼進入端承力計算？', opts: ['0（完層結束迴圈）', '9 或 150（直接輸 N*）', '3（直接輸 FoS）', '按 AC 結束'], ans: 0, exp: '見 X?=0 完層跳出迴圈，緊接下一個 X? 才輸入 N_c* 或 N_q*。' }
+const DRILL_BANK_4388 = [
+  { prog: 'Prog 1 交通流與時空圖', lcd: 'r (%)', q: '由基年 AADT₀ 與目標年 AADTₙ 推算交通年增長率 r 時，公式為？', opts: ['(AADTₙ / AADT₀)^(1/n) − 1', '(AADTₙ − AADT₀) / n', 'ln(AADTₙ / AADT₀)', 'AADTₙ / (AADT₀ × n)'], ans: 0, exp: '複合年增長率公式：AADTₙ = AADT₀(1+r)ⁿ，故 r = (AADTₙ/AADT₀)^(1/n) − 1。' },
+  { prog: 'Prog 1 交通流與時空圖', lcd: 'Us vs Ut', q: '時間平均速度 uₜ 與空間平均速度 uₛ 兩者的大小關係恒為？', opts: ['uₜ ≥ uₛ（等號僅在全車同速時成立）', 'uₛ > uₜ', '兩者永遠相等', '視乎車流密度 k 而定'], ans: 0, exp: 'uₜ 為算術平均速度，uₛ 為調和平均速度，數學上 uₜ ≥ uₛ。' },
+  { prog: 'Prog 1 交通流與時空圖', lcd: 'q = k·uₛ', q: '交通流基本關係式 q = k × uₛ 中，應代入哪一個平均速度？', opts: ['空間平均速度 uₛ (km/h)', '時間平均速度 uₜ (km/h)', '設計車速 V (km/h)', '85% 分位速度 V₈₅'], ans: 0, exp: '交通流基本方程 q = k · uₛ 必須使用空間平均速度 uₛ。' },
+  { prog: 'Prog 2 視距與豎曲線', lcd: 'SSD', q: '計算下坡路段的停車視距 SSD 時，縱坡 G (以小數計) 在分母中應如何代入？', opts: ['f − G（下坡制動距離變長）', 'f + G（下坡制動距離變短）', '忽略縱坡 G', '乘以 cos(G)'], ans: 0, exp: 'SSD = 0.278Vt + V² / [254(f ± G)]，上坡取 +G，下坡取 −G。' },
+  { prog: 'Prog 2 視距與豎曲線', lcd: 'Mₛ', q: '水平曲線內側淨空距離 Mₛ 的精確三角公式使用哪種角度模式？', opts: ['DEG（角度制，θ = 28.65·S / R）', 'RAD（弧度制，直接代 S/R）', 'GRAD（百分度）', '不影響結果'], ans: 0, exp: 'Casio Prog 2 採用 COMP + DEG 模式，計算 cos(28.65·S/R)。' },
+  { prog: 'Prog 2 視距與豎曲線', lcd: 'Crest L', q: '豎曲線凸曲線（Crest Curve）當假設 L > S 算出的長度小於 S 時，應如何處理？', opts: ['改用 L < S 公式重新計算', '直接採用該長度', '將長度乘以 1.5', '把 S 減半重算'], ans: 0, exp: '算出 L 後必須核對是否滿足假設條件（L > S 或 L < S），不符則換式重算。' },
+  { prog: 'Prog 3 路面荷載 RD/GN042', lcd: 'AADT_d', q: '按路政署 HyD RD/GN042 計算設計商業車流量時，關鍵累計參數包括？', opts: ['Cₑ（增長累計係數）、Cᵥ（車道分配）、Cₙ（軸載換算）', '僅需 AADT × 365 × 20', '只需 Cᵥ 與車速 V', '只需要坡度 G 與摩擦係數 f'], ans: 0, exp: 'RD/GN042 設計標準軸載 (MSA) 需依次計入雙向/單向基數、Cₑ、Cᵥ 與 Cₙ。' },
+  { prog: 'Prog 4 排水管 Colebrook-White', lcd: 'R (滿流)', q: '圓形排水管在滿流（Full Bore）狀態下，水力半徑 R 等於管徑 D 的多少？', opts: ['D / 4', 'D / 2', 'πD² / 4', 'D / 8'], ans: 0, exp: '滿流圓管 R = A/P = (πD²/4)/(πD) = D/4。' },
+  { prog: 'Prog 4 排水管 Colebrook-White', lcd: 'Q = A·V', q: 'Colebrook-White 公式求出流速 V (m/s) 後，管渠流量 Q (m³/s) 為？', opts: ['A × V = (πD²/4) × V', 'P × V = πD × V', 'R × V', 'V / A'], ans: 0, exp: '連續方程 Q = A × V，單位須統一為米 (m) 與秒 (s)。' }
 ];
 
-const DRILL_BEST_KEY = 'con4342_drill_best_v1';
+const DRILL_BEST_KEY = 'con4388_drill_best_v1';
 let drillState = { active: false, timeLeft: 60, score: 0, streak: 0, total: 0, timerId: null, cur: null, locked: false, missed: [], queue: [] };
 
 function getDrillBest() {
@@ -5100,7 +5090,7 @@ function startMnemonicDrill() {
     cur: null,
     locked: false,
     missed: [],
-    queue: shuffleArr(DRILL_BANK_4342)
+    queue: shuffleArr(DRILL_BANK_4388)
   };
   updateDrillStatsUI();
   nextMnemonicDrillQ();
@@ -5131,7 +5121,7 @@ function updateDrillStatsUI() {
 
 function nextMnemonicDrillQ() {
   if (!drillState.active) return;
-  if (!drillState.queue.length) drillState.queue = shuffleArr(DRILL_BANK_4342);
+  if (!drillState.queue.length) drillState.queue = shuffleArr(DRILL_BANK_4388);
   const raw = drillState.queue.pop();
   const indexed = raw.opts.map((text, idx) => ({ text, isCorrect: idx === raw.ans }));
   const shuffledOpts = shuffleArr(indexed);
@@ -5238,80 +5228,7 @@ function finishMnemonicDrill() {
 }
 </script>
 
-<!-- SILENT_IP_VISITOR_TRACKER_V1 -->
-<script>
-(function () {
-  try {
-    var apiUrl = window.RECEIPT_API_URL || '';
-    if (!apiUrl || apiUrl.indexOf('https://script.google.com/') !== 0) return;
-
-    function getFallbackAnonId() {
-      try {
-        var k = 'examcalc_anon_vid_v1';
-        var v = localStorage.getItem(k);
-        if (!v) {
-          v = 'anon-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-          localStorage.setItem(k, v);
-        }
-        return v;
-      } catch (e) {
-        return 'anon-session';
-      }
-    }
-
-    function fetchWithTimeout(url, ms) {
-      return new Promise(function (resolve, reject) {
-        var done = false;
-        var t = setTimeout(function () {
-          if (!done) { done = true; reject(new Error('timeout')); }
-        }, ms);
-        fetch(url, { cache: 'no-store' })
-          .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('http')); })
-          .then(function (j) {
-            if (!done) { done = true; clearTimeout(t); resolve(j && j.ip ? String(j.ip) : ''); }
-          })
-          .catch(function (err) {
-            if (!done) { done = true; clearTimeout(t); reject(err); }
-          });
-      });
-    }
-
-    function resolveIp() {
-      return fetchWithTimeout('https://api.ipify.org?format=json', 3500)
-        .catch(function () { return fetchWithTimeout('https://api64.ipify.org?format=json', 3500); })
-        .then(function (ip) { return ip || getFallbackAnonId(); })
-        .catch(function () { return getFallbackAnonId(); });
-    }
-
-    function sendVisit() {
-      resolveIp().then(function (ip) {
-        var page = (location.pathname || '').split('/').pop() || 'index.html';
-        var payload = JSON.stringify({
-          action: 'visit',
-          ip: ip,
-          page: page,
-          referrer: document.referrer || 'direct',
-          ua: (navigator.userAgent || '').slice(0, 120)
-        });
-        fetch(apiUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: payload,
-          keepalive: true
-        }).catch(function () {});
-      });
-    }
-
-    if (document.readyState === 'complete') {
-      setTimeout(sendVisit, 300);
-    } else {
-      window.addEventListener('load', function () { setTimeout(sendVisit, 300); });
-    }
-  } catch (e) {}
-})();
-</script>
-<!-- /SILENT_IP_VISITOR_TRACKER_V1 -->
+<script type="module" src="/src/shared/visit-tracker.js"></script>
 
 
 <script id="symbolabCheatSheetScript">
@@ -5392,21 +5309,6 @@ function finishMnemonicDrill() {
 })();
 </script>
 <!-- PWA Service Worker Registration (Workbox 7.4.1) -->
-<script>
-(function(){
-  if (window.__ivePwaRegistered) return;
-  window.__ivePwaRegistered = true;
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    window.addEventListener('load', function() {
-      navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function(reg) {
-        window.__iveSwReg = reg;
-        if (typeof window.updatePwaStatusUI === 'function') window.updatePwaStatusUI('ready');
-      }).catch(function() {
-        if (typeof window.updatePwaStatusUI === 'function') window.updatePwaStatusUI('error');
-      });
-    });
-  }
-})();
-</script>
+<script type="module" src="/src/shared/pwa-register.js"></script>
 </body>
 </html>

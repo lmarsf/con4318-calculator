@@ -1,0 +1,123 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+
+const root = process.cwd();
+const htmlFiles = ['index.html', 'con4318.html', 'con4334.html', 'con4342.html', 'con4388.html'];
+const requiredPublicAssets = [
+  'public/icon.svg',
+  'public/apple-touch-icon.png',
+  'public/pwa-192x192.png',
+  'public/pwa-512x512.png',
+  'public/pwa-maskable-512x512.png',
+];
+let errors = 0;
+
+for (const asset of requiredPublicAssets) {
+  const full = path.join(root, asset);
+  if (!fs.existsSync(full) || fs.statSync(full).size < 100) {
+    console.error(`[FAIL] Missing or empty PWA asset: ${asset}`);
+    errors++;
+  }
+}
+
+for (const file of htmlFiles) {
+  const full = path.join(root, file);
+  const src = fs.readFileSync(full, 'utf8');
+  const subjectMatch = file.match(/^con(\d{4})\.html$/);
+  const subjectCode = subjectMatch ? subjectMatch[1] : null;
+
+  // 1. Validate all inline <script> blocks with vm.Script
+  const scriptRe = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+  let idx = 0;
+  let m;
+  while ((m = scriptRe.exec(src)) !== null) {
+    idx++;
+    try {
+      new vm.Script(m[1], { filename: `${file}#script-${idx}` });
+    } catch (err) {
+      console.error(`[FAIL] Syntax error in ${file} script #${idx}: ${err.message}`);
+      errors++;
+    }
+  }
+
+  // 2. Forbid new Function, direct eval(, Tailwind CDN JIT, and inline ipify duplication
+  if (/\bnew\s+Function\s*\(/.test(src)) {
+    console.error(`[FAIL] Found 'new Function(' in ${file}`);
+    errors++;
+  }
+  if (/(?<![A-Za-z0-9_$.])eval\s*\(/.test(src)) {
+    console.error(`[FAIL] Found direct 'eval(' in ${file}`);
+    errors++;
+  }
+  if (src.includes('cdn.tailwindcss.com')) {
+    console.error(`[FAIL] Found runtime Tailwind CDN in ${file}`);
+    errors++;
+  }
+  if (src.includes('api.ipify.org')) {
+    console.error(`[FAIL] Found duplicated inline ipify call in ${file} (must use /src/shared/visit-tracker.js)`);
+    errors++;
+  }
+
+  // 3. Enforce shared modules & Apple Touch Icon
+  for (const req of ['/src/shared/pwa-register.js', '/src/shared/license-core.js', '/src/shared/visit-tracker.js', '/apple-touch-icon.png']) {
+    if (!src.includes(req)) {
+      console.error(`[FAIL] Missing '${req}' in ${file}`);
+      errors++;
+    }
+  }
+
+  // 4. Enforce unified VALID_SCOPES across all 5 pages
+  if (!src.includes("'4342P7'") || !src.includes("'CON4388'")) {
+    console.error(`[FAIL] Out-of-sync VALID_SCOPES in ${file}`);
+    errors++;
+  }
+
+  // 5. Enforce complete SYNC_KEYS in index.html
+  if (file === 'index.html') {
+    for (const key of ['con4318_sim_backup_v1', 'con4342_sim_backup_v1', 'con4388_sim_backup_v1', 'con4388_drill_best_v1']) {
+      if (!src.includes(`'${key}'`)) {
+        console.error(`[FAIL] Missing '${key}' in index.html SYNC_KEYS`);
+        errors++;
+      }
+    }
+  }
+
+  // 6. Enforce subject localStorage isolation
+  if (subjectCode) {
+    const lsMatches = [...src.matchAll(/['"](con(\d{4})_[a-zA-Z0-9_]+)['"]/g)];
+    for (const lm of lsMatches) {
+      if (lm[2] !== subjectCode) {
+        console.error(`[FAIL] Cross-subject storage key '${lm[1]}' found in ${file}`);
+        errors++;
+      }
+    }
+  }
+
+  // 7. Zero stray CON4342 copy in con4388.html
+  if (file === 'con4388.html') {
+    src.split('\n').forEach((line, i) => {
+      if (line.includes('4342') && !line.includes('VALID_SCOPES')) {
+        console.error(`[FAIL] Stray '4342' reference in con4388.html:${i + 1}`);
+        errors++;
+      }
+    });
+  }
+
+  // 8. Timer cleanup guard in con4342.html
+  if (file === 'con4342.html') {
+    const clearMatches = src.match(/clearInterval\(\s*log5bDrawTimer\s*\)/g) || [];
+    if (clearMatches.length < 4) {
+      console.error(`[FAIL] Expected >= 4 clearInterval(log5bDrawTimer) guards in con4342.html, found ${clearMatches.length}`);
+      errors++;
+    }
+  }
+
+  console.log(`[OK] ${file} (${idx} inline scripts verified)`);
+}
+
+if (errors > 0) {
+  console.error(`\nStatic audit FAILED with ${errors} error(s).`);
+  process.exit(1);
+}
+console.log('\nPASS: All Step 1–3 static, security, PWA, license-sync, and storage-isolation checks passed!');

@@ -1,0 +1,28 @@
+{
+  "name": "ive-civil-portal",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "IVE Civil Engineering Multi-Subject Casio fx-50FH / fx-3650P Offline PWA Portal (CON4318, CON4334, CON4342, CON4388)",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:math": "node scripts/test-safe-math.mjs",
+    "audit:static": "node scripts/audit-static.mjs",
+    "check": "npm run test:math && npm run test:license && npm run audit:static",
+    "test:license": "node scripts/test-license.mjs",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@tailwindcss/vite": "^4.1.8",
+    "tailwindcss": "^4.1.8",
+    "vite": "^6.3.5",
+    "vite-plugin-pwa": "^1.0.0",
+    "vite-plugin-sri-gen": "^1.7.6"
+  }
+}
