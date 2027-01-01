@@ -67,14 +67,31 @@ for (const p of PAGES) {
 
     if (p.path === '/con4342.html') {
       const allNewPapersOk = await page.evaluate(() => {
-        if (typeof window.setConsolDrawStep !== 'function') return false;
-        // Verify Topic 1 Reactive Auto-Calc & Leader-Line overlay on AY 24/25
+        if (typeof window.setConsolDrawStep !== 'function') return { ok: false, step: 'missing_setConsolDrawStep' };
+        if (typeof window.setAppMode !== 'function') return { ok: false, step: 'missing_setAppMode' };
+
+        // 1. Verify Exam Mode locks reactive auto-calc by default
         window.selectTopic(1);
         window.loadPaper('2425');
+        window.setAppMode('exam');
         window.setActiveField('s_phi1', 'sub');
         window.fillSubField('s_phi1', 28);
-        const ka1Inp = document.querySelector('input[data-ans-input="Ka1"]');
-        if (!ka1Inp || Math.abs(Number(ka1Inp.value) - 0.361) > 0.002) return false;
+        const ka1Exam = document.querySelector('input[data-ans-input="Ka1"]');
+        if (!ka1Exam || ka1Exam.value !== '') return { ok: false, step: 'exam_mode_should_lock', val: ka1Exam?.value };
+
+        // 2. Verify Practice Mode enables reactive auto-calc & SVG leader-line overlay
+        window.setAppMode('practice');
+        window.setActiveField('s_phi1', 'sub');
+        window.fillSubField('s_phi1', 28);
+        const ka1Practice = document.querySelector('input[data-ans-input="Ka1"]');
+        if (!ka1Practice || Math.abs(Number(ka1Practice.value) - 0.361) > 0.002) {
+          return { ok: false, step: 'practice_autocalc_failed', val: ka1Practice?.value };
+        }
+        if (!document.getElementById('qRefLeaderSvg')) {
+          return { ok: false, step: 'missing_leader_svg' };
+        }
+
+        // 3. Verify all past papers & Topic 6 drag-ruler practice
         const checks = [
           [1, ['1617_2nc09', '1617_2nc10', 'test_sol_q2', 'a1_q3']],
           [2, ['test_sol_q4']],
@@ -96,9 +113,9 @@ for (const p of PAGES) {
             window.toggleConsolDragPractice();
           }
         }
-        return true;
+        return { ok: true };
       });
-      expect(allNewPapersOk).toBe(true);
+      expect(allNewPapersOk).toEqual({ ok: true });
     }
 
     if (p.path === '/con4388.html') {
