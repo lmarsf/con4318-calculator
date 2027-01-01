@@ -393,6 +393,38 @@ body.dark-mode .sol-box { background:#052e16; border-color:#15803d; }
 body.dark-mode .sol-head { color:#86efac; }
 body.dark-mode .sol-list { color:#e2e8f0; }
 body.dark-mode .sol-list li.sol-wrong { background:#450a0a; color:#fecaca; }
+.cs34-bar { margin:10px 0 4px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.cs34-bar-btns { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.cs34-sheet { margin-top:12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:12px 14px; }
+.cs34-sheet-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid #e2e8f0; }
+.cs34-sheet-title { font-size:13px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:6px; }
+.cs34-prog-pill { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#e0e7ff; color:#3730a3; }
+.cs34-cards { display:flex; flex-direction:column; gap:8px; }
+.cs34-card { background:#ffffff; border:1px solid #e2e8f0; border-left:4px solid #2563eb; border-radius:8px; padding:9px 12px; transition:opacity .18s ease; }
+.cs34-card.cs34-wrong { border-left-color:#dc2626; background:#fef2f2; }
+.cs34-card.cs34-pass { border-left-color:#16a34a; }
+.cs34-card.cs34-fail { border-left-color:#dc2626; }
+.cs34-card-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:5px; }
+.cs34-step-title { font-size:12.2px; font-weight:800; color:#0f172a; }
+.cs34-badges { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.cs34-clause { font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:4px; background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; }
+.cs34-math { overflow-x:auto; padding:4px 2px; font-size:12.5px; color:#0f172a; }
+.cs34-math .katex-display { margin:0.25em 0 !important; text-align:left !important; }
+.cs34-unity { margin-top:6px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:11.2px; color:#334155; }
+.cs34-unity-track { flex:1; min-width:120px; max-width:220px; height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden; }
+.cs34-unity-fill { height:100%; border-radius:999px; transition:width .25s ease; }
+.cs34-note { margin-top:5px; font-size:11.5px; color:#475569; line-height:1.5; }
+.cs34-err-tag { margin-top:4px; font-size:11.2px; font-weight:700; color:#b91c1c; }
+body.exam-mode:not(.exam-graded) .cs34-sheet { display:none !important; }
+body.dark-mode .cs34-sheet { background:#0f172a; border-color:#334155; }
+body.dark-mode .cs34-sheet-head { border-bottom-color:#334155; }
+body.dark-mode .cs34-sheet-title { color:#f1f5f9; }
+body.dark-mode .cs34-card { background:#1e293b; border-color:#334155; }
+body.dark-mode .cs34-card.cs34-wrong { background:#450a0a; border-color:#7f1d1d; }
+body.dark-mode .cs34-step-title, body.dark-mode .cs34-math { color:#f1f5f9; }
+body.dark-mode .cs34-clause { background:#334155; color:#cbd5e1; border-color:#475569; }
+body.dark-mode .cs34-unity, body.dark-mode .cs34-note { color:#cbd5e1; }
+body.dark-mode .cs34-unity-track { background:#334155; }
 body.dark-mode .rubric-box { background:#0f172a; border-color:#334155; }
 body.dark-mode .rubric-head, body.dark-mode .rubric-item { color:#cbd5e1; }
 body.dark-mode .code-tbl th { background:#1e293b; color:#e2e8f0; border-color:#334155; }
@@ -3673,11 +3705,17 @@ window.renderSymbolab34 = renderSymbolab34;
     renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
     bindAnswerInputs();
     bindRubricInputs(q);
+    const stepBtn = document.getElementById('btnRevealStepByStep');
     const revBtn = document.getElementById('btnRevealFullSteps');
+    if (stepBtn) stepBtn.onclick = () => {
+      if (isExamLocked()) { setMsg('考試模式已鎖定詳解，請按「交卷評分」後自動顯示完整列式。', true); return; }
+      revealWorkedSolution(q, [], 1);
+      const bar = document.getElementById('cs34TriggerBar'); if (bar) bar.style.display = 'none';
+    };
     if (revBtn) revBtn.onclick = () => {
       if (isExamLocked()) { setMsg('考試模式已鎖定詳解，請按「交卷評分」後自動顯示完整列式。', true); return; }
-      revealWorkedSolution(q, []);
-      revBtn.style.display = 'none';
+      revealWorkedSolution(q, [], null);
+      const bar = document.getElementById('cs34TriggerBar'); if (bar) bar.style.display = 'none';
     };
     if (q.id === 'aq1' || q.id === 'bq4') initSfdBmdChart(q);
   }
@@ -5178,152 +5216,336 @@ window.renderSymbolab34 = renderSymbolab34;
 
   function badgePF(ok) {
     return ok
-      ? '<span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#dcfce7;color:#15803d;font-weight:700;font-size:11px;">PASS</span>'
-      : '<span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#fee2e2;color:#b91c1c;font-weight:700;font-size:11px;">FAIL</span>';
+      ? '<span style="display:inline-block;padding:1px 7px;border-radius:4px;background:#dcfce7;color:#15803d;font-weight:800;font-size:10.5px;">PASS</span>'
+      : '<span style="display:inline-block;padding:1px 7px;border-radius:4px;background:#fee2e2;color:#b91c1c;font-weight:800;font-size:10.5px;">FAIL</span>';
   }
 
-  function buildWorkedSteps(q) {
+  function renderUnityBar34(u) {
+    if (!u) return '';
+    const lim = u.limit || 1.0;
+    const ratio = u.val / lim;
+    const pct = Math.min(100, Math.max(4, Math.round(ratio * 100)));
+    const color = !u.ok ? '#dc2626' : ratio > 0.85 ? '#d97706' : '#16a34a';
+    return `<div class="cs34-unity">
+      <span><strong>Unity Check (${u.label})：</strong><b>${round(u.val, 3)}</b> ${u.ok ? '≤' : '>'} ${lim.toFixed(1)}</span>
+      <div class="cs34-unity-track"><div class="cs34-unity-fill" style="width:${pct}%;background:${color};"></div></div>
+      ${badgePF(u.ok)}
+    </div>`;
+  }
+
+  // CalcSheet34: handcalcs (Formula -> Substitution -> Result) + Open-CalcSheet Unity Check + MasterMath Step Reveal
+  function buildCalcSheet34(q) {
     const p = q.p, a = q.ans;
     if (q.id === 'aq1') {
       const gk = round(p.slabThick * p.concGamma + p.finishes, 2);
-      const b2LoadNote = p.twoSideB1 ? `跨中受雙側 B1 集中力 2V₁ = ${round(2*a.v1,2)} kN` : p.singleMid ? `跨中受單支 B1 集中力 V₁ = ${a.v1} kN` : `於 ${p.b2a} m / ${p.b2L-p.b2a} m 受對稱雙集中力 V₁ = ${a.v1} kN`;
+      const sw1 = round(p.b1Mass / 100, 2), sw2 = round(p.b2Mass / 100, 2);
       const b1Vok = a.vc1 >= a.v1, b1LowV = a.v1 <= 0.6 * a.vc1, b1Mok = a.mcx1 >= a.m1;
       const b2Vok = a.vc2 >= a.v2, b2LowV = a.v2 <= 0.6 * a.vc2, b2Mok = a.mcx2 >= a.m2;
       const dOk = a.delta <= a.deltaLim;
+      const wLL = round(p.ll * p.b1S, 2);
+      const b2Mtex = p.twoSideB1
+        ? `M_2 = \\dfrac{(2V_1) L_2}{4} + \\dfrac{w_{\\mathrm{sw},2} L_2^2}{8} = \\dfrac{${round(2*a.v1,2)} \\times ${p.b2L}}{4} + \\dfrac{${a.wsw2} \\times ${p.b2L}^2}{8} = \\mathbf{${a.m2}\\,\\mathrm{kNm}}`
+        : p.singleMid
+        ? `M_2 = \\dfrac{V_1 L_2}{4} + \\dfrac{w_{\\mathrm{sw},2} L_2^2}{8} = \\dfrac{${a.v1} \\times ${p.b2L}}{4} + \\dfrac{${a.wsw2} \\times ${p.b2L}^2}{8} = \\mathbf{${a.m2}\\,\\mathrm{kNm}}`
+        : `M_2 = V_1 a + \\dfrac{w_{\\mathrm{sw},2} L_2^2}{8} = ${a.v1}(${p.b2a}) + \\dfrac{${a.wsw2} \\times ${p.b2L}^2}{8} = \\mathbf{${a.m2}\\,\\mathrm{kNm}}`;
       const steps = [
-        { k:'wd', txt:`<b>(a)(i) 設計樓板荷載：</b>g_k = ${p.slabThick}×${p.concGamma} + ${p.finishes} = ${gk} kN/m²；w_d = 1.4(${gk}) + 1.6(${p.ll}) = <b>${a.wd} kN/m²</b>（Prog 1 第 1 個 ◢）` },
-        { k:'w1', txt:`<b>(a)(ii) 次梁 B1 內力：</b>w₁ = ${a.wd}×${p.b1S} + 1.4(${round(p.b1Mass/100,2)}) = <b>${a.w1} kN/m</b>；V₁ = w₁L₁/2 = <b>${a.v1} kN</b>；M₁ = w₁L₁²/8 = <b>${a.m1} kNm</b>` },
-        { k:'v2', txt:`<b>(a)(ii) 主梁 B2 內力：</b>w_sw,2 = 1.4×${round(p.b2Mass/100,2)} = <b>${a.wsw2} kN/m</b>，${b2LoadNote} ⇒ V₂ = <b>${a.v2} kN</b>；M₂ = <b>${a.m2} kNm</b>` },
-        { k:'eps', txt:`<b>(a)(iii) 斷面分類：</b>ε = √(275/${p.py}) = <b>${a.eps}</b>（9ε = ${round(9*a.eps,2)}，80ε = ${round(80*a.eps,1)}）⇒ B1 與 B2 均屬 <b>Class 1 (Plastic)</b>` },
-        { k:'vc1', txt:`<b>(a)(iv) B1 抗剪與抗彎：</b>V_c = ${p.py}×${p.b1t}×${p.b1D}/(√3×1000) = <b>${a.vc1} kN</b> ${b1Vok?'≥':'<'} V₁ (${a.v1}) ${badgePF(b1Vok)}（0.6V_c = ${round(0.6*a.vc1,1)} kN，${b1LowV?'低剪力無折減':'高剪力需折減'}）；M_cx = min(${p.py}×${p.b1Sx}, 1.2×${p.py}×${p.b1Zx})×10⁻³ = <b>${a.mcx1} kNm</b> ${b1Mok?'≥':'<'} M₁ (${a.m1}) ${badgePF(b1Mok)}` },
-        { k:'delta', txt:`<b>(a)(iv) ${p.singleMid ? 'B2' : 'B1'} 活載撓度：</b>Δ = <b>${a.delta} mm</b> ${dOk?'≤':'>'} L/360 = <b>${a.deltaLim} mm</b> ${badgePF(dOk)}` },
-        { k:'vc2', txt:`<b>(a)(v) B2 抗剪與抗彎：</b>V_c = ${p.py}×${p.b2t}×${p.b2D}/(√3×1000) = <b>${a.vc2} kN</b> ${b2Vok?'≥':'<'} V₂ (${a.v2}) ${badgePF(b2Vok)}（${b2LowV?'低剪力':'高剪力'}）；M_cx = min(${p.py}×${p.b2Sx}, 1.2×${p.py}×${p.b2Zx})×10⁻³ = <b>${a.mcx2} kNm</b> ${b2Mok?'≥':'<'} M₂ (${a.m2}) ${badgePF(b2Mok)}` }
+        {
+          k: 'wd', title: '(a)(i) 樓板設計均佈荷載強度 (5 marks)', clause: 'HK Code Table 4.2',
+          tex: `w_d = 1.4 g_k + 1.6 q_k = 1.4(${p.slabThick}\\times ${p.concGamma} + ${p.finishes}) + 1.6(${p.ll}) = 1.4(${gk}) + ${round(1.6*p.ll,2)} = \\mathbf{${a.wd}\\,\\mathrm{kN/m^2}}`,
+          note: 'Prog 1 第 1 個 ◢ 輸出值（g = 10 m/s²）。'
+        },
+        {
+          k: 'w1', title: '(a)(ii) 次梁 B1 最大剪力與彎矩 (含自重)', clause: 'Statics',
+          tex: `w_1 = w_d s + 1.4 g_{\\mathrm{sw},1} = ${a.wd}(${p.b1S}) + 1.4(${sw1}) = \\mathbf{${a.w1}\\,\\mathrm{kN/m}},\\quad V_1 = \\dfrac{w_1 L_1}{2} = \\mathbf{${a.v1}\\,\\mathrm{kN}},\\quad M_1 = \\dfrac{w_1 L_1^2}{8} = \\mathbf{${a.m1}\\,\\mathrm{kNm}}`
+        },
+        {
+          k: 'v2', title: '(a)(ii) 主梁 B2 最大剪力與彎矩 (10 marks)', clause: 'Statics',
+          tex: `w_{\\mathrm{sw},2} = 1.4(${sw2}) = \\mathbf{${a.wsw2}\\,\\mathrm{kN/m}},\\quad V_2 = \\mathbf{${a.v2}\\,\\mathrm{kN}},\\quad ${b2Mtex}`
+        },
+        {
+          k: 'eps', title: '(a)(iii) 鋼材係數與斷面分類 (4 marks)', clause: 'HK Code Table 7.1',
+          tex: `\\varepsilon = \\sqrt{\\dfrac{275}{p_y}} = \\sqrt{\\dfrac{275}{${p.py}}} = \\mathbf{${a.eps}} \\implies 9\\varepsilon = ${round(9*a.eps,2)},\\; 80\\varepsilon = ${round(80*a.eps,1)} \\implies \\text{B1, B2 皆為 Class 1 (Plastic)}`
+        },
+        {
+          k: 'vc1', title: '(a)(iv) 次梁 B1 抗剪檢核', clause: 'HK Code Cl. 8.2.1',
+          tex: `V_c = \\dfrac{p_y \\, t \\, D}{\\sqrt{3}} = \\dfrac{${p.py} \\times ${p.b1t} \\times ${p.b1D}}{\\sqrt{3}\\times 1000} = \\mathbf{${a.vc1}\\,\\mathrm{kN}}`,
+          unity: { label: 'V₁ / V_c', val: a.v1 / a.vc1, limit: 1.0, ok: b1Vok },
+          note: `0.6 V_c = ${round(0.6*a.vc1,2)} kN ${b1LowV ? '≥' : '<'} V₁ (${a.v1} kN) → ${b1LowV ? '低剪力，無需折減抗彎容量。' : '高剪力，需折減抗彎容量！'}`
+        },
+        {
+          k: 'mcx1', title: '(a)(iv) 次梁 B1 抗彎檢核', clause: 'HK Code Cl. 8.2.2',
+          tex: `M_{cx} = \\min(p_y S_x,\\; 1.2 p_y Z_x) = \\min(${p.py}\\times ${p.b1Sx},\\; 1.2\\times ${p.py}\\times ${p.b1Zx})\\times 10^{-3} = \\mathbf{${a.mcx1}\\,\\mathrm{kNm}}`,
+          unity: { label: 'M₁ / M_cx', val: a.m1 / a.mcx1, limit: 1.0, ok: b1Mok }
+        },
+        {
+          k: 'delta', title: `(a)(iv) ${p.singleMid ? 'B2' : 'B1'} 活載撓度檢核 (11 marks)`, clause: 'HK Code Table 5.1',
+          tex: p.singleMid
+            ? `\\Delta = \\dfrac{P_{\\mathrm{LL}} L_2^3}{48 E I_x} = \\mathbf{${a.delta}\\,\\mathrm{mm}},\\qquad \\Delta_{\\lim} = \\dfrac{L}{360} = \\mathbf{${a.deltaLim}\\,\\mathrm{mm}}`
+            : `\\Delta = \\dfrac{5 w' L_1^4}{384 E I_x} = \\dfrac{5(${wLL})(${p.b1L*1000})^4}{384(205)(${p.b1Ix}\\times 10^4)} = \\mathbf{${a.delta}\\,\\mathrm{mm}},\\qquad \\Delta_{\\lim} = \\dfrac{${p.b1L*1000}}{360} = \\mathbf{${a.deltaLim}\\,\\mathrm{mm}}`,
+          unity: { label: 'Δ / (L/360)', val: a.delta / a.deltaLim, limit: 1.0, ok: dOk },
+          note: '脆性裝修（brittle finishes）活載撓度限值為 L/360，活載不乘 1.6 分項係數。'
+        },
+        {
+          k: 'vc2', title: '(a)(v) 主梁 B2 抗剪與抗彎檢核 (8 marks)', clause: 'HK Code Cl. 8.2.1–2',
+          tex: `V_c = \\dfrac{${p.py}\\times ${p.b2t}\\times ${p.b2D}}{\\sqrt{3}\\times 1000} = \\mathbf{${a.vc2}\\,\\mathrm{kN}},\\qquad M_{cx} = \\min(p_y S_x,\\; 1.2 p_y Z_x) = \\mathbf{${a.mcx2}\\,\\mathrm{kNm}}`,
+          unity: { label: 'M₂ / M_cx(B2)', val: a.m2 / a.mcx2, limit: 1.0, ok: b2Mok },
+          note: `剪力比 V₂/V_c = ${round(a.v2/a.vc2,3)} (${b2Vok?'PASS':'FAIL'}，${b2LowV?'低剪力':'高剪力'})。`
+        }
       ];
       if (!b1Mok || !dOk || !b2Mok) {
-        steps.push({ k:'rectify', txt:`<b>(b) 補救方案 (2 marks)：</b>因檢核出現 FAIL，建議①升級更高 S_x 與 I_x 嘅 UB 深梁截面；②縮短次梁間距 s 或增設中間支承柱以縮短有效跨距 L（Δ ∝ L⁴、M ∝ L²）。` });
+        steps.push({
+          k: 'rectify', title: '(b) 補救設計不足方案 (2 marks)', clause: 'Design Rectification',
+          tex: `\\text{1) 升級更高 } S_x, I_x \\text{ 之 UB 深梁} \\qquad \\text{2) 縮短次梁間距 } s \\text{ 或加設中間支承縮短 } L\\;(\\Delta \\propto L^4)`,
+          note: '注意：單純提高鋼材等級（如改用 S460）因彈性模量 E = 205 kN/mm² 不變，無法改善撓度超限。'
+        });
       }
       return steps;
     }
+
     if (q.id === 'bq2') {
-      if (p.kind === 'ch2_q3_torsion_bolts') {
+      if (p.kind === 'angle_bracket') {
+        const psSingle = round(0.375 * 2 * p.As, 1);
+        const ag1Val = round(2 * p.tAng * (p.L1 - 0.5 * p.tAng), 0);
+        const ag2Val = round(2 * p.tAng * (p.L2 - 0.5 * p.tAng), 0);
+        const b1 = round(0.55 * p.d * p.tp, 1), b2 = round(0.275 * p.eBolt * p.tp, 1), b3 = round(0.765 * p.lc * p.tp, 1), b4 = round(1.6 * p.d * p.tp, 1);
+        const LeffF = p.B0 - 2 * p.sf, LeffW = p.a0 - 2 * p.sw;
         return [
-          { k:'J', txt:`單板荷載 P = ${p.Ptot}/2 = <b>${a.P1} kN</b>；Σx² = 8×50² = 20,000，Σy² = 4×(50²+150²) = 100,000 → Σx²+Σy² = <b>${a.J} mm²</b>` },
-          { k:'FT', txt:`角點 r = √(50²+150²) = <b>${a.r} mm</b>，cosφ = 50/${a.r} = ${p.cosphi}；F_T = Pe·r/(Σx²+Σy²) = <b>${a.FT} kN</b>；F_s = ${a.P1}/8 = <b>${a.Fs} kN</b>` },
-          { k:'FR', txt:`合力 F_R = √(${a.Fs}² + ${a.FT}² + 2×${a.Fs}×${a.FT}×${p.cosphi}) = <b>${a.FR} kN</b>；M16 Gr 8.8 抗剪 P_s = 375×157×10⁻³ = <b>${a.Ps} kN</b> &gt; F_R ${badgePF(a.Ps >= a.FR)}` }
-        ];
-      }
-      if (p.kind === 'hw_splice_weld') {
-        return [
-          { k:'psTot', txt:`雙剪螺栓容量：ΣP_s = ${p.N} × (2 × 0.375 × ${p.As}) = <b>${a.psTot} kN</b>` },
-          { k:'pbbTot', txt:`螺栓承壓：ΣP_bb = ${p.N} × (${p.d} × ${p.tpCov}) = <b>${a.pbbTot} kN</b>；鋼板承壓 4 式取小值 P_bs,min = <b>${a.pbsMin} kN/顆</b> → 總計 <b>${a.pbsTot} kN</b>` },
-          { k:'PtCov', txt:`雙蓋板抗拉（t=${p.tpCov} mm, p_y=355）：P_t = <b>${a.PtCov} kN</b>；主鋼板抗拉（t=${p.tpMain} mm, p_y=345）：P_t = <b>${a.PtMain} kN</b>` },
-          { k:'Puw', txt:`四邊圍銲（Prog 2B Mode 2）：P_u = 1.4×${p.DLw} + 1.6×${p.LLw} = <b>${a.Puw} kN</b>；J = I_x + I_y = <b>${a.J}×10⁶ mm³</b>` },
-          { k:'sreq', txt:`最不利角點合應力 f_R = <b>${a.fR} N/mm</b> → s_req = f_R / (0.7×${p.pw}) = <b>${a.sreq} mm</b>` }
+          {
+            k: 'psTot', title: '(a)(i) 雙剪螺栓總抗剪承載力 (2 marks)', clause: 'HK Code Cl. 9.3.6.1',
+            tex: `\\Sigma P_s = n \\times 2(p_s A_s) = ${p.nBolts} \\times 2(0.375 \\times ${p.As}) = ${p.nBolts} \\times ${psSingle} = \\mathbf{${a.psTot}\\,\\mathrm{kN}}`,
+            unity: { label: 'P_u / ΣP_s', val: p.Pu / a.psTot, limit: 1.0, ok: a.psTot >= p.Pu }
+          },
+          {
+            k: 'pbbTot', title: '(a)(ii) 螺栓總承壓承載力 (2 marks)', clause: 'HK Code Cl. 9.3.6.1',
+            tex: `\\Sigma P_{bb} = n (p_{bb} d t_p) = ${p.nBolts} (1.0 \\times ${p.d} \\times ${p.tp}) = \\mathbf{${a.pbbTot}\\,\\mathrm{kN}}`,
+            unity: { label: 'P_u / ΣP_bb', val: p.Pu / a.pbbTot, limit: 1.0, ok: a.pbbTot >= p.Pu }
+          },
+          {
+            k: 'pbsTot', title: '(a)(iii) 雙角鋼承壓承載力 (6 marks)', clause: 'HK Code Cl. 9.3.6.1',
+            tex: `P_{bs,\\min} = \\min(0.55 d t_p=${b1},\\; 0.275 e t_p=${b2},\\; 0.765 l_c t_p=${b3},\\; 1.6 d t_p=${b4}) = \\mathbf{${a.pbsMin}\\,\\mathrm{kN}} \\implies \\Sigma P_{bs} = ${p.nBolts}\\times ${a.pbsMin} = \\mathbf{${a.pbsTot}\\,\\mathrm{kN}}`,
+            unity: { label: 'P_u / ΣP_bs', val: p.Pu / a.pbsTot, limit: 1.0, ok: a.pbsTot >= p.Pu },
+            note: `端距 e = ${p.eBolt} mm，淨距 l_c = ${p.pBolt} − ${p.hole} = ${p.lc} mm，兩片角鋼合計承壓厚度 t_p = ${p.tp} mm。`
+          },
+          {
+            k: 'Pt', title: '(a)(iv) 雙角鋼抗拉承載力 (7 marks)', clause: 'HK Code Cl. 8.6.3',
+            tex: `A_{\\mathrm{net}} = ${ag1Val+ag2Val} - 2(${p.nh}\\times ${p.hole}\\times ${p.tAng}) = \\mathbf{${a.An1}\\,\\mathrm{mm^2}},\\quad A_e = \\min(1.1 A_{\\mathrm{net}}, A_g) = \\mathbf{${a.Ae1}\\,\\mathrm{mm^2}}`,
+            note: `連接肢 a₁ = ${ag1Val} mm²，伸出肢 a₂ = ${ag2Val} mm² → 接著代入 P_t = p_y(A_e − 0.25 a₂)：`
+          },
+          {
+            k: 'Ae1', title: '(a)(iv) 雙角鋼淨截面抗拉檢核', clause: 'HK Code Cl. 8.6.3',
+            tex: `P_t = p_y (A_e - 0.25 a_2) = 0.355(${a.Ae1} - 0.25\\times ${ag2Val}) = \\mathbf{${a.Pt}\\,\\mathrm{kN}}`,
+            unity: { label: 'P_u / P_t', val: p.Pu / a.Pt, limit: 1.0, ok: a.Pt >= p.Pu }
+          },
+          {
+            k: 'sreqF', title: '(b) 鋼托架翼板角銲道檢核 (13 marks)', clause: 'HK Code Cl. 9.2.5',
+            tex: `F_T = \\dfrac{P \\cdot e}{(B_0 - 2 s_f) D} = \\dfrac{${p.Pw}\\times ${p.ew}}{${LeffF}\\times ${p.Dbr}} = \\mathbf{${a.FT}\\,\\mathrm{kN/mm}} \\implies s_{\\mathrm{req},f} = \\dfrac{1000 F_T}{0.7 p_w} = \\dfrac{${round(1000*a.FT,1)}}{0.7\\times ${p.pw}} = \\mathbf{${a.sreqF}\\,\\mathrm{mm}}`,
+            unity: { label: 's_req,f / s_f', val: a.sreqF / p.sf, limit: 1.0, ok: a.sreqF <= p.sf }
+          },
+          {
+            k: 'sreqW', title: '(b) 鋼托架腹板雙側角銲道檢核', clause: 'HK Code Cl. 9.2.5',
+            tex: `F_v = \\dfrac{P}{2(a_0 - 2 s_w)} = \\dfrac{${p.Pw}}{2(${LeffW})} = \\mathbf{${a.Fv}\\,\\mathrm{kN/mm}} \\implies s_{\\mathrm{req},w} = \\dfrac{1000 F_v}{0.7 p_w} = \\dfrac{${round(1000*a.Fv,1)}}{0.7\\times ${p.pw}} = \\mathbf{${a.sreqW}\\,\\mathrm{mm}}`,
+            unity: { label: 's_req,w / s_w', val: a.sreqW / p.sw, limit: 1.0, ok: a.sreqW <= p.sw }
+          }
         ];
       }
       if (p.kind === 'ecc_bolt_weld') {
         const ymaxVal = p.y1 + (p.rows - 1) * p.pitch;
         return [
-          { k:'Fs', txt:`偏心螺栓群（Prog 2B Mode 1）：單顆剪力 F_s = ${p.Pbolt}/(2×${p.rows}) = <b>${a.Fs} kN</b>；y_max = <b>${ymaxVal} mm</b>；Σy² = <b>${a.sumY2} mm²</b>` },
-          { k:'combo', txt:`最頂排拉力 F_t,max = <b>${a.Ftmax} kN</b>；拉剪複合比 F_s/P_s + F_T/P_nom（P_nom = 0.8A_s p_t）= <b>${a.combo}</b> ${a.combo<=1.4?'≤':'>'} 1.4 ${badgePF(a.combo<=1.4)}` },
-          { k:'fR', txt:`四邊圍銲（Prog 2B Mode 2）：J = <b>${a.J}×10⁶ mm³</b>；合應力 f_R = <b>${a.fR} N/mm</b> → s_req = <b>${a.sreq} mm</b>` }
+          {
+            k: 'Fs', title: '(a) 偏心螺栓群剪力與極慣性矩', clause: 'Prog 2B Mode 1',
+            tex: `F_s = \\dfrac{P}{2 n_{\\mathrm{rows}}} = \\dfrac{${p.Pbolt}}{${2*p.rows}} = \\mathbf{${a.Fs}\\,\\mathrm{kN}},\\quad y_{\\max} = ${ymaxVal}\\,\\mathrm{mm},\\quad \\Sigma y^2 = \\mathbf{${a.sumY2}\\,\\mathrm{mm^2}}`
+          },
+          {
+            k: 'combo', title: '(a) 最頂排螺栓拉力與拉剪複合檢核', clause: 'HK Code Cl. 9.3.6.3',
+            tex: `F_{t,\\max} = \\mathbf{${a.Ftmax}\\,\\mathrm{kN}},\\qquad \\dfrac{F_s}{P_s} + \\dfrac{F_{t,\\max}}{P_{\\mathrm{nom}}} = \\mathbf{${a.combo}}`,
+            unity: { label: '拉剪複合比', val: a.combo, limit: 1.4, ok: a.combo <= 1.4 }
+          },
+          {
+            k: 'sreq', title: '(b) 四邊圍銲偏心受扭角銲道', clause: 'HK Code Cl. 9.2.5',
+            tex: `P_u = 1.4(${p.DLw}) + 1.6(${p.LLw}) = \\mathbf{${a.Puw}\\,\\mathrm{kN}},\\quad J = \\mathbf{${a.J}\\times 10^6\\,\\mathrm{mm^3}},\\quad f_R = \\mathbf{${a.fR}\\,\\mathrm{N/mm}} \\implies s_{\\mathrm{req}} = \\dfrac{${a.fR}}{0.7\\times ${p.pw}} = \\mathbf{${a.sreq}\\,\\mathrm{mm}}`
+          }
         ];
       }
-      const psSingle = round(0.375 * 2 * p.As, 1);
-      const ag1Val = round(2 * p.tAng * (p.L1 - 0.5 * p.tAng), 0);
-      const ag2Val = round(2 * p.tAng * (p.L2 - 0.5 * p.tAng), 0);
-      const b1 = round(0.55 * p.d * p.tp, 1), b2 = round(0.275 * p.eBolt * p.tp, 1), b3 = round(0.765 * p.lc * p.tp, 1), b4 = round(1.6 * p.d * p.tp, 1);
-      const LeffF = p.B0 - 2 * p.sf, LeffW = p.a0 - 2 * p.sw;
+      if (p.kind === 'hw_splice_weld') {
+        return [
+          { k:'psTot', title:'Q.2 雙剪螺栓總剪力與承壓', clause:'Prog 2A Mode 1', tex:`\\Sigma P_s = \\mathbf{${a.psTot}\\,\\mathrm{kN}},\\quad \\Sigma P_{bb} = \\mathbf{${a.pbbTot}\\,\\mathrm{kN}},\\quad \\Sigma P_{bs} = \\mathbf{${a.pbsTot}\\,\\mathrm{kN}}` },
+          { k:'PtCov', title:'Q.2 雙蓋板與主板抗拉容量', clause:'HK Code Cl. 8.6', tex:`P_{t,\\mathrm{cov}} = \\mathbf{${a.PtCov}\\,\\mathrm{kN}},\\qquad P_{t,\\mathrm{main}} = \\mathbf{${a.PtMain}\\,\\mathrm{kN}}` },
+          { k:'sreq', title:'Q.3 四邊圍銲受扭銲道', clause:'Prog 2B Mode 2', tex:`P_u = \\mathbf{${a.Puw}\\,\\mathrm{kN}},\\quad J = \\mathbf{${a.J}\\times 10^6\\,\\mathrm{mm^3}},\\quad f_R = \\mathbf{${a.fR}\\,\\mathrm{N/mm}} \\implies s_{\\mathrm{req}} = \\mathbf{${a.sreq}\\,\\mathrm{mm}}` }
+        ];
+      }
       return [
-        { k:'psTot', txt:`<b>(a)(i) 螺栓抗剪 (2m)：</b>雙剪單顆 P_s = 2×0.375×${p.As} = ${psSingle} kN ⇒ ΣP_s = ${p.nBolts}×${psSingle} = <b>${a.psTot} kN</b> ≥ ${p.Pu} kN ${badgePF(a.psTot>=p.Pu)}` },
-        { k:'pbbTot', txt:`<b>(a)(ii) 螺栓承壓 (2m)：</b>ΣP_bb = ${p.nBolts}×(1.0×${p.d}×${p.tp}) = <b>${a.pbbTot} kN</b> ≥ ${p.Pu} kN ${badgePF(a.pbbTot>=p.Pu)}` },
-        { k:'pbsTot', txt:`<b>(a)(iii) 雙角鋼承壓 (6m)：</b>四式取小值 min(0.55dt=${b1}, 0.275et=${b2}, 0.765l_ct=${b3}, 1.6dt=${b4}) = <b>${a.pbsMin} kN/顆</b> ⇒ ΣP_bs = ${p.nBolts}×${a.pbsMin} = <b>${a.pbsTot} kN</b> ≥ ${p.Pu} kN ${badgePF(a.pbsTot>=p.Pu)}` },
-        { k:'Pt', txt:`<b>(a)(iv) 雙角鋼抗拉 (7m)：</b>a₁=${ag1Val}, a₂=${ag2Val}, A_g=${ag1Val+ag2Val}；A_net = ${a.An1} mm²；A_e = min(1.1A_net, A_g) = <b>${a.Ae1} mm²</b> ⇒ P_t = 0.355×(${a.Ae1} − 0.25×${ag2Val}) = <b>${a.Pt} kN</b> ≥ ${p.Pu} kN ${badgePF(a.Pt>=p.Pu)}` },
-        { k:'sreqF', txt:`<b>(b) 翼板角銲道 (13m)：</b>L_eff,f = ${p.B0} − 2(${p.sf}) = ${LeffF} mm；F_T = (${p.Pw}×${p.ew})/(${LeffF}×${p.Dbr}) = <b>${a.FT} kN/mm</b> ⇒ s_req,f = 1000F_T/(0.7×${p.pw}) = <b>${a.sreqF} mm</b> ≤ ${p.sf} mm ${badgePF(a.sreqF<=p.sf)}` },
-        { k:'sreqW', txt:`<b>(b) 腹板角銲道：</b>L_eff,w = ${p.a0} − 2(${p.sw}) = ${LeffW} mm；F_v = ${p.Pw}/(2×${LeffW}) = <b>${a.Fv} kN/mm</b> ⇒ s_req,w = 1000F_v/(0.7×${p.pw}) = <b>${a.sreqW} mm</b> ≤ ${p.sw} mm ${badgePF(a.sreqW<=p.sw)}` }
+        { k:'J', title:'(a) 單板荷載與螺栓群極慣性矩', clause:'Ch2 Q.3', tex:`P = \\dfrac{${p.Ptot}}{2} = \\mathbf{${a.P1}\\,\\mathrm{kN}},\\quad J = \\Sigma x^2 + \\Sigma y^2 = \\mathbf{${a.J}\\,\\mathrm{mm^2}},\\quad r = \\mathbf{${a.r}\\,\\mathrm{mm}}` },
+        { k:'FR', title:'(b) 最不利角點螺栓合力檢核', clause:'HK Code Cl. 9.3.6', tex:`F_T = \\mathbf{${a.FT}\\,\\mathrm{kN}},\\; F_s = \\mathbf{${a.Fs}\\,\\mathrm{kN}} \\implies F_R = \\mathbf{${a.FR}\\,\\mathrm{kN}},\\; P_s = \\mathbf{${a.Ps}\\,\\mathrm{kN}}`, unity:{ label:'F_R / P_s', val:a.FR/a.Ps, limit:1.0, ok:a.Ps>=a.FR } }
       ];
     }
+
     if (q.id === 'bq3') {
       if (p.kind === 'simple_ecc') {
         const Mxp = round(p.amp * a.Mx, 2), Myp = round(p.amp * a.My, 2);
         const McxEl = round(p.py * p.Zx / 1000, 1), McyEl = round(p.py * p.Zy / 1000, 1);
         const axCs = round(10 * a.Fc / (p.Ag * p.py), 3), axB = round(10 * a.Fc / (p.Ag * p.pc), 3);
         return [
-          { k:'Fc', txt:`<b>(a) 總軸力與彎矩 (3m)：</b>F_c = ${p.P}+${p.Px1}+${p.Py1}+${p.Py2} = <b>${a.Fc} kN</b>；上下柱平分 M_x = 0.5|${p.Py2}(${p.ey2/1000})−${p.Py1}(${p.ey1/1000})| = <b>${a.Mx} kNm</b>，M_y = 0.5×${p.Px1}(${p.ex/1000}) = <b>${a.My} kNm</b>；放大 ${p.amp} 倍 ⇒ M'_x = <b>${Mxp}</b>, M'_y = <b>${Myp} kNm</b>` },
-          { k:'csTot', txt:`<b>(b) 斷面承載力 (8m)：</b>M_cx = <b>${a.Mcx}</b>, M_cy = <b>${a.Mcy} kNm</b>；交互比 = ${axCs} + ${round(Mxp/a.Mcx,3)} + ${round(Myp/a.Mcy,3)} = <b>${a.csTot}</b> ${a.csTot<=1?'≤':'>'} 1.0 ${badgePF(a.csTot<=1)}` },
-          { k:'lamY', txt:`<b>(c) 長細比查表 (19m)：</b>λ_y = 100×${p.LE}/${p.ry} = <b>${a.lamY}</b>（Table 8.8c → p_cy = ${p.pc}）；λ_LT = 50×${p.L}/${p.ry} = <b>${a.lamLT}</b>（Table 8.3a → p_b = ${p.pb}）；彈性容量 p_y Z_x = ${McxEl}, p_y Z_y = ${McyEl} kNm` },
-          { k:'chk1', txt:`<b>(c) 檢核一（整體挫屈）：</b>${axB} + ${Mxp}/${McxEl} + ${Myp}/${McyEl} = <b>${a.chk1}</b> ${a.chk1<=1?'≤':'>'} 1.0 ${badgePF(a.chk1<=1)}` },
-          { k:'chk2', txt:`<b>(c) 檢核二（LTB）：</b>M_b = ${p.pb}×${p.Sx}/1000 = <b>${a.Mb} kNm</b> ⇒ ${axB} + ${Mxp}/${a.Mb} + ${a.My}/${McyEl} = <b>${a.chk2}</b> ${a.chk2<=1?'≤':'>'} 1.0 ${badgePF(a.chk2<=1)}` }
+          {
+            k: 'Fc', title: '(a) 總軸力與設計彎矩（上下柱平分）(3 marks)', clause: 'Statics + P-Δ-δ',
+            tex: `F_c = ${p.P}+${p.Px1}+${p.Py1}+${p.Py2} = \\mathbf{${a.Fc}\\,\\mathrm{kN}},\\quad M_x = \\mathbf{${a.Mx}\\,\\mathrm{kNm}},\\quad M_y = \\mathbf{${a.My}\\,\\mathrm{kNm}}`,
+            note: `乘以 P-Δ-δ 放大係數 ${p.amp}：M'_x = ${Mxp} kNm，M'_y = ${Myp} kNm。`
+          },
+          {
+            k: 'csTot', title: '(b) 斷面承載力複合檢核 (8 marks)', clause: 'HK Code Cl. 8.9.1',
+            tex: `\\dfrac{F_c}{A_g p_y} + \\dfrac{M'_x}{M_{cx}} + \\dfrac{M'_y}{M_{cy}} = ${axCs} + \\dfrac{${Mxp}}{${a.Mcx}} + \\dfrac{${Myp}}{${a.Mcy}} = \\mathbf{${a.csTot}}`,
+            unity: { label: '斷面複合比', val: a.csTot, limit: 1.0, ok: a.csTot <= 1.0 },
+            note: `M_cx = ${a.Mcx} kNm，M_cy = ${a.Mcy} kNm（已檢核 1.2 p_y Z 限值）。`
+          },
+          {
+            k: 'lamY', title: '(c) 長細比與設計強度查表 (19 marks)', clause: 'Table 8.8c & 8.3a',
+            tex: `\\lambda_y = \\dfrac{100 L_E}{r_y} = \\dfrac{${p.LE*100}}{${p.ry}} = \\mathbf{${a.lamY}} \\to p_{cy} = \\mathbf{${p.pc}},\\qquad \\lambda_{LT} = \\dfrac{50 L}{r_y} = \\mathbf{${a.lamLT}} \\to p_b = \\mathbf{${p.pb}\\,\\mathrm{N/mm^2}}`
+          },
+          {
+            k: 'chk1', title: '(c) 檢核一：整體壓彎挫屈', clause: 'HK Code Cl. 8.9.2',
+            tex: `\\dfrac{F_c}{A_g p_{cy}} + \\dfrac{m_x M'_x}{p_y Z_x} + \\dfrac{m_y M'_y}{p_y Z_y} = ${axB} + \\dfrac{${Mxp}}{${McxEl}} + \\dfrac{${Myp}}{${McyEl}} = \\mathbf{${a.chk1}}`,
+            unity: { label: 'Check 1 整體挫屈', val: a.chk1, limit: 1.0, ok: a.chk1 <= 1.0 }
+          },
+          {
+            k: 'chk2', title: '(c) 檢核二：側向扭轉挫屈 (LTB)', clause: 'HK Code Cl. 8.9.2',
+            tex: `M_b = p_b S_x = ${p.pb}\\times ${p.Sx}\\times 10^{-3} = \\mathbf{${a.Mb}\\,\\mathrm{kNm}} \\implies ${axB} + \\dfrac{${Mxp}}{${a.Mb}} + \\dfrac{${a.My}}{${McyEl}} = \\mathbf{${a.chk2}}`,
+            unity: { label: 'Check 2 LTB', val: a.chk2, limit: 1.0, ok: a.chk2 <= 1.0 }
+          }
         ];
       }
       return [
-        { k:'csTot', txt:`斷面檢核（Prog 3 Mode 1）：M_cx = <b>${a.Mcx} kNm</b>，M_cy = <b>${a.Mcy} kNm</b>，總交互比 = <b>${a.csTot}</b> ≤ 1.0 ${badgePF(a.csTot<=1)}` },
-        { k:'lamY', txt:`細長比（Prog 3 Mode 2）：λ_y = 100×${p.LE}/${p.ry} = <b>${a.lamY}</b>（查 Table 8.8 曲線 c 得 p_c = ${p.pc}）；λ_LT = <b>${a.lamLT}</b>（查 Table 8.3a 得 p_b = ${p.pb}）` },
-        { k:'chk1', txt:`整體挫屈檢核 Check 1 = <b>${a.chk1}</b> ≤ 1.0 ${badgePF(a.chk1<=1)}` },
-        { k:'chk2', txt:`側向扭轉挫屈檢核：M_b = ${p.pb}×${p.Sx}/1000 = <b>${a.Mb} kNm</b> → Check 2 = <b>${a.chk2}</b> ≤ 1.0 ${badgePF(a.chk2<=1)}` }
+        { k:'csTot', title:'(b) 斷面承載力複合檢核', clause:'HK Code Cl. 8.9.1', tex:`M_{cx} = \\mathbf{${a.Mcx}},\\; M_{cy} = \\mathbf{${a.Mcy}\\,\\mathrm{kNm}} \\implies \\text{斷面比} = \\mathbf{${a.csTot}}`, unity:{ label:'斷面複合比', val:a.csTot, limit:1.0, ok:a.csTot<=1.0 } },
+        { k:'lamY', title:'(c) 長細比與查表強度', clause:'Table 8.8c & 8.3a', tex:`\\lambda_y = \\mathbf{${a.lamY}} \\to p_{cy} = ${p.pc},\\qquad \\lambda_{LT} = \\mathbf{${a.lamLT}} \\to p_b = ${p.pb},\\; M_b = \\mathbf{${a.Mb}\\,\\mathrm{kNm}}` },
+        { k:'chk1', title:'(c) 檢核一：整體挫屈', clause:'HK Code Cl. 8.9.2', tex:`\\text{Check 1} = \\mathbf{${a.chk1}}`, unity:{ label:'Check 1', val:a.chk1, limit:1.0, ok:a.chk1<=1.0 } },
+        { k:'chk2', title:'(c) 檢核二：側向扭轉挫屈 (LTB)', clause:'HK Code Cl. 8.9.2', tex:`\\text{Check 2} = \\mathbf{${a.chk2}}`, unity:{ label:'Check 2', val:a.chk2, limit:1.0, ok:a.chk2<=1.0 } }
       ];
     }
+
     if (p.kind === 'ch3_q5_cantilever_ltb') {
       return [
-        { k:'Vc', txt:`抗剪檢核：A_v = 11.1×607.6 = 6744 mm² → V_c = 345×6744/√3×10⁻³ = <b>${a.Vc} kN</b> &gt; ${p.Vmax} kN（低剪力）` },
-        { k:'MbAB', txt:`Case 1 主跨 AB（Prog 4 Mode 2, l_e=7m）：λ=143.4, v=0.874 → λ_LT = <b>${a.lamLT_AB}</b> → p_b = <b>${a.pbAB} N/mm²</b> → M_b = <b>${a.MbAB} kNm</b>` },
-        { k:'MdesAB', txt:`Case 1 m_LT（Prog 4 Mode 1）：0.2+(0.15×${p.M2}+0.5×${p.M3}+0.15×${p.M4})/${p.MmaxAB} = <b>${a.mLT_AB}</b> → m_LT·M_max = <b>${a.MdesAB} kNm</b> &lt; M_b → OK` },
-        { k:'MbBC', txt:`Case 2 懸臂 BC（Prog 4 Mode 2, l_e=3m）：λ=61.5, v=0.970 → λ_LT = <b>${a.lamLT_BC}</b> → p_b = <b>${a.pbBC} N/mm²</b> → M_b = <b>${a.MbBC} kNm</b> &gt; ${p.MmaxBC} kNm（m_LT=1.0）→ OK` }
+        { k:'Vc', title:'(a) 抗剪承載力檢核', clause:'HK Code Cl. 8.2.1', tex:`V_c = \\dfrac{345\\times 11.1\\times 607.6}{\\sqrt{3}\\times 1000} = \\mathbf{${a.Vc}\\,\\mathrm{kN}}`, unity:{ label:'V / V_c', val:p.Vmax/a.Vc, limit:1.0, ok:a.Vc>=p.Vmax } },
+        { k:'MdesAB', title:'(b) Case 1 主跨 AB LTB (l_e = 7 m)', clause:'HK Code Cl. 8.3.5', tex:`m_{LT} = \\mathbf{${a.mLT_AB}},\\; m_{LT} M_{\\max} = \\mathbf{${a.MdesAB}\\,\\mathrm{kNm}},\\; \\lambda_{LT} = \\mathbf{${a.lamLT_AB}} \\to p_b = ${a.pbAB} \\implies M_b = \\mathbf{${a.MbAB}\\,\\mathrm{kNm}}`, unity:{ label:'m_LT M_max / M_b', val:a.MdesAB/a.MbAB, limit:1.0, ok:a.MbAB>=a.MdesAB } },
+        { k:'MbBC', title:'(c) Case 2 懸臂 BC LTB (l_e = 3 m)', clause:'HK Code Cl. 8.3.5', tex:`\\lambda_{LT} = \\mathbf{${a.lamLT_BC}} \\to p_b = ${a.pbBC} \\implies M_b = \\mathbf{${a.MbBC}\\,\\mathrm{kNm}}`, unity:{ label:'M_B / M_b', val:p.MmaxBC/a.MbBC, limit:1.0, ok:a.MbBC>=p.MmaxBC } }
       ];
     }
     if (p.kind === 'hw_asym_beam') {
       return [
-        { k:'RA', txt:`支座反力：R_A = <b>${a.RA} kN</b>，R_C = <b>${a.RC} kN</b>；B 點最大彎矩 M_B = <b>${a.MB} kNm</b>` },
-        { k:'mLT', txt:`Prog 4 Mode 1：輸入 M₂=${p.M2}, M₃=${p.M3}, M₄=${p.M4}, M_max=${a.MB} → m_LT = <b>${a.mLT}</b>，m_LT M_max = <b>${a.mLT_Mx} kNm</b>` },
-        { k:'Mb', txt:`Prog 4 Mode 2：λ_LT = <b>${a.lamLT}</b> → 查 Table 8.3a 線性插值 p_b = <b>${a.pb} N/mm²</b> → M_b = <b>${a.Mb} kNm</b>` }
+        { k:'RA', title:'(a)–(b) 支座反力與最大彎矩', clause:'Statics', tex:`R_A = \\mathbf{${a.RA}\\,\\mathrm{kN}},\\quad R_C = \\mathbf{${a.RC}\\,\\mathrm{kN}},\\quad M_B = \\mathbf{${a.MB}\\,\\mathrm{kNm}}` },
+        { k:'Mb', title:'(c) AB 段 LTB 檢核 (L_E = 5 m)', clause:'HK Code Cl. 8.3.5', tex:`m_{LT} = \\mathbf{${a.mLT}},\\; m_{LT} M_{\\max} = \\mathbf{${a.mLT_Mx}\\,\\mathrm{kNm}},\\; \\lambda_{LT} = \\mathbf{${a.lamLT}} \\to p_b = ${a.pb} \\implies M_b = \\mathbf{${a.Mb}\\,\\mathrm{kNm}}`, unity:{ label:'m_LT M_max / M_b', val:a.mLT_Mx/a.Mb, limit:1.0, ok:a.Mb>=a.mLT_Mx } }
       ];
     }
     if (p.kind === 'overhang_ft') {
       return [
-        { k:'RB', txt:`支座反力：R_B = <b>${a.RB} kN</b>，R_D = <b>${a.RD} kN</b>；|M_B| = <b>${a.MB} kNm</b>，M_C = <b>${a.MC} kNm</b>` },
-        { k:'Mb_bc', txt:`BC 段 LTB（Prog 4 Mode 2）：λ_LT = <b>${a.lamLT_bc}</b> → p_b = <b>${a.pb_bc}</b> → M_b = <b>${a.Mb_bc} kNm</b>` },
-        { k:'Mb_ab', txt:`AB 懸臂段 LTB：λ_LT = <b>${a.lamLT_ab}</b> → p_b = <b>${a.pb_ab}</b> → M_b = <b>${a.Mb_ab} kNm</b>` }
+        { k:'RB', title:'(a)–(b) 支座反力與關鍵彎矩', clause:'Statics', tex:`R_B = \\mathbf{${a.RB}\\,\\mathrm{kN}},\\; R_D = \\mathbf{${a.RD}\\,\\mathrm{kN}},\\; |M_B| = \\mathbf{${a.MB}\\,\\mathrm{kNm}},\\; M_C = \\mathbf{${a.MC}\\,\\mathrm{kNm}}` },
+        { k:'Mb_bc', title:'(c) BC 段 LTB (L_E = 6 m)', clause:'HK Code Cl. 8.3.5', tex:`\\lambda_{LT} = \\mathbf{${a.lamLT_bc}} \\to p_b = ${a.pb_bc} \\implies M_b = \\mathbf{${a.Mb_bc}\\,\\mathrm{kNm}}`, unity:{ label:'M_C / M_b(BC)', val:a.MC/a.Mb_bc, limit:1.0, ok:a.Mb_bc>=a.MC } },
+        { k:'Mb_ab', title:'(d) AB 懸臂段 LTB (L_E = 4 m)', clause:'HK Code Cl. 8.3.5', tex:`\\lambda_{LT} = \\mathbf{${a.lamLT_ab}} \\to p_b = ${a.pb_ab} \\implies M_b = \\mathbf{${a.Mb_ab}\\,\\mathrm{kNm}}`, unity:{ label:'|M_B| / M_b(AB)', val:a.MB/a.Mb_ab, limit:1.0, ok:a.Mb_ab>=a.MB } }
       ];
     }
+
+    // Default: PTE 25/26 BQ.4
     const lamC = round(100 * p.L / p.ry, 2), vC = round(Math.pow(1 + 0.05 * Math.pow(lamC / p.x, 2), -0.25), 4);
     const lamD = round(100 * p.seg / p.ry, 2), vD = round(Math.pow(1 + 0.05 * Math.pow(lamD / p.x, 2), -0.25), 4);
     return [
-      { k:'MC', txt:`<b>(a)–(b) 反力與彎矩 (3m+4m)：</b>V_A = V_E = (3×${p.P}+${p.w}×${p.L})/2 = <b>${a.VA} kN</b>；M_B = M_D = <b>${a.MB} kNm</b>；M_C = M_max = <b>${a.MC} kNm</b>` },
-      { k:'Mb_c', txt:`<b>(c) 全跨 L_E = ${p.L} m (13m)：</b>m_LT = 0.2+(0.15×${a.MB}+0.5×${a.MC}+0.15×${a.MB})/${a.MC} = <b>${a.mLT_c}</b> ⇒ m_LT M_x = <b>${a.mLT_Mx_c} kNm</b>；λ = ${lamC}, v = ${vC} ⇒ λ_LT = ${p.u}×${vC}×${lamC} = <b>${a.lamLT_c}</b> ⇒ 查表 p_b = <b>${a.pb_c} N/mm²</b> ⇒ M_b = <b>${a.Mb_c} kNm</b> ${a.Mb_c>=a.mLT_Mx_c?'≥':'<'} ${a.mLT_Mx_c} ${badgePF(a.Mb_c>=a.mLT_Mx_c)}` },
-      { k:'Mb_d', txt:`<b>(d) BC 段 L_E = ${p.seg} m (10m)：</b>m_LT = 0.90（四分點精算 0.903）⇒ m_LT M_x = <b>${a.mLT_Mx_d} kNm</b>；λ = ${lamD}, v = ${vD} ⇒ λ_LT = <b>${a.lamLT_d}</b> ⇒ p_b = <b>${a.pb_d} N/mm²</b> ⇒ M_b = <b>${a.Mb_d} kNm</b> ${a.Mb_d>=a.mLT_Mx_d?'≥':'<'} ${a.mLT_Mx_d} ${badgePF(a.Mb_d>=a.mLT_Mx_d)}` }
+      {
+        k: 'MC', title: '(a)–(b) 支座反力與關鍵彎矩 (3m + 4m)', clause: 'Statics',
+        tex: `V_A = V_E = \\dfrac{3(${p.P}) + ${p.w}(${p.L})}{2} = \\mathbf{${a.VA}\\,\\mathrm{kN}},\\quad M_B = M_D = \\mathbf{${a.MB}\\,\\mathrm{kNm}},\\quad M_C = \\mathbf{${a.MC}\\,\\mathrm{kNm}}`,
+        note: '完整剪力圖 SFD 與彎矩圖 BMD 請對照頁首互動 Canvas 圖表。'
+      },
+      {
+        k: 'mLT_c', title: '(c) 全跨無中間束制 m_LT 計算 (13 marks)', clause: 'HK Code Table 8.4a',
+        tex: `m_{LT} = 0.2 + \\dfrac{0.15(${a.MB}) + 0.5(${a.MC}) + 0.15(${a.MB})}{${a.MC}} = \\mathbf{${a.mLT_c}} \\implies m_{LT} M_x = \\mathbf{${a.mLT_Mx_c}\\,\\mathrm{kNm}}`
+      },
+      {
+        k: 'Mb_c', title: '(c) 全跨精確 u、v 與 M_b 檢核 (L_E = 8 m)', clause: 'HK Code Cl. 8.3.5',
+        tex: `\\lambda = ${lamC},\\; v = \\left[1 + 0.05\\left(\\dfrac{${lamC}}{${p.x}}\\right)^2\\right]^{-0.25} = ${vC} \\implies \\lambda_{LT} = ${p.u}(${vC})(${lamC}) = \\mathbf{${a.lamLT_c}} \\to p_b = \\mathbf{${a.pb_c}} \\implies M_b = \\mathbf{${a.Mb_c}\\,\\mathrm{kNm}}`,
+        unity: { label: 'm_LT M_x / M_b (8m)', val: a.mLT_Mx_c / a.Mb_c, limit: 1.0, ok: a.Mb_c >= a.mLT_Mx_c }
+      },
+      {
+        k: 'Mb_d', title: '(d) B/C/D 加束制後 BC 段檢核 (L_E = 2 m, 10 marks)', clause: 'HK Code Cl. 8.3.5',
+        tex: `m_{LT} M_x = 0.90(${a.MC}) = \\mathbf{${a.mLT_Mx_d}\\,\\mathrm{kNm}},\\quad \\lambda = ${lamD},\\; v = ${vD} \\implies \\lambda_{LT} = \\mathbf{${a.lamLT_d}} \\to p_b = \\mathbf{${a.pb_d}} \\implies M_b = \\mathbf{${a.Mb_d}\\,\\mathrm{kNm}}`,
+        unity: { label: 'm_LT M_x / M_b (BC)', val: a.mLT_Mx_d / a.Mb_d, limit: 1.0, ok: a.Mb_d >= a.mLT_Mx_d },
+        note: '線性查表 m_LT = 0.90（β=0.75）；若按 Table 8.4a 四分點精算則為 0.903（385.7 kNm），兩者皆遠低於 M_b。'
+      }
     ];
   }
 
+  let cs34State = { revealed: 0, total: 0, wrongKeys: [] };
+
+  function renderCalcSheetCards34(q, revealedCount, wrongKeys = []) {
+    const steps = buildCalcSheet34(q);
+    cs34State = { revealed: Math.min(revealedCount, steps.length), total: steps.length, wrongKeys };
+    const host = document.getElementById('workedSolutionList');
+    const prog = document.getElementById('cs34ProgPill');
+    const nextBtn = document.getElementById('btnCs34Next');
+    if (prog) prog.textContent = `已揭曉 ${cs34State.revealed} / ${cs34State.total} 步`;
+    if (nextBtn) {
+      nextBtn.style.display = cs34State.revealed < cs34State.total ? 'inline-flex' : 'none';
+      nextBtn.textContent = `▶ 下一步 (${cs34State.revealed + 1}/${cs34State.total})`;
+    }
+    if (!host) return;
+    host.innerHTML = steps.slice(0, cs34State.revealed).map((st, idx) => {
+      const isErr = wrongKeys.includes(st.k);
+      const cls = isErr ? 'cs34-card cs34-wrong' : (st.unity ? (st.unity.ok ? 'cs34-card cs34-pass' : 'cs34-card cs34-fail') : 'cs34-card');
+      return `<div class="${cls}">
+        <div class="cs34-card-head">
+          <span class="cs34-step-title">Step ${idx + 1}｜${st.title}</span>
+          <div class="cs34-badges">
+            ${st.clause ? `<span class="cs34-clause">${st.clause}</span>` : ''}
+            ${st.unity ? badgePF(st.unity.ok) : ''}
+          </div>
+        </div>
+        <div class="cs34-math">${renderKatex34(st.tex, true)}</div>
+        ${renderUnityBar34(st.unity)}
+        ${st.note ? `<div class="cs34-note">${st.note}</div>` : ''}
+        ${isErr ? '<div class="cs34-err-tag">⬅ 本格答錯，請對照上方公式與代入數值！</div>' : ''}
+      </div>`;
+    }).join('');
+  }
+
   function renderWorkedSolutionShell(q) {
-    const steps = buildWorkedSteps(q);
-    return `<div style="margin:10px 0 4px;display:flex;justify-content:flex-end;">
-      <button class="sb-preset-btn" id="btnRevealFullSteps" type="button" style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:700;">📖 展開完整逐步列式（練習模式）</button>
+    const total = buildCalcSheet34(q).length;
+    return `<div class="cs34-bar" id="cs34TriggerBar">
+      <span style="font-size:11.5px;color:#475569;font-weight:600;">📐 三段式工程計算書（公式 → 數值代入 → 結果＋Unity Check）</span>
+      <div class="cs34-bar-btns">
+        <button class="sb-preset-btn" id="btnRevealStepByStep" type="button" style="background:#f0fdf4;border-color:#86efac;color:#15803d;font-weight:700;">▶ 逐行揭曉 (1/${total})</button>
+        <button class="sb-preset-btn" id="btnRevealFullSteps" type="button" style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:700;">📖 展開完整逐步列式</button>
+      </div>
     </div>
-    <div class="sol-box" id="workedSolutionBox" style="display:none">
-      <div class="sol-head"><span>💡 完整答題簿逐步列式詳解（已代入本題即時數據與 PASS/FAIL 判定）</span><button class="sb-preset-btn" id="btnToggleSol" type="button">收合詳解</button></div>
-      <ol class="sol-list" id="workedSolutionList">${steps.map(st => `<li>${st.txt}</li>`).join('')}</ol>
+    <div class="cs34-sheet" id="workedSolutionBox" style="display:none">
+      <div class="cs34-sheet-head">
+        <div class="cs34-sheet-title"><span>📋 CON4334 完整答題簿逐步列式詳解</span><span class="cs34-prog-pill" id="cs34ProgPill">已揭曉 0 / ${total} 步</span></div>
+        <div class="cs34-bar-btns">
+          <button class="sb-preset-btn" id="btnCs34Next" type="button" style="background:#f0fdf4;border-color:#86efac;color:#15803d;font-weight:700;">▶ 下一步</button>
+          <button class="sb-preset-btn" id="btnCs34All" type="button">全部展開</button>
+          <button class="sb-preset-btn" id="btnCs34Print" type="button">🖨 列印計算書</button>
+          <button class="sb-preset-btn" id="btnToggleSol" type="button">收合</button>
+        </div>
+      </div>
+      <div class="cs34-cards" id="workedSolutionList"></div>
     </div>`;
   }
 
-  function revealWorkedSolution(q, wrongKeys = []) {
+  function revealWorkedSolution(q, wrongKeys = [], stepCount = null) {
     const box = document.getElementById('workedSolutionBox');
-    const list = document.getElementById('workedSolutionList');
-    if (!box || !list) return;
-    const steps = buildWorkedSteps(q);
-    list.innerHTML = steps.map(st => {
-      const isErr = wrongKeys.includes(st.k);
-      return `<li class="${isErr ? 'sol-wrong' : ''}">${st.txt}${isErr ? ' ⬅ 本格答錯，請重點核對！' : ''}</li>`;
-    }).join('');
+    if (!box) return;
+    const total = buildCalcSheet34(q).length;
+    const target = stepCount === null ? total : Math.min(total, Math.max(1, stepCount));
     box.style.display = 'block';
+    renderCalcSheetCards34(q, target, wrongKeys);
+    const nextBtn = document.getElementById('btnCs34Next');
+    if (nextBtn) nextBtn.onclick = () => renderCalcSheetCards34(q, cs34State.revealed + 1, cs34State.wrongKeys);
+    const allBtn = document.getElementById('btnCs34All');
+    if (allBtn) allBtn.onclick = () => renderCalcSheetCards34(q, cs34State.total, cs34State.wrongKeys);
+    const prtBtn = document.getElementById('btnCs34Print');
+    if (prtBtn) prtBtn.onclick = () => { renderCalcSheetCards34(q, cs34State.total, cs34State.wrongKeys); window.print(); };
     const btn = document.getElementById('btnToggleSol');
-    if (btn) btn.onclick = () => {
+    const list = document.getElementById('workedSolutionList');
+    if (btn && list) btn.onclick = () => {
       const h = list.style.display === 'none';
-      list.style.display = h ? 'block' : 'none';
-      btn.textContent = h ? '收合詳解' : '展開詳解';
+      list.style.display = h ? 'flex' : 'none';
+      btn.textContent = h ? '收合' : '展開';
     };
   }
 
-  // ==================== HK STEEL CODE 2011 TABLE DRAWER ====================
   function renderCodeTable(tab) {
     const el = document.getElementById('codeTableBody');
     if (tab === 'py') {
