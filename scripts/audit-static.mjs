@@ -198,6 +198,15 @@ for (const file of htmlFiles) {
     errors++;
   }
 
+
+  // 16. Forbid duplicated CASIO_KEY_GUIDE / decodeProgCode in 4318/4342/4388 (must live in workspace-core.js)
+  if (file === 'con4318.html' || file === 'con4342.html' || file === 'con4388.html') {
+    if (src.includes('const CASIO_KEY_GUIDE') || src.includes('function decodeProgCode(')) {
+      console.error(`[FAIL] Duplicated CASIO_KEY_GUIDE or decodeProgCode found in ${file} (must live in /src/shared/workspace-core.js)`);
+      errors++;
+    }
+  }
+
   console.log(`[OK] ${file} (${idx} inline scripts verified)`);
 }
 
