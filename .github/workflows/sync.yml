@@ -1,29 +1,40 @@
-name: Auto Sync CON4318 from Google Drive
+name: Auto Sync & Deploy IVE Civil (Vite MPA + PWA)
 
 on:
+  push:
+    branches: ['main']
   workflow_dispatch:
   schedule:
     - cron: '*/15 * * * *'
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
 
 jobs:
-  sync-deploy:
+  sync-build-test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python (for Drive sync)
+        if: github.event_name != 'push'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Install gdown
+        if: github.event_name != 'push'
         run: pip install --quiet --upgrade gdown
 
-      - name: Fetch latest deploy zip from Google Drive Public_Deploy
+      - name: Fetch latest Vite repo zip from Google Drive Public_Deploy
+        if: github.event_name != 'push'
         env:
           DRIVE_FOLDER_ID: 1iHpjnHkkWWmM_259EX5rmr9sr5mvvwHm
         run: |
@@ -41,45 +52,97 @@ jobs:
               print("No files downloaded from Public_Deploy folder.")
               sys.exit(1)
 
-          deploy_zips = [
+          repo_zips = [
               p for p in files
-              if re.match(r'^CON4318_DEPLOY_\d{8}_\d{6}\.zip$', os.path.basename(p))
+              if re.match(r'^IVE_CIVIL_VITE_PWA_REPO_\d{8}(?:_\d{6})?\.zip$', os.path.basename(p))
           ]
-          if not deploy_zips:
+          if not repo_zips:
               print("Downloaded files:", files)
-              print("No CON4318_DEPLOY_YYYYMMDD_HHMMSS.zip found.")
+              print("No IVE_CIVIL_VITE_PWA_REPO_*.zip found.")
               sys.exit(1)
 
-          deploy_zips.sort(key=lambda p: os.path.basename(p), reverse=True)
-          latest_zip = deploy_zips[0]
-          print(f"Latest deploy package: {latest_zip}")
+          repo_zips.sort(key=lambda p: os.path.basename(p), reverse=True)
+          latest_zip = repo_zips[0]
+          print(f"Latest Vite repo package: {latest_zip}")
 
           with zipfile.ZipFile(latest_zip, "r") as zf:
-              sync_files = [
-                  n for n in zf.namelist()
-                  if "/" not in n and n.endswith((".html", ".js", ".webmanifest", ".svg"))
-              ]
-              if "index.html" not in sync_files:
-                  raise RuntimeError("index.html not found inside zip")
-              for fn in sync_files:
-                  data = zf.read(fn).decode("utf-8")
-                  if fn.endswith(".html") and ("<!DOCTYPE html>" not in data or "</html>" not in data):
-                      raise RuntimeError(f"Extracted {fn} failed integrity check")
-                  with open(fn, "w", encoding="utf-8") as f:
-                      f.write(data)
-                  print(f"Extracted {fn} ({len(data)} bytes) from {os.path.basename(latest_zip)}")
+              for name in zf.namelist():
+                  if name.endswith("/") or name.startswith(".github/") or name.startswith("__MACOSX/"):
+                      continue
+                  norm = os.path.normpath(name)
+                  if norm.startswith("..") or os.path.isabs(norm):
+                      continue
+                  parent = os.path.dirname(norm)
+                  if parent:
+                      os.makedirs(parent, exist_ok=True)
+                  with open(norm, "wb") as out_f:
+                      out_f.write(zf.read(name))
+                  print(f"Extracted {norm}")
+
+          for legacy in ("sw.js", "manifest.webmanifest", "icon.svg"):
+              if os.path.exists(legacy):
+                  os.remove(legacy)
+                  print(f"Removed legacy root {legacy}")
 
           shutil.rmtree(dl_dir, ignore_errors=True)
           EOF
 
-      - name: Commit and push if site files changed
+      - name: Commit and push synced Vite source files if changed
+        if: github.event_name != 'push'
         run: |
-          if [ -z "$(git status --porcelain *.html *.js *.webmanifest *.svg)" ]; then
-            echo "Site files are already up to date."
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Repository files are already up to date."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add *.html *.js *.webmanifest *.svg
-          git commit -m "Auto-sync latest CON4318 build and PWA assets from Google Drive"
+          git add -A
+          git commit -m "Auto-sync Vite MPA + Tailwind v4 + PWA repo from Google Drive"
           git push
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run unit, license & static security checks
+        run: npm run check
+
+      - name: Build Vite MPA + Tailwind v4 + PWA + SRI
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright 5-page smoke tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './dist'
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: sync-build-test
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
