@@ -71,6 +71,10 @@ const b1Required = [
   { label: 'Sub-question (i) 4 marks', pattern: /\(i\)[\s\S]{0,200}4 marks/ },
   { label: 'Sub-question (ii) a/b/c 7 marks each', pattern: /\(7 marks\)[\s\S]{0,200}\(7 marks\)[\s\S]{0,200}\(7 marks\)/ },
   { label: 'Section A-A 4 props (3 bays × 1500 mm)', pattern: /\[90,\s*230,\s*370,\s*510\]/ },
+  { label: 'AY 23/24 B2 Secondary Bearers exact Mp=2.500 & Vp=10.80', pattern: /Secondary Bearers', s: 0\.5, L: 1\.0, Mp: 2\.500, Vp: 10\.80/ },
+  { label: 'AY 23/24 B2 Primary Bearers exact Mp=12.56 & Vp=20.5', pattern: /Primary Bearers', s: 1\.0, L: 2\.0, Mp: 12\.56, Vp: 20\.5/ },
+  { label: 'AY 24/25 & 23/24 A1 exact 2.75 trucks × 5 m³', pattern: /loadsHr = 2\.75; loadVol = 5;/ },
+  { label: 'Scaffold Page 6 formula & B4 essay reference card', pattern: /id="b4EssayRef"/ },
 ];
 
 for (const req of b1Required) {

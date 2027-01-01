@@ -5,14 +5,36 @@
       "file": "con4318.html",
       "name": "CON4318 Temporary Works",
       "minSvgs": 13,
-      "requiredPaperKeys": ["2425", "2324", "wall_q3", "ss", "1a", "1b", "1c"],
-      "requiredFigures": ["Fig. Q.1", "Fig. Q.2", "Fig. B.1", "Fig. Q.3"]
+      "requiredPaperKeys": [
+        "2425",
+        "2324",
+        "wall_q3",
+        "ss",
+        "1a",
+        "1b",
+        "1c"
+      ],
+      "requiredFigures": [
+        "Fig. A.1",
+        "Fig. Q.1",
+        "Fig. Q.2",
+        "Fig. B.1",
+        "Fig. B.2",
+        "Fig. B.3",
+        "Fig. B3"
+      ]
     },
     {
       "file": "con4334.html",
       "name": "CON4334 Steelwork Design",
       "minSvgs": 16,
-      "requiredPaperKeys": ["1", "2a", "2b", "3", "4"],
+      "requiredPaperKeys": [
+        "1",
+        "2a",
+        "2b",
+        "3",
+        "4"
+      ],
       "requiredFigures": []
     },
     {
@@ -20,19 +42,40 @@
       "name": "CON4342 Geotechnical",
       "minSvgs": 16,
       "requiredPaperKeys": [
-        "2425", "2526", "2627",
-        "1617_2nc09", "1617_2nc10",
-        "2324_9jan", "2324_10jan", "2425_2jan",
-        "test_sol_q1", "test_sol_q2", "test_sol_q3", "test_sol_q4",
-        "a1_q1", "a1_q3", "a3_bored_gwt", "logtime_q3", "notes_5b_logtime"
+        "2425",
+        "2526",
+        "2627",
+        "1617_2nc09",
+        "1617_2nc10",
+        "2324_9jan",
+        "2324_10jan",
+        "2425_2jan",
+        "test_sol_q1",
+        "test_sol_q2",
+        "test_sol_q3",
+        "test_sol_q4",
+        "a1_q1",
+        "a1_q3",
+        "a3_bored_gwt",
+        "logtime_q3",
+        "notes_5b_logtime"
       ],
-      "requiredFigures": ["Fig. Q.1", "Fig. Q.2", "Fig. Q.4", "Fig. Q.5"]
+      "requiredFigures": [
+        "Fig. Q.1",
+        "Fig. Q.2",
+        "Fig. Q.4",
+        "Fig. Q.5"
+      ]
     },
     {
       "file": "con4388.html",
       "name": "CON4388 Highway & Transport",
       "minSvgs": 5,
-      "requiredPaperKeys": ["2223", "2324", "2425"],
+      "requiredPaperKeys": [
+        "2223",
+        "2324",
+        "2425"
+      ],
       "requiredFigures": []
     }
   ]

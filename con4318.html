@@ -3444,11 +3444,11 @@ function buildA1Paper(key) {
   if (key === '2425') {
     title = 'Section A — Question A1 (AY 2024/25 · Compulsory · 25 marks)';
     shape = 'single'; H = 8; L = 5; wBot = 6; wTop = 4; wMid = 5; yMid = 4;
-    Tmin = 25; Tmax = 32; loadsHr = 5; loadVol = 2.75;
+    Tmin = 25; Tmax = 32; loadsHr = 2.75; loadVol = 5;
   } else if (key === '2324') {
     title = 'Section A — Question A1 (AY 2023/24 · Compulsory · 25 marks)';
     shape = 'double'; H = 12; L = 4; wBot = 6; wMid = 2; wTop = 6; yMid = 7;
-    Tmin = 25; Tmax = 32; loadsHr = 5; loadVol = 2.75;
+    Tmin = 25; Tmax = 32; loadsHr = 2.75; loadVol = 5;
   } else {
     title = 'Section A — Question A1 (Simulated Exam Paper · Compulsory · 25 marks)';
     shape = randPick(['single', 'double']);
@@ -3493,17 +3493,25 @@ function buildA1Paper(key) {
         <text x="275" y="95" font-size="11" class="q-ref" data-qref="L">Length L = ${L} m</text>
         <text x="275" y="112" font-size="10" font-style="italic">(into paper)</text>
       </svg>`
-    : `<svg viewBox="0 0 360 200" class="w-full max-w-[360px] mx-auto my-2 bg-white">
-        <polygon points="90,170 240,170 190,85 240,25 90,25 140,85" fill="#f8fafc" stroke="#111" stroke-width="2"/>
-        <line x1="58" y1="25" x2="58" y2="170" stroke="#111" stroke-width="1.2"/>
-        <text x="52" y="100" font-size="12" text-anchor="end" class="q-ref" data-qref="H">${H} m</text>
-        <line x1="258" y1="85" x2="258" y2="170" stroke="#111" stroke-width="1.2"/>
-        <text x="264" y="130" font-size="11" class="q-ref" data-qref="yMid">${yMid} m</text>
-        <line x1="258" y1="25" x2="258" y2="85" stroke="#111" stroke-width="1.2"/>
-        <text x="264" y="58" font-size="11" class="q-ref" data-qref="yMid">${H - yMid} m</text>
-        <text x="165" y="17" font-size="12" text-anchor="middle" class="q-ref" data-qref="wTop">${wTop} m</text>
-        <text x="165" y="90" font-size="12" font-weight="bold" text-anchor="middle" class="q-ref" data-qref="wMid">${wMid} m</text>
-        <text x="165" y="188" font-size="12" text-anchor="middle" class="q-ref" data-qref="wBot L">${wBot} m (Base) · L = ${L} m</text>
+    : `<svg viewBox="0 0 360 205" class="w-full max-w-[360px] mx-auto my-2 bg-white">
+        <!-- Asymmetric pier per AY 2023/24 Fig. Q.1: vertical left face, indented right face -->
+        <polygon points="95,170 245,170 145,85 245,25 95,25" fill="#f8fafc" stroke="#111" stroke-width="2"/>
+        <!-- Left vertical height dimensions (5 m upper + 7 m lower) -->
+        <line x1="65" y1="25" x2="65" y2="85" stroke="#111" stroke-width="1.2"/>
+        <text x="58" y="59" font-size="11.5" text-anchor="end" class="q-ref" data-qref="yMid">${H - yMid} m</text>
+        <line x1="65" y1="85" x2="65" y2="170" stroke="#111" stroke-width="1.2"/>
+        <text x="58" y="131" font-size="11.5" text-anchor="end" class="q-ref" data-qref="yMid">${yMid} m</text>
+        <text x="26" y="102" font-size="10.5" fill="#475569" text-anchor="middle" class="q-ref" data-qref="H">H=${H}m</text>
+        <!-- Top width -->
+        <line x1="95" y1="16" x2="245" y2="16" stroke="#111" stroke-width="1.2"/>
+        <text x="170" y="12" font-size="12" text-anchor="middle" class="q-ref" data-qref="wTop">${wTop} m</text>
+        <!-- Neck width dashed guide & bottom 2m + 4m split -->
+        <line x1="145" y1="85" x2="145" y2="182" stroke="#64748b" stroke-width="1" stroke-dasharray="4,3"/>
+        <line x1="95" y1="180" x2="245" y2="180" stroke="#111" stroke-width="1.2"/>
+        <text x="120" y="195" font-size="11.5" font-weight="bold" text-anchor="middle" class="q-ref" data-qref="wMid">${wMid} m</text>
+        <text x="195" y="195" font-size="11.5" text-anchor="middle" class="q-ref" data-qref="wBot">${wBot - wMid} m</text>
+        <text x="265" y="95" font-size="11" class="q-ref" data-qref="L">L = ${L} m</text>
+        <text x="265" y="110" font-size="10" font-style="italic">(into paper)</text>
       </svg>`;
 
   const bodyHtml = `
@@ -3513,13 +3521,13 @@ function buildA1Paper(key) {
     </div>
     <p class="mb-2 text-sm">
       A reinforced concrete bridge pier of total height <b class="q-ref" data-qref="H">${H} m</b> and length <b class="q-ref" data-qref="L">${L} m</b> is to be cast in a single pour.
-      The cross-sectional width varies linearly as shown in Fig. Q.1 below. Concrete is delivered and placed by crane skip at
-      <b class="q-ref" data-qref="loadsHr">${loadsHr} skips per hour</b>, each skip holding <b class="q-ref" data-qref="loadVol">${loadVol} m³</b>. The concrete temperature on site is expected to range
+      The cross-sectional width varies linearly as shown in <b>${key === '2425' ? 'Fig. A.1' : 'Fig. Q.1'}</b> below. Concrete is delivered at
+      <b class="q-ref" data-qref="loadsHr">${loadsHr} trucks per hour</b>, each delivering <b class="q-ref" data-qref="loadVol">${loadVol} m³</b>. The concrete temperature on site is expected to range
       between <b class="q-ref" data-qref="temp">${Tmin}°C and ${Tmax}°C</b>. Unit weight of wet concrete is <b class="q-ref" data-qref="D">${D} kN/m³</b>.
     </p>
     <div class="border border-slate-300 rounded-lg p-2 my-3 text-center">
       ${pierSvg}
-      <div class="text-xs font-bold mt-1">Fig. Q.1 (Not To Scale)</div>
+      <div class="text-xs font-bold mt-1">${key === '2425' ? 'Fig. A.1 (Not to scale)' : 'Fig. Q.1 (Not to scale)'}</div>
     </div>
     <p class="text-sm mb-2">
       Using the <b>CIRIA Report 108</b> method (take <i>C</i><sub>1</sub> = <span class="q-ref font-bold" data-qref="C1">${C1}</span>, <i>C</i><sub>2</sub> = <span class="q-ref font-bold" data-qref="C2">${C2}</span>), calculate the
@@ -3784,7 +3792,7 @@ function buildCofferdamPaper(key) {
     </div>
     <p class="text-sm mb-2">
       A cofferdam is supported by a layer of horizontal struts located at <b class="q-ref" data-qref="hs">${hs} m</b> below ground level.
-      Soil properties and design information are given in Fig. Q.2 below:
+      Soil properties and design information are given in <b>${key === '2425' ? 'Fig. B.3' : 'Fig. Q.2'}</b> below:
     </p>
     <div class="border border-slate-300 rounded-lg p-2 my-3 text-center bg-white">
       <svg viewBox="0 0 420 215" class="w-full max-w-[420px] mx-auto">
@@ -3817,7 +3825,7 @@ function buildCofferdamPaper(key) {
         <text x="90" y="148" font-size="12" class="q-ref" data-qref="kp">Kₚ : ${kp}</text>
         <text x="342" y="158" font-size="12" class="q-ref" data-qref="ka">Kₐ : ${ka}</text>
       </svg>
-      <div class="text-xs font-bold">Fig. Q.2 (Not To Scale)</div>
+      <div class="text-xs font-bold">${key === '2425' ? 'Fig. B.3 (Not To Scale)' : 'Fig. Q.2 (Not To Scale)'}</div>
     </div>
     <p class="text-sm font-bold mb-1">Use the FREE EARTH SUPPORT method:</p>
     <ol class="list-[lower-roman] pl-6 text-sm space-y-1">
@@ -4297,9 +4305,9 @@ function buildFormworkPaper(key) {
     title = 'Section B — Question B2 (AY 2023/24 · Soffit Formwork · 25 marks)';
     tmm = 200; qc = 2.5;
     comps = [
-      { id: 'ply', name: '19 mm Plywood Sheeting', s: 1.0, L: 0.5, Mp: 0.42, Vp: 7.86, EI: 3.5, kM: 0.1, kV: 0.6, kD: 0.007, unitM: 'kNm/m', unitV: 'kN/m' },
-      { id: 'sec', name: 'Secondary Bearers', s: 0.5, L: 1.0, Mp: 2.025, Vp: 9.80, EI: 129.5, kM: 0.1, kV: 0.6, kD: 0.004, unitM: 'kNm', unitV: 'kN' },
-      { id: 'pri', name: 'Primary Bearers', s: 1.0, L: 2.0, Mp: 10.50, Vp: 45.50, EI: 360.0, kM: 0.1, kV: 0.6, kD: 0.004, unitM: 'kNm', unitV: 'kN' }
+      { id: 'ply', name: 'Plywood Sheeting', s: 1.0, L: 0.5, Mp: 0.420, Vp: 7.86, EI: 3.50, kM: 0.1, kV: 0.6, kD: 0.007, unitM: 'kNm/m', unitV: 'kN/m' },
+      { id: 'sec', name: 'Secondary Bearers', s: 0.5, L: 1.0, Mp: 2.500, Vp: 10.80, EI: 129.50, kM: 0.1, kV: 0.6, kD: 0.004, unitM: 'kNm', unitV: 'kN' },
+      { id: 'pri', name: 'Primary Bearers', s: 1.0, L: 2.0, Mp: 12.56, Vp: 20.5, EI: 360.0, kM: 0.1, kV: 0.6, kD: 0.004, unitM: 'kNm', unitV: 'kN' }
     ];
   } else if (key === 'wall_q3') {
     title = 'Q.3 — Wall Formwork Adequacy Check (3.6m × 8.0m × 400mm Wall · P = 45 kN/m²)';
@@ -4348,8 +4356,9 @@ function buildFormworkPaper(key) {
   const secSpMm = Math.round(comps[0].L * 1000);
   const priSpMm = Math.round(comps[1].L * 1000);
   const propSpMm = Math.round(comps[2].L * 1000);
-  const slabWm = (comps[1].L * 3).toFixed(1).replace(/\.0$/, '');
-  const slabLm = '12';
+  const is2324Soffit = (key === '2324');
+  const slabWm = is2324Soffit ? '5' : (comps[1].L * 3).toFixed(1).replace(/\.0$/, '');
+  const slabLm = is2324Soffit ? '10' : '12';
 
   const bodyHtml = `
     <div class="border-b-2 border-slate-900 pb-2 mb-3 flex flex-wrap justify-between items-baseline gap-2">
@@ -4364,8 +4373,8 @@ function buildFormworkPaper(key) {
       Allowable deflection limit for all members = <b class="q-ref" data-qref="D_lim"><i>L</i> / ${D}</b>.
     </p>` : `
     <p class="text-sm mb-2 leading-relaxed">
-      A timber soffit form was designed for casting a <b>${slabWm} m × ${slabLm} m × <span class="q-ref" data-qref="tmm">${tmm} mm</span> thick</b> concrete slab as shown in <b>Fig. B.1</b>.
-      The plywood sheeting is supported by rows of secondary timber bearers spaced at <b>${secSpMm} mm c/c</b>, which rest on primary bearers (<b>${slabLm} m in length</b>) spaced at <b>${priSpMm} mm c/c</b>.
+      A timber soffit form was designed for casting a <b>${slabWm} m × ${slabLm} m × <span class="q-ref" data-qref="tmm">${tmm} mm</span> thick</b> concrete slab${is2324Soffit ? ' on plan' : ' as shown in <b>Fig. B.1</b>'}.
+      The plywood sheeting is supported by rows of secondary timber bearers${is2324Soffit ? ` (<b>${slabWm} m in length</b>)` : ''} spaced at <b>${secSpMm} mm c/c</b>, which rest on primary bearers (<b>${slabLm} m in length</b>) spaced at <b>${priSpMm} mm c/c</b>.
       The primary bearers are in turn supported by vertical props spaced at <b>${propSpMm} mm c/c</b>.
       Unit weight of wet concrete = <b class="q-ref" data-qref="rho">25 kN/m³</b>; construction live load = <b class="q-ref" data-qref="qc">${qc.toFixed(1)} kN/m²</b>.
       Allowable deflection limit for all members = <b class="q-ref" data-qref="D_lim"><i>L</i> / ${D}</b>.
@@ -4455,7 +4464,7 @@ function buildFormworkPaper(key) {
     </div>
     ${!isWall ? `
     <div class="mt-2 p-2.5 rounded border border-slate-300 bg-slate-50 text-xs">
-      <div class="font-bold text-slate-900 mb-1">(i) Sketch <u>Section A-A</u> to show the perpendicular view of the formwork and falsework layout. <span class="text-slate-500 font-normal">(4 marks)</span></div>
+      <div class="font-bold text-slate-900 mb-1">${is2324Soffit ? '(i) Sketch <u>two (2) perpendicular sections</u> to show the soffit form layout.' : '(i) Sketch <u>Section A-A</u> to show the perpendicular view of the formwork and falsework layout.'} <span class="text-slate-500 font-normal">(4 marks)</span></div>
       <details class="mt-1">
         <summary class="cursor-pointer font-semibold text-blue-700 hover:underline select-none">點擊展開參考草圖：Section A-A（垂直剖面圖 · 3 跨 ${slabWm} m · 4 分評分要點）</summary>
         <div class="mt-2 bg-white p-2 rounded border border-slate-200 overflow-x-auto">
@@ -4774,18 +4783,71 @@ function buildScaffoldPaper(key) {
         <line x1="25" y1="168" x2="390" y2="168" stroke="#111" stroke-width="2"/>
         <text x="372" y="102" font-size="10" class="q-ref" data-qref="h">h=${h}m</text>
       </svg>
-      <div class="text-xs font-bold">Fig. Q.3 (Not To Scale)</div>
+      <div class="text-xs font-bold">${key === '2425' ? 'Fig. B.2 (Not to Scale)' : (key === '2324' ? 'Fig. B3 (Not to Scale)' : 'Fig. Q.3 (Not To Scale)')}</div>
     </div>
+    <div class="bg-slate-50 border border-slate-300 rounded p-2 text-xs mb-2">
+      <b>Given Formula (Exam Page 6):</b> &nbsp;
+      <i>F</i><sub>i</sub> = <i>M</i> × (<i>P</i><sub>i</sub> / <i>l</i><sub>i</sub>), &nbsp; where &nbsp; <i>P</i><sub>i</sub> = <i>l</i><sub>i</sub>² / (2 Σ<i>l</i><sub>i</sub>²)
+    </div>
+    ${Mgiven === 0 ? (key === '2324' ? `
+    <ol class="list-[lower-alpha] pl-6 text-xs space-y-1 my-2 text-slate-800">
+      <li>Verify that the overturning moment acting on the scaffold structure is <b>226 kN-m</b> and determine the <b>leg load of each leg</b> in kN under the combined vertical and horizontal loading condition. Neglect the stabilizing force provided by the tie provided. <span class="font-bold text-slate-600">(12 marks)</span></li>
+      <li>Determine the tension force in the member if any. <span class="font-bold text-slate-600">(1 mark)</span></li>
+      <li>Use Design Table below to check the axial loading capacity of the verticals against buckling under the maximum load calculated in a). Assume tubes and couplers comply with BS1139 and of "Used" condition. <span class="font-bold text-slate-600">(2 marks)</span></li>
+      <li>Determine the minimum number of diagonal braces required to resist the horizontal load. Coupler capacity is 5 kN each. <span class="font-bold text-slate-600">(5 marks)</span></li>
+      <li>If a tie is provided to stabilize the scaffold structure against lateral stability, determine the minimum tension required in the tie to keep the structure having a minimum factor of safety of 3.0 against overturning under the given horizontal loads. <span class="font-bold text-slate-600">(5 marks)</span></li>
+    </ol>` : `
+    <ol class="list-[lower-alpha] pl-6 text-xs space-y-1 my-2 text-slate-800">
+      <li>Calculate the overturning moment (kN-m) acting on the scaffold structure and determine the leg load of each leg in kN under the combined vertical and horizontal loading condition. Neglect the stabilizing force provided by the tie provided. <span class="font-bold text-slate-600">(12 marks)</span></li>
+      <li>Use Design Table below to check the axial loading capacity of the verticals against buckling under the maximum load calculated in a). Assume the tubes and couplers comply with BS1139 and of "Used" condition. Coupler capacity is 5 kN each. <span class="font-bold text-slate-600">(4 marks)</span></li>
+      <li>Determine the minimum number of diagonal braces required to resist the horizontal load. <u>Draw a sketch to show the layout of the diagonal braces.</u> <span class="font-bold text-slate-600">(4 marks)</span></li>
+      <li>If a tie is provided to stabilize the scaffold structure against lateral stability, determine the minimum tension required in the tie to keep the structure having a minimum factor of safety of 3.0 against overturning under the given horizontal loads. <span class="font-bold text-slate-600">(5 marks)</span></li>
+    </ol>`) : ''}
     <div class="overflow-x-auto my-2">
-      <div class="text-[11px] font-bold mb-1">BS 1139 Permissible Axial Compressive Loads for Steel Scaffold Tubes (kN):</div>
+      <div class="text-[11px] font-bold mb-1">Maximum Permissible Compressive Loads in Steel Scaffolds (BS 1139: Section 1.1:1990, yield stress 225 N/mm², kN):</div>
       <table class="exam-table text-[11px] text-center">
         <thead><tr><th>Effective Length (mm)</th><th>250</th><th>500</th><th>750</th><th>1000</th><th>1250</th><th>1500</th><th>1750</th><th>2000</th></tr></thead>
         <tbody>
-          <tr><td class="font-bold">New Tubes</td><td>76.4</td><td>74.5</td><td>70.7</td><td>64.3</td><td>55.3</td><td>45.3</td><td>36.4</td><td>29.3</td></tr>
-          <tr><td class="font-bold q-ref" data-qref="bs_used">Used Tubes</td><td class="q-ref" data-qref="bs_used">70.0</td><td class="q-ref" data-qref="bs_used">63.3</td><td class="q-ref" data-qref="bs_used">60.1</td><td class="q-ref" data-qref="bs_used">54.7</td><td class="q-ref" data-qref="bs_used">47.0</td><td class="q-ref" data-qref="bs_used">38.5</td><td class="q-ref" data-qref="bs_used">30.9</td><td class="q-ref" data-qref="bs_used">24.9</td></tr>
+          <tr><td class="font-bold">As "New" Tubes</td><td>76.4</td><td>74.5</td><td>70.7</td><td>64.3</td><td>55.3</td><td>45.3</td><td>36.4</td><td>29.3</td></tr>
+          <tr><td class="font-bold q-ref" data-qref="bs_used">As "Used" Tubes</td><td class="q-ref" data-qref="bs_used">70.0</td><td class="q-ref" data-qref="bs_used">63.3</td><td class="q-ref" data-qref="bs_used">60.1</td><td class="q-ref" data-qref="bs_used">54.7</td><td class="q-ref" data-qref="bs_used">47.0</td><td class="q-ref" data-qref="bs_used">38.5</td><td class="q-ref" data-qref="bs_used">30.9</td><td class="q-ref" data-qref="bs_used">24.9</td></tr>
         </tbody>
       </table>
     </div>
+    <details id="b4EssayRef" class="mt-2 p-2.5 rounded border border-amber-300 bg-amber-50/70 text-xs">
+      <summary class="cursor-pointer font-bold text-amber-900 select-none">歷屆 Section B — Question B4（25 marks 論述大題必背要點：AY 2024/25 &amp; AY 2023/24）</summary>
+      <div class="mt-2 space-y-2.5 text-slate-800 leading-relaxed">
+        <div class="bg-white p-2 rounded border border-amber-200">
+          <div class="font-bold text-slate-900 mb-1">AY 2024/25 — B4 (25 marks)</div>
+          <div><b>(a) Explain SIX responsibilities of a contractor in working with scaffolds under the Construction Sites (Safety) Regulations (CSSR) of Hong Kong. (12 marks)</b></div>
+          <ul class="list-disc pl-5 mt-1 space-y-0.5 text-[11.5px]">
+            <li>確保棚架由曾受訓且具足夠經驗的合資格工人（Trained workmen），在合資格人士（Competent Person, CP）直接監督下搭建、更改或拆卸。</li>
+            <li>棚架投入使用前、定期每 <b>14 天</b>內、經重大改動或惡劣天氣後，須由 CP 檢查並簽發 <b>Form 5（表格五）</b>安全證明書，否則不得使用。</li>
+            <li>提供足夠且穩固的工作平台（Working platform，寬度 ≥ 400 mm）、護欄（Guard-rails，900–1150 mm 高）及踢腳板（Toe-boards，≥ 200 mm 高）防止高空墮物及墮人。</li>
+            <li>確保所有棚架物料（鋼管、扣件、竹枝、夾板）結構良好、無銹蝕／裂痕且符合 BS 1139 或勞工處工作守則標準。</li>
+            <li>提供安全進出通道（如固定梯子、樓梯塔）及穩固連牆器（Ties）／斜撐（Bracing），並禁止超載。</li>
+            <li>為工人提供個人防墮保護裝備（安全帶連獨立救生繩）及足夠安全培訓與監督。</li>
+          </ul>
+          <div class="mt-1.5"><b>(b) Illustrate FIVE examples of temporary works and explain the application of each. Explain the duties of a temporary works designer (TWD). (13 marks)</b></div>
+          <ul class="list-disc pl-5 mt-1 space-y-0.5 text-[11.5px]">
+            <li><b>5 個臨時工程例子</b>：① <b>Formwork（模板）</b>：承托濕混凝土側壓與自重直至達到設計強度；② <b>Falsework / Propping（支撐架）</b>：傳遞樓板／橋樑上部荷載至地基；③ <b>Cofferdam / ELS（圍堰與深基坑支護）</b>：擋土擋水以提供乾燥安全開挖空間；④ <b>Scaffolding（棚架）</b>：為高空施工與檢查提供安全工作平台；⑤ <b>Hoarding / Covered Walkway（圍板與有蓋行人通道）</b>：隔離工地與公眾並防止高空墮物傷及途人。</li>
+            <li><b>TWD 職責</b>：根據設計簡報（Design Brief）及地質／環境資料進行結構計算與出圖；清楚標明荷載限制、物料規格、施工順序及拆模／卸載程序；評估施工風險並配合獨立檢查師（ICE / TWC）覆核修訂。</li>
+          </ul>
+        </div>
+        <div class="bg-white p-2 rounded border border-amber-200">
+          <div class="font-bold text-slate-900 mb-1">AY 2023/24 — B4 (25 marks)</div>
+          <div><b>(a) State SIX (6) potential factors that cause failure of a cofferdam. (12 marks)</b></div>
+          <ul class="list-disc pl-5 mt-1 space-y-0.5 text-[11.5px]">
+            <li>① <b>入土深度不足（Insufficient embedment depth）</b>導致踢腳失穩（Toe kick-out）或整體傾覆（Overturning）；② <b>管湧／流砂（Piping / Boiling）</b>因水頭差過大沖蝕坑底土體；③ <b>坑底隆起（Base heave）</b>軟黏土承受不住周邊土壓；④ <b>支撐系統屈曲或連接失效（Strut / Waler buckling or connection failure）</b>；⑤ <b>超挖或堆載超標（Over-excavation / Excessive surcharge）</b>超過設計主動土壓；⑥ <b>止水鎖口滲漏（Interlock leakage）</b>或地下水位異常上升／施工次序出錯。</li>
+          </ul>
+          <div class="mt-1.5"><b>(b) Advise the reasons why bamboo scaffolding is a major local scaffolding material in terms of flexibility, cost effectiveness and speediness. (13 marks)</b></div>
+          <ul class="list-disc pl-5 mt-1 space-y-0.5 text-[11.5px]">
+            <li><b>Flexibility（靈活性）</b>：竹枝輕身易現場切割，特別適合香港狹窄街道、不規則外牆及懸空伸出式（Truss-out）維修工程。</li>
+            <li><b>Cost effectiveness（成本效益）</b>：竹材來源充足、單價遠低於金屬棚架，運輸及儲存成本低且竹枝可重複使用。</li>
+            <li><b>Speediness（施工速度）</b>：熟練搭棚師傅以尼龍篾綁紮，無需重型吊機或繁複螺栓裝配，搭建與拆卸速度極快，大幅縮短工期。</li>
+          </ul>
+        </div>
+      </div>
+    </details>
   `;
 
   const fields = [
