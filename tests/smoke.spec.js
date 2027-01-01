@@ -292,6 +292,26 @@ test('CON4334 CalcSheet34 3-stage KaTeX, Unity Check, Step Reveal & Exam Mode Lo
   await page.goto('/con4334.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#btnRevealStepByStep');
 
+  // Integrated CalcSheet34 inside formula blanks (AQ.1)
+  expect(await page.locator('.cs34-blank-step').count()).toBeGreaterThanOrEqual(6);
+  expect(await page.locator('.cs34-blank-step .cs34-inline-formula .katex').count()).toBeGreaterThanOrEqual(6);
+
+  // Per-row inline 3-stage KaTeX drawer toggle
+  const firstStep = page.locator('.cs34-blank-step').first();
+  await firstStep.locator('.cs34-inline-btn').click();
+  await expect(firstStep.locator('.cs34-inline-drawer')).toBeVisible();
+  expect(await firstStep.locator('.cs34-inline-drawer .cs34-card').count()).toBeGreaterThanOrEqual(1);
+
+  // Live Unity Check when typing into v1 & vc1 blanks
+  await page.fill('.ans-input[data-ans-key="v1"]', '91.68');
+  await page.fill('.ans-input[data-ans-key="vc1"]', '367.3');
+  await expect(page.locator('.cs34-live-unity .cs34-live-chip').first()).toBeVisible();
+
+  // Per-row quick check button
+  await page.fill('.ans-input[data-ans-key="wd"]', '14.52');
+  await firstStep.locator('.cs34-inline-check').click();
+  await expect(page.locator('.ans-input[data-ans-key="wd"]')).toHaveClass(/correct/);
+
   // Step-by-step reveal 1 -> 2 -> All on AQ.1 (FT 25/26)
   await page.click('#btnRevealStepByStep');
   expect(await page.locator('#workedSolutionList .cs34-card').count()).toBe(1);
@@ -313,6 +333,7 @@ test('CON4334 CalcSheet34 3-stage KaTeX, Unity Check, Step Reveal & Exam Mode Lo
   await page.locator('button', { hasText: 'AQ.1 側向束制鋼梁' }).click();
   await page.click('#btnRevealFullSteps');
   await expect(page.locator('#workedSolutionBox')).toBeHidden();
+  await expect(page.locator('.cs34-blank-step .cs34-inline-formula').first()).toBeHidden();
 
   expect(pageErrors).toEqual([]);
 });

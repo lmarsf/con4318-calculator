@@ -425,6 +425,31 @@ body.dark-mode .cs34-step-title, body.dark-mode .cs34-math { color:#f1f5f9; }
 body.dark-mode .cs34-clause { background:#334155; color:#cbd5e1; border-color:#475569; }
 body.dark-mode .cs34-unity, body.dark-mode .cs34-note { color:#cbd5e1; }
 body.dark-mode .cs34-unity-track { background:#334155; }
+.cs34-blank-step { margin:7px 0; padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0; border-left:3px solid #3b82f6; background:#f8fafc; transition:border-color .18s ease, background .18s ease; }
+.cs34-blank-step.cs34-row-ok { border-left-color:#16a34a; background:#f0fdf4; }
+.cs34-blank-step.cs34-row-err { border-left-color:#dc2626; background:#fef2f2; }
+.cs34-blank-head { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:5px; }
+.cs34-blank-meta { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.cs34-blank-actions { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.cs34-inline-btn, .cs34-inline-check { font-size:11px; font-weight:700; padding:2px 8px; border-radius:5px; cursor:pointer; border:1px solid #93c5fd; background:#eff6ff; color:#1d4ed8; }
+.cs34-inline-check { border-color:#86efac; background:#f0fdf4; color:#15803d; }
+.cs34-inline-btn:hover { background:#dbeafe; }
+.cs34-inline-check:hover { background:#dcfce7; }
+.cs34-inline-formula { margin:2px 0 6px; padding:4px 8px; border-radius:6px; background:#ffffff; border:1px dashed #cbd5e1; overflow-x:auto; font-size:12px; color:#0f172a; }
+.cs34-inline-formula .katex-display { margin:0.15em 0 !important; text-align:left !important; }
+.cs34-blank-step .formula-row { margin:2px 0 !important; }
+.cs34-live-unity { margin-top:6px; display:flex; flex-direction:column; gap:4px; }
+.cs34-live-unity:empty { display:none; }
+.cs34-live-chip { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:11.2px; padding:4px 8px; border-radius:6px; background:#ffffff; border:1px solid #e2e8f0; color:#334155; }
+.cs34-inline-drawer { margin-top:8px; padding-top:8px; border-top:1px dashed #cbd5e1; display:flex; flex-direction:column; gap:6px; }
+body.exam-mode:not(.exam-graded) .cs34-inline-practice,
+body.exam-mode:not(.exam-graded) .cs34-inline-drawer { display:none !important; }
+body.dark-mode .cs34-blank-step { background:#0f172a; border-color:#334155; }
+body.dark-mode .cs34-blank-step.cs34-row-ok { background:#052e16; border-color:#166534; }
+body.dark-mode .cs34-blank-step.cs34-row-err { background:#450a0a; border-color:#7f1d1d; }
+body.dark-mode .cs34-inline-formula, body.dark-mode .cs34-live-chip { background:#1e293b; border-color:#475569; color:#f1f5f9; }
+body.dark-mode .cs34-inline-btn { background:#1e3a8a; border-color:#3b82f6; color:#dbeafe; }
+body.dark-mode .cs34-inline-check { background:#14532d; border-color:#22c55e; color:#dcfce7; }
 body.dark-mode .rubric-box { background:#0f172a; border-color:#334155; }
 body.dark-mode .rubric-head, body.dark-mode .rubric-item { color:#cbd5e1; }
 body.dark-mode .code-tbl th { background:#1e293b; color:#e2e8f0; border-color:#334155; }
@@ -3703,6 +3728,7 @@ window.renderSymbolab34 = renderSymbolab34;
     ml34StepCheck = {}; ml34RawLatex = {};
     sym34Open = {}; sym34Fb = null;
     renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
+    enhanceFormulaBlanks34(q);
     bindAnswerInputs();
     bindRubricInputs(q);
     const stepBtn = document.getElementById('btnRevealStepByStep');
@@ -3868,6 +3894,7 @@ window.renderSymbolab34 = renderSymbolab34;
         inp.classList.remove('correct', 'wrong');
         const fb = document.querySelector(`.ans-fb[data-fb="${inp.dataset.ansKey}"]`);
         if (fb) fb.textContent = '';
+        updateLiveUnity34(currentPaper);
       });
       inp.addEventListener('dragover', e => { e.preventDefault(); inp.classList.add('drag-over'); });
       inp.addEventListener('dragleave', () => inp.classList.remove('drag-over'));
@@ -3887,6 +3914,7 @@ window.renderSymbolab34 = renderSymbolab34;
     savedStore.answers[paperKey()] = { ...userAnswers };
     saveStore();
     inp.classList.remove('correct', 'wrong');
+    updateLiveUnity34(currentPaper);
     inp.focus();
   }
 
@@ -3938,6 +3966,7 @@ window.renderSymbolab34 = renderSymbolab34;
     saveStore();
     updateErrBadge();
     document.body.classList.add('exam-graded');
+    syncInlineDrawersOnGrade34(q, wrongKeys);
     revealWorkedSolution(q, wrongKeys);
     if (q.id === 'aq1' || q.id === 'bq4') initSfdBmdChart(q);
     playBeep(pct >= 80 ? 'pass' : 'warn');
@@ -5557,6 +5586,284 @@ window.renderSymbolab34 = renderSymbolab34;
       list.style.display = h ? 'flex' : 'none';
       btn.textContent = h ? '收合' : '展開';
     };
+  }
+
+  // ==================== INTEGRATED CALCSHEET34 INTO FORMULA BLANKS ====================
+  function getCS34StepMeta(k) {
+    const map = {
+    wd:       { keys:['wd','eps'], formula:String.raw`w_d = 1.4 g_k + 1.6 q_k,\qquad \varepsilon = \sqrt{\dfrac{275}{p_y}}` },
+    w1:       { keys:['w1','v1','m1'], formula:String.raw`w_1 = w_d s + 1.4 g_{\mathrm{sw},1},\quad V_1 = \dfrac{w_1 L_1}{2},\quad M_1 = \dfrac{w_1 L_1^2}{8}` },
+    v2:       { keys:['wsw2','v2','m2'], formula:String.raw`w_{\mathrm{sw},2} = 1.4 g_{\mathrm{sw},2},\quad V_2 = V_{1,\mathrm{pt}} + \dfrac{w_{\mathrm{sw},2} L_2}{2},\quad M_2 = M_{\mathrm{pt}} + \dfrac{w_{\mathrm{sw},2} L_2^2}{8}` },
+    eps:      { keys:['eps'], formula:String.raw`\varepsilon = \sqrt{\dfrac{275}{p_y}}` },
+    vc1:      { keys:['vc1','mcx1'], formula:String.raw`V_c = \dfrac{p_y t D}{\sqrt{3}},\qquad M_{cx} = \min(p_y S_x,\; 1.2 p_y Z_x)` },
+    mcx1:     { keys:['vc1','mcx1'], formula:String.raw`M_{cx} = \min(p_y S_x,\; 1.2 p_y Z_x)` },
+    delta:    { keys:['delta','deltaLim'], formula:String.raw`\Delta = \dfrac{5 w' L^4}{384 E I_x} \;\text{或}\; \dfrac{P_{\mathrm{LL}} L^3}{48 E I_x},\qquad \Delta_{\lim} = \dfrac{L}{360}` },
+    vc2:      { keys:['vc2','mcx2'], formula:String.raw`V_c = \dfrac{p_y t D}{\sqrt{3}},\qquad M_{cx} = \min(p_y S_x,\; 1.2 p_y Z_x)` },
+    psTot:    { keys:['psTot','pbbTot','pbsMin','pbsTot'], formula:String.raw`\Sigma P_s = n \cdot 2(p_s A_s),\quad \Sigma P_{bb} = n(p_{bb} d t_p),\quad \Sigma P_{bs} = n \cdot P_{bs,\min}` },
+    pbbTot:   { keys:['pbbTot'], formula:String.raw`\Sigma P_{bb} = n(p_{bb} d t_p)` },
+    pbsTot:   { keys:['pbsMin','pbsTot'], formula:String.raw`P_{bs,\min} = \min(0.55 d t_p,\; 0.275 e t_p,\; 0.765 l_c t_p,\; 1.6 d t_p)` },
+    Pt:       { keys:['An1','Ae1','Pt'], formula:String.raw`A_e = \min(1.1 A_{\mathrm{net}}, A_g),\qquad P_t = p_y(A_e - 0.25 a_2)` },
+    Ae1:      { keys:['An1','Ae1','Pt'], formula:String.raw`P_t = p_y(A_e - 0.25 a_2)` },
+    sreqF:    { keys:['FT','sreqF','Fv','sreqW'], formula:String.raw`F_T = \dfrac{P e}{(B_0 - 2 s_f) D},\quad F_v = \dfrac{P}{2(a_0 - 2 s_w)},\quad s_{\mathrm{req}} = \dfrac{1000 F}{0.7 p_w}` },
+    sreqW:    { keys:['Fv','sreqW'], formula:String.raw`s_{\mathrm{req},w} = \dfrac{1000 F_v}{0.7 p_w}` },
+    Fs:       { keys:['Ps','Pt','Fs','sumY2'], formula:String.raw`F_s = \dfrac{P}{2 n_{\mathrm{rows}}},\qquad \Sigma y^2 = 2 \sum y_i^2` },
+    combo:    { keys:['sumY2','Ftmax','combo'], formula:String.raw`F_{t,\max} = \dfrac{M y_{\max}}{\Sigma y^2},\qquad \dfrac{F_s}{P_s} + \dfrac{F_{t,\max}}{P_{\mathrm{nom}}} \le 1.4` },
+    sreq:     { keys:['Puw','J','fR','sreq'], formula:String.raw`P_u = 1.4 G_k + 1.6 Q_k,\quad f_R = \sqrt{f_x^2 + (f_y + f_v)^2},\quad s_{\mathrm{req}} = \dfrac{f_R}{0.7 p_w}` },
+    PtCov:    { keys:['PtCov','PtMain'], formula:String.raw`P_t = p_y A_e,\qquad A_e = \min(1.1 A_{\mathrm{net}}, A_g)` },
+    J:        { keys:['P1','J','r'], formula:String.raw`J = \Sigma x^2 + \Sigma y^2,\qquad r = \sqrt{x_{\max}^2 + y_{\max}^2}` },
+    FR:       { keys:['FT','Fs','FR','Ps'], formula:String.raw`F_T = \dfrac{M r}{J},\qquad F_R = \sqrt{F_s^2 + F_T^2 + 2 F_s F_T \cos\phi} \le P_s` },
+    Fc:       { keys:['Fc','Mx','My'], formula:String.raw`F_c = \Sigma P,\qquad M_x = \tfrac{1}{2} P_x e_x,\qquad M_y = \tfrac{1}{2} \Sigma P_y e_y` },
+    csTot:    { keys:['Mcx','Mcy','csTot'], formula:String.raw`\dfrac{F_c}{A_g p_y} + \dfrac{M'_x}{M_{cx}} + \dfrac{M'_y}{M_{cy}} \le 1.0` },
+    lamY:     { keys:['lamY','lamLT','Mb','chk1','chk2'], formula:String.raw`\lambda_y = \dfrac{100 L_E}{r_y},\quad \lambda_{LT} = \dfrac{50 L}{r_y},\quad M_b = p_b S_x` },
+    chk1:     { keys:['chk1','chk2'], formula:String.raw`\dfrac{F_c}{A_g p_{cy}} + \dfrac{m_x M'_x}{p_y Z_x} + \dfrac{m_y M'_y}{p_y Z_y} \le 1.0` },
+    chk2:     { keys:['Mb','chk2'], formula:String.raw`\dfrac{F_c}{A_g p_{cy}} + \dfrac{m_{LT} M_{LT}}{M_b} + \dfrac{m_y M'_y}{p_y Z_y} \le 1.0` },
+    Vc:       { keys:['Vc'], formula:String.raw`V_c = \dfrac{p_y t D}{\sqrt{3}}` },
+    MdesAB:   { keys:['lamLT_AB','pbAB','MbAB','mLT_AB','MdesAB'], formula:String.raw`\lambda_{LT} = u v \lambda \sqrt{\beta_w},\quad M_b = p_b S_x,\quad m_{LT} M_{\max} \le M_b` },
+    MbBC:     { keys:['lamLT_BC','pbBC','MbBC'], formula:String.raw`\lambda_{LT} = u v \lambda \sqrt{\beta_w},\qquad M_b = p_b S_x \ge M_B` },
+    RA:       { keys:['RA','RC','MB'], formula:String.raw`\Sigma M = 0 \implies R_A, R_C,\qquad M_{\max} = M_B` },
+    Mb:       { keys:['mLT','mLT_Mx','lamLT','pb','Mb'], formula:String.raw`m_{LT} = 0.2 + \dfrac{0.15 M_2 + 0.5 M_3 + 0.15 M_4}{M_{\max}},\quad M_b = p_b S_x` },
+    RB:       { keys:['RB','RD','MB','MC'], formula:String.raw`\Sigma M = 0 \implies R_B, R_D,\qquad |M_B|, M_C` },
+    Mb_bc:    { keys:['lamLT_bc','pb_bc','Mb_bc'], formula:String.raw`\lambda_{LT} = u v \lambda \sqrt{\beta_w},\qquad M_b = p_b S_x \ge M_C` },
+    Mb_ab:    { keys:['lamLT_ab','pb_ab','Mb_ab'], formula:String.raw`\lambda_{LT} = u v \lambda \sqrt{\beta_w},\qquad M_b = p_b S_x \ge |M_B|` },
+    MC:       { keys:['VA','MB','MC'], formula:String.raw`V_A = V_E = \dfrac{3 P + w L}{2},\qquad M_B = M_D,\quad M_C` },
+    mLT_c:    { keys:['mLT_c','mLT_Mx_c','lamLT_c','pb_c','Mb_c'], formula:String.raw`m_{LT} = 0.2 + \dfrac{0.15 M_2 + 0.5 M_3 + 0.15 M_4}{M_{\max}},\quad \lambda_{LT} = u v \lambda,\quad m_{LT} M_x \le M_b` },
+    Mb_c:     { keys:['lamLT_c','pb_c','Mb_c'], formula:String.raw`\lambda_{LT} = u v \lambda \sqrt{\beta_w},\qquad M_b = p_b S_x` },
+    Mb_d:     { keys:['mLT_Mx_d','lamLT_d','pb_d','Mb_d'], formula:String.raw`m_{LT} M_x = 0.90 M_C \le M_b = p_b S_x` }
+    };
+    return map[k] || null;
+  }
+
+  function getUserNum34(k) {
+    const inp = document.querySelector(`.ans-input[data-ans-key="${k}"]`);
+    if (!inp) return NaN;
+    const raw = String(inp.value || '').trim().replace(/−/g, '-');
+    if (!raw) return NaN;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function computeLiveUnitiesForRow34(rowKeys, q) {
+    const p = q.p;
+    const items = [];
+    const pushRatio = (label, num, den, limit = 1.0) => {
+      if (Number.isFinite(num) && Number.isFinite(den) && den > 0) {
+        const val = num / den;
+        items.push({ label, val, limit, ok: val <= limit + 1e-9 });
+      }
+    };
+    const pushDirect = (label, val, limit = 1.0) => {
+      if (Number.isFinite(val) && val > 0) {
+        items.push({ label, val, limit, ok: val <= limit + 1e-9 });
+      }
+    };
+    if (q.id === 'aq1') {
+      if (rowKeys.includes('vc1')) pushRatio('即時 V₁ / V_c', getUserNum34('v1'), getUserNum34('vc1'));
+      if (rowKeys.includes('mcx1')) pushRatio('即時 M₁ / M_cx', getUserNum34('m1'), getUserNum34('mcx1'));
+      if (rowKeys.includes('vc2')) pushRatio('即時 V₂ / V_c', getUserNum34('v2'), getUserNum34('vc2'));
+      if (rowKeys.includes('mcx2')) pushRatio('即時 M₂ / M_cx', getUserNum34('m2'), getUserNum34('mcx2'));
+      if (rowKeys.includes('delta')) pushRatio('即時 Δ / (L/360)', getUserNum34('delta'), getUserNum34('deltaLim'));
+    } else if (q.id === 'bq2') {
+      if (p.kind === 'angle_bracket') {
+        if (rowKeys.includes('psTot')) pushRatio('即時 P_u / ΣP_s', p.Pu, getUserNum34('psTot'));
+        if (rowKeys.includes('pbbTot')) pushRatio('即時 P_u / ΣP_bb', p.Pu, getUserNum34('pbbTot'));
+        if (rowKeys.includes('pbsTot')) pushRatio('即時 P_u / ΣP_bs', p.Pu, getUserNum34('pbsTot'));
+        if (rowKeys.includes('Pt')) pushRatio('即時 P_u / P_t', p.Pu, getUserNum34('Pt'));
+        if (rowKeys.includes('sreqF')) pushRatio('即時 s_req,f / s_f', getUserNum34('sreqF'), p.sf);
+        if (rowKeys.includes('sreqW')) pushRatio('即時 s_req,w / s_w', getUserNum34('sreqW'), p.sw);
+      } else if (p.kind === 'ecc_bolt_weld') {
+        if (rowKeys.includes('combo')) pushDirect('即時拉剪複合比', getUserNum34('combo'), 1.4);
+      } else if (p.kind === 'ch2_q3_torsion_bolts') {
+        if (rowKeys.includes('FR')) pushRatio('即時 F_R / P_s', getUserNum34('FR'), getUserNum34('Ps'));
+      }
+    } else if (q.id === 'bq3') {
+      if (rowKeys.includes('csTot')) pushDirect('即時斷面複合比', getUserNum34('csTot'), 1.0);
+      if (rowKeys.includes('chk1')) pushDirect('即時 Check 1 整體挫屈', getUserNum34('chk1'), 1.0);
+      if (rowKeys.includes('chk2')) pushDirect('即時 Check 2 LTB', getUserNum34('chk2'), 1.0);
+    } else if (q.id === 'bq4') {
+      if (rowKeys.includes('Vc')) pushRatio('即時 V / V_c', p.Vmax, getUserNum34('Vc'));
+      if (rowKeys.includes('Mb_c')) pushRatio('即時 m_LT M_x / M_b (8m)', getUserNum34('mLT_Mx_c'), getUserNum34('Mb_c'));
+      if (rowKeys.includes('Mb_d')) pushRatio('即時 m_LT M_x / M_b (BC)', getUserNum34('mLT_Mx_d'), getUserNum34('Mb_d'));
+      if (rowKeys.includes('Mb')) pushRatio('即時 m_LT M_max / M_b', getUserNum34('mLT_Mx'), getUserNum34('Mb'));
+      if (rowKeys.includes('Mb_bc')) pushRatio('即時 M_C / M_b(BC)', getUserNum34('MC'), getUserNum34('Mb_bc'));
+      if (rowKeys.includes('Mb_ab')) pushRatio('即時 |M_B| / M_b(AB)', getUserNum34('MB'), getUserNum34('Mb_ab'));
+      if (rowKeys.includes('MdesAB')) pushRatio('即時 m_LT M_max / M_b(AB)', getUserNum34('MdesAB'), getUserNum34('MbAB'));
+      if (rowKeys.includes('MbBC')) pushRatio('即時 M_B / M_b(BC)', p.MmaxBC, getUserNum34('MbBC'));
+    }
+    return items;
+  }
+
+  function renderLiveUnityHtml34(items) {
+    return items.map(u => {
+      const pct = Math.min(100, Math.max(0, Math.round((u.val / u.limit) * 100)));
+      const color = !u.ok ? '#dc2626' : (u.val / u.limit > 0.85 ? '#d97706' : '#16a34a');
+      return `<div class="cs34-live-chip">
+        <span><b>${u.label}</b> = <b>${round(u.val, 3)}</b> / ${u.limit.toFixed(1)} (${Math.round((u.val / u.limit) * 100)}%)</span>
+        <div class="cs34-unity-track"><div class="cs34-unity-fill" style="width:${pct}%;background:${color};"></div></div>
+        ${badgePF(u.ok)}
+      </div>`;
+    }).join('');
+  }
+
+  function updateLiveUnity34(q) {
+    if (!q) return;
+    document.querySelectorAll('.cs34-blank-step').forEach(wrap => {
+      const slot = wrap.querySelector('.cs34-live-unity');
+      if (!slot) return;
+      const rowKeys = (wrap.dataset.rowKeys || '').split(',').filter(Boolean);
+      const items = computeLiveUnitiesForRow34(rowKeys, q);
+      slot.innerHTML = renderLiveUnityHtml34(items);
+    });
+  }
+
+  function renderInlineStepCardHtml34(matchedSteps, wrongKeys = []) {
+    return matchedSteps.map((st, i) => {
+      const isErr = wrongKeys.includes(st.k);
+      const cls = isErr ? 'cs34-card cs34-wrong' : (st.unity ? (st.unity.ok ? 'cs34-card cs34-pass' : 'cs34-card cs34-fail') : 'cs34-card');
+      return `<div class="${cls}">
+        <div class="cs34-card-head">
+          <span class="cs34-step-title">${st.title}</span>
+          <div class="cs34-badges">
+            ${st.clause ? `<span class="cs34-clause">${st.clause}</span>` : ''}
+            ${st.unity ? badgePF(st.unity.ok) : ''}
+          </div>
+        </div>
+        <div class="cs34-math">${renderKatex34(st.tex, true)}</div>
+        ${renderUnityBar34(st.unity)}
+        ${st.note ? `<div class="cs34-note">${st.note}</div>` : ''}
+        ${isErr ? '<div class="cs34-err-tag">⬅ 本行有誤，請核對上方三段式代入與單位！</div>' : ''}
+      </div>`;
+    }).join('');
+  }
+
+  function checkBlankRow34(wrap, q) {
+    if (document.body.classList.contains('exam-mode') && !document.body.classList.contains('exam-graded')) return;
+    const rowKeys = (wrap.dataset.rowKeys || '').split(',').filter(Boolean);
+    let allOk = true, anyFilled = false;
+    const wrongInRow = [];
+    rowKeys.forEach(k => {
+      const inp = wrap.querySelector(`.ans-input[data-ans-key="${k}"]`);
+      const fb = wrap.querySelector(`.ans-fb[data-fb="${k}"]`);
+      if (!inp || typeof q.ans[k] !== 'number') return;
+      const exp = q.ans[k];
+      const rawUv = String(inp.value || '').trim().replace(/−/g, '-');
+      if (rawUv !== '') anyFilled = true;
+      const uv = rawUv === '' ? NaN : Number(rawUv);
+      const absExp = Math.abs(exp);
+      const tol = absExp === 0 ? 1e-9 : (absExp < 0.01 ? absExp * 0.05 : Math.max(absExp * 0.018, 0.04));
+      if (Number.isFinite(uv) && Math.abs(uv - exp) <= tol) {
+        inp.classList.add('correct'); inp.classList.remove('wrong');
+        if (fb) { fb.textContent = '✓'; fb.className = 'ans-fb ok'; }
+      } else {
+        allOk = false; wrongInRow.push(k);
+        inp.classList.add('wrong'); inp.classList.remove('correct');
+        if (fb) { fb.textContent = `✗ (${exp})`; fb.className = 'ans-fb err'; }
+      }
+    });
+    wrap.classList.toggle('cs34-row-ok', anyFilled && allOk);
+    wrap.classList.toggle('cs34-row-err', !allOk);
+    updateLiveUnity34(q);
+    if (!allOk) {
+      const drawer = wrap.querySelector('.cs34-inline-drawer');
+      const btn = wrap.querySelector('.cs34-inline-btn');
+      if (drawer && drawer.style.display === 'none') {
+        drawer.style.display = 'flex';
+        if (btn) btn.textContent = '▲ 收起本步列式';
+      }
+    }
+  }
+
+  function enhanceFormulaBlanks34(q) {
+    const steps = buildCalcSheet34(q);
+    const rows = Array.from(document.querySelectorAll('#paperContainer .formula-row'));
+    rows.forEach((row, rIdx) => {
+      if (row.closest('.cs34-blank-step')) return;
+      const rowKeys = Array.from(row.querySelectorAll('.ans-input[data-ans-key]')).map(i => i.dataset.ansKey);
+      if (!rowKeys.length) return;
+
+      // Match CalcSheet34 steps that correspond to any key in this row
+      const matched = steps.filter(st => {
+        const meta = getCS34StepMeta(st.k);
+        const mKeys = meta ? meta.keys : [st.k];
+        return mKeys.some(mk => rowKeys.includes(mk)) || rowKeys.includes(st.k);
+      });
+      if (!matched.length) return;
+
+      const primary = matched[0];
+      const meta = getCS34StepMeta(primary.k);
+      const clauses = [...new Set(matched.map(st => st.clause).filter(Boolean))];
+      const formulaTex = meta ? meta.formula : '';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'cs34-blank-step';
+      wrap.dataset.rowIdx = String(rIdx);
+      wrap.dataset.rowKeys = rowKeys.join(',');
+
+      const head = document.createElement('div');
+      head.className = 'cs34-blank-head cs34-inline-practice';
+      head.innerHTML = `
+        <div class="cs34-blank-meta">
+          ${clauses.map(c => `<span class="cs34-clause">${c}</span>`).join('')}
+        </div>
+        <div class="cs34-blank-actions">
+          <button type="button" class="cs34-inline-check">✓ 核對本行</button>
+          <button type="button" class="cs34-inline-btn">📐 本步列式</button>
+        </div>`;
+
+      const fRibbon = document.createElement('div');
+      fRibbon.className = 'cs34-inline-formula cs34-inline-practice';
+      if (formulaTex) fRibbon.innerHTML = renderKatex34(formulaTex, true);
+      else fRibbon.style.display = 'none';
+
+      const liveSlot = document.createElement('div');
+      liveSlot.className = 'cs34-live-unity';
+
+      const drawer = document.createElement('div');
+      drawer.className = 'cs34-inline-drawer';
+      drawer.style.display = 'none';
+      drawer.innerHTML = renderInlineStepCardHtml34(matched, []);
+
+      row.parentNode.insertBefore(wrap, row);
+      wrap.appendChild(head);
+      wrap.appendChild(fRibbon);
+      wrap.appendChild(row);
+      wrap.appendChild(liveSlot);
+      wrap.appendChild(drawer);
+
+      const toggleBtn = head.querySelector('.cs34-inline-btn');
+      toggleBtn.addEventListener('click', () => {
+        if (document.body.classList.contains('exam-mode') && !document.body.classList.contains('exam-graded')) return;
+        const open = drawer.style.display === 'none';
+        drawer.style.display = open ? 'flex' : 'none';
+        toggleBtn.textContent = open ? '▲ 收起本步列式' : '📐 本步列式';
+      });
+      head.querySelector('.cs34-inline-check').addEventListener('click', () => checkBlankRow34(wrap, q));
+    });
+    updateLiveUnity34(q);
+  }
+
+  function syncInlineDrawersOnGrade34(q, wrongKeys = []) {
+    const steps = buildCalcSheet34(q);
+    document.querySelectorAll('.cs34-blank-step').forEach(wrap => {
+      const rowKeys = (wrap.dataset.rowKeys || '').split(',').filter(Boolean);
+      const hasWrong = rowKeys.some(k => wrongKeys.includes(k));
+      wrap.classList.toggle('cs34-row-err', hasWrong);
+      wrap.classList.toggle('cs34-row-ok', !hasWrong);
+      if (hasWrong) {
+        const matched = steps.filter(st => {
+          const meta = getCS34StepMeta(st.k);
+          const mKeys = meta ? meta.keys : [st.k];
+          return mKeys.some(mk => rowKeys.includes(mk)) || rowKeys.includes(st.k);
+        });
+        const drawer = wrap.querySelector('.cs34-inline-drawer');
+        const btn = wrap.querySelector('.cs34-inline-btn');
+        if (drawer && matched.length) {
+          drawer.innerHTML = renderInlineStepCardHtml34(matched, wrongKeys);
+          drawer.style.display = 'flex';
+          if (btn) btn.textContent = '▲ 收起本步列式';
+        }
+      }
+    });
+    updateLiveUnity34(q);
   }
 
   function renderCodeTable(tab) {
