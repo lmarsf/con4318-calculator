@@ -2191,11 +2191,54 @@ function getProgPromptQrefInfo(pid, step) {
     const m1 = {
       1: { qref: ['a1'], label: '起始年 AADT₁' },
       2: { qref: ['a2'], label: '目標年 AADT₂' },
+      3: { qref: ['yrs'], label: '相隔年數 n' },
       10: { qref: ['sp'], label: '車輛車速 u' },
-      12: { qref: ['h'], label: '平均車頭時距 h̄' },
-      14: { qref: ['s'], label: '平均車頭間距 s̄' },
+      13: { qref: ['h'], label: '平均車頭時距 h̄' },
+      15: { qref: ['s'], label: '平均車頭間距 s̄' },
     };
     return m1[step] || null;
+  }
+  if (pid === 2) {
+    const m2 = {
+      1: { qref: ['v'], label: '車速 v (km/h)' },
+      2: { qref: ['t'], label: '反應時間 t (s)' },
+      3: { qref: ['f'], label: '摩擦係數 f' },
+      4: { qref: ['G2'], label: '道路坡度 G' },
+      6: { qref: ['Rv'], label: '內車道半徑 R_v' },
+      10: { qref: ['g1'], label: '起始坡度 g₁' },
+      11: { qref: ['g2'], label: '終止坡度 g₂' },
+      12: { qref: ['K'], label: 'K-value' },
+      13: { qref: ['piCh'], label: 'PI 里程 CH' },
+      14: { qref: ['piEl'], label: 'PI 高程 EL' },
+      23: { qref: ['h1'], label: '司機視線高 h₁' },
+      24: { qref: ['h2'], label: '障礙物高 h₂' },
+      25: { qref: ['Sreq'], label: '要求視距 S' },
+    };
+    return m2[step] || null;
+  }
+  if (pid === 3) {
+    const m3 = {
+      0: { qref: ['aadtB'], label: '基準年 AADT_b' },
+      1: { qref: ['rPct'], label: '年增長率 r (%)' },
+      2: { qref: ['mYrs'], label: '開通年數 m' },
+      4: { qref: ['Ps'], label: '慢線係數 P_s' },
+      5: { qref: ['Pv'], label: '商用車比例 P_v' },
+      6: { qref: ['Ds'], label: '方向係數 D_s' },
+      8: { qref: ['nLife'], label: '設計年期 n' },
+      10: { qref: ['cvdf'], label: '破壞係數 CVDF' },
+      11: { qref: ['Wf'], label: '橫向偏移係數 W_f' },
+    };
+    return m3[step] || null;
+  }
+  if (pid === 4) {
+    const idx = (calcState.p4 && calcState.p4.idx) ? calcState.p4.idx : 1;
+    const m4 = {
+      0: { qref: ['ks'], label: '管道粗糙度 k_s' },
+      1: { qref: ['nu'], label: '運動黏度 ν' },
+      2: { qref: [`pipe${idx}_D`], label: `Pipe #${idx} 管徑 D` },
+      3: { qref: [`pipe${idx}_grad`], label: `Pipe #${idx} 坡度 Gradient` },
+    };
+    return m4[step] || null;
   }
   return null;
 }
@@ -2479,6 +2522,8 @@ function setActiveField(fieldId, type = 'ans') {
 let __qLeaderRaf = null;
 function extractQRefNumber(el) {
   if (!el) return null;
+  const dv = el.getAttribute && el.getAttribute('data-val');
+  if (dv !== null && dv !== '' && Number.isFinite(Number(dv))) return Number(dv);
   const txt = (el.textContent || '').replace(/,/g, '').replace(/−/g, '-');
   const eqIdx = txt.lastIndexOf('=');
   const seg = eqIdx >= 0 ? txt.slice(eqIdx + 1) : txt;
@@ -2911,7 +2956,7 @@ function buildTrafficPaper(key) {
       <span class="text-xs font-bold">(19 marks)</span>
     </div>
     <p class="text-sm mb-2">
-      <b>(a)(ii)</b> From the Annual Traffic Census for <b>${road}</b>, AADT in ${yr1} = <b class="q-ref" data-qref="a1">${aadt1}</b> veh/day and AADT in ${yr2} = <b class="q-ref" data-qref="a2">${aadt2}</b> veh/day. Determine the annual traffic growth rate <i>r</i> (%). <span class="font-bold text-xs">(4 marks)</span>
+      <b>(a)(ii)</b> From the Annual Traffic Census for <b>${road}</b> (<b class="q-ref" data-qref="yrs" data-val="${yr2 - yr1}">${yr1}→${yr2}, n=${yr2 - yr1} yr</b>), AADT in ${yr1} = <b class="q-ref" data-qref="a1">${aadt1}</b> veh/day and AADT in ${yr2} = <b class="q-ref" data-qref="a2">${aadt2}</b> veh/day. Determine the annual traffic growth rate <i>r</i> (%). <span class="font-bold text-xs">(4 marks)</span>
     </p>
     <p class="text-sm mb-2">
       <b>(c)</b> From a highway time-space trajectory diagram (speed limit 80 km/h), 5 vehicle speeds measured across the reference line are
@@ -3014,13 +3059,13 @@ function buildCurvePaper(key) {
     </div>
     <p class="text-sm mb-2">
       <b>(a)</b> ${hasMs
-        ? `Horizontal curve radius <i>R</i> = 40 m (inside lane 3 m ⇒ <i>R</i><sub>v</sub> = <b>${Rv} m</b>), speed <b>${v} km/h</b>, <i>f</i> = ${f}, <i>t</i> = ${t} s. Determine SSD and minimum offset clearance <i>M</i><sub>s</sub>.`
-        : `Car driving at <b>${v} km/h</b> with <i>f</i> = ${f}, <i>t</i> = ${t} s. Determine shortest stopping distance on (i) flat road (<i>G</i> = 0) and (ii) downhill grade (<i>G</i> = ${(G2*100).toFixed(0)}%).`}
+        ? `Horizontal curve radius <i>R</i> = 40 m (inside lane 3 m ⇒ <i>R</i><sub>v</sub> = <b class="q-ref" data-qref="Rv" data-val="${Rv}">${Rv} m</b>), speed <b class="q-ref" data-qref="v" data-val="${v}">${v} km/h</b>, <b class="q-ref" data-qref="f" data-val="${f}"><i>f</i> = ${f}</b>, <b class="q-ref" data-qref="t" data-val="${t}"><i>t</i> = ${t} s</b> (<b class="q-ref" data-qref="G2" data-val="0"><i>G</i> = 0</b>). Determine SSD and minimum offset clearance <i>M</i><sub>s</sub>.`
+        : `Car driving at <b class="q-ref" data-qref="v" data-val="${v}">${v} km/h</b> with <b class="q-ref" data-qref="f" data-val="${f}"><i>f</i> = ${f}</b>, <b class="q-ref" data-qref="t" data-val="${t}"><i>t</i> = ${t} s</b>. Determine shortest stopping distance on (i) flat road (<i>G</i> = 0) and (ii) downhill grade (<b class="q-ref" data-qref="G2" data-val="${G2}"><i>G</i> = ${(G2*100).toFixed(0)}%</b>).`}
       <span class="font-bold text-xs">(5 marks)</span>
     </p>
     <p class="text-sm mb-2">
-      <b>(b)</b> Crest vertical curve with grades <b>+${g1}%</b> and <b>${g2}%</b>, <b>K = ${K}</b>, PI at <b>CH 0+${piCh}</b> (EL = <b>${piEl.toFixed(1)} m</b>).
-      Eye height <i>h</i><sub>1</sub> = ${h1} m, object height <i>h</i><sub>2</sub> = ${h2} m, required sight distance <i>S</i> = ${Sreq} m.
+      <b>(b)</b> Crest vertical curve with grades <b class="q-ref" data-qref="g1" data-val="${g1}">+${g1}%</b> and <b class="q-ref" data-qref="g2" data-val="${g2}">${g2}%</b>, <b class="q-ref" data-qref="K" data-val="${K}">K = ${K}</b>, PI at <b class="q-ref" data-qref="piCh" data-val="${piCh}">CH 0+${piCh}</b> (EL = <b class="q-ref" data-qref="piEl" data-val="${piEl}">${piEl.toFixed(1)} m</b>).
+      Eye height <b class="q-ref" data-qref="h1" data-val="${h1}"><i>h</i><sub>1</sub> = ${h1} m</b>, object height <b class="q-ref" data-qref="h2" data-val="${h2}"><i>h</i><sub>2</sub> = ${h2} m</b>, required sight distance <b class="q-ref" data-qref="Sreq" data-val="${Sreq}"><i>S</i> = ${Sreq} m</b>.
       Determine <i>L</i><sub>v</sub>, BVC/EVC chainages &amp; elevations, highest point, and check <i>L</i><sub>min</sub>. <span class="font-bold text-xs">(20 marks)</span>
     </p>
   `;
@@ -3122,9 +3167,9 @@ function buildPavementPaper(key) {
     </div>
     <p class="text-sm mb-2">
       Design a new <b>${pType}</b> pavement for <b>${road}</b> following HyD <b>RD/GN042</b>:
-      Base AADT<sub>b</sub> = <b>${aadtB} veh/day</b>, annual growth rate <b>r = ${rPct}%</b>, span <b>m = ${mYrs} years</b>,
-      slow-lane factor <b>P<sub>s</sub> = ${Ps}</b>, commercial vehicle proportion <b>P<sub>v</sub> = ${Pv}%</b>, directional split <b>D<sub>s</sub> = ${Ds}</b>,
-      design life <b>n = ${nLife} years</b>, CVDF = <b>${cvdf}</b>, lateral wander <b>W<sub>f</sub> = ${Wf}</b>.
+      Base AADT<sub>b</sub> = <b class="q-ref" data-qref="aadtB" data-val="${aadtB}">${aadtB} veh/day</b>, annual growth rate <b class="q-ref" data-qref="rPct" data-val="${rPct}">r = ${rPct}%</b>, span <b class="q-ref" data-qref="mYrs" data-val="${mYrs}">m = ${mYrs} years</b>,
+      slow-lane factor <b class="q-ref" data-qref="Ps" data-val="${Ps}">P<sub>s</sub> = ${Ps}</b>, commercial vehicle proportion <b class="q-ref" data-qref="Pv" data-val="${Pv}">P<sub>v</sub> = ${Pv}%</b>, directional split <b class="q-ref" data-qref="Ds" data-val="${Ds}">D<sub>s</sub> = ${Ds}</b>,
+      design life <b class="q-ref" data-qref="nLife" data-val="${nLife}">n = ${nLife} years</b>, CVDF = <b class="q-ref" data-qref="cvdf" data-val="${cvdf}">${cvdf}</b>, lateral wander <b class="q-ref" data-qref="Wf" data-val="${Wf}">W<sub>f</sub> = ${Wf}</b>.
     </p>
     <ol class="list-[lower-roman] pl-6 text-sm space-y-1">
       <li>Determine the design initial AADT (AADT<sub>d</sub>) and initial daily commercial vehicles in slow lane (<i>C</i><sub>e</sub>). <span class="float-right text-xs font-bold">(5 marks)</span></li>
@@ -3224,13 +3269,13 @@ function buildDrainagePaper(key) {
     </div>
     <p class="text-sm mb-2">
       Calculate the hydraulic radius <i>R</i>, friction factor √(32<i>gRS</i><sub>f</sub>), flow velocity <i>V</i> (m/s) and full-bore capacity <i>Q</i> (L/s) for each <b>${mat}</b> pipe using Colebrook-White equation
-      (<i>ν</i> = 1×10⁻⁶ m²/s, <b><i>k</i><sub>s</sub> = ${ks} m</b>, <i>g</i> = 9.81 m/s²):
+      (<b class="q-ref" data-qref="nu" data-val="1e-6"><i>ν</i> = 1×10⁻⁶ m²/s</b>, <b class="q-ref" data-qref="ks" data-val="${ks}"><i>k</i><sub>s</sub> = ${ks} m</b>, <i>g</i> = 9.81 m/s²):
     </p>
     <div class="overflow-x-auto my-2">
       <table class="exam-table text-xs text-center">
         <thead><tr><th>Pipe No.</th><th>Length (m)</th><th>Gradient (%)</th><th>Pipe Size (mm)</th><th>Material</th></tr></thead>
         <tbody>
-          ${rows.map(r => `<tr><td class="font-bold">${r.no}</td><td>${r.L}</td><td>${r.grad}</td><td>${r.D}</td><td>${mat}</td></tr>`).join('')}
+          ${rows.map(r => `<tr><td class="font-bold">${r.no}</td><td>${r.L}</td><td class="q-ref font-semibold" data-qref="pipe${r.idx}_grad" data-val="${r.grad}">${r.grad}</td><td class="q-ref font-semibold" data-qref="pipe${r.idx}_D" data-val="${r.D}">${r.D}</td><td>${mat}</td></tr>`).join('')}
         </tbody>
       </table>
     </div>

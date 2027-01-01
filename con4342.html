@@ -2878,7 +2878,7 @@ function getProgPromptQrefInfo(pid, step) {
       3: { qref: ['c1'], label: 'Soil 1 c₁' },
       4: { qref: ['phi1'], label: "Soil 1 φ₁'" },
       9: { qref: ['H2'], label: 'Soil 2 層厚 H₂' },
-      10: { qref: ['gsat2', 'gs2'], label: 'Soil 2 γ_sat2' },
+      10: { qref: ['gsat2'], label: 'Soil 2 γ_sat2' },
       11: { qref: ['c2'], label: 'Soil 2 c₂' },
       12: { qref: ['phi2'], label: "Soil 2 φ₂'" },
     };
@@ -2932,6 +2932,7 @@ function getProgPromptQrefInfo(pid, step) {
       12: { qref: [`g${ly}`], label: `砂土第 ${ly} 層重 γ'` },
       13: { qref: [`p${ly}`], label: `砂土第 ${ly} 層 φ'` },
       20: { qref: ['Nstar'], label: '端承係數 N_q*' },
+      22: { qref: ['qlim', 'Nstar'], label: '端承上限 q_lim' },
       30: { qref: [`L${ly}`], label: `黏土第 ${ly} 層厚 ΔL` },
       31: { qref: [`cu${ly}`], label: `黏土第 ${ly} 層 c_u` },
       32: { qref: [`a${ly}`], label: `黏土第 ${ly} 層 α` },
@@ -2957,6 +2958,10 @@ function getProgPromptQrefInfo(pid, step) {
       3: { qref: ['dSig', 'sig1', 'sig2'], label: '壓力增量 Δσ' },
       4: { qref: ['Nd'], label: '排水面數 N_d' },
       5: { qref: ['rt90'], label: '√t₉₀ 或 -t₅₀' },
+      10: { qref: ['Hfield', 'H0'], label: '現場黏土層厚 H_field' },
+      11: { qref: ['dpField', 'dSig'], label: '現場附加壓力 Δp' },
+      13: { qref: ['HdrField', 'Nd'], label: '現場排水路徑 H_dr,field' },
+      14: { qref: ['Utarget', 'rt90'], label: '目標固結度 U%' },
     };
     return map6[step] || null;
   }
@@ -4997,7 +5002,7 @@ function buildPilePaper(key) {
       ${soilType === 'clay' ? 'saturated clay' : 'dry sand (no G.W.L.)'} as shown in Fig. Q.5(a).
       ${soilType === 'clay'
         ? `Using Meyerhof's method (<b class="q-ref" data-qref="Nstar"><i>N</i><sub>c</sub>* = ${Nstar}</b> from Chart Q.5 for φ<sub>u</sub>=0°) and the α-method:`
-        : `Using Meyerhof's method with <b class="q-ref" data-qref="Nstar"><i>N</i><sub>q</sub>* = ${Nstar}</b>, <b class="q-ref" data-qref="K"><i>K</i> = ${K}</b> and <b class="q-ref" data-qref="dR">δ = ${dRatio}φ'</b>:`}
+        : `Using Meyerhof's method with <b class="q-ref" data-qref="Nstar"><i>N</i><sub>q</sub>* = ${Nstar}</b>, <b class="q-ref" data-qref="K"><i>K</i> = ${K}</b>, <b class="q-ref" data-qref="dR">δ = ${dRatio}φ'</b>${qlOverride !== null ? ` and <b class="q-ref" data-qref="qlim" data-val="${qlOverride}">q<sub>lim</sub> = ${qlOverride} kPa</b>` : ''}:`}
     </p>
     <div class="border border-slate-300 rounded-lg p-2 my-2 bg-white text-center">
       <svg viewBox="0 0 380 185" class="w-full max-w-[380px] mx-auto">
@@ -5897,7 +5902,7 @@ function buildOedometerPaper(key) {
         <span class="text-xs font-bold">(Worked Example · Whitlow)</span>
       </div>
       <p class="text-sm mb-2">
-        During one loading stage in an oedometer test (<b>two-way drainage, N_d = 2</b>), the stress was raised by
+        During one loading stage in an oedometer test (<b class="q-ref" data-qref="Nd" data-val="2">two-way drainage, N_d = 2</b>), the stress was raised by
         <b class="q-ref" data-qref="dSig">Δσ = 100 kN/m²</b>. At the end of the stage (1440 min), the final thickness was
         <b class="q-ref" data-qref="Hf">17.53 mm</b> (total change in thickness <b class="q-ref" data-qref="dH">ΔH = 1.482 mm</b> ⇒
         initial thickness <b class="q-ref" data-qref="H0">H₀ = 17.53 + 1.482 = 19.012 mm</b>).

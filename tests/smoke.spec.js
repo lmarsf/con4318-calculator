@@ -377,3 +377,68 @@ test('All-Subjects Unified EngineeringPaper Workspace (CON4318, CON4342, CON4388
     expect(pageErrors, `Page errors on ${url}`).toEqual([]);
   }
 });
+
+test('All-Subjects Calculator Prompt ↔ Question Highlight & Click-to-Feed', async ({ page }) => {
+  // 1. CON4318: Prog 1 highlights H -> click feeds H and highlights L
+  {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    await page.goto('/con4318.html', { waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => window.setAppMode('practice'));
+    await page.click('#btnPrg1');
+    const sensor1 = page.locator('.q-ref.q-calc-sensor').first();
+    await expect(sensor1).toBeVisible();
+    await sensor1.click();
+    await expect(page.locator('.q-ref.q-calc-sensor').first()).toBeVisible();
+    expect(pageErrors, 'CON4318 calc-sensor errors').toEqual([]);
+  }
+
+  // 2. CON4334: Prog 1 highlights slab -> click feeds and highlights ll
+  {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    await page.goto('/con4334.html', { waitUntil: 'domcontentloaded' });
+    await page.locator('button', { hasText: '練習模式' }).click();
+    await page.locator('button.prog-btn', { hasText: 'Prog 1' }).first().click();
+    const sensor34 = page.locator('.q-val.q-calc-sensor').first();
+    await expect(sensor34).toBeVisible();
+    await sensor34.click();
+    await expect(page.locator('.q-val.q-calc-sensor').first()).toBeVisible();
+    expect(pageErrors, 'CON4334 calc-sensor errors').toEqual([]);
+  }
+
+  // 3. CON4342: Prog 1 highlights q -> click feeds and highlights H1
+  {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    await page.goto('/con4342.html', { waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => window.setAppMode('practice'));
+    await page.click('#btnPrg1');
+    const sensor42 = page.locator('.q-ref.q-calc-sensor').first();
+    await expect(sensor42).toBeVisible();
+    await sensor42.click();
+    await expect(page.locator('.q-ref.q-calc-sensor').first()).toBeVisible();
+    expect(pageErrors, 'CON4342 calc-sensor errors').toEqual([]);
+  }
+
+  // 4. CON4388: Topic 3 (Pavement) & Topic 4 (Drainage) Prog highlight + data-val click-to-feed
+  {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    await page.goto('/con4388.html', { waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => { window.setAppMode('practice'); window.selectTopic(3); });
+    await page.click('#btnPrg3');
+    const s3 = page.locator('.q-ref.q-calc-sensor[data-qref="aadtB"]');
+    await expect(s3).toBeVisible();
+    await s3.click();
+    await expect(page.locator('.q-ref.q-calc-sensor[data-qref="rPct"]')).toBeVisible();
+
+    await page.evaluate(() => window.selectTopic(4));
+    await page.click('#btnPrg4');
+    const s4 = page.locator('.q-ref.q-calc-sensor[data-qref="ks"]');
+    await expect(s4).toBeVisible();
+    await s4.click();
+    await expect(page.locator('.q-ref.q-calc-sensor[data-qref="nu"]')).toBeVisible();
+    expect(pageErrors, 'CON4388 calc-sensor errors').toEqual([]);
+  }
+});

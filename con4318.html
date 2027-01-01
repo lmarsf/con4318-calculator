@@ -2380,10 +2380,12 @@ function getProgPromptQrefInfo(pid, step) {
       0: { qref: ['H'], label: '牆/墩總高 H' },
       1: { qref: ['L'], label: '橋墩長度 L' },
       2: { qref: ['D'], label: '濕石屎重 D' },
-      3: { qref: ['T', 'temp'], label: '最低石屎溫度 T' },
+      3: { qref: ['temp'], label: '最低石屎溫度 T' },
       5: { qref: ['loadsHr', 'loadVol'], label: '澆築速率 Q' },
       6: { qref: ['C1'], label: '係數 C₁' },
       7: { qref: ['C2'], label: '係數 C₂' },
+      8: { qref: ['H', 'yMid'], label: '距底高度 y' },
+      10: { qref: ['wBot', 'wMid', 'wTop', 'width'], label: '該高度寬度 w' },
     };
     return m1[step] || null;
   }
@@ -2403,10 +2405,18 @@ function getProgPromptQrefInfo(pid, step) {
     const m3 = {
       0: { qref: ['Pmax', 'q'], label: '面荷載 q / P_max' },
       2: { qref: ['D_lim'], label: '容許撓度分母' },
-      3: { qref: ['p_s'], label: '構件受荷間距 s' },
-      20: { qref: ['p_Mp'], label: '彎矩抗力 M_res' },
-      23: { qref: ['p_Vp'], label: '剪力抗力 V_res' },
-      26: { qref: ['p_EI'], label: '構件剛度 EI' },
+      3: { qref: ['ply_s', 'p_s', 's_s', 'w_s', 'S'], label: '構件受荷間距 s' },
+      5: { qref: ['ply_L', 'p_L', 's_L', 'w_L', 'L'], label: '構件跨距 L' },
+      6: { qref: ['kM'], label: '彎矩係數 k_M' },
+      8: { qref: ['kV'], label: '剪力係數 k_V' },
+      11: { qref: ['ply_EI', 'p_EI', 's_EI', 'w_EI'], label: '構件剛度 EI' },
+      12: { qref: ['p_kD', 's_kD', 'w_kD'], label: '撓度係數 k_δ' },
+      20: { qref: ['ply_Mp', 'p_Mp', 's_Mp', 'w_Mp'], label: '彎矩抗力 M_res' },
+      21: { qref: ['kM'], label: '彎矩係數 k_M' },
+      23: { qref: ['ply_Vp', 'p_Vp', 's_Vp', 'w_Vp'], label: '剪力抗力 V_res' },
+      24: { qref: ['kV'], label: '剪力係數 k_V' },
+      26: { qref: ['ply_EI', 'p_EI', 's_EI', 'w_EI'], label: '構件剛度 EI' },
+      27: { qref: ['p_kD', 's_kD', 'w_kD'], label: '撓度係數 k_δ' },
     };
     return m3[step] || null;
   }
@@ -2415,8 +2425,8 @@ function getProgPromptQrefInfo(pid, step) {
       0: { qref: ['forces', 'Mgiven'], label: '水平風力/傾覆矩' },
       1: { qref: ['h'], label: '每層高度 h' },
       2: { qref: ['forces'], label: '水平風力 H' },
-      10: { qref: ['w'], label: '頂部均佈荷載 w' },
-      11: { qref: ['w'], label: '頂部均佈荷載 w' },
+      10: { qref: ['Mgiven'], label: '給定傾覆力矩 M' },
+      12: { qref: ['w'], label: '頂部均佈荷載 w' },
       13: { qref: ['N'], label: '橫向總跨數 N' },
       14: { qref: ['b'], label: '每跨寬度 b' },
     };
@@ -2711,6 +2721,8 @@ function setActiveField(fieldId, type = 'ans') {
 let __qLeaderRaf = null;
 function extractQRefNumber(el) {
   if (!el) return null;
+  const dv = el.getAttribute && el.getAttribute('data-val');
+  if (dv !== null && dv !== '' && Number.isFinite(Number(dv))) return Number(dv);
   const txt = (el.textContent || '').replace(/,/g, '').replace(/−/g, '-');
   const eqIdx = txt.lastIndexOf('=');
   const seg = eqIdx >= 0 ? txt.slice(eqIdx + 1) : txt;

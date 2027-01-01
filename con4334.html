@@ -3564,8 +3564,8 @@ window.renderSymbolab34 = renderSymbolab34;
       } else {
         html += `
           <div class="q-body">
-            <p><strong>(a) 雙角鋼螺栓連接：</strong>2 支 <span class="q-val" data-k="ang">${p.L1}×${p.L2}×${p.tAng}</span> 角鋼配 20 mm 節點板（<span class="q-val" data-k="tp">t_p=${p.tp}</span> mm），拉力 <span class="q-val" data-k="Pu">${p.Pu}</span> kN，<span class="q-val" data-k="nb">${p.nBolts}</span> 顆 M16 Gr8.8 雙剪螺栓（A_s=157，孔徑 18 mm，端距 <span class="q-val" data-k="eb">${p.eBolt}</span>，淨距 <span class="q-val" data-k="pb">${p.lc}</span>）。</p>
-            <p><strong>(b) 鋼托架角銲道：</strong>533×210×122 UB（D=544.5），P = <span class="q-val" data-k="Pw">${p.Pw}</span> kN @ e = <span class="q-val" data-k="ew">${p.ew}</span> mm，p_w = <span class="q-val" data-k="pw">${p.pw}</span>；翼板 ${p.sf}×${p.B0}，腹板 2×${p.sw}×${p.a0}。</p>
+            <p><strong>(a) 雙角鋼螺栓連接：</strong>2 支 <span class="q-val" data-k="ang">${p.L1}×${p.L2}×${p.tAng}</span> 角鋼配 20 mm 節點板（<span class="q-val" data-k="tp">t_p=${p.tp}</span> mm），拉力 <span class="q-val" data-k="Pu">${p.Pu}</span> kN，<span class="q-val" data-k="nb">${p.nBolts}</span> 顆 M16 Gr8.8 雙剪螺栓（<span class="q-val" data-k="As">A_s=157</span>，孔徑 <span class="q-val" data-k="d">18</span> mm，端距 <span class="q-val" data-k="eb">${p.eBolt}</span>，淨距 <span class="q-val" data-k="pb">${p.lc}</span>）。</p>
+            <p><strong>(b) 鋼托架角銲道：</strong>533×210×122 UB（<span class="q-val" data-k="wD">D=544.5</span>），P = <span class="q-val" data-k="Pw">${p.Pw}</span> kN @ e = <span class="q-val" data-k="ew">${p.ew}</span> mm，p_w = <span class="q-val" data-k="pw">${p.pw}</span>；翼板 <span class="q-val" data-k="wsf">${p.sf}</span>×<span class="q-val" data-k="wB0">${p.B0}</span>，腹板 2×<span class="q-val" data-k="wsw">${p.sw}</span>×<span class="q-val" data-k="wa0">${p.a0}</span>。</p>
           </div>
           <div class="answer-section">
             <h3>答題簿列式填空（11 格）</h3>
@@ -4120,26 +4120,50 @@ window.renderSymbolab34 = renderSymbolab34;
   function resolvePromptKeys34(hint) {
     const h = String(hint || '');
     const keys = [];
-    if (h.includes('靜載') || h.includes('DL')) keys.push('slab');
-    if (h.includes('活載') || h.includes('LL')) keys.push('ll');
-    if (h.includes('p_y') || h.includes('py')) keys.push('py');
-    if (h.includes('p_w') || h.includes('銲道強度')) keys.push('pw');
-    if (h.includes('p_s')) keys.push('ps');
-    if (h.includes('p_t')) keys.push('pt');
-    if (h.includes('p_b')) keys.push('pb');
-    if (h.includes('p_c')) keys.push('pc');
-    if (h.includes('A_s')) keys.push('As');
-    if (h.includes('A_g')) keys.push('Ag');
-    if (h.includes('偏心距') || h.includes('端距')) keys.push('eb', 'ew');
-    if (h.includes('設計荷載 P') || h.includes('P_u')) keys.push('P', 'Pu', 'Ptot');
-    if (h.includes('螺栓徑') || h.includes('d')) keys.push('d');
-    if (h.includes('承壓厚') || h.includes('t_p')) keys.push('tp');
-    if (h.includes('排數') || h.includes('總數')) keys.push('rows', 'nb');
-    if (h.includes('排距')) keys.push('pitch');
-    if (h.includes('y₁')) keys.push('y1');
-    if (h.includes('L_E')) keys.push('LE');
-    if (h.includes('r_y')) keys.push('ry');
-    if (h.includes('S_x')) keys.push('Sx');
+    const add = (...ks) => ks.forEach(k => { if (!keys.includes(k)) keys.push(k); });
+    if (h.includes('靜載') || h.includes('DL')) add('slab');
+    if (h.includes('活載') || h.includes('LL') || h.includes("w'")) add('ll', 'w');
+    if (h.includes('受載板寬')) add('b1S');
+    if (h.includes('單位重 m')) add('b1m', 'b2m');
+    if (h.includes('跨距 L')) add('b1L', 'b2L', 'L');
+    if (h.includes('實長 L')) add('L', 'LE');
+    if (h.includes('距支座距離 a')) add('b2a');
+    if (h.includes('腹板厚 t') || h.includes('梁深 D')) add('b1tD', 'b2tD');
+    if (h.includes('I_x')) add('b1Ix', 'b2Ix');
+    if (h.includes('S_x') || h.includes('Z_x')) add('b1SZ', 'b2SZ', 'SZx', 'Sx');
+    if (h.includes('S_y') || h.includes('Z_y')) add('SZy');
+    if (h.includes('p_y') || h.includes('py')) add('py');
+    if (h.includes('p_w') || h.includes('銲道強度')) add('pw');
+    if (h.includes('p_s')) add('ps', 'pt');
+    if (h.includes('p_t')) add('pt');
+    if (h.includes('p_b') || h.includes('下限 λ₁') || h.includes('上限 λ₂')) add('tb', 'tbc', 'tbd', 'tab', 'pb');
+    if (h.includes('p_c')) add('pc');
+    if (h.includes('A_s')) add('As');
+    if (h.includes('A_g')) add('Ag');
+    if (h.includes('偏心距') || h.includes('端距') || /^e\s*\(mm\)/.test(h)) add('eb', 'ew');
+    if (h.includes('孔淨距') || h.includes('l_c')) add('pb', 'pitch');
+    if (h.includes('連接肢') || h.includes('未連接肢') || h === '厚 t') add('ang');
+    if (h.includes('扣孔數') || h.includes('孔徑 h')) add('d', 'nb');
+    if (h.includes('圍銲寬度') || h.includes('圍銲高度')) add('wxy');
+    if (h.includes('翼板長')) add('wB0');
+    if (h.includes('翼板銲腳')) add('wsf');
+    if (h === '梁高 D') add('wD');
+    if (h.includes('腹板長')) add('wa0');
+    if (h.includes('腹板銲腳')) add('wsw');
+    if (h.includes('設計荷載 P') || h.includes('P_u') || h.includes('集中力 P') || /^P\s*\(kN\)/.test(h)) add('P', 'Pu', 'Pw', 'Pb', 'Ptot', 'PA', 'PB', 'PC');
+    if (h.includes('F_c') || h.includes('總軸力')) add('Fc');
+    if (h.includes('螺栓徑') || /d/.test(h)) add('d');
+    if (h.includes('承壓厚') || h.includes('t_p')) add('tp');
+    if (h.includes('排數') || h.includes('總數') || h.includes('剪力面數')) add('rows', 'nb');
+    if (h.includes('排距')) add('pitch');
+    if (h.includes('y₁')) add('y1');
+    if (h.includes('L_E')) add('LE');
+    if (h.includes('r_x') || h.includes('r_y')) add('rxy', 'ry');
+    if (h.includes('M_LT')) add('MLT', 'Mxy');
+    if (h.includes('M_x') || h.includes('M_y') || h.includes('m_x') || h.includes('m_y')) add('Mxy', 'mxy');
+    if (h === 'x' || h === 'u') add('ux');
+    if (h === 'M₂' || h === 'M₃' || h === 'M₄' || h === 'M_max') add('mpts');
+    if (h.includes('β_w')) add('py');
     return keys;
   }
 
