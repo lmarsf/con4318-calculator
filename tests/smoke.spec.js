@@ -98,6 +98,45 @@ for (const p of PAGES) {
         }
         window.pressAC();
         window.gradePaper();
+
+        // Anti-omission & SVG text overlap check on Question B1 (AY 2024/25)
+        window.selectTopic(1);
+        window.loadPaper('2425');
+        const detailsEl = document.querySelector('#secAASvg')?.closest('details');
+        if (detailsEl) detailsEl.open = true;
+
+        const figB1 = document.getElementById('figB1Svg');
+        const secAA = document.getElementById('secAASvg');
+        if (!figB1 || !secAA) return { ok: false, step: 'missing_b1_svgs' };
+
+        const checkSvgTextOverlaps = (svgEl, tol = 1.5) => {
+          const texts = [...svgEl.querySelectorAll('text')]
+            .map(el => ({ text: (el.textContent || '').trim(), rect: el.getBoundingClientRect() }))
+            .filter(t => t.rect.width > 0 && t.rect.height > 0);
+          const hits = [];
+          for (let i = 0; i < texts.length; i++) {
+            for (let j = i + 1; j < texts.length; j++) {
+              const a = texts[i].rect;
+              const b = texts[j].rect;
+              const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+              const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+              if (ox > tol && oy > tol) {
+                hits.push(`${texts[i].text} <-> ${texts[j].text}`);
+              }
+            }
+          }
+          return hits;
+        };
+
+        const figB1Overlaps = checkSvgTextOverlaps(figB1);
+        const secAAOverlaps = checkSvgTextOverlaps(secAA);
+        if (figB1Overlaps.length > 0) return { ok: false, step: 'figB1_text_overlap', figB1Overlaps };
+        if (secAAOverlaps.length > 0) return { ok: false, step: 'secAA_text_overlap', secAAOverlaps };
+
+        const bodyTxt = document.body.innerText;
+        if (!bodyTxt.includes('4.5 m × 12 m') || !bodyTxt.includes('Fig. B.1') || !bodyTxt.includes('(7 marks)')) {
+          return { ok: false, step: 'b1_missing_exam_text' };
+        }
         return { ok: true };
       });
       expect(c18Check).toEqual({ ok: true });

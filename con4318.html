@@ -4344,6 +4344,13 @@ function buildFormworkPaper(key) {
 
   const fmtCoeff = v => (Math.abs(v - 0.125) < 1e-6 ? '1/8' : (Math.abs(v - 5 / 384) < 1e-6 ? '5/384' : v));
 
+  const plyThkLabel = comps[0].name.match(/^\d+\s*mm/) ? comps[0].name.match(/^\d+\s*mm/)[0] : '20 mm';
+  const secSpMm = Math.round(comps[0].L * 1000);
+  const priSpMm = Math.round(comps[1].L * 1000);
+  const propSpMm = Math.round(comps[2].L * 1000);
+  const slabWm = (comps[1].L * 3).toFixed(1).replace(/\.0$/, '');
+  const slabLm = '12';
+
   const bodyHtml = `
     <div class="border-b-2 border-slate-900 pb-2 mb-3 flex flex-wrap justify-between items-baseline gap-2">
       <h2 class="text-base font-bold">${title}</h2>
@@ -4356,11 +4363,77 @@ function buildFormworkPaper(key) {
       Per <b>Formwork Design Notes p. 13</b>: Plywood (8.0/0.4 = 20 spans) &amp; Horizontal Walers (8.0/1.6 = 5 spans) use <b>&gt;3-span</b> coefficients (<code>0.107 / 0.607 / 0.00632</code>); Vertical Studs (3.6/1.2 = <b>3 spans</b>) use <b>3-span</b> coefficients (<code>0.100 / 0.600 / 0.00677</code>, max support reaction = <b>1.1<i>wL</i></b>).
       Allowable deflection limit for all members = <b class="q-ref" data-qref="D_lim"><i>L</i> / ${D}</b>.
     </p>` : `
-    <p class="text-sm mb-2">
-      Check the structural adequacy of the soffit formwork supporting a <b class="q-ref" data-qref="tmm">${tmm} mm</b> thick reinforced concrete slab.
+    <p class="text-sm mb-2 leading-relaxed">
+      A timber soffit form was designed for casting a <b>${slabWm} m × ${slabLm} m × <span class="q-ref" data-qref="tmm">${tmm} mm</span> thick</b> concrete slab as shown in <b>Fig. B.1</b>.
+      The plywood sheeting is supported by rows of secondary timber bearers spaced at <b>${secSpMm} mm c/c</b>, which rest on primary bearers (<b>${slabLm} m in length</b>) spaced at <b>${priSpMm} mm c/c</b>.
+      The primary bearers are in turn supported by vertical props spaced at <b>${propSpMm} mm c/c</b>.
       Unit weight of wet concrete = <b class="q-ref" data-qref="rho">25 kN/m³</b>; construction live load = <b class="q-ref" data-qref="qc">${qc.toFixed(1)} kN/m²</b>.
       Allowable deflection limit for all members = <b class="q-ref" data-qref="D_lim"><i>L</i> / ${D}</b>.
-    </p>`}
+    </p>
+    <div class="my-2.5 bg-white p-2.5 rounded border border-slate-300 overflow-x-auto">
+      <svg id="figB1Svg" viewBox="0 0 600 295" width="600" height="295" class="mx-auto block">
+        <!-- Section A-A cut arrows on left -->
+        <line x1="92" y1="22" x2="92" y2="54" stroke="#0f172a" stroke-width="2.4"/>
+        <path d="M 92 22 L 116 22 L 92 34 Z" fill="none" stroke="#0f172a" stroke-width="1.3"/>
+        <text x="128" y="34" font-size="13" font-weight="700" fill="#0f172a">A</text>
+        <line x1="92" y1="210" x2="92" y2="246" stroke="#0f172a" stroke-width="2.4"/>
+        <path d="M 92 246 L 116 246 L 92 232 Z" fill="none" stroke="#0f172a" stroke-width="1.3"/>
+        <text x="128" y="250" font-size="13" font-weight="700" fill="#0f172a">A</text>
+
+        <!-- Overall Length dimension lines -->
+        <line x1="95" y1="68" x2="95" y2="112" stroke="#334155" stroke-width="1"/>
+        <line x1="505" y1="68" x2="505" y2="112" stroke="#334155" stroke-width="1"/>
+        <line x1="95" y1="84" x2="225" y2="84" stroke="#334155" stroke-width="1"/>
+        <line x1="390" y1="84" x2="505" y2="84" stroke="#334155" stroke-width="1"/>
+        <text x="307" y="88" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">Overall Length  ${slabLm}.0 m</text>
+
+        <!-- Top callout labels with leader lines -->
+        <text x="275" y="36" font-size="11" font-weight="700" fill="#0f172a">${plyThkLabel} thick Plywood Sheeting</text>
+        <polyline points="268,33 212,33 158,112" fill="none" stroke="#334155" stroke-width="1"/>
+        <text x="275" y="56" font-size="11" font-weight="700" fill="#0f172a">Secondary Timber Bearers spaced at ${secSpMm} mm</text>
+        <polyline points="268,53 236,53 192,126" fill="none" stroke="#334155" stroke-width="1"/>
+
+        <!-- Plywood sheeting strip -->
+        <rect x="95" y="108" width="410" height="8" fill="#fef3c7" stroke="#0f172a" stroke-width="1.2"/>
+        <!-- Secondary timber bearers (cross-section boxes at 300 mm c/c) -->
+        <rect x="95" y="116" width="410" height="17" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>
+        ${[122, 174, 226, 278, 330, 382, 434, 482].map(bx => `
+          <rect x="${bx-7}" y="116" width="14" height="17" fill="#f8fafc" stroke="#0f172a" stroke-width="1.1"/>
+          <line x1="${bx-7}" y1="116" x2="${bx+7}" y2="133" stroke="#334155" stroke-width="0.8"/>
+          <line x1="${bx+7}" y1="116" x2="${bx-7}" y2="133" stroke="#334155" stroke-width="0.8"/>
+        `).join('')}
+
+        <!-- Primary bearer longitudinal view with break lines -->
+        <rect x="95" y="133" width="410" height="20" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.2"/>
+        <polyline points="95,133 95,140 83,143 107,147 95,150 95,153" fill="none" stroke="#0f172a" stroke-width="1.1"/>
+        <polyline points="505,133 505,140 517,143 493,147 505,150 505,153" fill="none" stroke="#0f172a" stroke-width="1.1"/>
+
+        <!-- 3 Props & U-head plates along 12 m length -->
+        ${[185, 315, 445].map(px => `
+          <rect x="${px-14}" y="143" width="28" height="16" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+          <rect x="${px-3.5}" y="159" width="7" height="94" fill="#334155"/>
+        `).join('')}
+
+        <!-- Ground line -->
+        <line x1="150" y1="253" x2="485" y2="253" stroke="#0f172a" stroke-width="1.4"/>
+
+        <!-- Primary Bearer & Prop callouts in clean open bays -->
+        <line x1="256" y1="176" x2="274" y2="153" stroke="#334155" stroke-width="1"/>
+        <text x="250" y="191" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">Primary Bearer</text>
+        <text x="250" y="205" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">spaced at ${comps[1].L} m c/c</text>
+
+        <line x1="418" y1="210" x2="441" y2="180" stroke="#334155" stroke-width="1"/>
+        <text x="382" y="220" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">Prop spaced at</text>
+        <text x="382" y="234" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">${comps[2].L} m c/c</text>
+
+        <!-- Prop spacing labels -->
+        <text x="250" y="269" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">${propSpMm}</text>
+        <text x="380" y="269" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">${propSpMm}</text>
+
+        <!-- Figure caption -->
+        <text x="300" y="288" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">Fig. B.1  Typical Layout of Soffit Form  (Not to scale)</text>
+      </svg>
+    </div>`}
     <div class="overflow-x-auto my-2">
       <table class="exam-table text-xs text-center">
         <thead>
@@ -4384,55 +4457,71 @@ function buildFormworkPaper(key) {
     <div class="mt-2 p-2.5 rounded border border-slate-300 bg-slate-50 text-xs">
       <div class="font-bold text-slate-900 mb-1">(i) Sketch <u>Section A-A</u> to show the perpendicular view of the formwork and falsework layout. <span class="text-slate-500 font-normal">(4 marks)</span></div>
       <details class="mt-1">
-        <summary class="cursor-pointer font-semibold text-blue-700 hover:underline select-none">點擊展開參考草圖：Section A-A（垂直剖面圖＋4 分評分要點）</summary>
+        <summary class="cursor-pointer font-semibold text-blue-700 hover:underline select-none">點擊展開參考草圖：Section A-A（垂直剖面圖 · 3 跨 ${slabWm} m · 4 分評分要點）</summary>
         <div class="mt-2 bg-white p-2 rounded border border-slate-200 overflow-x-auto">
-          <svg viewBox="0 0 560 225" width="560" height="225" class="mx-auto block">
+          <svg id="secAASvg" viewBox="0 0 600 265" width="600" height="265" class="mx-auto block">
+            <!-- Top callout for Plywood -->
+            <text x="48" y="16" font-size="10" fill="#92400e" font-weight="700">${plyThkLabel} Plywood Sheeting</text>
+            <polyline points="175,13 195,13 195,56" fill="none" stroke="#92400e" stroke-width="1"/>
             <!-- Concrete slab -->
-            <rect x="35" y="18" width="490" height="24" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/>
-            <text x="280" y="34" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">${tmm} mm Reinforced Concrete Slab</text>
+            <rect x="45" y="28" width="510" height="24" fill="#e2e8f0" stroke="#334155" stroke-width="1.2"/>
+            <text x="300" y="44" font-size="10.5" font-weight="700" fill="#334155" text-anchor="middle">${tmm} mm Reinforced Concrete Slab</text>
             <!-- Plywood sheeting -->
-            <rect x="35" y="42" width="490" height="10" fill="#fef3c7" stroke="#92400e" stroke-width="1.2"/>
+            <rect x="45" y="52" width="510" height="10" fill="#fef3c7" stroke="#92400e" stroke-width="1.2"/>
             <!-- Secondary timber bearer (LONGITUDINAL continuous view in Section A-A!) -->
-            <rect x="35" y="52" width="490" height="18" fill="#fde68a" stroke="#78350f" stroke-width="1.4"/>
-            <text x="280" y="64" font-size="9.5" font-weight="700" fill="#78350f" text-anchor="middle">Secondary Timber Bearers (Continuous longitudinal view)</text>
-            <!-- Primary bearers in CROSS-SECTION (at L_sec c/c) -->
-            ${[110, 280, 450].map(cx => `
-              <rect x="${cx-13}" y="70" width="26" height="22" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
-              <line x1="${cx-13}" y1="70" x2="${cx+13}" y2="92" stroke="#0f172a" stroke-width="1"/>
-              <line x1="${cx+13}" y1="70" x2="${cx-13}" y2="92" stroke="#0f172a" stroke-width="1"/>
+            <rect x="45" y="62" width="510" height="18" fill="#fde68a" stroke="#78350f" stroke-width="1.4"/>
+            <text x="300" y="75" font-size="10" font-weight="700" fill="#78350f" text-anchor="middle">Secondary Timber Bearers (Continuous longitudinal view)</text>
+            <!-- 4 Primary bearers in CROSS-SECTION across 4.5 m width (3 bays × 1500 mm c/c) -->
+            ${[90, 230, 370, 510].map(cx => `
+              <rect x="${cx-12}" y="80" width="24" height="20" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
+              <line x1="${cx-12}" y1="80" x2="${cx+12}" y2="100" stroke="#0f172a" stroke-width="1"/>
+              <line x1="${cx+12}" y1="80" x2="${cx-12}" y2="100" stroke="#0f172a" stroke-width="1"/>
               <!-- U-head / Forkhead -->
-              <path d="M ${cx-16} 88 L ${cx-16} 95 L ${cx+16} 95 L ${cx+16} 88" fill="none" stroke="#1e293b" stroke-width="2"/>
+              <path d="M ${cx-15} 96 L ${cx-15} 104 L ${cx+15} 104 L ${cx+15} 96" fill="none" stroke="#1e293b" stroke-width="2"/>
               <!-- Vertical Prop -->
-              <rect x="${cx-4}" y="95" width="8" height="74" fill="#334155"/>
+              <rect x="${cx-4}" y="104" width="8" height="80" fill="#334155"/>
               <!-- Baseplate / Sole plate -->
-              <rect x="${cx-16}" y="169" width="32" height="5" fill="#475569"/>
+              <rect x="${cx-15}" y="184" width="30" height="5" fill="#475569"/>
             `).join('')}
             <!-- Horizontal bracing / ledger -->
-            <line x1="94" y1="138" x2="466" y2="138" stroke="#64748b" stroke-width="2" stroke-dasharray="6,3"/>
+            <line x1="75" y1="158" x2="525" y2="158" stroke="#64748b" stroke-width="2" stroke-dasharray="6,3"/>
             <!-- Ground line -->
-            <line x1="25" y1="174" x2="535" y2="174" stroke="#0f172a" stroke-width="2"/>
-            <!-- Dimension lines -->
-            <line x1="110" y1="184" x2="110" y2="198" stroke="#475569" stroke-width="1"/>
-            <line x1="280" y1="184" x2="280" y2="198" stroke="#475569" stroke-width="1"/>
-            <line x1="450" y1="184" x2="450" y2="198" stroke="#475569" stroke-width="1"/>
-            <line x1="110" y1="192" x2="450" y2="192" stroke="#0f172a" stroke-width="1"/>
-            <text x="195" y="189" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">${Math.round(comps[1].L * 1000)} mm</text>
-            <text x="365" y="189" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">${Math.round(comps[1].L * 1000)} mm</text>
-            <!-- Callout labels -->
-            <text x="35" y="12" font-size="9.5" fill="#92400e" font-weight="700">20 mm Plywood Sheeting</text>
-            <text x="128" y="85" font-size="9.5" fill="#0f172a" font-weight="700">Primary Bearers (cross-section ☒ @ ${comps[1].L} m c/c)</text>
-            <text x="292" y="125" font-size="9.5" fill="#334155" font-weight="700">Props @ ${comps[1].L} m c/c (w/ U-head &amp; sole plate)</text>
-            <text x="280" y="216" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">SECTION A-A (Perpendicular View — Not to Scale)</text>
+            <line x1="30" y1="189" x2="570" y2="189" stroke="#0f172a" stroke-width="2"/>
+            <!-- Non-overlapping callout labels in open bays -->
+            <line x1="126" y1="115" x2="103" y2="94" stroke="#0f172a" stroke-width="1"/>
+            <text x="160" y="126" font-size="9.5" fill="#0f172a" font-weight="700" text-anchor="middle">Primary Bearers</text>
+            <text x="160" y="139" font-size="9.5" fill="#0f172a" font-weight="700" text-anchor="middle">☒ @ ${comps[1].L} m c/c</text>
+
+            <line x1="478" y1="126" x2="505" y2="126" stroke="#334155" stroke-width="1"/>
+            <text x="440" y="126" font-size="9.5" fill="#334155" font-weight="700" text-anchor="middle">Props @ ${comps[1].L} m c/c</text>
+            <text x="440" y="139" font-size="9" fill="#475569" font-weight="600" text-anchor="middle">(U-head &amp; sole plate)</text>
+
+            <!-- 3-Bay Dimension lines -->
+            ${[90, 230, 370, 510].map(cx => `<line x1="${cx}" y1="196" x2="${cx}" y2="216" stroke="#475569" stroke-width="1"/>`).join('')}
+            <line x1="90" y1="210" x2="510" y2="210" stroke="#0f172a" stroke-width="1"/>
+            <text x="160" y="206" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">${priSpMm} mm</text>
+            <text x="300" y="206" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">${priSpMm} mm</text>
+            <text x="440" y="206" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle">${priSpMm} mm</text>
+            <text x="300" y="232" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">Overall Width = ${slabWm} m (3 bays × ${priSpMm} mm)</text>
+            <text x="300" y="254" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">SECTION A-A (Perpendicular View — Not to Scale)</text>
           </svg>
           <div class="mt-2 text-slate-700 leading-relaxed">
             <b>4 分給分要點：</b>
-            ① 頂部畫出 <b>Plywood Sheeting</b>（1 分）；
+            ① 頂部畫出 <b>${plyThkLabel} Plywood Sheeting</b>（1 分）；
             ② <b>Secondary Bearers</b> 轉成<b>縱向連續長條</b>緊貼夾板底（1 分）；
-            ③ <b>Primary Bearers</b> 轉成<b>橫切面（☒）</b>並標明間距 <b>${comps[1].L} m c/c</b>（1 分）；
-            ④ <b>Props</b> 垂直撐於每條 Primary Bearer 下方，標示 U-head、底板/墊板及 <b>${Math.round(comps[1].L * 1000)} mm</b> 尺寸線（1 分）。
+            ③ <b>Primary Bearers</b> 轉成<b>橫切面（☒）</b>共 4 條（3 跨 × ${priSpMm} mm = ${slabWm} m）並標明間距 <b>${comps[1].L} m c/c</b>（1 分）；
+            ④ <b>Props</b> 垂直撐於每條 Primary Bearer 下方，標示 U-head、底板/墊板、橫向斜撐及 <b>${priSpMm} mm</b> 尺寸線（1 分）。
           </div>
         </div>
       </details>
+    </div>
+    <div class="mt-2 p-2.5 rounded border border-slate-300 bg-white text-xs">
+      <div class="font-bold text-slate-900 mb-1">(ii) By using the information provided above, check the adequacy of the following components:</div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pl-3 text-slate-800">
+        <div><b>a.</b> Plywood sheeting <span class="text-slate-500">(7 marks)</span></div>
+        <div><b>b.</b> Secondary bearers <span class="text-slate-500">(7 marks)</span></div>
+        <div><b>c.</b> Primary bearers <span class="text-slate-500">(7 marks)</span></div>
+      </div>
     </div>` : ''}
   `;
 
