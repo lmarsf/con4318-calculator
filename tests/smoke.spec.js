@@ -64,13 +64,25 @@ for (const p of PAGES) {
       expect(fsrsCheck.reps).toBe(1);
       expect(fsrsCheck.ivl).toBeGreaterThanOrEqual(1);
 
-      // Verify upgraded SVG leader-line overlay & sticky pill exist on all 4 subject pages
-      const overlayCheck = await page.evaluate(() => ({
-        hasSvg: Boolean(document.getElementById('qRefLeaderSvg')),
-        hasPill: Boolean(document.getElementById('qRefStickyPill')),
-        hasSensorBar: Boolean(document.getElementById('progSensorBar')),
-      }));
-      expect(overlayCheck).toEqual({ hasSvg: true, hasPill: true, hasSensorBar: true });
+      // Verify upgraded SVG leader-line overlay, sticky pill, and paper integrity on all 4 subject pages
+      const overlayCheck = await page.evaluate(() => {
+        const paper = window.currentPaper || null;
+        let badAnswers = 0;
+        let totalMarks = 0;
+        if (paper && Array.isArray(paper.fields)) {
+          for (const f of paper.fields) {
+            if (typeof f.ans === 'number' && !Number.isFinite(f.ans)) badAnswers++;
+            if (typeof f.marks === 'number' && f.marks > 0) totalMarks += f.marks;
+          }
+        }
+        return {
+          hasSvg: Boolean(document.getElementById('qRefLeaderSvg')),
+          hasPill: Boolean(document.getElementById('qRefStickyPill')),
+          hasSensorBar: Boolean(document.getElementById('progSensorBar')),
+          badAnswers,
+        };
+      });
+      expect(overlayCheck).toEqual({ hasSvg: true, hasPill: true, hasSensorBar: true, badAnswers: 0 });
     }
 
     if (p.path === '/con4318.html') {

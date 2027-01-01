@@ -2,41 +2,65 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const SUBJECTS = ['con4318.html', 'con4334.html', 'con4342.html', 'con4388.html'];
+const manifestPath = path.join(ROOT, 'scripts/exam-manifest.json');
+const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
 const errors = [];
-const warnings = [];
 
-for (const file of SUBJECTS) {
-  const fullPath = path.join(ROOT, file);
+for (const subj of manifest.subjects) {
+  const fullPath = path.join(ROOT, subj.file);
   if (!fs.existsSync(fullPath)) {
-    errors.push(`Missing subject file: ${file}`);
+    errors.push(`Missing subject file: ${subj.file}`);
     continue;
   }
   const src = fs.readFileSync(fullPath, 'utf8');
+  const lines = src.split('\n');
 
-  // 1. Every subject referencing "Fig." or "Section A-A" must include inline <svg> figures
-  const figRefs = src.match(/Fig\.\s*[A-Z0-9]+(?:\.[0-9]+)?/g) || [];
+  // Gate A: Minimum SVG count & required past-paper keys
   const svgCount = (src.match(/<svg\b/g) || []).length;
-  if (figRefs.length > 0 && svgCount === 0) {
-    errors.push(`${file}: references ${figRefs.join(', ')} but contains zero <svg> diagrams`);
+  if (svgCount < subj.minSvgs) {
+    errors.push(`${subj.file}: expected at least ${subj.minSvgs} <svg> elements, found ${svgCount}`);
+  }
+  for (const key of subj.requiredPaperKeys) {
+    if (!src.includes(`'${key}'`) && !src.includes(`"${key}"`)) {
+      errors.push(`${subj.file}: missing required paper key '${key}'`);
+    }
   }
 
-  // 2. Check for duplicate id="..." inside SVG blocks
+  // Gate B: Required figure labels & proximity SVG check (+/- 100 lines)
+  for (const fig of subj.requiredFigures) {
+    if (!src.includes(fig)) {
+      errors.push(`${subj.file}: missing required figure reference '${fig}'`);
+      continue;
+    }
+    const matchingLines = [];
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].includes(fig)) matchingLines.push(i);
+    }
+    const anyHasSvgNearby = matchingLines.some(idx => {
+      const slice = lines.slice(Math.max(0, idx - 100), Math.min(lines.length, idx + 100)).join('\n');
+      return /<svg\b/.test(slice);
+    });
+    if (!anyHasSvgNearby) {
+      errors.push(`${subj.file}: references '${fig}' but no <svg> diagram exists within ±100 lines`);
+    }
+  }
+
+  // Gate C: Duplicate SVG element id check
   const svgBlocks = src.match(/<svg[\s\S]*?<\/svg>/g) || [];
   for (let i = 0; i < svgBlocks.length; i++) {
     const ids = [...svgBlocks[i].matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
     const seen = new Set();
     for (const id of ids) {
       if (seen.has(id)) {
-        errors.push(`${file}: duplicate SVG element id="${id}" in SVG #${i + 1}`);
+        errors.push(`${subj.file}: duplicate SVG element id="${id}" in SVG #${i + 1}`);
       }
       seen.add(id);
     }
   }
 }
 
-// 3. CON4318 Section B Question B1 (AY 2024/25) Anti-Omission Checklist
+// Gate D: CON4318 Section B Question B1 (AY 2024/25) Exact Parity Checklist
 const c4318 = fs.readFileSync(path.join(ROOT, 'con4318.html'), 'utf8');
 const b1Required = [
   { label: 'Fig. B.1 SVG container (id="figB1Svg")', pattern: /id="figB1Svg"/ },
@@ -55,15 +79,10 @@ for (const req of b1Required) {
   }
 }
 
-if (warnings.length > 0) {
-  console.warn('WARN [audit:completeness]:');
-  for (const w of warnings) console.warn('  -', w);
-}
-
 if (errors.length > 0) {
   console.error('FAIL [audit:completeness]:');
   for (const e of errors) console.error('  -', e);
   process.exit(1);
 }
 
-console.log('PASS [audit:completeness]: All 4 subjects passed figure-reference & B1 anti-omission checks.');
+console.log(`PASS [audit:completeness]: Verified ${manifest.subjects.length} subjects, all manifest paper keys, figure-SVG proximity, SVG ID uniqueness, and CON4318 B1 parity.`);
