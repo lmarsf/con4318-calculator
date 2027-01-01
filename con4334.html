@@ -5811,8 +5811,10 @@ window.renderSymbolab34 = renderSymbolab34;
 
       const fRibbon = document.createElement('div');
       fRibbon.className = 'cs34-inline-formula cs34-inline-practice';
-      if (formulaTex) fRibbon.innerHTML = renderKatex34(formulaTex, true);
-      else fRibbon.style.display = 'none';
+      if (formulaTex) {
+        fRibbon.dataset.tex = formulaTex;
+        fRibbon.innerHTML = renderKatex34(formulaTex, true);
+      } else fRibbon.style.display = 'none';
 
       const liveSlot = document.createElement('div');
       liveSlot.className = 'cs34-live-unity';
@@ -5865,6 +5867,37 @@ window.renderSymbolab34 = renderSymbolab34;
     });
     updateLiveUnity34(q);
   }
+
+  function refreshCalcSheetKatex34() {
+    if (!window.katex || typeof window.katex.renderToString !== 'function') return false;
+    document.querySelectorAll('.cs34-inline-formula[data-tex]').forEach(el => {
+      if (!el.querySelector('.katex')) el.innerHTML = renderKatex34(el.dataset.tex, true);
+    });
+    if (typeof currentPaper !== 'undefined' && currentPaper) {
+      const steps = buildCalcSheet34(currentPaper);
+      document.querySelectorAll('.cs34-blank-step').forEach(wrap => {
+        const drawer = wrap.querySelector('.cs34-inline-drawer');
+        if (!drawer || drawer.querySelector('.katex')) return;
+        const rowKeys = (wrap.dataset.rowKeys || '').split(',').filter(Boolean);
+        const matched = steps.filter(st => {
+          const meta = getCS34StepMeta(st.k);
+          const mKeys = meta ? meta.keys : [st.k];
+          return mKeys.some(mk => rowKeys.includes(mk)) || rowKeys.includes(st.k);
+        });
+        if (matched.length) drawer.innerHTML = renderInlineStepCardHtml34(matched, cs34State.wrongKeys || []);
+      });
+      const list = document.getElementById('workedSolutionList');
+      if (list && cs34State.revealed > 0 && !list.querySelector('.katex')) {
+        renderCalcSheetCards34(currentPaper, cs34State.revealed, cs34State.wrongKeys || []);
+      }
+    }
+    return true;
+  }
+  window.addEventListener('load', refreshCalcSheetKatex34);
+  (function pollKatex34(tries) {
+    if (refreshCalcSheetKatex34() || tries <= 0) return;
+    setTimeout(() => pollKatex34(tries - 1), 150);
+  })(30);
 
   function renderCodeTable(tab) {
     const el = document.getElementById('codeTableBody');

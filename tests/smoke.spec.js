@@ -294,6 +294,7 @@ test('CON4334 CalcSheet34 3-stage KaTeX, Unity Check, Step Reveal & Exam Mode Lo
 
   // Integrated CalcSheet34 inside formula blanks (AQ.1)
   expect(await page.locator('.cs34-blank-step').count()).toBeGreaterThanOrEqual(6);
+  await page.waitForSelector('.cs34-blank-step .cs34-inline-formula .katex', { timeout: 10000 });
   expect(await page.locator('.cs34-blank-step .cs34-inline-formula .katex').count()).toBeGreaterThanOrEqual(6);
 
   // Per-row inline 3-stage KaTeX drawer toggle
