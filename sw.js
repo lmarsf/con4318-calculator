@@ -1,5 +1,5 @@
 /* IVE Civil Exam Calc Portal — Offline-First PWA Service Worker (Workbox 7.4.1 + Native Fallback) */
-const CACHE_VERSION = 'ive-civil-v20261231-6';
+const CACHE_VERSION = 'ive-civil-v20270101-1';
 const CORE_CACHE = `${CACHE_VERSION}-core`;
 const CDN_CACHE = `${CACHE_VERSION}-cdn`;
 

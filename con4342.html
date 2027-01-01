@@ -3101,10 +3101,11 @@ const TOPIC_PAPERS = {
     { key: 'rand', label: '🎲 隨機仿試卷新題' }
   ],
   6: [
-    { key: '2425_2jan', label: 'AY 24/25 2 Jan Q3 (Root-Time 120→180)' },
-    { key: '2324_9jan', label: 'AY 23/24 9 Jan Q3 (Root-Time 150→300)' },
+    { key: 'notes_5b_logtime', label: '📘 講義例題 5b (Log-Time 完整示範)' },
     { key: 'logtime_q3', label: 'AY 25/26 2 Jan Q3 (Log-Time 80→200)' },
     { key: '2324_10jan', label: 'AY 23/24 10 Jan Q3 (Log-Time 120→200)' },
+    { key: '2425_2jan', label: 'AY 24/25 2 Jan Q3 (Root-Time 120→180)' },
+    { key: '2324_9jan', label: 'AY 23/24 9 Jan Q3 (Root-Time 150→300)' },
     { key: '2627', label: 'AY 26/27 Test Q3(a) (Root-Time)' },
     { key: 'rand', label: '🎲 隨機仿試卷新題' }
   ],
@@ -4511,6 +4512,158 @@ function buildTriaxialPaper(key) {
 // TOPIC 6: Q.3(a) — OEDOMETER ROOT-TIME METHOD (15 MARKS)
 // -------------------------------------------------------------------------
 function buildOedometerPaper(key) {
+  if (key === 'notes_5b_logtime') {
+    // Official IVE CON4342 C4 Consolidation Notes pp. 4-26 to 4-28: Learning Activity 5b (Whitlow)
+    const Hf = 17.53, dH = 1.482, H0 = +(Hf + dH).toFixed(3); // 19.012 mm
+    const dSig = 100, Nd = 2;
+    const Hav = +(H0 - 0.5 * dH).toFixed(3); // 18.271 mm
+    const Hdr = (Hav / 1000) / Nd;           // 0.0091355 m
+    const d0 = 0.076, d100 = 1.22, d50 = 0.648, logT50 = 0.52, t50 = 3.31;
+    const cvYr = (0.196 * Hdr * Hdr * 525600) / t50;      // 2.598 m2/yr
+    const cvMin = (0.196 * (Hav / 2) * (Hav / 2)) / t50;  // 4.941 mm2/min
+    const mv = (dH / H0) / dSig;                          // 7.795e-4 m2/kN
+    const k = (cvYr * mv * GW) / 31536000;                // 6.30e-10 m/s
+
+    const pts = [
+      [0.04,0.121],[0.25,0.233],[0.50,0.302],[1.00,0.390],[2.25,0.551],[4.00,0.706],
+      [6.25,0.859],[9.00,0.970],[12.25,1.065],[16.00,1.127],[25.00,1.205],[36.00,1.251],
+      [64.00,1.300],[100,1.327],[360,1.401],[1440,1.482]
+    ];
+    const W = 640, H = 310, ml = 54, mr = 20, mt = 18, mb = 38;
+    const xMap = tv => ml + ((Math.log10(tv) - (-2)) / 6) * (W - ml - mr); // 0.01 to 10000
+    const yMap = dv => mt + (dv / 1.60) * (H - mt - mb);                   // 0 top to 1.60 bottom
+    const polyPts = pts.map(([tv, dv]) => `${xMap(tv).toFixed(1)},${yMap(dv).toFixed(1)}`).join(' ');
+    const xTicks = [0.01, 0.1, 1, 10, 100, 1000, 10000];
+    const yTicks = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6];
+
+    const svgGrid = [
+      ...xTicks.map(tv => {
+        const x = xMap(tv).toFixed(1);
+        return `<line x1="${x}" y1="${mt}" x2="${x}" y2="${H-mb}" stroke="#CBD5E1" stroke-width="0.9"/>
+                <text x="${x}" y="${H-mb+15}" text-anchor="middle" font-size="10" fill="#334155" font-family="monospace">${tv}</text>`;
+      }),
+      ...yTicks.map(dv => {
+        const y = yMap(dv).toFixed(1);
+        return `<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="#CBD5E1" stroke-width="0.9"/>
+                <text x="${ml-7}" y="${(+y+3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#334155" font-family="monospace">${dv.toFixed(1)}</text>`;
+      })
+    ].join('');
+
+    const svgDots = pts.map(([tv, dv]) =>
+      `<circle cx="${xMap(tv).toFixed(1)}" cy="${yMap(dv).toFixed(1)}" r="${(tv===0.25||tv===1.0)?4.5:2.8}" fill="${(tv===0.25||tv===1.0)?'#1D4ED8':'#0F172A'}"/>`
+    ).join('');
+
+    const showGuideBtn = (typeof appMode === 'undefined' || appMode !== 'exam');
+    const guideGroup = showGuideBtn ? `
+      <g id="q3Log5bGuides">
+        <line x1="${ml}" y1="${yMap(d0).toFixed(1)}" x2="${W-mr}" y2="${yMap(d0).toFixed(1)}" stroke="#2563EB" stroke-width="1.4" stroke-dasharray="5,3"/>
+        <line x1="${xMap(0.25).toFixed(1)}" y1="${yMap(d0).toFixed(1)}" x2="${xMap(0.25).toFixed(1)}" y2="${yMap(0.233).toFixed(1)}" stroke="#2563EB" stroke-width="1.4"/>
+        <line x1="${xMap(1.0).toFixed(1)}" y1="${yMap(0.233).toFixed(1)}" x2="${xMap(1.0).toFixed(1)}" y2="${yMap(0.390).toFixed(1)}" stroke="#2563EB" stroke-width="1.4"/>
+        <text x="${xMap(1.5).toFixed(1)}" y="${(yMap(d0)+12).toFixed(1)}" font-size="10" font-weight="bold" fill="#1D4ED8">U₀% ≈ 0.08 mm（t₁=0.25, 4t₁=1.0, x=0.157）</text>
+        <line x1="${xMap(2.0).toFixed(1)}" y1="${yMap(0.50).toFixed(1)}" x2="${xMap(45).toFixed(1)}" y2="${yMap(1.52).toFixed(1)}" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="5,3"/>
+        <line x1="${xMap(12).toFixed(1)}" y1="${yMap(1.18).toFixed(1)}" x2="${xMap(2000).toFixed(1)}" y2="${yMap(1.50).toFixed(1)}" stroke="#EA580C" stroke-width="1.4" stroke-dasharray="5,3"/>
+        <circle cx="${xMap(21).toFixed(1)}" cy="${yMap(d100).toFixed(1)}" r="4.2" fill="#DC2626"/>
+        <text x="${xMap(28).toFixed(1)}" y="${(yMap(d100)-6).toFixed(1)}" font-size="10" font-weight="bold" fill="#B91C1C">U₁₀₀% ≈ 1.22 mm</text>
+        <line x1="${ml}" y1="${yMap(d50).toFixed(1)}" x2="${xMap(t50).toFixed(1)}" y2="${yMap(d50).toFixed(1)}" stroke="#059669" stroke-width="1.8"/>
+        <line x1="${xMap(t50).toFixed(1)}" y1="${yMap(d50).toFixed(1)}" x2="${xMap(t50).toFixed(1)}" y2="${H-mb}" stroke="#059669" stroke-width="1.8"/>
+        <circle cx="${xMap(t50).toFixed(1)}" cy="${yMap(d50).toFixed(1)}" r="4.6" fill="#059669"/>
+        <text x="${(xMap(t50)+7).toFixed(1)}" y="${(yMap(d50)-6).toFixed(1)}" font-size="10" font-weight="bold" fill="#047857">U₅₀% ≈ 0.65 mm → log t₅₀=0.52 (t₅₀=3.31 min)</text>
+      </g>` : '';
+
+    const bodyHtml = `
+      <div class="border-b-2 border-slate-900 pb-2 mb-3 flex flex-wrap justify-between items-baseline gap-2">
+        <h2 class="text-base font-bold">📘 C4 講義例題 5b — Casagrande Log-Time 完整示範（pp. 4-26–4-28）</h2>
+        <span class="text-xs font-bold">(Worked Example · Whitlow)</span>
+      </div>
+      <p class="text-sm mb-2">
+        During one loading stage in an oedometer test (<b>two-way drainage, N_d = 2</b>), the stress was raised by
+        <b class="q-ref" data-qref="dSig">Δσ = 100 kN/m²</b>. At the end of the stage (1440 min), the final thickness was
+        <b class="q-ref" data-qref="Hf">17.53 mm</b> (total change in thickness <b class="q-ref" data-qref="dH">ΔH = 1.482 mm</b> ⇒
+        initial thickness <b class="q-ref" data-qref="H0">H₀ = 17.53 + 1.482 = 19.012 mm</b>).
+        Use the <b>Casagrande Log-Time Method</b> to determine <i>c</i><sub>v</sub>, <i>m</i><sub>v</sub> and <i>k</i>.
+      </p>
+      <div class="overflow-x-auto my-2">
+        <table class="w-full text-xs border-collapse border border-slate-400 text-center font-mono">
+          <thead class="bg-slate-200 text-slate-900">
+            <tr>
+              <th class="border border-slate-400 px-1 py-1">Time (min)</th><th class="border border-slate-400 px-1 py-1">Δh (mm)</th>
+              <th class="border border-slate-400 px-1 py-1">Time (min)</th><th class="border border-slate-400 px-1 py-1">Δh (mm)</th>
+              <th class="border border-slate-400 px-1 py-1">Time (min)</th><th class="border border-slate-400 px-1 py-1">Δh (mm)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="border border-slate-400">0.00</td><td class="border border-slate-400">0.000</td><td class="border border-slate-400">4.00</td><td class="border border-slate-400">0.706</td><td class="border border-slate-400">36.00</td><td class="border border-slate-400">1.251</td></tr>
+            <tr><td class="border border-slate-400">0.04</td><td class="border border-slate-400">0.121</td><td class="border border-slate-400">6.25</td><td class="border border-slate-400">0.859</td><td class="border border-slate-400">64.00</td><td class="border border-slate-400">1.300</td></tr>
+            <tr><td class="border border-slate-400 font-bold text-blue-700">0.25 (t₁)</td><td class="border border-slate-400 font-bold text-blue-700">0.233</td><td class="border border-slate-400">9.00</td><td class="border border-slate-400">0.970</td><td class="border border-slate-400">100</td><td class="border border-slate-400">1.327</td></tr>
+            <tr><td class="border border-slate-400">0.50</td><td class="border border-slate-400">0.302</td><td class="border border-slate-400">12.25</td><td class="border border-slate-400">1.065</td><td class="border border-slate-400">360</td><td class="border border-slate-400">1.401</td></tr>
+            <tr><td class="border border-slate-400 font-bold text-blue-700">1.00 (4t₁)</td><td class="border border-slate-400 font-bold text-blue-700">0.390</td><td class="border border-slate-400">16.00</td><td class="border border-slate-400">1.127</td><td class="border border-slate-400">1440</td><td class="border border-slate-400 font-bold q-ref" data-qref="dH">1.482</td></tr>
+            <tr><td class="border border-slate-400">2.25</td><td class="border border-slate-400">0.551</td><td class="border border-slate-400">25.00</td><td class="border border-slate-400">1.205</td><td class="border border-slate-400">-</td><td class="border border-slate-400">-</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="my-3 p-2.5 rounded-lg bg-white border border-slate-300">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <span class="text-xs font-bold text-slate-800">Casagrande Log-Time 示範作圖（Δh vs log t）</span>
+          ${showGuideBtn ? `<button type="button" onclick="const g=document.getElementById('q3Log5bGuides');if(g){g.style.display=g.style.display==='none'?'':'none';}" class="px-2.5 py-1 rounded text-[11px] font-bold bg-slate-900 text-white hover:bg-slate-700">顯示／隱藏作圖輔助線</button>` : '<span class="text-[11px] font-semibold text-slate-500">考試模式：輔助線已鎖定</span>'}
+        </div>
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" style="max-height:290px;">
+          <rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}" fill="#F8FAFC" stroke="#64748B" stroke-width="1"/>
+          ${svgGrid}
+          <polyline points="${polyPts}" fill="none" stroke="#0F172A" stroke-width="2"/>
+          ${svgDots}
+          ${guideGroup}
+          <text x="${(ml+W-mr)/2}" y="${H-6}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A">Time (min, log scale)</text>
+          <text x="14" y="${(mt+H-mb)/2}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A" transform="rotate(-90 14 ${(mt+H-mb)/2})">Change in Thickness Δh (mm)</text>
+        </svg>
+      </div>
+      <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-300 text-xs space-y-1">
+        <div class="font-extrabold text-emerald-900">🧮 Casio fx-50FH / fx-3650P「Prog 6 雙模式」逐步按鍵示範（記住：Y 輸負數即自動切換 Log-Time！）</div>
+        <div class="font-mono text-[11px] leading-relaxed text-slate-800">
+          ① <b>按 Prog 6</b> → <code>A?</code> 輸 <b>19.012</b>（初始厚度 H₀ = 17.53 + 1.482）<br>
+          ② <code>B?</code> 輸 <b>1.482</b>（若題目直接給壓縮量 ΔH，則 B=ΔH、C=0；若給百分錶 R₀, R_f，則 B=R₀, C=R_f）<br>
+          ③ <code>C?</code> 輸 <b>0</b> → <code>D?</code> 輸 <b>100</b>（Δσ）→ <code>X?</code> 輸 <b>2</b>（雙面排水 N_d）<br>
+          ④ <code>Y?</code> 輸 <b>-3.31</b>（<b>關鍵：加負號 <code>(-)</code> 3.31</b>！程式見負數自動用 T₅₀ = 0.196 計算）<br>
+          ⑤ 連按 <b>EXE</b> 讀出 4 個答案：<b>Disp 1: H_dr = 0.0091355 m</b> → <b>Disp 2: c_v = 2.598 m²/yr</b>（÷525600×10⁶ = <b>4.94 mm²/min</b>）→ <b>Disp 3: m_v = 7.795×10⁻⁴ m²/kN</b> → <b>Disp 4: k = 6.30×10⁻¹⁰ m/s</b>。
+        </div>
+      </div>
+    `;
+
+    const fields = [
+      { id: 'd0', label: 'Step 1: U₀% 讀數 d₀ (mm)', unit: 'mm', ans: d0, tol: 0.04, marks: 2 },
+      { id: 'd100', label: 'Step 2: U₁₀₀% 交點 d₁₀₀ (mm)', unit: 'mm', ans: d100, tol: 0.06, marks: 2 },
+      { id: 't50', label: 'Step 3: 50% 固結時間 t₅₀ (min)', unit: 'min', ans: t50, tol: 0.25, marks: 3 },
+      { id: 'Hdr', label: 'Prog 6 Disp 1: H_dr (m)', unit: 'm', ans: Hdr, tol: 0.0004, marks: 3 },
+      { id: 'cv', label: 'Prog 6 Disp 2: c_v (m²/yr)', unit: 'm²/yr', ans: cvYr, tol: 0.15, marks: 5 },
+      { id: 'mv', label: 'Prog 6 Disp 3: m_v (m²/kN)', unit: 'm²/kN', ans: mv, tol: 0.00004, marks: 5 },
+      { id: 'k', label: 'Prog 6 Disp 4: k (m/s)', unit: 'm/s', ans: k, tol: 0.4e-10, marks: 5 }
+    ];
+    const eqFields = fields;
+    const fieldRefs = { d0: ['dH'], d100: ['dH'], t50: ['dH'], Hdr: ['H0', 'Hf', 'dH'], cv: ['H0', 'dH'], mv: ['H0', 'dH', 'dSig'], k: ['H0', 'dSig'] };
+    const subSpecs = { sub_dH: { ans: dH, refs: ['dH'] } };
+
+    const renderEqHtml = () => `
+      <div class="eq-step-card">
+        <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">Step 1–3：圖解法求 U₀%、U₁₀₀% 與 t₅₀</div>
+        <div class="eq-line"><span>• 取 t₁ = 0.25 (0.233) 及 4t₁ = 1.00 (0.390)，差值 x = 0.157 ⇒ d₀ = 0.233 − 0.157 =</span> ${renderInlineBlank('d0', '0.076', 66)} <span class="eq-unit">mm</span></div>
+        <div class="eq-line"><span>• 主／次固結兩直線交點 d₁₀₀ =</span> ${renderInlineBlank('d100', '1.22', 64)} <span class="eq-unit">mm ⇒ d₅₀ = (0.076+1.22)/2 = 0.65 mm ⇒ t₅₀ = 10<sup>0.52</sup> =</span> ${renderInlineBlank('t50', '3.31', 64)} <span class="eq-unit">min</span></div>
+      </div>
+      <div class="eq-step-card">
+        <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">Step 4：Casio Prog 6 輸入（A=19.012, B=1.482, C=0, D=100, X=2, Y=-3.31）</div>
+        <div class="eq-line font-bold"><span>• Disp 1: H_dr =</span> ${renderInlineBlank('Hdr', 'Disp 1', 78)} <span class="eq-unit">m ; Disp 2: c_v =</span> ${renderInlineBlank('cv', 'Disp 2', 74)} <span class="eq-unit">m²/yr (≈4.94 mm²/min)</span></div>
+        <div class="eq-line font-bold"><span>• Disp 3: m_v =</span> ${renderInlineBlank('mv', 'Disp 3', 88)} <span class="eq-unit">m²/kN ; Disp 4: k =</span> ${renderInlineBlank('k', 'Disp 4', 94)} <span class="eq-unit">m/s</span></div>
+      </div>`;
+
+    const practiceGuide = `<b>📘 Casio Prog 6 實戰口訣（Log-Time 必記負號！）：</b><br>1. <code>A?</code>=<b>19.012</b> → <code>B?</code>=<b>1.482</b> → <code>C?</code>=<b>0</b> → <code>D?</code>=<b>100</b> → <code>X?</code>=<b>2</b> → <code>Y?</code>=<b>-3.31</b>（輸入負數 <b>-t₅₀</b> 即啟動 Log-Time T₅₀=0.196）。<br>2. 若題目要求單位為 <b>mm²/min</b>（如講義 p. 4-28）：把 Disp 2（2.598 m²/yr）× 10⁶ ÷ 525600 = <b>4.94 mm²/min</b>（講義寫 4.95）。`;
+
+    const modelHtml = `<div class="text-xs font-mono space-y-1">
+      <div>1. 圖解法：x = 0.390 − 0.233 = 0.157 mm ⇒ d₀ = <b>0.076 mm</b>；兩切線交點 d₁₀₀ ≈ <b>1.22 mm</b>；d₅₀ ≈ <b>0.65 mm</b> ⇒ log t₅₀ = 0.52 ⇒ t₅₀ = <b>3.31 min</b></div>
+      <div>2. 厚度：H₀ = 17.53 + 1.482 = 19.012 mm，H_av = 18.271 mm，雙面排水 H_dr = <b>0.0091355 m</b> (9.136 mm)</div>
+      <div>3. Prog 6 (Y = -3.31)：c_v = <b>2.598 m²/yr</b> (= <b>4.94 mm²/min</b>，對齊講義 4.95) | m_v = <b>7.795×10⁻⁴ m²/kN</b> | k = <b>6.30×10⁻¹⁰ m/s</b></div>
+    </div>`;
+
+    return { topic: 6, progId: 6, key, bodyHtml, fields, eqFields, fieldRefs, subSpecs, renderEqHtml, practiceGuide, modelHtml };
+  }
+
   if (key === '2324_10jan') {
     const H0 = 20, R0 = 7.50, Rf = 5.25, sig1 = 120, sig2 = 200, Nd = 2;
     const dH = +(R0 - Rf).toFixed(2); // 2.25 mm
@@ -4562,7 +4715,7 @@ function buildOedometerPaper(key) {
         <div class="sans-ui text-xs font-extrabold text-emerald-900 mb-1">(b) m_v &amp; (c) Permeability k (10 marks)</div>
         <div class="eq-line font-bold"><span>• m_v = ΔH / (H₀·Δσ) =</span> ${renderInlineBlank('mv', 'Disp 3', 88)} <span class="eq-unit">m²/kN ; k = c_v·m_v·γ_w =</span> ${renderInlineBlank('k', 'Disp 4', 94)} <span class="eq-unit">m/s</span></div>
       </div>`;
-    const practiceGuide = `<b>📘 Casio Prog 6 按鍵（AY 23/24 10 Jan Log-Time）：</b><br>1. <code>A(Mode) = 2</code>（T₅₀ = 0.196），<code>H₀ = 20</code>，<code>R₀ = 7.50</code>，<code>R_f = 5.25</code>，<code>N_d = 2</code>，<code>t₅₀ = 7</code>。<br>2. 續輸 <code>σ₁ = 120</code>，<code>σ₂ = 200</code> → 依序讀出 <b>H_dr = 0.009438 m</b>、<b>c_v = 1.311 m²/yr</b>、<b>m_v = 1.406×10⁻³ m²/kN</b>、<b>k = 5.734×10⁻¹⁰ m/s</b>。`;
+    const practiceGuide = `<b>📘 Casio Prog 6 按鍵順序（AY 23/24 10 Jan Log-Time｜見字入數版）：</b><br>1. <code>A?</code> 輸 <b>20</b>（H₀）→ <code>B?</code> 輸 <b>7.50</b>（R₀）→ <code>C?</code> 輸 <b>5.25</b>（R_f）→ <code>D?</code> 輸 <b>80</b>（Δσ = 200−120）→ <code>X?</code> 輸 <b>2</b>（雙面排水）→ <code>Y?</code> 輸 <b>-7</b>（<b>負號 = Log-Time -t₅₀</b>）。<br>2. 連按 EXE 依序讀出：<b>Disp 1: H_dr = 0.0094375 m</b> → <b>Disp 2: c_v = 1.311 m²/yr</b> → <b>Disp 3: m_v = 1.406×10⁻³ m²/kN</b> → <b>Disp 4: k = 5.734×10⁻¹⁰ m/s</b>。`;
     const modelHtml = `<div class="text-xs font-mono space-y-1">
       <div>(a) x = 7.05 − 6.90 = 0.15 mm ⇒ U₀% = <b>7.20 mm</b>; U₅₀% = (7.20 + 5.38)/2 = <b>6.29 mm</b> ⇒ t₅₀ = <b>7.0 min</b> (1.3318×10⁻⁵ yr)</div>
       <div>&nbsp;&nbsp;&nbsp;&nbsp;ΔH = 2.25 mm, H_av = 18.875 mm, H_dr = <b>0.0094375 m</b> ⇒ c_v = 0.196×0.0094375² / 1.3318×10⁻⁵ = <b>1.311 m²/yr</b></div>
