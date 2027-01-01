@@ -365,7 +365,12 @@ test('All-Subjects Unified EngineeringPaper Workspace (CON4318, CON4342, CON4388
     await firstInp.press('Enter');
     expect(await firstInp.inputValue()).toBe('20');
 
-    // Switch to Full Calculation Sheet tab
+    // Default Exam Mode: Full Calculation Sheet tab must be zero-spoiler locked
+    await page.locator('.cs-ws-tab', { hasText: '完整計算書' }).click();
+    await expect(page.locator('.cs-sheet-lock')).toBeVisible();
+
+    // Switch to Practice Mode: Full Calculation Sheet unlocks cleanly
+    await page.evaluate(() => window.setAppMode('practice'));
     await page.locator('.cs-ws-tab', { hasText: '完整計算書' }).click();
     await expect(page.locator('.cs-sheet-panel')).toBeVisible();
 

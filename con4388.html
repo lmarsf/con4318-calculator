@@ -2784,7 +2784,7 @@ function getActiveFields() {
 
 function setAnsViewMode(mode) {
   ansViewMode = mode;
-  gradeState = null;
+  if (mode !== 'sheet') gradeState = null;
   renderExamSheet();
 }
 
