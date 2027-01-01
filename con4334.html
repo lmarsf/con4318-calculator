@@ -4152,7 +4152,7 @@ window.renderSymbolab34 = renderSymbolab34;
     if (h.includes('腹板銲腳')) add('wsw');
     if (h.includes('設計荷載 P') || h.includes('P_u') || h.includes('集中力 P') || /^P\s*\(kN\)/.test(h)) add('P', 'Pu', 'Pw', 'Pb', 'Ptot', 'PA', 'PB', 'PC');
     if (h.includes('F_c') || h.includes('總軸力')) add('Fc');
-    if (h.includes('螺栓徑') || /d/.test(h)) add('d');
+    if (h.includes('螺栓徑') || /\bd\b/.test(h)) add('d');
     if (h.includes('承壓厚') || h.includes('t_p')) add('tp');
     if (h.includes('排數') || h.includes('總數') || h.includes('剪力面數')) add('rows', 'nb');
     if (h.includes('排距')) add('pitch');
