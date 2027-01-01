@@ -6051,7 +6051,7 @@ function buildOedometerPaper(key) {
     const dSig = sig2 - sig1;         // 120 kPa
     const Hav = H0 - 0.5 * dH;        // 18.895 mm
     const Hdr = (Hav / 1000) / Nd;    // 0.0094475 m
-    const d0 = 7.37, d100 = 5.48, d50 = 6.425, t50 = 6.25;
+    const d0 = 7.34, d100 = 5.48, d50 = 6.41, t50 = 6.48;
     const cv = (0.196 * Hdr * Hdr * 525600) / t50; // 1.4712 m2/yr
     const mv = (dH / H0) / dSig;                   // 9.208e-4 m2/kN
     const k = (cv * mv * GW) / 31536000;           // 4.214e-10 m/s
@@ -6090,9 +6090,9 @@ function buildOedometerPaper(key) {
     const guideGroup = showGuideBtn ? `
       <g id="q3LogTimeGuides" style="display:none;">
         <line x1="${ml}" y1="${yMap(d0).toFixed(1)}" x2="${W-mr}" y2="${yMap(d0).toFixed(1)}" stroke="#2563EB" stroke-width="1.4" stroke-dasharray="5,3"/>
-        <line x1="${xMap(0.5).toFixed(1)}" y1="${yMap(d0).toFixed(1)}" x2="${xMap(0.5).toFixed(1)}" y2="${yMap(7.10).toFixed(1)}" stroke="#2563EB" stroke-width="1.3"/>
-        <line x1="${xMap(2.0).toFixed(1)}" y1="${yMap(7.10).toFixed(1)}" x2="${xMap(2.0).toFixed(1)}" y2="${yMap(6.832).toFixed(1)}" stroke="#2563EB" stroke-width="1.3"/>
-        <text x="${ml+6}" y="${(yMap(d0)-4).toFixed(1)}" font-size="10" font-weight="bold" fill="#1D4ED8">d₀ ≈ 7.37 mm (A: t₁=0.5, 4t₁=2.0)</text>
+        <line x1="${xMap(0.25).toFixed(1)}" y1="${yMap(d0).toFixed(1)}" x2="${xMap(0.25).toFixed(1)}" y2="${yMap(7.18).toFixed(1)}" stroke="#2563EB" stroke-width="1.3"/>
+        <line x1="${xMap(1.0).toFixed(1)}" y1="${yMap(7.18).toFixed(1)}" x2="${xMap(1.0).toFixed(1)}" y2="${yMap(7.02).toFixed(1)}" stroke="#2563EB" stroke-width="1.3"/>
+        <text x="${ml+6}" y="${(yMap(d0)-4).toFixed(1)}" font-size="10" font-weight="bold" fill="#1D4ED8">d₀ = 7.34 mm (t₁=0.25→7.18, 4t₁=1.00→7.02)</text>
         <line x1="${xMap(5.5).toFixed(1)}" y1="${yMap(6.47).toFixed(1)}" x2="${xMap(65).toFixed(1)}" y2="${yMap(5.24).toFixed(1)}" stroke="#DC2626" stroke-width="1.4" stroke-dasharray="5,3"/>
         <line x1="${xMap(15).toFixed(1)}" y1="${yMap(5.485).toFixed(1)}" x2="${xMap(2000).toFixed(1)}" y2="${yMap(5.38).toFixed(1)}" stroke="#EA580C" stroke-width="1.4" stroke-dasharray="5,3"/>
         <circle cx="${xMap(42).toFixed(1)}" cy="${yMap(d100).toFixed(1)}" r="4.2" fill="#DC2626"/>
@@ -6135,8 +6135,8 @@ function buildOedometerPaper(key) {
       ${renderLogTimeDrawWidget({
         titleLabel: 'Casagrande Log-Time 互動模擬畫線（AY 25/26 · 2 Jan Q.3）',
         pts,
-        t1: 0.50, r1: 7.10, t2: 2.0, r2: 6.83,
-        d0: 7.37, d100: 5.48, t100: 42, d50: 6.425, t50: 6.25,
+        t1: 0.25, r1: 7.18, t2: 1.00, r2: 7.02,
+        d0: 7.34, d100: 5.48, t100: 42, d50: 6.41, t50: 6.48,
         yMax: 7.50, yMin: 5.00, yTicks: [7.5, 7.0, 6.5, 6.0, 5.5, 5.0],
         tan1: [4.2, 6.62, 70, 5.22], tan2: [15, 5.50, 2000, 5.38]
       })}
@@ -6162,7 +6162,7 @@ function buildOedometerPaper(key) {
       { id: 'd0', label: '(a) Corrected initial reading d₀', unit: 'mm', ans: d0, tol: 0.06, marks: 2 },
       { id: 'd100', label: '(a) Primary end reading d₁₀₀', unit: 'mm', ans: d100, tol: 0.05, marks: 2 },
       { id: 'd50', label: '(a) 50% consolidation reading d₅₀', unit: 'mm', ans: d50, tol: 0.05, marks: 1 },
-      { id: 't50', label: '(a) Time for 50% consolidation t₅₀', unit: 'min', ans: t50, tol: 0.40, marks: 2 },
+      { id: 't50', label: '(a) Time for 50% consolidation t₅₀', unit: 'min', ans: t50, tol: 0.45, marks: 2 },
       { id: 'Hdr', label: '(a) Average drainage path H_dr', unit: 'm', ans: Hdr, tol: 0.0006, marks: 1 },
       { id: 'cv', label: '(a) Coefficient of consolidation c_v', unit: 'm²/yr', ans: cv, tol: 0.18, marks: 2 },
       { id: 'mv', label: '(b) Compressibility m_v', unit: 'm²/kN', ans: mv, tol: 0.00003, marks: 5 },
