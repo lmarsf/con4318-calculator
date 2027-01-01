@@ -1528,8 +1528,8 @@ const PROG_CODES = [
   },
   {
     id: 6,
-    name: "Prog 6：Q.3 固結試驗雙模式 Root/Log-Time (cv, mv, k)｜見字入數版（COMP｜~104 B）",
-    enc: 'fK3IpnILB8/AwhEXDNW3pnULCs/K3QdxfK3IpmsLB8/AwgoXOXUcd9S3p2B2ZwJmbXoDHfCGCR12YJCaa9W3pm7Too9GFn17ocjcGgsFAO7xCZGf0bGjbQxoCR2uyNFlcnZ494QZFQQfstW/ag1p9oTyohh+enV7cxassqFo2rrkWh7uhHbyg3LTs78IrdTpSXZgDAJofO7xY2IYAAEBBAY='
+    name: "Prog 6：Q.3 固結試驗雙模式 Root/Log-Time (cv, mv, k ＋ 可選現場沉降與時間 t)｜見字入數版（COMP｜~178 B）",
+    enc: 'fK3IpnILB8/AwhEXDNW3pnULCs/K3QdxfK3IpmsLB8/AwgoXOXUcd9S3p2B2ZwJmbXoDHfCGCR12YJCaa9W3pm7Too9GFn17ocjcGgsFAO7xCZGf0bGjbQxoCR2uyNFlcnZ494QZFQQfstW/ag1p9oTyohh+enV7cxassqFo2rrkWh7uhHbyg3LTs78IrdTpSXZgDAJofO7xY2IYAAEBBAbToo9GcKHN0Q50C9G3qm98FBJv0bGjedSmlydzrcXZG3VEeFFdGBx8b7GroXQLdwoB16reYnJ7cwyNg37Tvr8Fallu0b6VAgbTsr9ifXaEw2cN94QACB1vkuHPtaVyDjxyCxt8rcTZcmF5DAIcFhR1Yz9CVB8ABAYcdgSuydEIeUUN1qSTMm4ekuHuhG7To5Q7ckI4IGN6'
   },
   {
     id: 7,
@@ -2450,7 +2450,42 @@ function runProg6Step(val) {
     setDisp(REG.D, 'Disp 3: 體積壓縮係數 m_v (m²/kN)', 'm_v');
   } else if (s === 8) {
     const kVal = (9.81 * REG.Y * REG.D) / 31536000;
-    setDisp(kVal, 'Disp 4: 滲透係數 k (m/s)', 'k', true);
+    calcState.step = 9;
+    setDisp(kVal, 'Disp 4: 滲透係數 k (m/s)｜無現場沉降題可按 AC 結束，按 EXE 續算 Part (d)/(e)', 'k');
+  } else if (s === 9) {
+    calcState.step = 10;
+    setPrompt('A', '【選用續算】現場黏土層厚度 H_field (m，如 10)');
+  } else if (s === 10) {
+    REG.A = val;
+    calcState.step = 11;
+    setPrompt('B', '輸入現場附加壓力 Δp (kPa，如 50；若只問 U% 時間輸 0)');
+  } else if (s === 11) {
+    REG.B = val;
+    REG.M = REG.D * REG.A * REG.B;
+    calcState.step = 12;
+    setDisp(REG.M, 'Disp 5: 現場最終固結沉降 S = m_v·Δp·H (m)', 'S_field');
+  } else if (s === 12) {
+    calcState.step = 13;
+    setPrompt('X', '輸入現場排水路徑 H_dr,field (m，單面=H，雙面=H/2)');
+  } else if (s === 13) {
+    REG.X = val;
+    calcState.step = 14;
+    setPrompt('C', '輸入目標固結度 U% (如 75 或 90)｜或輸負數 -S_t (如 -0.10)');
+  } else if (s === 14) {
+    let uPct = val;
+    if (uPct < 0) uPct = (-100 * uPct) / REG.M;
+    REG.C = uPct <= 60
+      ? 0.25 * Math.PI * Math.pow(uPct / 100, 2)
+      : 1.781 - 0.933 * Math.log10(100 - uPct);
+    calcState.step = 15;
+    setDisp(REG.C, `Disp 6: 時間因數 T_v (U = ${uPct.toFixed(1)}%)`, 'Tv');
+  } else if (s === 15) {
+    const tYr = (REG.C * REG.X * REG.X) / REG.Y;
+    calcState.step = 16;
+    setDisp(tYr, 'Disp 7: 現場固結所需時間 t (years)｜按 EXE 可再查另一組 U%', 't_yr');
+  } else if (s === 16) {
+    calcState.step = 14;
+    setPrompt('C', '再查下一組 U% (如 90) 或 -S_t｜完成請按 AC');
   }
 }
 
