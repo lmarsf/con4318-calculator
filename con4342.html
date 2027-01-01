@@ -956,6 +956,24 @@ math-field.ml-slot-field, math-field#civilMathField {
     box-shadow: 0 0 8px #34d399;
   }
 
+
+/* Unified EngineeringPaper-Style Calculation Sheet Workspace */
+.cs-ws-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:9px 12px; margin:0 0 10px; border-radius:10px; background:linear-gradient(135deg,#f8fafc,#ecfdf5); border:1px solid #cbd5e1; }
+.cs-ws-title { display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:800; color:#0f172a; }
+.cs-fill-prog { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#ecfdf5; color:#047857; border:1px solid #cbd5e1; }
+.cs-ws-tabs { display:flex; align-items:center; gap:3px; background:#e2e8f0; padding:3px; border-radius:8px; flex-wrap:wrap; }
+.cs-ws-tab { border:none; background:transparent; color:#475569; font-size:11.5px; font-weight:700; padding:4px 9px; border-radius:6px; cursor:pointer; transition:all .15s ease; }
+.cs-ws-tab.active { background:#ffffff; color:#0f172a; box-shadow:0 1px 2px rgba(15,23,42,.12); }
+.eq-step-card { border-left:3px solid #059669 !important; border-radius:8px !important; background:#ffffff !important; box-shadow:0 1px 2px rgba(15,23,42,.04); }
+.eq-step-card.cs-row-ok { border-left-color:#16a34a !important; background:#f0fdf4 !important; }
+.eq-step-card.cs-row-err { border-left-color:#dc2626 !important; background:#fef2f2 !important; }
+.cs-step-bar { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px; }
+.cs-step-badge { display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:20px; padding:0 5px; border-radius:5px; font-size:10.5px; font-weight:800; font-family:ui-monospace,monospace; background:#ecfdf5; color:#047857; margin-right:6px; }
+.cs-step-check-btn { font-size:11px; font-weight:700; padding:2px 8px; border-radius:5px; cursor:pointer; border:1px solid #86efac; background:#f0fdf4; color:#15803d; }
+.cs-step-check-btn:hover { background:#dcfce7; }
+.cs-sheet-panel { background:#ffffff; border:1px solid #cbd5e1; border-left:4px solid #059669; border-radius:10px; padding:14px 16px; }
+.cs-sheet-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid #e2e8f0; }
+.cs-sheet-lock { padding:12px 14px; border-radius:10px; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; font-size:12.5px; font-weight:700; }
 </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -3739,7 +3757,7 @@ function renderInlineBlank(id, practiceHint = '數值', widthPx = 74) {
       ondragleave="onAnsDragLeave(event, this)"
       ondrop="onAnsDrop(event, '${id}', this)"
       class="eq-blank-wrap ${cls} ${isAct ? 'active-target-card' : ''}">
-      <input type="number" step="any" data-ans-input="${id}" value="${val}"
+      <input type="text" inputmode="decimal" data-ans-input="${id}" value="${val}"
         style="width:${Math.max(widthPx, 76)}px"
         onfocus="setActiveField('${id}', 'ans')"
         oninput="onAnsChange('${id}', this.value)"
@@ -7529,6 +7547,8 @@ function runSymVerify() {
 }
 
 function renderSymbolabPanelHtml(p) {
+  // Retired redundant dark Symbolab panel (consolidated into Unified EngineeringPaper Workspace)
+  return "";
   if (!p) return '';
   // STRICT ZERO-SPOILER EXAM MODE ISOLATION
   if (appMode === 'exam') {
@@ -7947,7 +7967,7 @@ function renderExamSheet() {
               <span class="active-badge ${isAct ? '' : 'hidden'} text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">目前填答格</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <input type="number" step="any" data-ans-input="${f.id}" value="${escapeHtml(userAns[f.id] || '')}"
+              <input type="text" inputmode="decimal" data-ans-input="${f.id}" value="${escapeHtml(userAns[f.id] || '')}"
                 onfocus="setActiveField('${f.id}')"
                 oninput="onAnsChange('${f.id}', this.value)" placeholder="輸入或拖拉數值至此"
                 class="w-full px-2 py-1 text-sm font-mono font-bold border border-slate-300 rounded focus:outline-none focus:border-emerald-600">
@@ -7960,7 +7980,16 @@ function renderExamSheet() {
       }).join('')}
     </div>`;
 
-  const answerAreaBody = (ansViewMode === 'mathlive') ? renderMathLiveDecompHtml(p) : ((ansViewMode === 'eq' && p.renderEqHtml) ? p.renderEqHtml() : compactGridHtml);
+  const fullSheetHtml = (appMode === 'exam' && !gradeState)
+    ? `<div class="cs-sheet-lock">🔒 考試模式已鎖定完整計算書，請先按「批改對答案 (Grade)」後自動解鎖。</div>`
+    : `<div class="cs-sheet-panel">
+         <div class="cs-sheet-head">
+           <span class="text-xs font-extrabold text-slate-800">📋 完整答題簿列式計算書 (Model Engineering Calculation Sheet)</span>
+           <button type="button" onclick="window.print()" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-[11px] font-bold">🖨 列印計算書</button>
+         </div>
+         <div class="text-sm leading-relaxed">${p.modelHtml || ''}</div>
+       </div>`;
+  const answerAreaBody = (ansViewMode === 'sheet') ? fullSheetHtml : ((ansViewMode === 'mathlive') ? renderMathLiveDecompHtml(p) : ((ansViewMode === 'eq' && p.renderEqHtml) ? p.renderEqHtml() : compactGridHtml));
 
   paperEl.innerHTML = `
     ${p.bodyHtml}
@@ -7968,19 +7997,23 @@ function renderExamSheet() {
 
     <!-- Interactive Answer Box Section -->
     <div class="sans-ui mt-6 pt-4 border-t-2 border-dashed border-slate-300">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <h3 class="text-sm font-extrabold text-slate-800">答題區</h3>
-          <div class="inline-flex bg-slate-200/80 rounded-lg p-0.5 text-[11px] font-bold">
-            <button onclick="setAnsViewMode('eq')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'eq' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">列式填空</button>
-            <button onclick="setAnsViewMode('compact')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'compact' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">精簡數值</button>
-            <button id="btnAnsModeMathLive" onclick="setAnsViewMode('mathlive')" class="px-2.5 py-1 rounded-md transition ${ansViewMode === 'mathlive' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-700 hover:text-slate-900'}">公式拆解 (MathLive)</button>
-          </div>
-          <button onclick="toggleRefHighlight()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${refHighlightOn ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-slate-100 text-slate-500 border-slate-300'}">
-            🔦 聯動亮題：${refHighlightOn ? '開' : '關'}
+      <div class="cs-ws-bar" id="csWsBar">
+        <div class="cs-ws-title">
+          <span>📘 答題簿列式計算書</span>
+          <span class="cs-fill-prog" id="csFillProg">已填 0 格</span>
+          <button onclick="toggleRefHighlight()" class="px-2 py-0.5 rounded-md text-[11px] font-bold border transition ${refHighlightOn ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-white text-slate-500 border-slate-300'}">
+            🔦 亮題：${refHighlightOn ? '開' : '關'}
           </button>
         </div>
-        ${scoreBadge}
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="cs-ws-tabs no-print">
+            <button type="button" onclick="setAnsViewMode('eq')" class="cs-ws-tab ${ansViewMode === 'eq' ? 'active' : ''}">✏️ 列式填空</button>
+            <button type="button" onclick="setAnsViewMode('compact')" class="cs-ws-tab ${ansViewMode === 'compact' ? 'active' : ''}">🔢 精簡數值</button>
+            <button type="button" onclick="setAnsViewMode('sheet')" class="cs-ws-tab ${ansViewMode === 'sheet' ? 'active' : ''}">📖 完整計算書</button>
+            <button type="button" id="btnAnsModeMathLive" onclick="setAnsViewMode('mathlive')" class="cs-ws-tab ${ansViewMode === 'mathlive' ? 'active' : ''}">∑ 公式鍵盤</button>
+          </div>
+          ${scoreBadge}
+        </div>
       </div>
 
       ${answerAreaBody}
@@ -8029,6 +8062,150 @@ window.onload = function () {
   selectTopic(1);
 
   bindMathLiveDecompFields();
+  enhanceUniversalCalcSheet();
+}
+
+function evalSimpleArithUniversal(raw) {
+  const src = String(raw || '').trim().replace(/,/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+  if (!src || !/[+\-*/^()]/.test(src)) return NaN;
+  if (!/^[0-9eE.+\-*/^()\s]+$/.test(src)) return NaN;
+  let i = 0;
+  const skip = () => { while (i < src.length && src[i] === ' ') i++; };
+  const parseExpr = () => {
+    let v = parseTerm();
+    while (true) {
+      skip();
+      if (src[i] === '+') { i++; v += parseTerm(); }
+      else if (src[i] === '-') { i++; v -= parseTerm(); }
+      else break;
+    }
+    return v;
+  };
+  const parseTerm = () => {
+    let v = parsePow();
+    while (true) {
+      skip();
+      if (src[i] === '*') { i++; v *= parsePow(); }
+      else if (src[i] === '/') { i++; v /= parsePow(); }
+      else break;
+    }
+    return v;
+  };
+  const parsePow = () => {
+    let v = parseUnary();
+    skip();
+    if (src[i] === '^') { i++; v = Math.pow(v, parsePow()); }
+    return v;
+  };
+  const parseUnary = () => {
+    skip();
+    if (src[i] === '+') { i++; return parseUnary(); }
+    if (src[i] === '-') { i++; return -parseUnary(); }
+    if (src[i] === '(') {
+      i++;
+      const v = parseExpr();
+      skip();
+      if (src[i] === ')') i++;
+      return v;
+    }
+    const start = i;
+    while (i < src.length && /[0-9.]/.test(src[i])) i++;
+    if (i < src.length && (src[i] === 'e' || src[i] === 'E')) {
+      i++;
+      if (i < src.length && (src[i] === '+' || src[i] === '-')) i++;
+      while (i < src.length && /[0-9]/.test(src[i])) i++;
+    }
+    return start === i ? NaN : Number(src.slice(start, i));
+  };
+  const val = parseExpr();
+  skip();
+  return (i === src.length && Number.isFinite(val)) ? val : NaN;
+}
+
+function updateUniversalFillProg() {
+  const pill = document.getElementById('csFillProg');
+  if (!pill || !currentPaper) return;
+  const fields = (typeof getActiveFields === 'function') ? getActiveFields() : (currentPaper.fields || []);
+  const filled = fields.filter(f => String(userAns[f.id] || '').trim() !== '').length;
+  pill.textContent = `已填 ${filled} / ${fields.length} 格`;
+}
+
+function checkUniversalStepCard(cardEl) {
+  if (appMode === 'exam' && !gradeState) return;
+  if (!currentPaper) return;
+  const fields = (typeof getActiveFields === 'function') ? getActiveFields() : (currentPaper.fields || []);
+  const fieldMap = Object.fromEntries(fields.map(f => [f.id, f]));
+  const inps = Array.from(cardEl.querySelectorAll('[data-ans-input]'));
+  if (!inps.length) return;
+  let allOk = true;
+  inps.forEach(inp => {
+    const id = inp.getAttribute('data-ans-input');
+    const f = fieldMap[id];
+    if (!f) return;
+    const raw = String(inp.value || '').trim().replace(/−/g, '-');
+    const uv = raw === '' ? NaN : Number(raw);
+    const tol = typeof f.tol === 'number' ? f.tol : Math.max(Math.abs(f.expected) * 0.02, 0.05);
+    const ok = Number.isFinite(uv) && Math.abs(uv - f.expected) <= tol;
+    const wrap = inp.closest('[data-ans-card]');
+    if (wrap) {
+      wrap.classList.toggle('ans-ok', ok);
+      wrap.classList.toggle('ans-err', !ok);
+    }
+    if (!ok) allOk = false;
+  });
+  cardEl.classList.toggle('cs-row-ok', allOk);
+  cardEl.classList.toggle('cs-row-err', !allOk);
+}
+
+function enhanceUniversalCalcSheet() {
+  updateUniversalFillProg();
+  // 1. Add step badges (01, 02...) and Practice-Mode per-step quick-check buttons to .eq-step-card
+  document.querySelectorAll('#examPaper .eq-step-card').forEach((card, idx) => {
+    if (card.dataset.csEnhanced) return;
+    card.dataset.csEnhanced = '1';
+    const firstTitle = card.firstElementChild;
+    if (firstTitle && !firstTitle.classList.contains('eq-line')) {
+      const bar = document.createElement('div');
+      bar.className = 'cs-step-bar';
+      const left = document.createElement('div');
+      left.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;';
+      const badge = document.createElement('span');
+      badge.className = 'cs-step-badge';
+      badge.textContent = String(idx + 1).padStart(2, '0');
+      left.appendChild(badge);
+      left.appendChild(firstTitle);
+      firstTitle.style.marginBottom = '0';
+      bar.appendChild(left);
+      if (appMode === 'practice' && card.querySelector('[data-ans-input]')) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cs-step-check-btn no-print';
+        btn.textContent = '✓ 核對本步';
+        btn.addEventListener('click', () => checkUniversalStepCard(card));
+        bar.appendChild(btn);
+      }
+      card.insertBefore(bar, card.firstChild);
+    }
+  });
+
+  // 2. Bind safe arithmetic expression evaluation & live fill counter on all answer inputs
+  document.querySelectorAll('#examPaper [data-ans-input]').forEach(inp => {
+    if (inp.dataset.csArithBound) return;
+    inp.dataset.csArithBound = '1';
+    inp.addEventListener('input', updateUniversalFillProg);
+    const commitArith = () => {
+      const v = evalSimpleArithUniversal(inp.value);
+      if (Number.isFinite(v)) {
+        const cleaned = String(Number(v.toFixed(4)));
+        inp.value = cleaned;
+        const id = inp.getAttribute('data-ans-input');
+        if (typeof onAnsChange === 'function') onAnsChange(id, cleaned);
+        updateUniversalFillProg();
+      }
+    };
+    inp.addEventListener('blur', commitArith);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { commitArith(); } });
+  });
 };
 
 // =========================================================================

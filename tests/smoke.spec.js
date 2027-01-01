@@ -348,3 +348,27 @@ test('CON4334 CalcSheet34 3-stage KaTeX, Unity Check, Step Reveal & Exam Mode Lo
 
   expect(pageErrors).toEqual([]);
 });
+
+test('All-Subjects Unified EngineeringPaper Workspace (CON4318, CON4342, CON4388)', async ({ page }) => {
+  for (const url of ['/con4318.html', '/con4342.html', '/con4388.html']) {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#csWsBar')).toBeVisible();
+    await expect(page.locator('#csFillProg')).toBeVisible();
+    expect(await page.locator('#symbolabPanel').count()).toBe(0);
+    expect(await page.locator('.cs-step-badge').count()).toBeGreaterThanOrEqual(1);
+
+    // Direct safe arithmetic expression evaluation on first answer input
+    const firstInp = page.locator('#examPaper [data-ans-input]').first();
+    await firstInp.fill('10+2*5');
+    await firstInp.press('Enter');
+    expect(await firstInp.inputValue()).toBe('20');
+
+    // Switch to Full Calculation Sheet tab
+    await page.locator('.cs-ws-tab', { hasText: '完整計算書' }).click();
+    await expect(page.locator('.cs-sheet-panel')).toBeVisible();
+
+    expect(pageErrors, `Page errors on ${url}`).toEqual([]);
+  }
+});
