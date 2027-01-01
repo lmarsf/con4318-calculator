@@ -191,6 +191,13 @@ for (const file of htmlFiles) {
     }
   }
 
+
+  // 15. Forbid duplicated AYZZ Dark Precision inline CSS in 4318/4342/4388 (must live in exam-workspace.css)
+  if ((file === 'con4318.html' || file === 'con4342.html' || file === 'con4388.html') && src.includes('AYZZ DARK PRECISION DESIGN SYSTEM')) {
+    console.error(`[FAIL] Duplicated AYZZ Dark Precision inline CSS found in ${file} (must live in /src/styles/exam-workspace.css)`);
+    errors++;
+  }
+
   console.log(`[OK] ${file} (${idx} inline scripts verified)`);
 }
 
