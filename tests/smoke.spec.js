@@ -284,3 +284,35 @@ test('Built PWA manifest, Service Worker, and PNG icons are served', async ({ re
     expect(res.status(), `Expected 200 for ${asset}`).toBe(200);
   }
 });
+
+test('CON4334 CalcSheet34 3-stage KaTeX, Unity Check, Step Reveal & Exam Mode Lock', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', (err) => pageErrors.push(err.message));
+
+  await page.goto('/con4334.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#btnRevealStepByStep');
+
+  // Step-by-step reveal 1 -> 2 -> All on AQ.1 (FT 25/26)
+  await page.click('#btnRevealStepByStep');
+  expect(await page.locator('#workedSolutionList .cs34-card').count()).toBe(1);
+  await page.click('#btnCs34Next');
+  expect(await page.locator('#workedSolutionList .cs34-card').count()).toBe(2);
+  await page.click('#btnCs34All');
+  expect(await page.locator('#workedSolutionList .cs34-card').count()).toBe(9);
+  expect(await page.locator('#workedSolutionList .cs34-card.cs34-fail').count()).toBe(2);
+  expect(await page.locator('#workedSolutionList .cs34-card.cs34-pass').count()).toBe(2);
+
+  // Switch to BQ.2 and verify full reveal
+  await page.locator('button', { hasText: 'BQ.2 螺栓與銲道連接' }).click();
+  await page.click('#btnRevealFullSteps');
+  expect(await page.locator('#workedSolutionList .cs34-card').count()).toBe(7);
+  expect(await page.locator('#workedSolutionList .cs34-unity').count()).toBe(6);
+
+  // Switch to Exam Mode and verify CalcSheet34 stays locked
+  await page.locator('button', { hasText: '考試模式' }).click();
+  await page.locator('button', { hasText: 'AQ.1 側向束制鋼梁' }).click();
+  await page.click('#btnRevealFullSteps');
+  await expect(page.locator('#workedSolutionBox')).toBeHidden();
+
+  expect(pageErrors).toEqual([]);
+});

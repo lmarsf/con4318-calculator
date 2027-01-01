@@ -3707,13 +3707,14 @@ window.renderSymbolab34 = renderSymbolab34;
     bindRubricInputs(q);
     const stepBtn = document.getElementById('btnRevealStepByStep');
     const revBtn = document.getElementById('btnRevealFullSteps');
+    const isExamHidden = () => document.body.classList.contains('exam-mode') && !document.body.classList.contains('exam-graded');
     if (stepBtn) stepBtn.onclick = () => {
-      if (isExamLocked()) { setMsg('考試模式已鎖定詳解，請按「交卷評分」後自動顯示完整列式。', true); return; }
+      if (isExamHidden()) { setMsg('考試模式已鎖定詳解，請按「自動評分」後自動顯示完整列式。', true); return; }
       revealWorkedSolution(q, [], 1);
       const bar = document.getElementById('cs34TriggerBar'); if (bar) bar.style.display = 'none';
     };
     if (revBtn) revBtn.onclick = () => {
-      if (isExamLocked()) { setMsg('考試模式已鎖定詳解，請按「交卷評分」後自動顯示完整列式。', true); return; }
+      if (isExamHidden()) { setMsg('考試模式已鎖定詳解，請按「自動評分」後自動顯示完整列式。', true); return; }
       revealWorkedSolution(q, [], null);
       const bar = document.getElementById('cs34TriggerBar'); if (bar) bar.style.display = 'none';
     };
