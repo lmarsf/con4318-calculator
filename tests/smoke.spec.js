@@ -66,17 +66,27 @@ for (const p of PAGES) {
     }
 
     if (p.path === '/con4342.html') {
-      const allT6Ok = await page.evaluate(() => {
+      const allNewPapersOk = await page.evaluate(() => {
         if (typeof window.setConsolDrawStep !== 'function') return false;
+        const checks = [
+          [1, ['1617_2nc09', '1617_2nc10', 'test_sol_q2', 'a1_q3']],
+          [2, ['test_sol_q4']],
+          [4, ['a3_bored_gwt']],
+          [5, ['test_sol_q1', 'a1_q1']]
+        ];
+        for (const [topic, keys] of checks) {
+          window.selectTopic(topic);
+          for (const k of keys) window.loadPaper(k);
+        }
         window.selectTopic(6);
-        const t6Papers = ['notes_5b_logtime', 'logtime_q3', '2324_10jan', '2425_2jan', '2324_9jan', '2627'];
+        const t6Papers = ['notes_5b_logtime', 'logtime_q3', '2324_10jan', '1617_2nc09', '1617_2nc10', 'test_sol_q3', '2425_2jan', '2324_9jan', '2627'];
         for (const k of t6Papers) {
           window.loadPaper(k);
           for (let step = 0; step <= 4; step++) window.setConsolDrawStep(step);
         }
         return true;
       });
-      expect(allT6Ok).toBe(true);
+      expect(allNewPapersOk).toBe(true);
     }
 
     if (p.path === '/con4388.html') {
