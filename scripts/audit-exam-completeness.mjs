@@ -120,6 +120,7 @@ const c4334Required = [
   { label: 'Figure BQ3 eccentric UC column diagram', pattern: /Figure BQ3 — 偏心受壓鋼柱斷面/ },
   { label: 'Figure BQ4 8m LTB beam diagram', pattern: /Figure BQ4 — 簡支鋼梁 A–B–C–D–E/ },
   { label: 'BQ.4(d) m_LT 0.90 vs 0.903 comparison note', pattern: /線性查表 m_LT = 0\.90.*0\.903/ },
+  { label: 'Full worked-steps button & dynamic PASS/FAIL badge', pattern: /id="btnRevealFullSteps"[\s\S]{0,400}完整答題簿逐步列式詳解/ },
   { label: 'FPS dropdown corrected Prog 2A–4 labels', pattern: /4334P2A — CON4334 BQ\.2A 雙角鋼螺栓＋托架銲道[\s\S]{0,300}4334P4 — CON4334 BQ\.4 鋼梁側向扭轉挫屈/ },
 ];
 for (const req of c4334Required) {
