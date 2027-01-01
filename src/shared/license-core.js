@@ -94,4 +94,9 @@ if (typeof window !== 'undefined') {
     getUnlockedScopes,
     saveUnlockedScope,
   };
+  window.computeChecksum = computeChecksum;
+  window.verifyLicenseKey = verifyLicenseKey;
+  window.getUnlockedScopes = getUnlockedScopes;
+  window.saveUnlockedScope = saveUnlockedScope;
+  window.dispatchEvent(new CustomEvent('ive:license-ready'));
 }

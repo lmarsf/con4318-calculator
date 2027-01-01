@@ -207,6 +207,13 @@ for (const file of htmlFiles) {
     }
   }
 
+
+  // 17. Enforce single-source-of-truth license-core.js (zero duplicated computeChecksum/verifyLicenseKey in HTML)
+  if (/function\s+(?:computeChecksum|verifyLicenseKey|getUnlockedScopes|saveUnlockedScope)\s*\(/.test(src)) {
+    console.error(`[FAIL] Duplicated license function found in ${file} (must use /src/shared/license-core.js)`);
+    errors++;
+  }
+
   console.log(`[OK] ${file} (${idx} inline scripts verified)`);
 }
 
