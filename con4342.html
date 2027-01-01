@@ -2910,6 +2910,13 @@ function clearLeaderOverlay() {
   if (pill) pill.classList.add('hidden');
 }
 
+function getSafeHeaderTop() {
+  const hdr = document.querySelector('header');
+  if (!hdr) return 64;
+  const r = hdr.getBoundingClientRect();
+  return r.height > 0 && r.bottom > 0 ? Math.ceil(r.bottom) + 6 : 64;
+}
+
 function updateQRefLeaderOverlay() {
   const grp = document.getElementById('qRefLeaderGroup');
   const pill = document.getElementById('qRefStickyPill');
@@ -2924,19 +2931,23 @@ function updateQRefLeaderOverlay() {
   const paperEl = document.getElementById('examPaper');
   if (!targetInp || !paperEl) return;
 
+  const safeTop = getSafeHeaderTop();
   const tRect = targetInp.getBoundingClientRect();
-  if (tRect.width === 0 || tRect.bottom < 0 || tRect.top > window.innerHeight) return;
+  if (tRect.width === 0 || tRect.bottom < safeTop || tRect.top > window.innerHeight) return;
 
   const refs = Array.from(paperEl.querySelectorAll('.q-ref.q-highlight'));
   if (!refs.length) return;
 
-  // Prefer diagram SVG ref if present, else first highlighted ref
-  const primaryRef = refs.find(el => el.closest('svg')) || refs[0];
-  const rRect = primaryRef.getBoundingClientRect();
+  // Only draw arrows from refs completely visible below the sticky navbar
+  const visibleRefs = refs.filter(el => {
+    const b = el.getBoundingClientRect();
+    return b.width > 0 && b.height > 0 && b.top >= safeTop && b.bottom <= window.innerHeight;
+  });
 
-  // If primary ref is scrolled above viewport, show sticky callout pill with 1-click fill
-  if (rRect.bottom < 56 || rRect.top > window.innerHeight) {
-    if (pill) {
+  if (!visibleRefs.length) {
+    const primaryRef = refs.find(el => el.closest('svg')) || refs[0];
+    if (pill && primaryRef) {
+      pill.style.top = (safeTop + 4) + 'px';
       const txtEl = document.getElementById('qRefStickyText');
       const btnEl = document.getElementById('qRefStickyFillBtn');
       const labelTxt = (primaryRef.textContent || '').trim().replace(/\s+/g, ' ');
@@ -2956,16 +2967,15 @@ function updateQRefLeaderOverlay() {
     return;
   }
 
-  // Draw smooth Bezier leader line(s) from up to 2 visible highlighted refs to the focused input
-  const visibleRefs = refs.filter(el => {
-    const b = el.getBoundingClientRect();
-    return b.width > 0 && b.bottom >= 0 && b.top <= window.innerHeight;
-  }).slice(0, 2);
+  const ordered = [
+    ...visibleRefs.filter(el => el.closest('svg')),
+    ...visibleRefs.filter(el => !el.closest('svg'))
+  ].slice(0, 2);
 
   const tx = tRect.left + tRect.width * 0.5;
   const ty = tRect.top - 2;
   let paths = '';
-  for (const el of visibleRefs) {
+  for (const el of ordered) {
     const b = el.getBoundingClientRect();
     const sx = b.left + b.width * 0.5;
     const sy = b.bottom + 2;
@@ -3366,7 +3376,7 @@ function renderInlineBlank(id, practiceHint = '數值', widthPx = 74) {
       ondrop="onAnsDrop(event, '${id}', this)"
       class="eq-blank-wrap ${cls} ${isAct ? 'active-target-card' : ''}">
       <input type="number" step="any" data-ans-input="${id}" value="${val}"
-        style="width:${widthPx}px"
+        style="width:${Math.max(widthPx, 76)}px"
         onfocus="setActiveField('${id}', 'ans')"
         oninput="onAnsChange('${id}', this.value)"
         placeholder="${escapeHtml(ph)}"
@@ -3644,7 +3654,7 @@ function buildRankinePaper(key) {
         <span>• At <i>z</i> = 0 m: σ'<sub>ha</sub> = <i>K</i><sub>a1</sub>·</span>${renderSubBlank('s_q', 'q', 40)}
         <span>=</span> ${renderInlineBlank('sha0', 'Disp 2', 66)} <span class="eq-unit">kPa</span>;
         <span>&nbsp; At <i>z</i> = ${H1}⁻ m: σ'<sub>ha</sub> = <i>K</i><sub>a1</sub>(<i>q</i> +</span> ${renderSubBlank('s_H1', 'H₁', 38)}<span>×</span>${renderSubBlank('s_gd1', 'γd₁', 46)}<span>) =</span>
-        ${renderInlineBlank('sha1m', 'Disp 3', 68)} <span class="eq-unit">kPa</span>
+        <span class="whitespace-nowrap">${renderInlineBlank('sha1m', 'Disp 3', 76)} <span class="eq-unit">kPa</span></span>
         ${renderRefEq(`σ'ha(0) = ${sha0.toFixed(3)} kPa | σ'ha(${H1}⁻) = ${sha1m.toFixed(3)} kPa`)}
       </div>
       <div class="eq-line">
@@ -3662,7 +3672,7 @@ function buildRankinePaper(key) {
         <span>• At <i>z</i> = ${H1}⁺ m: σ'<sub>ha</sub> = <i>K</i><sub>a2</sub>σ'<sub>v1</sub> − 2(</span>${renderSubBlank('s_c2a', 'c₂', 36)}<span>)√<i>K</i><sub>a2</sub> =</span>
         ${renderInlineBlank('sha1p', 'Disp 6', 68)} <span class="eq-unit">kPa</span>;
         <span>&nbsp; At base (<i>z</i> = ${H1 + H2} m, <i>H</i><sub>2</sub>=</span>${renderSubBlank('s_H2a', 'H₂', 36)}<span>): σ'<sub>ha</sub> =</span>
-        ${renderInlineBlank('sha2', 'Disp 7', 68)} <span class="eq-unit">kPa</span>
+        <span class="whitespace-nowrap">${renderInlineBlank('sha2', 'Disp 7', 76)} <span class="eq-unit">kPa</span></span>
         ${renderRefEq(`σ'ha(${H1}⁺) = ${sha1p.toFixed(3)} kPa | σ'ha(${H1 + H2}) = ${sha2.toFixed(3)} kPa`)}
       </div>
       <div class="eq-line">
@@ -8769,7 +8779,7 @@ function finishMnemonicDrill() {
 <!-- PWA Service Worker Registration (Workbox 7.4.1) -->
 <script type="module" src="/src/shared/pwa-register.js"></script>
 
-<svg id="qRefLeaderSvg" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:45;overflow:visible;">
+<svg id="qRefLeaderSvg" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:35;overflow:visible;">
   <defs>
     <marker id="qLeaderArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
@@ -8777,7 +8787,7 @@ function finishMnemonicDrill() {
   </defs>
   <g id="qRefLeaderGroup"></g>
 </svg>
-<div id="qRefStickyPill" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50/95 border-2 border-amber-400 shadow-lg text-xs font-bold text-amber-950 backdrop-blur">
+<div id="qRefStickyPill" class="hidden fixed left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50/95 border-2 border-amber-400 shadow-lg text-xs font-bold text-amber-950 backdrop-blur">
   <span id="qRefStickyText">📍 題圖亮燈</span>
   <button type="button" id="qRefStickyFillBtn" class="px-2 py-0.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold">一鍵填入</button>
 </div>

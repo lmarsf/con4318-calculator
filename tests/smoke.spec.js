@@ -63,6 +63,34 @@ for (const p of PAGES) {
       });
       expect(fsrsCheck.reps).toBe(1);
       expect(fsrsCheck.ivl).toBeGreaterThanOrEqual(1);
+
+      // Verify upgraded SVG leader-line overlay & sticky pill exist on all 4 subject pages
+      const overlayCheck = await page.evaluate(() => ({
+        hasSvg: Boolean(document.getElementById('qRefLeaderSvg')),
+        hasPill: Boolean(document.getElementById('qRefStickyPill')),
+      }));
+      expect(overlayCheck).toEqual({ hasSvg: true, hasPill: true });
+    }
+
+    if (p.path === '/con4318.html') {
+      const c18Check = await page.evaluate(() => {
+        window.selectTopic(2);
+        window.setAppMode('exam');
+        window.fillSubField('sub_pao_ka', 0.333);
+        window.fillSubField('sub_pao_q', 10);
+        const paoExam = document.querySelector('input[data-ans-input="Pao"]');
+        if (!paoExam || paoExam.value !== '') return { ok: false, step: 'exam_lock', val: paoExam?.value };
+
+        window.setAppMode('practice');
+        window.fillSubField('sub_pao_ka', 0.333);
+        window.fillSubField('sub_pao_q', 10);
+        const paoPractice = document.querySelector('input[data-ans-input="Pao"]');
+        if (!paoPractice || Math.abs(Number(paoPractice.value) - 3.33) > 0.02) {
+          return { ok: false, step: 'practice_autocalc', val: paoPractice?.value };
+        }
+        return { ok: true };
+      });
+      expect(c18Check).toEqual({ ok: true });
     }
 
     if (p.path === '/con4342.html') {
@@ -86,9 +114,6 @@ for (const p of PAGES) {
         const ka1Practice = document.querySelector('input[data-ans-input="Ka1"]');
         if (!ka1Practice || Math.abs(Number(ka1Practice.value) - 0.361) > 0.002) {
           return { ok: false, step: 'practice_autocalc_failed', val: ka1Practice?.value };
-        }
-        if (!document.getElementById('qRefLeaderSvg')) {
-          return { ok: false, step: 'missing_leader_svg' };
         }
 
         // 3. Verify all past papers & Topic 6 drag-ruler practice

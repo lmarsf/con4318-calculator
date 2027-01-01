@@ -947,6 +947,42 @@ math-field.ml-slot-field, math-field#civilMathField {
 }
 /* === END AYZZ DARK PRECISION 2.0 === */
 
+
+  .q-val.hl { cursor: pointer; }
+  @keyframes qLeaderDash { to { stroke-dashoffset: -24; } }
+  .q-leader-path { animation: qLeaderDash 1.1s linear infinite; }
+  #qRefStickyPill {
+    position: fixed;
+    top: 68px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    background: rgba(255, 251, 235, 0.96);
+    border: 2px solid #f59e0b;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+    font-size: 12px;
+    color: #78350f;
+    backdrop-filter: blur(6px);
+  }
+  #qRefStickyPill.hidden { display: none !important; }
+  #qRefStickyFillBtn {
+    padding: 2px 10px;
+    border-radius: 9999px;
+    border: none;
+    background: #f59e0b;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  #qRefStickyFillBtn:hover { background: #d97706; }
+  #qRefStickyFillBtn.hidden { display: none !important; }
+
 </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -3536,10 +3572,120 @@ window.renderSymbolab34 = renderSymbolab34;
     if (q.id === 'aq1' || q.id === 'bq4') initSfdBmdChart(q);
   }
 
+  let __qLeaderRaf34 = null;
+  function extractQValNum34(el) {
+    if (!el) return null;
+    const txt = (el.textContent || '').replace(/,/g, '').replace(/−/g, '-');
+    const eqIdx = txt.lastIndexOf('=');
+    const seg = eqIdx >= 0 ? txt.slice(eqIdx + 1) : txt;
+    const m = seg.match(/-?\d+(?:\.\d+)?/);
+    return m ? Number(m[0]) : null;
+  }
+  function getSafeHeaderTop34() {
+    const hdr = document.querySelector('header');
+    if (!hdr) return 60;
+    const r = hdr.getBoundingClientRect();
+    return r.height > 0 && r.bottom > 0 ? Math.ceil(r.bottom) + 6 : 60;
+  }
+  function clearLeaderOverlay34() {
+    const grp = document.getElementById('qRefLeaderGroup');
+    if (grp) grp.innerHTML = '';
+    const pill = document.getElementById('qRefStickyPill');
+    if (pill) pill.classList.add('hidden');
+  }
+  function updateQRefLeaderOverlay34() {
+    const grp = document.getElementById('qRefLeaderGroup');
+    const pill = document.getElementById('qRefStickyPill');
+    if (!grp) return;
+    grp.innerHTML = '';
+    if (pill) pill.classList.add('hidden');
+    if (document.body.classList.contains('exam-mode') || !activeInputEl) return;
+
+    const safeTop = getSafeHeaderTop34();
+    const tRect = activeInputEl.getBoundingClientRect();
+    if (tRect.width === 0 || tRect.bottom < safeTop || tRect.top > window.innerHeight) return;
+
+    const refs = Array.from(document.querySelectorAll('.q-val.hl'));
+    if (!refs.length) return;
+
+    const visibleRefs = refs.filter(el => {
+      const b = el.getBoundingClientRect();
+      return b.width > 0 && b.height > 0 && b.top >= safeTop && b.bottom <= window.innerHeight;
+    });
+
+    if (!visibleRefs.length) {
+      const primaryRef = refs.find(el => el.closest('svg')) || refs[0];
+      if (pill && primaryRef) {
+        pill.style.top = (safeTop + 4) + 'px';
+        const txtEl = document.getElementById('qRefStickyText');
+        const btnEl = document.getElementById('qRefStickyFillBtn');
+        const labelTxt = (primaryRef.textContent || '').trim().replace(/\s+/g, ' ');
+        const num = extractQValNum34(primaryRef);
+        if (txtEl) txtEl.textContent = `📍 題圖數值：${labelTxt}`;
+        if (btnEl) {
+          if (num !== null) {
+            btnEl.classList.remove('hidden');
+            btnEl.textContent = `一鍵填入 ${num}`;
+            btnEl.onclick = () => { if (activeInputEl) fillInput(activeInputEl, String(num)); };
+          } else {
+            btnEl.classList.add('hidden');
+          }
+        }
+        pill.classList.remove('hidden');
+      }
+      return;
+    }
+
+    const ordered = [
+      ...visibleRefs.filter(el => el.closest('svg')),
+      ...visibleRefs.filter(el => !el.closest('svg'))
+    ].slice(0, 2);
+
+    const tx = tRect.left + tRect.width * 0.5;
+    const ty = tRect.top - 2;
+    let paths = '';
+    for (const el of ordered) {
+      const b = el.getBoundingClientRect();
+      const sx = b.left + b.width * 0.5;
+      const sy = b.bottom + 2;
+      const dy = Math.max(28, Math.abs(ty - sy) * 0.48);
+      const c1y = sy + dy;
+      const c2y = ty - dy;
+      paths += `
+        <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4" fill="#ea580c" opacity="0.9"/>
+        <path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${sx.toFixed(1)} ${c1y.toFixed(1)}, ${tx.toFixed(1)} ${c2y.toFixed(1)}, ${tx.toFixed(1)} ${ty.toFixed(1)}"
+          fill="none" stroke="#ea580c" stroke-width="2" stroke-dasharray="6,6" stroke-linecap="round"
+          opacity="0.82" marker-end="url(#qLeaderArrow)" class="q-leader-path"/>`;
+    }
+    grp.innerHTML = paths;
+  }
+  function scheduleQRefLeaderUpdate34() {
+    if (__qLeaderRaf34) cancelAnimationFrame(__qLeaderRaf34);
+    __qLeaderRaf34 = requestAnimationFrame(() => {
+      __qLeaderRaf34 = null;
+      updateQRefLeaderOverlay34();
+    });
+  }
+  window.addEventListener('scroll', scheduleQRefLeaderUpdate34, { passive: true });
+  window.addEventListener('resize', scheduleQRefLeaderUpdate34, { passive: true });
+  document.addEventListener('click', ev => {
+    const refEl = ev.target && ev.target.closest ? ev.target.closest('.q-val.hl') : null;
+    if (!refEl || document.body.classList.contains('exam-mode') || !activeInputEl) return;
+    const num = extractQValNum34(refEl);
+    if (num !== null) fillInput(activeInputEl, String(num));
+  });
+
   function highlightKeys(csv) {
-    document.querySelectorAll('.q-val.hl').forEach(x => x.classList.remove('hl'));
-    if (!csv) return;
-    csv.split(',').forEach(k => document.querySelectorAll(`.q-val[data-k="${k.trim()}"]`).forEach(x => x.classList.add('hl')));
+    document.querySelectorAll('.q-val.hl').forEach(x => {
+      x.classList.remove('hl');
+      x.removeAttribute('title');
+    });
+    if (!csv) { clearLeaderOverlay34(); return; }
+    csv.split(',').forEach(k => document.querySelectorAll(`.q-val[data-k="${k.trim()}"]`).forEach(x => {
+      x.classList.add('hl');
+      if (!document.body.classList.contains('exam-mode')) x.setAttribute('title', '點此直接將數值填入目前空格');
+    }));
+    scheduleQRefLeaderUpdate34();
   }
 
   function bindAnswerInputs() {
@@ -4097,10 +4243,10 @@ window.renderSymbolab34 = renderSymbolab34;
   });
 
   document.getElementById('btnPractice').addEventListener('click', () => {
-    document.body.classList.remove('exam-mode'); document.getElementById('btnPractice').classList.add('active'); document.getElementById('btnExam').classList.remove('active'); renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
+    document.body.classList.remove('exam-mode'); if (typeof scheduleQRefLeaderUpdate34 === 'function') scheduleQRefLeaderUpdate34(); document.getElementById('btnPractice').classList.add('active'); document.getElementById('btnExam').classList.remove('active'); renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
   });
   document.getElementById('btnExam').addEventListener('click', () => {
-    document.body.classList.add('exam-mode'); document.getElementById('btnExam').classList.add('active'); document.getElementById('btnPractice').classList.remove('active'); renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
+    document.body.classList.add('exam-mode'); if (typeof clearLeaderOverlay34 === 'function') clearLeaderOverlay34(); document.getElementById('btnExam').classList.add('active'); document.getElementById('btnPractice').classList.remove('active'); renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
     if (!examTimerId && examRemainSec > 0) toggleExamTimer();
   });
   document.getElementById('btnRandom').addEventListener('click', () => { loadCurrentPaper(true); showToast('已生成隨機變參數新題！'); });
@@ -5499,5 +5645,19 @@ html body, html body.dark-mode, html body.exam-mode {
 </style>
 <!-- PWA Service Worker Registration (Workbox 7.4.1) -->
 <script type="module" src="/src/shared/pwa-register.js"></script>
+
+<svg id="qRefLeaderSvg" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:34;overflow:visible;">
+  <defs>
+    <marker id="qLeaderArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#ea580c"></path>
+    </marker>
+  </defs>
+  <g id="qRefLeaderGroup"></g>
+</svg>
+<div id="qRefStickyPill" class="hidden">
+  <span id="qRefStickyText" style="font-weight:700;"></span>
+  <button id="qRefStickyFillBtn" type="button">一鍵填入</button>
+</div>
+
 </body>
 </html>
