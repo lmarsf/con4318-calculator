@@ -97,6 +97,7 @@ for (const p of PAGES) {
           return { ok: false, step: 'c18_prog2_prompt_not_lit' };
         }
         window.pressAC();
+        window.gradePaper();
         return { ok: true };
       });
       expect(c18Check).toEqual({ ok: true });

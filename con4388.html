@@ -4633,7 +4633,7 @@ function resetExamTimer() {
 // --- Step 3c: Auto-Save Answers & Mistake Log (錯題本) ---
 function getCurrentPaperAutoSaveKey() {
   if (typeof currentPaper === 'undefined' || !currentPaper) return null;
-  return AUTOSAVE_PREFIX + (currentPaper.id || (currentTopic + '_' + (typeof currentPaperIdx !== 'undefined' ? currentPaperIdx : '0')));
+  return AUTOSAVE_PREFIX + (currentPaper.id || currentPaper.key || (currentTopic + '_' + (typeof currentPaperIdx !== 'undefined' ? currentPaperIdx : '0')));
 }
 
 function saveCurrentAnswersAuto() {
@@ -4768,7 +4768,7 @@ if (typeof gradePaper === 'function') {
           const rec = {
             key,
             topic: currentTopic,
-            paperIdx: currentPaperIdx,
+            paperIdx: (typeof currentPaperIdx !== 'undefined' ? currentPaperIdx : (currentPaper && currentPaper.key ? currentPaper.key : '0')),
             paperTitle: (currentPaper && (currentPaper.shortTitle || currentPaper.title)) || ('Topic ' + currentTopic),
             fieldLabel: f.label || f.id,
             got: (userAns[f.id] || '').trim() || '(未填)',
