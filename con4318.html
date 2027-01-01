@@ -948,6 +948,83 @@ math-field.ml-slot-field, math-field#civilMathField {
   @keyframes qLeaderDash { to { stroke-dashoffset: -24; } }
   .q-leader-path { animation: qLeaderDash 1.1s linear infinite; }
 
+
+  @keyframes sensorPulseAmber {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.7), 0 0 12px rgba(245, 158, 11, 0.45); }
+    50% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.95), 0 0 18px rgba(245, 158, 11, 0.75); }
+  }
+  @keyframes sensorPulseEmerald {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.75), 0 0 12px rgba(16, 185, 129, 0.45); }
+    50% { box-shadow: 0 0 0 4px rgba(16, 185, 129, 1), 0 0 18px rgba(16, 185, 129, 0.8); }
+  }
+  .q-ref.q-calc-sensor {
+    cursor: pointer !important;
+    outline: 2px dashed #0284c7;
+    outline-offset: 2px;
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+    border-radius: 4px;
+    font-weight: 800 !important;
+  }
+  svg text.q-ref.q-calc-sensor {
+    fill: #0284c7 !important;
+    font-weight: 800 !important;
+    text-decoration: underline wavy #0284c7;
+    outline: none;
+    background: none !important;
+  }
+  .ans-calc-sensor {
+    background: #ecfdf5 !important;
+    border-color: #10b981 !important;
+    animation: sensorPulseEmerald 1.3s ease-in-out infinite;
+  }
+  .calc-prog-sensor-glow {
+    animation: sensorPulseAmber 1.3s ease-in-out infinite;
+    border-color: #fbbf24 !important;
+  }
+  .calc-fill-sensor-glow {
+    background: #059669 !important;
+    animation: sensorPulseEmerald 1.3s ease-in-out infinite;
+  }
+  .reg-led-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 5px;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(71, 85, 105, 0.7);
+    color: #cbd5e1;
+    transition: all 0.2s ease;
+  }
+  .reg-led-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: #475569;
+    flex-shrink: 0;
+  }
+  .reg-led-chip.led-prompt {
+    background: rgba(245, 158, 11, 0.22);
+    border-color: #fbbf24;
+    color: #fef3c7;
+  }
+  .reg-led-chip.led-prompt .reg-led-dot {
+    background: #fbbf24;
+    box-shadow: 0 0 8px #fbbf24;
+  }
+  .reg-led-chip.led-updated {
+    background: rgba(16, 185, 129, 0.24);
+    border-color: #34d399;
+    color: #d1fae5;
+  }
+  .reg-led-chip.led-updated .reg-led-dot {
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+  }
+
 </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
@@ -1110,6 +1187,17 @@ math-field.ml-slot-field, math-field#civilMathField {
       <!-- Practice Mode Live Hint Banner inside Calc (hidden in Exam Mode) -->
       <div id="calcLiveHint" class="hidden hint-glow-card rounded-xl px-3 py-2.5 mb-2.5 text-xs leading-snug font-bold"></div>
       <div id="calcSanityWarn" class="hidden bg-rose-500/20 border border-rose-400/70 rounded-lg px-2.5 py-1.5 mb-2 text-[11px] text-rose-100 leading-snug flex items-center justify-between gap-2"></div>
+      <!-- Practice Mode Bi-Directional PROGRAM Sensor & Register LED Strip (auto-hidden in Exam Mode) -->
+      <div id="progSensorBar" class="hidden bg-slate-900/90 border border-cyan-500/45 rounded-xl px-2.5 py-2 mb-2 text-[11px] text-cyan-100 shadow-inner">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="progSensorDot" class="inline-block w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span>
+            <span id="progSensorText" class="font-bold truncate">📡 PROGRAM 感應器待機中</span>
+          </div>
+          <span id="progSensorBadge" class="shrink-0 px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-[10px] font-mono text-cyan-200">SENSOR</span>
+        </div>
+        <div id="progRegLedStrip" class="flex flex-wrap gap-1"></div>
+      </div>
 
       <!-- Program Quick-Run Row -->
       <div class="grid grid-cols-4 gap-1.5 mb-2">
@@ -1581,6 +1669,7 @@ function setDisp(val, label, tag) {
   REG.Ans = val;
   calcState.phase = 'DISP';
   calcState.dispLabel = label;
+  calcState.dispTag = tag || '';
   calcState.topLine = appMode === 'practice' ? label : `P${calcState.progId} Disp`;
   calcState.bottomLine = fmtLCD(val);
   calcState.lastNumber = val;
@@ -2259,7 +2348,200 @@ function updateCalcUI() {
       <span class="text-slate-700 truncate ml-1" title="${REG[k]}">${Number(REG[k].toFixed(4))}</span>
     </div>
   `).join('');
+  syncProgSensor();
 }
+
+// =========================================================================
+// BI-DIRECTIONAL CASIO PROGRAM SENSOR (PRACTICE MODE ONLY; LOCKED IN EXAM)
+// =========================================================================
+const __prevRegSnapshot = { A: 0, B: 0, C: 0, D: 0, X: 0, Y: 0, M: 0 };
+
+function getProgPromptQrefInfo(pid, step) {
+  if (pid === 1) {
+    const m1 = {
+      0: { qref: ['H'], label: '牆/墩總高 H' },
+      1: { qref: ['L'], label: '橋墩長度 L' },
+      2: { qref: ['D'], label: '濕石屎重 D' },
+      3: { qref: ['T', 'temp'], label: '最低石屎溫度 T' },
+      5: { qref: ['loadsHr', 'loadVol'], label: '澆築速率 Q' },
+      6: { qref: ['C1'], label: '係數 C₁' },
+      7: { qref: ['C2'], label: '係數 C₂' },
+    };
+    return m1[step] || null;
+  }
+  if (pid === 2) {
+    const m2 = {
+      0: { qref: ['q'], label: '地面超載 q' },
+      1: { qref: ['g'], label: '土壤單位重 γ' },
+      2: { qref: ['H'], label: '開挖總深 H' },
+      3: { qref: ['hs'], label: '撐桿深度 h_s' },
+      4: { qref: ['ka'], label: '主動係數 K_a' },
+      5: { qref: ['kp'], label: '被動係數 K_p' },
+      19: { qref: ['FoS'], label: '安全係數 FoS' },
+    };
+    return m2[step] || null;
+  }
+  if (pid === 3) {
+    const m3 = {
+      0: { qref: ['Pmax', 'q'], label: '面荷載 q / P_max' },
+      2: { qref: ['D_lim'], label: '容許撓度分母' },
+      3: { qref: ['p_s'], label: '構件受荷間距 s' },
+      20: { qref: ['p_Mp'], label: '彎矩抗力 M_res' },
+      23: { qref: ['p_Vp'], label: '剪力抗力 V_res' },
+      26: { qref: ['p_EI'], label: '構件剛度 EI' },
+    };
+    return m3[step] || null;
+  }
+  if (pid === 4) {
+    const m4 = {
+      0: { qref: ['forces', 'Mgiven'], label: '水平風力/傾覆矩' },
+      1: { qref: ['h'], label: '每層高度 h' },
+      2: { qref: ['forces'], label: '水平風力 H' },
+      10: { qref: ['w'], label: '頂部均佈荷載 w' },
+      11: { qref: ['w'], label: '頂部均佈荷載 w' },
+      13: { qref: ['N'], label: '橫向總跨數 N' },
+      14: { qref: ['b'], label: '每跨寬度 b' },
+    };
+    return m4[step] || null;
+  }
+  return null;
+}
+
+const DISP_TAG_TO_FIELD = {
+  K: 'K', A_sec: 's0_A', R: 's0_R',
+  P_ao: 'Pao', P_ac: 'Pac', Z: 'Z', F1: 'F1', F2: 'F2', F3: 'F3',
+  y1: 'y1', y2: 'y2', y3: 'y3', M_A: 'MA', F_A: 'FA', "C'": 'Cp', "B'": 'Bp',
+  F_P: 'FP1', R_p: 'Rp', q: 'q',
+  'ΣH': 'sumH', M_ot: 'M', 'Σl²': 'sumL2', V_int: 'Vint',
+};
+
+const TOPIC_TO_PROG = { 1: 1, 2: 2, 3: 3, 4: 3, 5: 4 };
+
+function clearProgSensorLights() {
+  document.querySelectorAll('.q-ref.q-calc-sensor').forEach(el => {
+    el.classList.remove('q-calc-sensor');
+    el.removeAttribute('data-sensor-feed');
+  });
+  document.querySelectorAll('.ans-calc-sensor').forEach(el => el.classList.remove('ans-calc-sensor'));
+  for (let i = 1; i <= 4; i++) {
+    const b = document.getElementById(`btnPrg${i}`);
+    if (b) b.classList.remove('calc-prog-sensor-glow');
+  }
+  const fillBtn = document.getElementById('btnQuickFillLCD');
+  if (fillBtn) fillBtn.classList.remove('calc-fill-sensor-glow');
+}
+
+function feedNumberToCalcPrompt(numVal) {
+  if (appMode === 'exam' || calcState.mode !== 'PRGM' || calcState.phase !== 'PROMPT') return false;
+  if (numVal === null || !Number.isFinite(numVal)) return false;
+  const v = calcState.promptVar || '?';
+  calcState.inputBuf = String(numVal);
+  pressEXE();
+  showToast(`📡 感應器已送入計算機 ${v} = ${numVal} 並按 EXE`);
+  return true;
+}
+
+function renderRegLedStrip() {
+  const strip = document.getElementById('progRegLedStrip');
+  if (!strip) return;
+  const regKeys = ['A', 'B', 'C', 'D', 'X', 'Y', 'M'];
+  const activePrompt = (calcState.mode === 'PRGM' && calcState.phase === 'PROMPT') ? calcState.promptVar : '';
+  strip.innerHTML = regKeys.map(k => {
+    const cur = Number.isFinite(REG[k]) ? REG[k] : 0;
+    const changed = Math.abs(cur - (__prevRegSnapshot[k] || 0)) > 1e-9;
+    __prevRegSnapshot[k] = cur;
+    const cls = (activePrompt === k)
+      ? 'reg-led-chip led-prompt'
+      : (changed ? 'reg-led-chip led-updated' : 'reg-led-chip');
+    const valStr = Math.abs(cur) > 0 && Math.abs(cur) < 0.001
+      ? cur.toExponential(1)
+      : String(Number(cur.toFixed(2)));
+    return `<span class="${cls}" data-reg-led="${k}" title="暫存器 ${k} = ${cur}"><span class="reg-led-dot"></span><b>${k}</b><span>${valStr}</span></span>`;
+  }).join('');
+}
+
+function syncProgSensor() {
+  const bar = document.getElementById('progSensorBar');
+  const txt = document.getElementById('progSensorText');
+  const badge = document.getElementById('progSensorBadge');
+  const dot = document.getElementById('progSensorDot');
+  clearProgSensorLights();
+  if (!bar) return;
+
+  if (appMode === 'exam') {
+    bar.classList.add('hidden');
+    return;
+  }
+  bar.classList.remove('hidden');
+  renderRegLedStrip();
+
+  const paperEl = document.getElementById('examPaper');
+  const fillBtn = document.getElementById('btnQuickFillLCD');
+
+  if (calcState.mode === 'PRGM') {
+    const pid = calcState.progId;
+    const prgBtn = document.getElementById(`btnPrg${pid}`);
+    if (prgBtn) prgBtn.classList.add('calc-prog-sensor-glow');
+
+    if (calcState.phase === 'PROMPT') {
+      if (dot) dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400 shrink-0 animate-pulse';
+      if (badge) badge.textContent = `P${pid} · ${calcState.promptVar || '?'}?`;
+      const promptInfo = getProgPromptQrefInfo(pid, calcState.step);
+      if (promptInfo && paperEl) {
+        const tagSet = new Set(promptInfo.qref);
+        let matched = 0;
+        paperEl.querySelectorAll('[data-qref]').forEach(el => {
+          const tokens = (el.getAttribute('data-qref') || '').split(/\s+/).filter(Boolean);
+          if (tokens.some(t => tagSet.has(t))) {
+            el.classList.add('q-calc-sensor');
+            el.setAttribute('data-sensor-feed', '1');
+            el.setAttribute('title', `📡 點此直接送入計算機 ${calcState.promptVar}? 並按 EXE`);
+            matched++;
+          }
+        });
+        if (txt) {
+          txt.textContent = matched > 0
+            ? `📡 等入 ${calcState.promptVar} (${promptInfo.label}) — 點亮起題圖直接入數`
+            : `📡 等入 ${calcState.promptVar} (${promptInfo.label})`;
+        }
+      } else if (txt) {
+        txt.textContent = `📡 Prog ${pid} 等入 ${calcState.promptVar || '?'}：${calcState.promptHint || '請輸入數值按 EXE'}`;
+      }
+      return;
+    }
+
+    if (calcState.phase === 'DISP' || calcState.phase === 'END') {
+      if (dot) dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse';
+      if (badge) badge.textContent = `P${pid} · ${calcState.dispTag || 'DISP'}`;
+      if (fillBtn && !fillBtn.disabled) fillBtn.classList.add('calc-fill-sensor-glow');
+      const targetField = DISP_TAG_TO_FIELD[calcState.dispTag] || null;
+      const inp = targetField ? document.querySelector(`input[data-ans-input="${targetField}"]`) : null;
+      if (inp) {
+        inp.classList.add('ans-calc-sensor');
+        if (activeFieldId !== targetField) {
+          activeFieldId = targetField;
+          activeTargetType = 'ans';
+        }
+        if (txt) txt.textContent = `📡 已亮起答題格 [${targetField}] — 按「填入 ➔」直接寫入`;
+      } else if (txt) {
+        txt.textContent = `📡 ${calcState.dispLabel || '計算結果就緒'} — 可按「填入 ➔」或 EXE 繼續`;
+      }
+      return;
+    }
+  }
+
+  const recProg = (currentPaper && currentPaper.topic) ? (TOPIC_TO_PROG[currentPaper.topic] || 1) : 1;
+  if (dot) dot.className = 'inline-block w-2 h-2 rounded-full bg-cyan-400 shrink-0';
+  if (badge) badge.textContent = `建議 Prog ${recProg}`;
+  if (activeFieldId) {
+    const prgBtn = document.getElementById(`btnPrg${recProg}`);
+    if (prgBtn) prgBtn.classList.add('calc-prog-sensor-glow');
+    if (txt) txt.textContent = `📡 目前聚焦 [${activeFieldId}] ➔ 可按亮燈的 Prog ${recProg} 聯動跟算`;
+  } else if (txt) {
+    txt.textContent = `📡 感應器就緒：按 Prog ${recProg} 或點右側空格即可雙向亮燈`;
+  }
+}
+
 
 // Keyboard shortcuts when not focused on an answer input
 document.addEventListener('keydown', e => {
@@ -2404,6 +2686,7 @@ function setActiveField(fieldId, type = 'ans') {
     el.classList.toggle('active-sub-wrap', isAct);
   });
   highlightQuestionRefs(fieldId, type);
+  if (typeof syncProgSensor === 'function') syncProgSensor();
 }
 
 
@@ -2527,6 +2810,15 @@ function applyQRefClickFill(numVal) {
 window.addEventListener('scroll', scheduleQRefLeaderUpdate, { passive: true });
 window.addEventListener('resize', scheduleQRefLeaderUpdate, { passive: true });
 document.addEventListener('click', ev => {
+  const sensorEl = ev.target && ev.target.closest ? ev.target.closest('.q-ref.q-calc-sensor') : null;
+  if (sensorEl && appMode !== 'exam' && calcState.mode === 'PRGM' && calcState.phase === 'PROMPT') {
+    const num = extractQRefNumber(sensorEl);
+    if (num !== null) {
+      ev.preventDefault();
+      feedNumberToCalcPrompt(num);
+      return;
+    }
+  }
   const refEl = ev.target && ev.target.closest ? ev.target.closest('.q-ref.q-highlight') : null;
   if (!refEl || !refHighlightOn || appMode === 'exam' || !activeFieldId) return;
   const num = extractQRefNumber(refEl);
@@ -4658,6 +4950,7 @@ function setAppMode(mode) {
   updateCalcUI();
   renderHistoryChips();
   renderExamSheet();
+  if (typeof syncProgSensor === 'function') syncProgSensor();
   if (mode === 'exam') clearLeaderOverlay(); else scheduleQRefLeaderUpdate();
 }
 

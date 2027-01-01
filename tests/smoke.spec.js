@@ -68,8 +68,9 @@ for (const p of PAGES) {
       const overlayCheck = await page.evaluate(() => ({
         hasSvg: Boolean(document.getElementById('qRefLeaderSvg')),
         hasPill: Boolean(document.getElementById('qRefStickyPill')),
+        hasSensorBar: Boolean(document.getElementById('progSensorBar')),
       }));
-      expect(overlayCheck).toEqual({ hasSvg: true, hasPill: true });
+      expect(overlayCheck).toEqual({ hasSvg: true, hasPill: true, hasSensorBar: true });
     }
 
     if (p.path === '/con4318.html') {
@@ -88,6 +89,14 @@ for (const p of PAGES) {
         if (!paoPractice || Math.abs(Number(paoPractice.value) - 3.33) > 0.02) {
           return { ok: false, step: 'practice_autocalc', val: paoPractice?.value };
         }
+        window.startProgram(2);
+        if (document.querySelectorAll('#progRegLedStrip .reg-led-chip').length !== 7) {
+          return { ok: false, step: 'c18_missing_7_leds' };
+        }
+        if (document.querySelectorAll('.q-ref.q-calc-sensor').length < 1) {
+          return { ok: false, step: 'c18_prog2_prompt_not_lit' };
+        }
+        window.pressAC();
         return { ok: true };
       });
       expect(c18Check).toEqual({ ok: true });
