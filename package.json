@@ -13,10 +13,11 @@
     "preview": "vite preview",
     "test:math": "node scripts/test-safe-math.mjs",
     "audit:static": "node scripts/audit-static.mjs",
-    "check": "npm run test:math && npm run test:license && npm run test:fsrs6 && npm run audit:static",
+    "check": "npm run test:math && npm run test:license && npm run test:fsrs6 && npm run test:prgm && npm run audit:static",
     "test:license": "node scripts/test-license.mjs",
     "test:e2e": "playwright test",
-    "test:fsrs6": "node scripts/test-fsrs6.mjs"
+    "test:fsrs6": "node scripts/test-fsrs6.mjs",
+    "test:prgm": "node scripts/test-casio-prgm.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.52.0",

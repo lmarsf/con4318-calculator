@@ -83,6 +83,11 @@ for (const p of PAGES) {
         for (const k of t6Papers) {
           window.loadPaper(k);
           for (let step = 0; step <= 4; step++) window.setConsolDrawStep(step);
+          if (k === 'logtime_q3' || k === 'test_sol_q3') {
+            window.toggleConsolDragPractice();
+            window.checkConsolDragAnswer();
+            window.toggleConsolDragPractice();
+          }
         }
         return true;
       });

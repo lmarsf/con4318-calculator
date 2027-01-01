@@ -4660,9 +4660,211 @@ function playConsolDrawAnim() {
 function setLog5bDrawStep(step) { return setConsolDrawStep(step); }
 function playLog5bDrawAnim() { return playConsolDrawAnim(); }
 
+
+function initConsolDragState(meta) {
+  window.__consolDragMeta = meta;
+  window.__consolDragActive = false;
+}
+
+function toggleConsolDragPractice() {
+  const meta = window.__consolDragMeta;
+  const svg = document.getElementById('q3ConsolSvg');
+  const layer = document.getElementById('q3DragLayer');
+  const btn = document.getElementById('q3DragToggleBtn');
+  const checkBtn = document.getElementById('q3DragCheckBtn');
+  const cap = document.getElementById('q3ConsolCaption');
+  if (!meta || !svg || !layer) return;
+
+  window.__consolDragActive = !window.__consolDragActive;
+  if (!window.__consolDragActive) {
+    layer.innerHTML = '';
+    layer.style.display = 'none';
+    if (btn) { btn.textContent = '✏️ 自己拉尺操卷'; btn.className = 'px-2.5 py-0.5 rounded text-[11px] font-bold bg-indigo-600 text-white hover:bg-indigo-700'; }
+    if (checkBtn) checkBtn.classList.add('hidden');
+    setConsolDrawStep(4);
+    return;
+  }
+
+  setConsolDrawStep(0);
+  layer.style.display = '';
+  if (btn) { btn.textContent = '👁 返去睇官方示範'; btn.className = 'px-2.5 py-0.5 rounded text-[11px] font-bold bg-amber-600 text-white hover:bg-amber-700'; }
+  if (checkBtn) checkBtn.classList.remove('hidden');
+
+  const { mode, W, H, ml, mr, mt, mb, yMax, yMin, d0 } = meta;
+  const yMap = yv => mt + ((yMax - yv) / (yMax - yMin)) * (H - mt - mb);
+  if (mode === 'logtime') {
+    const xMap = tv => ml + ((Math.log10(tv) - (-1)) / 5) * (W - ml - mr);
+    meta.handles = [
+      { id: 't1a', x: xMap(3.0), y: yMap(d0 - (yMax - yMin) * 0.25), color: '#DC2626', label: 'T1' },
+      { id: 't1b', x: xMap(90),  y: yMap(yMin + (yMax - yMin) * 0.22), color: '#DC2626', label: 'T1' },
+      { id: 't2a', x: xMap(35),  y: yMap(yMin + (yMax - yMin) * 0.30), color: '#EA580C', label: 'T2' },
+      { id: 't2b', x: xMap(1400), y: yMap(yMin + (yMax - yMin) * 0.14), color: '#EA580C', label: 'T2' }
+    ];
+  } else {
+    const xMap = xv => ml + (xv / meta.xMax) * (W - ml - mr);
+    meta.handles = [
+      { id: 'r0', x: xMap(0), y: yMap(meta.R0 - (meta.R0 - meta.Rf) * 0.12), color: '#2563EB', lockX: xMap(0), label: 'd₀' },
+      { id: 'rb', x: xMap(meta.rt90 * 0.65), y: yMap(meta.Rf + (meta.R0 - meta.Rf) * 0.35), color: '#2563EB', label: 'AB' }
+    ];
+  }
+
+  if (cap) {
+    cap.textContent = mode === 'logtime'
+      ? '✏️ 拉尺操卷模式：拖曳 2 個紅點對齊「主固結最陡直線」、2 個橙點對齊「尾段直線」，系統即時算交點 U₁₀₀% 及 t₅₀，拉好按「✅ 核對讀數」！'
+      : '✏️ 拉尺操卷模式：上下拖曳藍點 d₀ 及斜率點 AB 對齊前段直線，紅虛線會自動乘 1.15× 並讀出 √t₉₀，拉好按「✅ 核對讀數」！';
+  }
+  renderConsolDragOverlay();
+}
+
+function renderConsolDragOverlay() {
+  const meta = window.__consolDragMeta;
+  const layer = document.getElementById('q3DragLayer');
+  if (!meta || !layer || !window.__consolDragActive) return;
+
+  const { mode, W, H, ml, mr, mt, mb, yMax, yMin, pts } = meta;
+  const yMap = yv => mt + ((yMax - yv) / (yMax - yMin)) * (H - mt - mb);
+  const yUnmap = py => yMax - ((py - mt) / (H - mt - mb)) * (yMax - yMin);
+
+  let linesHtml = '';
+  meta.userVal = null;
+
+  if (mode === 'logtime') {
+    const xMap = tv => ml + ((Math.log10(tv) - (-1)) / 5) * (W - ml - mr);
+    const [h1a, h1b, h2a, h2b] = meta.handles;
+    const den = (h1a.x - h1b.x) * (h2a.y - h2b.y) - (h1a.y - h1b.y) * (h2a.x - h2b.x);
+    let ix = null, iy = null, d100u = null, d50u = null, t50u = null;
+    if (Math.abs(den) > 1e-3) {
+      const a1 = h1a.x * h1b.y - h1a.y * h1b.x;
+      const a2 = h2a.x * h2b.y - h2a.y * h2b.x;
+      ix = (a1 * (h2a.x - h2b.x) - (h1a.x - h1b.x) * a2) / den;
+      iy = (a1 * (h2a.y - h2b.y) - (h1a.y - h1b.y) * a2) / den;
+      if (ix >= ml && ix <= W - mr && iy >= mt && iy <= H - mb) {
+        d100u = yUnmap(iy);
+        d50u = 0.5 * (meta.d0 + d100u);
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [ta, ya] = pts[i], [tb, yb] = pts[i + 1];
+          if ((ya >= d50u && yb <= d50u) || (ya <= d50u && yb >= d50u)) {
+            const frac = Math.abs(yb - ya) < 1e-9 ? 0 : (d50u - ya) / (yb - ya);
+            const logT = Math.log10(ta) + frac * (Math.log10(tb) - Math.log10(ta));
+            t50u = Math.pow(10, logT);
+            break;
+          }
+        }
+      }
+    }
+    meta.userVal = t50u;
+    linesHtml = `
+      <line x1="${h1a.x.toFixed(1)}" y1="${h1a.y.toFixed(1)}" x2="${h1b.x.toFixed(1)}" y2="${h1b.y.toFixed(1)}" stroke="#DC2626" stroke-width="2" stroke-dasharray="6,3"/>
+      <line x1="${h2a.x.toFixed(1)}" y1="${h2a.y.toFixed(1)}" x2="${h2b.x.toFixed(1)}" y2="${h2b.y.toFixed(1)}" stroke="#EA580C" stroke-width="2" stroke-dasharray="6,3"/>
+      ${ix !== null && d100u !== null ? `<circle cx="${ix.toFixed(1)}" cy="${iy.toFixed(1)}" r="4.5" fill="#DC2626"/><text x="${(ix+7).toFixed(1)}" y="${(iy-6).toFixed(1)}" font-size="10" font-weight="bold" fill="#B91C1C">你拉的 U₁₀₀%=${d100u.toFixed(2)}</text>` : ''}
+      ${t50u !== null ? `
+        <line x1="${ml}" y1="${yMap(d50u).toFixed(1)}" x2="${xMap(t50u).toFixed(1)}" y2="${yMap(d50u).toFixed(1)}" stroke="#059669" stroke-width="1.8"/>
+        <line x1="${xMap(t50u).toFixed(1)}" y1="${yMap(d50u).toFixed(1)}" x2="${xMap(t50u).toFixed(1)}" y2="${H-mb}" stroke="#059669" stroke-width="1.8"/>
+        <circle cx="${xMap(t50u).toFixed(1)}" cy="${yMap(d50u).toFixed(1)}" r="4.8" fill="#059669"/>
+        <text x="${(xMap(t50u)+7).toFixed(1)}" y="${(yMap(d50u)-6).toFixed(1)}" font-size="10.5" font-weight="bold" fill="#047857">你的 t₅₀ = ${t50u.toFixed(2)} min</text>` : ''}
+    `;
+  } else {
+    const xMap = xv => ml + (xv / meta.xMax) * (W - ml - mr);
+    const xUnmap = px => ((px - ml) / (W - ml - mr)) * meta.xMax;
+    const [h0, hb] = meta.handles;
+    const d0u = yUnmap(h0.y);
+    const xb = Math.max(0.2, xUnmap(hb.x));
+    const yb = yUnmap(hb.y);
+    const slope1 = (d0u - yb) / xb;
+    let rt90u = null, d90u = null;
+    if (slope1 > 0.01) {
+      const slope2 = slope1 / 1.15;
+      for (let i = 1; i < pts.length; i++) {
+        const [xa, ya] = pts[i - 1], [xc, yc] = pts[i];
+        const da = ya - (d0u - slope2 * xa);
+        const dc = yc - (d0u - slope2 * xc);
+        if (xa > 0.3 && ((da <= 0 && dc >= 0) || (da >= 0 && dc <= 0))) {
+          const frac = Math.abs(dc - da) < 1e-9 ? 0 : (0 - da) / (dc - da);
+          rt90u = xa + frac * (xc - xa);
+          d90u = d0u - slope2 * rt90u;
+          break;
+        }
+      }
+      const x1End = Math.min(meta.xMax, (d0u - yMin) / slope1);
+      const y1End = d0u - slope1 * x1End;
+      const x2End = Math.min(meta.xMax, (d0u - yMin) / slope2);
+      const y2End = d0u - slope2 * x2End;
+      linesHtml = `
+        <line x1="${xMap(0).toFixed(1)}" y1="${yMap(d0u).toFixed(1)}" x2="${xMap(x1End).toFixed(1)}" y2="${yMap(y1End).toFixed(1)}" stroke="#2563EB" stroke-width="2" stroke-dasharray="5,3"/>
+        <line x1="${xMap(0).toFixed(1)}" y1="${yMap(d0u).toFixed(1)}" x2="${xMap(x2End).toFixed(1)}" y2="${yMap(y2End).toFixed(1)}" stroke="#DC2626" stroke-width="2" stroke-dasharray="6,3"/>
+        <text x="${(xMap(0)+8).toFixed(1)}" y="${(yMap(d0u)-6).toFixed(1)}" font-size="10" font-weight="bold" fill="#1D4ED8">你的 d₀ = ${d0u.toFixed(2)} mm</text>
+        ${rt90u !== null ? `
+          <line x1="${xMap(rt90u).toFixed(1)}" y1="${yMap(d90u).toFixed(1)}" x2="${xMap(rt90u).toFixed(1)}" y2="${H-mb}" stroke="#059669" stroke-width="2"/>
+          <circle cx="${xMap(rt90u).toFixed(1)}" cy="${yMap(d90u).toFixed(1)}" r="5" fill="#EA580C"/>
+          <text x="${(xMap(rt90u)+7).toFixed(1)}" y="${(H-mb-8).toFixed(1)}" font-size="10.5" font-weight="bold" fill="#047857">你的 √t₉₀ = ${rt90u.toFixed(2)}</text>` : ''}
+      `;
+    }
+    meta.userVal = rt90u;
+  }
+
+  const handlesHtml = meta.handles.map((h, idx) => `
+    <g data-drag-idx="${idx}" style="cursor:grab;touch-action:none;">
+      <circle cx="${h.x.toFixed(1)}" cy="${h.y.toFixed(1)}" r="15" fill="transparent"/>
+      <circle cx="${h.x.toFixed(1)}" cy="${h.y.toFixed(1)}" r="6.5" fill="#ffffff" stroke="${h.color}" stroke-width="2.6"/>
+      <text x="${h.x.toFixed(1)}" y="${(h.y-10).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="bold" fill="${h.color}">${h.label}</text>
+    </g>
+  `).join('');
+
+  layer.innerHTML = linesHtml + handlesHtml;
+
+  layer.querySelectorAll('[data-drag-idx]').forEach(el => {
+    el.addEventListener('pointerdown', ev => {
+      ev.preventDefault();
+      const idx = Number(el.getAttribute('data-drag-idx'));
+      const svg = document.getElementById('q3ConsolSvg');
+      if (!svg) return;
+      svg.setPointerCapture?.(ev.pointerId);
+      const onMove = mv => {
+        const rect = svg.getBoundingClientRect();
+        let px = ((mv.clientX - rect.left) / rect.width) * W;
+        let py = ((mv.clientY - rect.top) / rect.height) * H;
+        px = Math.max(ml, Math.min(W - mr, px));
+        py = Math.max(mt, Math.min(H - mb, py));
+        const h = meta.handles[idx];
+        h.x = h.lockX !== undefined ? h.lockX : px;
+        h.y = py;
+        renderConsolDragOverlay();
+      };
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+  });
+}
+
+function checkConsolDragAnswer() {
+  const meta = window.__consolDragMeta;
+  const cap = document.getElementById('q3ConsolCaption');
+  if (!meta || !cap) return;
+  if (meta.userVal === null || !Number.isFinite(meta.userVal)) {
+    cap.textContent = '⚠️ 切線未與固結曲線相交，請拖動控制點對齊直線段再按核對。';
+    return;
+  }
+  const errPct = Math.abs(meta.userVal - meta.targetVal) / meta.targetVal * 100;
+  const sym = meta.mode === 'logtime' ? 't₅₀' : '√t₉₀';
+  const unit = meta.mode === 'logtime' ? 'min' : 'min⁰·⁵';
+  const progHint = meta.mode === 'logtime' ? `-${meta.userVal.toFixed(2)}` : `${meta.userVal.toFixed(2)}`;
+  if (errPct <= 5) {
+    cap.textContent = `🟢 合格！你的 ${sym} = ${meta.userVal.toFixed(2)} ${unit}（官方 ${meta.targetVal}，誤差僅 ${errPct.toFixed(1)}%）→ 可直接將 Y? = ${progHint} 輸入右側 Prog 6！`;
+  } else if (errPct <= 12) {
+    cap.textContent = `🟡 接近！你的 ${sym} = ${meta.userVal.toFixed(2)} ${unit}（官方 ${meta.targetVal}，誤差 ${errPct.toFixed(1)}%）→ 微調切線斜率可更精準。`;
+  } else {
+    cap.textContent = `🔴 偏差較大：你的 ${sym} = ${meta.userVal.toFixed(2)} ${unit}（官方 ${meta.targetVal}，誤差 ${errPct.toFixed(1)}%）→ 可按「👁 返去睇官方示範」對照切線位置。`;
+  }
+}
+
 function renderLogTimeDrawWidget(cfg) {
   const { titleLabel, pts, t1, r1, t2, r2, d0, d100, t100, d50, t50, yMax, yMin, yTicks, tan1, tan2 } = cfg;
   const xDiff = +(r1 - r2).toFixed(2);
+  initConsolDragState({ mode: 'logtime', W: 640, H: 315, ml: 54, mr: 20, mt: 18, mb: 38, yMax, yMin, d0, pts, targetVal: t50 });
   const showGuideBtn = (typeof appMode === 'undefined' || appMode !== 'exam');
   window.__consolDrawCaps = [
     '已清空作圖線：只顯示原始半對數實驗曲線（Reading vs log t）。請按 ① 開始畫線。',
@@ -4726,16 +4928,19 @@ function renderLogTimeDrawWidget(cfg) {
           <button type="button" onclick="setConsolDrawStep(3)" data-dstep="3" class="px-2 py-0.5 rounded text-[11px] font-bold bg-orange-100 text-orange-900 hover:bg-orange-200">③ 交點 U₁₀₀%</button>
           <button type="button" onclick="setConsolDrawStep(4)" data-dstep="4" class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-900 hover:bg-emerald-200" style="outline:2px solid #0f172a">④ 中點讀 t₅₀</button>
           <button type="button" onclick="playConsolDrawAnim()" class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-slate-900 text-white hover:bg-slate-700">▶ 自動逐線示範</button>
+          <button type="button" id="q3DragToggleBtn" onclick="toggleConsolDragPractice()" class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-indigo-600 text-white hover:bg-indigo-700">✏️ 自己拉尺操卷</button>
+          <button type="button" id="q3DragCheckBtn" onclick="checkConsolDragAnswer()" class="hidden px-2.5 py-0.5 rounded text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-700">✅ 核對讀數</button>
         </div>` : '<span class="text-[11px] font-semibold text-slate-500">考試模式：作圖輔助線已鎖定</span>'}
       </div>
       ${showGuideBtn ? `<div id="q3ConsolCaption" class="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 rounded px-2.5 py-1.5 mb-2">${window.__consolDrawCaps[4]}</div>` : ''}
-      <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" style="max-height:295px;">
+      <svg id="q3ConsolSvg" viewBox="0 0 ${W} ${H}" class="w-full h-auto block select-none" style="max-height:295px;">
         <rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}" fill="#F8FAFC" stroke="#64748B" stroke-width="1"/>
         ${svgGrid}
         <polyline points="${polyPts}" fill="none" stroke="#0F172A" stroke-width="2.1"/>
         ${svgDots}
         <text x="${(xMap(t1)-14).toFixed(1)}" y="${(yMap(r1)-6).toFixed(1)}" font-size="10.5" font-weight="bold" fill="#1D4ED8">A</text>
         ${guides}
+        <g id="q3DragLayer" style="display:none;"></g>
         <text x="${(ml+W-mr)/2}" y="${H-6}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A">Time t (min, log scale)</text>
         <text x="14" y="${(mt+H-mb)/2}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A" transform="rotate(-90 14 ${(mt+H-mb)/2})">Dial Reading (mm)</text>
       </svg>
@@ -4796,6 +5001,7 @@ function renderRootTimeDrawWidget(cfg) {
   ];
 
   const W = 640, H = 315, ml = 54, mr = 20, mt = 18, mb = 38;
+  initConsolDragState({ mode: 'roottime', W, H, ml, mr, mt, mb, xMax, yMax, yMin, R0, Rf, rt90, pts, targetVal: rt90 });
   const xMap = xv => ml + (xv / xMax) * (W - ml - mr);
   const yMap = yv => mt + ((yMax - yv) / (yMax - yMin)) * (H - mt - mb);
   const polyPts = pts.map(([xv, yv]) => `${xMap(xv).toFixed(1)},${yMap(yv).toFixed(1)}`).join(' ');
@@ -4858,15 +5064,18 @@ function renderRootTimeDrawWidget(cfg) {
           <button type="button" onclick="setConsolDrawStep(3)" data-dstep="3" class="px-2 py-0.5 rounded text-[11px] font-bold bg-orange-100 text-orange-900 hover:bg-orange-200">③ 交點 U₉₀%</button>
           <button type="button" onclick="setConsolDrawStep(4)" data-dstep="4" class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-900 hover:bg-emerald-200" style="outline:2px solid #0f172a">④ 落軸讀 √t₉₀</button>
           <button type="button" onclick="playConsolDrawAnim()" class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-slate-900 text-white hover:bg-slate-700">▶ 自動逐線示範</button>
+          <button type="button" id="q3DragToggleBtn" onclick="toggleConsolDragPractice()" class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-indigo-600 text-white hover:bg-indigo-700">✏️ 自己拉尺操卷</button>
+          <button type="button" id="q3DragCheckBtn" onclick="checkConsolDragAnswer()" class="hidden px-2.5 py-0.5 rounded text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-700">✅ 核對讀數</button>
         </div>` : '<span class="text-[11px] font-semibold text-slate-500">考試模式：作圖輔助線已鎖定</span>'}
       </div>
       ${showGuideBtn ? `<div id="q3ConsolCaption" class="text-[11px] font-semibold text-slate-700 bg-slate-100 border border-slate-200 rounded px-2.5 py-1.5 mb-2">${window.__consolDrawCaps[4]}</div>` : ''}
-      <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" style="max-height:295px;">
+      <svg id="q3ConsolSvg" viewBox="0 0 ${W} ${H}" class="w-full h-auto block select-none" style="max-height:295px;">
         <rect x="${ml}" y="${mt}" width="${W-ml-mr}" height="${H-mt-mb}" fill="#F8FAFC" stroke="#64748B" stroke-width="1"/>
         ${svgGrid}
         <polyline points="${polyPts}" fill="none" stroke="#0F172A" stroke-width="2.1"/>
         ${svgDots}
         ${guides}
+        <g id="q3DragLayer" style="display:none;"></g>
         <text x="${(ml+W-mr)/2}" y="${H-6}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A">Square Root of Time √t (min⁰·⁵)</text>
         <text x="14" y="${(mt+H-mb)/2}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0F172A" transform="rotate(-90 14 ${(mt+H-mb)/2})">Dial Reading (mm)</text>
       </svg>
