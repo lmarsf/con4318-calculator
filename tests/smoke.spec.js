@@ -442,3 +442,34 @@ test('All-Subjects Calculator Prompt ↔ Question Highlight & Click-to-Feed', as
     expect(pageErrors, 'CON4388 calc-sensor errors').toEqual([]);
   }
 });
+
+test('Offline-Ready Local KaTeX & Lazy MathLive Network Contract', async ({ page }) => {
+  const pages = [
+    { url: '/index.html', subject: false },
+    { url: '/con4318.html', subject: true },
+    { url: '/con4334.html', subject: true },
+    { url: '/con4342.html', subject: true },
+    { url: '/con4388.html', subject: true },
+  ];
+
+  for (const { url, subject } of pages) {
+    const extKatexReqs = [];
+    const eagerMathLiveReqs = [];
+    const onReq = (req) => {
+      const u = req.url();
+      if (u.includes('cdn.jsdelivr.net/npm/katex')) extKatexReqs.push(u);
+      if (subject && (u.includes('mathlive@') || u.includes('compute-engine@'))) eagerMathLiveReqs.push(u);
+    };
+    page.on('request', onReq);
+
+    await page.goto(url, { waitUntil: 'networkidle' });
+    const hasLocalKatex = await page.evaluate(() => Boolean(window.katex && typeof window.katex.renderToString === 'function'));
+    expect(hasLocalKatex, `Local window.katex should be ready on ${url}`).toBe(true);
+    expect(extKatexReqs, `Zero external KaTeX CDN requests allowed on ${url}`).toEqual([]);
+    if (subject) {
+      expect(eagerMathLiveReqs, `Zero eager MathLive/ComputeEngine requests allowed on ${url}`).toEqual([]);
+    }
+
+    page.off('request', onReq);
+  }
+});

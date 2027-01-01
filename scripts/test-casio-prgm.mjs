@@ -319,3 +319,46 @@ for (const [id, p] of progs) {
 }
 
 console.log('PASS: All 7 CON4342 Casio PRGM bytecode & byte-limit tests passed!');
+
+// ============================================================================
+// Multi-Subject Casio fx-50FH / fx-3650P PRGM Integrity & 360-Byte Audit
+// Covers ALL 20 encrypted PRGMs across CON4318 (4), CON4334 (5), CON4342 (7), CON4388 (4)
+// ============================================================================
+const SUBJECT_PRGM_EXPECT = [
+  { file: 'con4318.html', expected: 4 },
+  { file: 'con4334.html', expected: 5 },
+  { file: 'con4342.html', expected: 7 },
+  { file: 'con4388.html', expected: 4 },
+];
+
+let totalAudited = 0;
+for (const { file, expected } of SUBJECT_PRGM_EXPECT) {
+  const src = fs.readFileSync(path.join(root, file), 'utf8');
+  const km = src.match(/const CODE_XOR_KEY\s*=\s*['"]([^'"]+)['"]/);
+  assert.ok(km, `CODE_XOR_KEY missing in ${file}`);
+  const xk = Buffer.from(km[1], 'utf8');
+  const encMatches = [...src.matchAll(/enc:\s*['"]([A-Za-z0-9+/=]{20,})['"]/g)];
+  assert.equal(encMatches.length, expected, `${file}: expected ${expected} PRGMs, found ${encMatches.length}`);
+
+  encMatches.forEach((em, idx) => {
+    const raw = Buffer.from(em[1], 'base64');
+    const out = Buffer.alloc(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = raw[i] ^ xk[i % xk.length];
+    const code = out.toString('utf8');
+    assert.ok(!code.includes('\uFFFD'), `${file} Prog #${idx + 1} decoded with corrupt UTF-8`);
+    const bytes = countCasioBytes(code);
+    assert.ok(bytes > 20 && bytes <= 360, `${file} Prog #${idx + 1} byte count ${bytes} B out of bounds (21..360 B)`);
+
+    // Verify every Goto N target has a matching Lbl N
+    const lbls = new Set([...code.matchAll(/Lbl\s*(\d+)/g)].map((m) => m[1]));
+    for (const gm of code.matchAll(/Goto\s*(\d+)/g)) {
+      assert.ok(lbls.has(gm[1]), `${file} Prog #${idx + 1}: Goto ${gm[1]} has no matching Lbl ${gm[1]}`);
+    }
+    totalAudited++;
+    if (file !== 'con4342.html') {
+      console.log(`[PRGM] ${file} #${idx + 1}: ${bytes} B (<= 360 B, Goto/Lbl OK)`);
+    }
+  });
+}
+assert.equal(totalAudited, 20, `Expected 20 total Casio PRGMs across 4 subjects, audited ${totalAudited}`);
+console.log(`PASS: All ${totalAudited} Casio PRGMs across 4 subjects passed XOR decode, Goto/Lbl & <=360B byte-limit audits!`);

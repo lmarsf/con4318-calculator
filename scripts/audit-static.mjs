@@ -182,6 +182,15 @@ for (const file of htmlFiles) {
     }
   }
 
+
+  // 14. Enforce rel="noopener" on every target="_blank" anchor (reverse-tabnabbing defense)
+  for (const am of src.matchAll(/<a\b[^>]*target="_blank"[^>]*>/gi)) {
+    if (!/noopener/i.test(am[0])) {
+      console.error(`[FAIL] Unsafe target="_blank" without rel="noopener" in ${file}: ${am[0].slice(0, 80)}`);
+      errors++;
+    }
+  }
+
   console.log(`[OK] ${file} (${idx} inline scripts verified)`);
 }
 
