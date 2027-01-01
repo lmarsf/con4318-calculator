@@ -113,6 +113,19 @@ for (const file of htmlFiles) {
     }
   }
 
+
+  // 9. Enforce shared FSRS-6 module on all 4 subject pages (zero duplicated weight arrays)
+  if (subjectCode) {
+    if (!src.includes('/src/shared/fsrs6-core.js')) {
+      console.error(`[FAIL] Missing /src/shared/fsrs6-core.js in ${file}`);
+      errors++;
+    }
+    if (src.includes('0.212, 1.2931, 2.3065')) {
+      console.error(`[FAIL] Duplicated FSRS-6 weights found in ${file}`);
+      errors++;
+    }
+  }
+
   console.log(`[OK] ${file} (${idx} inline scripts verified)`);
 }
 

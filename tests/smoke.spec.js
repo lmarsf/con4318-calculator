@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test';
 
 const PAGES = [
-  { path: '/index.html', name: 'Portal Home', hasMath: false },
-  { path: '/con4318.html', name: 'CON4318 Temporary Works', hasMath: true },
-  { path: '/con4334.html', name: 'CON4334 Steelwork Design', hasMath: true },
-  { path: '/con4342.html', name: 'CON4342 Geotechnical', hasMath: true },
-  { path: '/con4388.html', name: 'CON4388 Highway & Transport', hasMath: true },
+  { path: '/index.html', name: 'Portal Home', isSubject: false },
+  { path: '/con4318.html', name: 'CON4318 Temporary Works', isSubject: true },
+  { path: '/con4334.html', name: 'CON4334 Steelwork Design', isSubject: true },
+  { path: '/con4342.html', name: 'CON4342 Geotechnical', isSubject: true },
+  { path: '/con4388.html', name: 'CON4388 Highway & Transport', isSubject: true },
 ];
 
 for (const p of PAGES) {
@@ -16,7 +16,6 @@ for (const p of PAGES) {
     const res = await page.goto(p.path, { waitUntil: 'domcontentloaded' });
     expect(res?.status()).toBe(200);
 
-    // Wait for ES module scripts to finish attaching globals
     await page.waitForFunction(() => Boolean(window.IveLicense));
 
     // Verify unified 25-scope license registry
@@ -29,8 +28,8 @@ for (const p of PAGES) {
     expect(scopeCheck.has4342P7).toBe(true);
     expect(scopeCheck.hasCON4388).toBe(true);
 
-    // Verify zero-eval safeEvalMath on all 4 subject simulator pages
-    if (p.hasMath) {
+    if (p.isSubject) {
+      // Verify zero-eval safeEvalMath
       await page.waitForFunction(() => typeof window.safeEvalMath === 'function');
       const mathCheck = await page.evaluate(() => {
         const sin30 = window.safeEvalMath('__sin(30)');
@@ -46,14 +45,36 @@ for (const p of PAGES) {
       expect(Math.abs(mathCheck.sin30 - 0.5)).toBeLessThan(1e-9);
       expect(mathCheck.pow).toBe(512);
       expect(mathCheck.blocked).toBe(true);
+
+      // Verify shared FSRS-6 scheduler module
+      await page.waitForFunction(() => Boolean(window.FSRS6 && typeof window.FSRS6.schedule === 'function'));
+      const fsrsCheck = await page.evaluate(() => {
+        const r = window.FSRS6.schedule(null, 3, Date.now());
+        return { reps: r.card.reps, ivl: r.intervalDays };
+      });
+      expect(fsrsCheck.reps).toBe(1);
+      expect(fsrsCheck.ivl).toBeGreaterThanOrEqual(1);
     }
 
-    // Verify con4388 never writes con4342_* storage keys
+    // Subject-specific deep regression checks
+    if (p.path === '/con4342.html') {
+      const log5bOk = await page.evaluate(() => {
+        if (typeof window.setLog5bDrawStep !== 'function') return false;
+        window.selectTopic(6);
+        window.loadPaper('notes_5b_logtime');
+        for (let step = 0; step <= 4; step++) window.setLog5bDrawStep(step);
+        return true;
+      });
+      expect(log5bOk).toBe(true);
+    }
+
     if (p.path === '/con4388.html') {
-      const foreignKeys = await page.evaluate(() =>
-        Object.keys(localStorage).filter((k) => k.startsWith('con4342_'))
-      );
-      expect(foreignKeys).toEqual([]);
+      const isolation = await page.evaluate(() => ({
+        foreignKeys: Object.keys(localStorage).filter((k) => k.startsWith('con4342_')),
+        has4388DrillTitle: document.body.innerText.includes('CON4388') || document.body.innerHTML.includes('CON4388 見字入數'),
+      }));
+      expect(isolation.foreignKeys).toEqual([]);
+      expect(isolation.has4388DrillTitle).toBe(true);
     }
 
     expect(pageErrors, `Uncaught page errors on ${p.path}`).toEqual([]);
