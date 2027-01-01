@@ -977,13 +977,12 @@ math-field.ml-slot-field, math-field#civilMathField {
 </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/mathlive@0.101.2/dist/mathlive.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/@cortex-js/compute-engine@0.26.0/dist/compute-engine.min.js" crossorigin="anonymous"></script>
 <!-- PWA Workbox Manifest -->
 <meta name="theme-color" content="#09090B">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <script type="module" src="/src/shared/safe-math.js"></script>
+  <script type="module" src="/src/shared/lazy-mathlive.js"></script>
   <script type="module" src="/src/shared/license-core.js"></script>
   <script type="module" src="/src/shared/fsrs6-core.js"></script>
   <script type="module" src="/src/shared/calc-prefs.js"></script>
@@ -3740,6 +3739,7 @@ function getActiveFields() {
 
 function setAnsViewMode(mode) {
   ansViewMode = mode;
+  if (mode === 'mathlive' && typeof window.ensureMathLiveLoaded === 'function') window.ensureMathLiveLoaded();
   if (mode !== 'sheet') gradeState = null;
   renderExamSheet();
 }
@@ -8072,59 +8072,11 @@ window.onload = function () {
 
 function evalSimpleArithUniversal(raw) {
   const src = String(raw || '').trim().replace(/,/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
-  if (!src || !/[+\-*/^()]/.test(src)) return NaN;
-  if (!/^[0-9eE.+\-*/^()\s]+$/.test(src)) return NaN;
-  let i = 0;
-  const skip = () => { while (i < src.length && src[i] === ' ') i++; };
-  const parseExpr = () => {
-    let v = parseTerm();
-    while (true) {
-      skip();
-      if (src[i] === '+') { i++; v += parseTerm(); }
-      else if (src[i] === '-') { i++; v -= parseTerm(); }
-      else break;
-    }
-    return v;
-  };
-  const parseTerm = () => {
-    let v = parsePow();
-    while (true) {
-      skip();
-      if (src[i] === '*') { i++; v *= parsePow(); }
-      else if (src[i] === '/') { i++; v /= parsePow(); }
-      else break;
-    }
-    return v;
-  };
-  const parsePow = () => {
-    let v = parseUnary();
-    skip();
-    if (src[i] === '^') { i++; v = Math.pow(v, parsePow()); }
-    return v;
-  };
-  const parseUnary = () => {
-    skip();
-    if (src[i] === '+') { i++; return parseUnary(); }
-    if (src[i] === '-') { i++; return -parseUnary(); }
-    if (src[i] === '(') {
-      i++;
-      const v = parseExpr();
-      skip();
-      if (src[i] === ')') i++;
-      return v;
-    }
-    const start = i;
-    while (i < src.length && /[0-9.]/.test(src[i])) i++;
-    if (i < src.length && (src[i] === 'e' || src[i] === 'E')) {
-      i++;
-      if (i < src.length && (src[i] === '+' || src[i] === '-')) i++;
-      while (i < src.length && /[0-9]/.test(src[i])) i++;
-    }
-    return start === i ? NaN : Number(src.slice(start, i));
-  };
-  const val = parseExpr();
-  skip();
-  return (i === src.length && Number.isFinite(val)) ? val : NaN;
+  if (!src || !/[+\-*/^()]/.test(src) || !/^[0-9eE.+\-*/^()\s]+$/.test(src)) return NaN;
+  try {
+    const val = typeof window.safeEvalMath === 'function' ? window.safeEvalMath(src) : NaN;
+    return Number.isFinite(val) ? val : NaN;
+  } catch { return NaN; }
 }
 
 function updateUniversalFillProg() {

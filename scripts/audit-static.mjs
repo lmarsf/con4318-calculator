@@ -137,6 +137,32 @@ for (const file of htmlFiles) {
     errors++;
   }
 
+
+  // 11. Forbid stray ASCII control characters (< 0x20 except \t, \n, \r) that break parse5/vite-plugin-pwa
+  for (let ci = 0; ci < src.length; ci++) {
+    const code = src.charCodeAt(ci);
+    if (code < 32 && code !== 9 && code !== 10 && code !== 13) {
+      const lineNo = src.slice(0, ci).split('\n').length;
+      console.error(`[FAIL] Stray ASCII control char 0x${code.toString(16)} in ${file}:${lineNo}`);
+      errors++;
+      break;
+    }
+  }
+
+  // 12. Enforce lazy MathLive + unified calc-prefs across all 4 subject pages
+  if (subjectCode) {
+    for (const reqSub of ['/src/shared/lazy-mathlive.js', '/src/shared/calc-prefs.js']) {
+      if (!src.includes(reqSub)) {
+        console.error(`[FAIL] Missing '${reqSub}' in ${file}`);
+        errors++;
+      }
+    }
+    if (src.includes('mathlive@0.101.2/dist/mathlive.min.js') || src.includes('compute-engine@0.26.0/dist/compute-engine.min.js')) {
+      console.error(`[FAIL] Eager MathLive/ComputeEngine CDN tag found in ${file} (must lazy-load via /src/shared/lazy-mathlive.js)`);
+      errors++;
+    }
+  }
+
   console.log(`[OK] ${file} (${idx} inline scripts verified)`);
 }
 
