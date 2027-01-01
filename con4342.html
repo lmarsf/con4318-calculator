@@ -7145,16 +7145,19 @@ function toggleModelSolution() {
 }
 
 function gradePaper() {
+  if (typeof clearProgSensorLights === 'function') clearProgSensorLights();
   const activeFields = getActiveFields();
   let earned = 0, total = 0;
   gradeState = { _sub: {} };
   activeFields.forEach(f => {
     total += f.marks;
-    const v = parseFloat((userAns[f.id] || '').trim());
+    const rawAns = String(userAns[f.id] || '').trim().replace(/−/g, '-');
+    const v = rawAns === '' ? NaN : Number(rawAns);
+    const absAns = Math.abs(f.ans);
     const tol = f.tol !== undefined
       ? f.tol
-      : Math.max(Math.abs(f.ans) * 0.015, Math.abs(f.ans) < 1 ? 0.008 : 0.03);
-    const ok = !isNaN(v) && Math.abs(v - f.ans) <= tol;
+      : (absAns === 0 ? 1e-9 : (absAns < 0.01 ? absAns * 0.05 : Math.max(absAns * 0.015, absAns < 1 ? 0.008 : 0.03)));
+    const ok = Number.isFinite(v) && Math.abs(v - f.ans) <= tol;
     if (ok) earned += f.marks;
     gradeState[f.id] = { ok, expected: f.ans };
   });
@@ -7163,15 +7166,17 @@ function gradePaper() {
   if (ansViewMode === 'eq' && currentPaper && currentPaper.subSpecs) {
     Object.entries(currentPaper.subSpecs).forEach(([sid, spec]) => {
       subTot += 1;
-      const raw = (userSub[sid] || '').trim();
+      const raw = (userSub[sid] || '').trim().replace(/−/g, '-');
       let v = NaN;
-      if (raw && /^[0-9.\s+\-*/×÷()^²]+$/.test(raw)) {
+      if (raw && /^[+-]?\d*\.?\d+(?:[eE][+-]?\d+)?$/.test(raw)) {
+        v = Number(raw);
+      } else if (raw && /^[0-9.\s+\-*/×÷()^²eE]+$/.test(raw)) {
         try { v = evalCasioExpr(raw); } catch { v = parseFloat(raw); }
       }
       const absA = Math.abs(spec.ans);
-      const tol = absA < 0.1
-        ? Math.max(absA * 0.03, 0.0005)
-        : Math.max(absA * 0.015, absA < 1 ? 0.005 : 0.03);
+      const tol = absA === 0
+        ? 1e-9
+        : (absA < 0.01 ? absA * 0.05 : (absA < 0.1 ? Math.max(absA * 0.03, 0.0005) : Math.max(absA * 0.015, absA < 1 ? 0.005 : 0.03)));
       const ok = Number.isFinite(v) && Math.abs(v - spec.ans) <= tol;
       if (ok) subOk += 1;
       gradeState._sub[sid] = { ok, expected: spec.ans };

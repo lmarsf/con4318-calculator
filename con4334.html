@@ -3793,14 +3793,18 @@ window.renderSymbolab34 = renderSymbolab34;
   }
 
   function gradeCurrentPaper() {
+    if (typeof clearProgSensorLights34 === 'function') clearProgSensorLights34();
     const q = currentPaper, keys = Object.keys(q.ans);
     let ok = 0;
     keys.forEach(k => {
       const inp = document.querySelector(`.ans-input[data-ans-key="${k}"]`);
       const fb = document.querySelector(`.ans-fb[data-fb="${k}"]`);
       if (!inp) return;
-      const exp = q.ans[k], uv = parseFloat((inp.value || '').trim());
-      const tol = Math.max(Math.abs(exp) * 0.018, 0.04);
+      const exp = q.ans[k];
+      const rawUv = String(inp.value || '').trim().replace(/−/g, '-');
+      const uv = rawUv === '' ? NaN : Number(rawUv);
+      const absExp = Math.abs(exp);
+      const tol = absExp === 0 ? 1e-9 : (absExp < 0.01 ? absExp * 0.05 : Math.max(absExp * 0.018, 0.04));
       if (Number.isFinite(uv) && Math.abs(uv - exp) <= tol) {
         ok++; inp.classList.add('correct'); inp.classList.remove('wrong');
         if (fb) { fb.textContent = '✓'; fb.className = 'ans-fb ok'; }

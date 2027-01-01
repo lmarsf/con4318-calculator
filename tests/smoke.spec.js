@@ -175,6 +175,29 @@ for (const p of PAGES) {
             window.toggleConsolDragPractice();
           }
         }
+        // 4. Verify grading accuracy: Topic 6 tiny-number rejection (0 must NOT pass mv/k) & scientific notation acceptance
+        window.selectTopic(6);
+        window.loadPaper('2627');
+        window.onAnsChange('mv', '0');
+        window.onAnsChange('k', '0');
+        window.gradePaper();
+        const mvZeroOk = document.querySelector('[data-ans-card="mv"]')?.classList.contains('ans-ok');
+        const kZeroOk = document.querySelector('[data-ans-card="k"]')?.classList.contains('ans-ok');
+        if (mvZeroOk || kZeroOk) return { ok: false, step: 'tiny_zero_false_positive' };
+
+        // Verify Topic 1 AY 24/25 full reactive auto-calc chain passes gradePaper() with 100% marks
+        window.selectTopic(1);
+        window.loadPaper('2425');
+        window.setAppMode('practice');
+        const subVals = {
+          s_phi1: 28, s_q: 10, s_H1: 3, s_gd1: 18.9,
+          s_phi2: 34, s_c2a: 2, s_gs2: 20, s_H2a: 4, s_H2w: 4, s_c2p: 2, s_H2p: 4
+        };
+        for (const [k, v] of Object.entries(subVals)) window.fillSubField(k, v);
+        window.gradePaper();
+        const errCards = document.querySelectorAll('[data-ans-card].ans-err').length;
+        if (errCards > 0) return { ok: false, step: 'ay2425_autocalc_grading_mismatch', errCards };
+
         return { ok: true };
       });
       expect(allNewPapersOk).toEqual({ ok: true });
