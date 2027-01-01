@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://script.google.com https://script.googleusercontent.com https://api.ipify.org https://api64.ipify.org; worker-src 'self' blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self';">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>CON4388 Casio fx-50FH / fx-3650P 道路、交通與排水試卷實戰計數機模擬器</title>
 <link rel="stylesheet" href="/src/styles/main.css">
@@ -881,6 +882,7 @@ math-field.ml-slot-field, math-field#civilMathField {
   <script type="module" src="/src/shared/safe-math.js"></script>
   <script type="module" src="/src/shared/license-core.js"></script>
   <script type="module" src="/src/shared/fsrs6-core.js"></script>
+  <script type="module" src="/src/shared/calc-prefs.js"></script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -3969,67 +3971,7 @@ const PROG_BYTES_TOTAL = 490;
 const MISTAKE_STORAGE_KEY = 'examcalc_mistakes_' + UPGRADE_SUBJ;
 const AUTOSAVE_PREFIX = 'examcalc_autosave_' + UPGRADE_SUBJ + '_';
 
-// --- Step 4a: LCD Display Format (Norm1 / Fix2 / Fix3) & Web Audio Click ---
-let lcdFormatMode = localStorage.getItem('examcalc_lcd_fmt') || 'Norm1';
-let calcSoundEnabled = localStorage.getItem('examcalc_sound') === '1';
-let _audioCtx = null;
-
-function playKeyClickSound() {
-  if (!calcSoundEnabled) return;
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    if (!_audioCtx) _audioCtx = new Ctx();
-    if (_audioCtx.state === 'suspended') _audioCtx.resume();
-    const osc = _audioCtx.createOscillator();
-    const gain = _audioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(920, _audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(280, _audioCtx.currentTime + 0.028);
-    gain.gain.setValueAtTime(0.06, _audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, _audioCtx.currentTime + 0.03);
-    osc.connect(gain);
-    gain.connect(_audioCtx.destination);
-    osc.start();
-    osc.stop(_audioCtx.currentTime + 0.032);
-  } catch (e) {}
-}
-
-function cycleLcdFormat() {
-  const modes = ['Norm1', 'Fix2', 'Fix3'];
-  lcdFormatMode = modes[(modes.indexOf(lcdFormatMode) + 1) % modes.length];
-  try { localStorage.setItem('examcalc_lcd_fmt', lcdFormatMode); } catch (e) {}
-  updateLcdFormatUI();
-  if (typeof updateCalcUI === 'function') updateCalcUI();
-  if (typeof renderHistoryChips === 'function') renderHistoryChips();
-  if (typeof showToast === 'function') showToast('LCD 與暫存列表格式：' + lcdFormatMode);
-}
-
-function toggleCalcSound() {
-  calcSoundEnabled = !calcSoundEnabled;
-  try { localStorage.setItem('examcalc_sound', calcSoundEnabled ? '1' : '0'); } catch (e) {}
-  updateLcdFormatUI();
-  if (calcSoundEnabled) playKeyClickSound();
-  if (typeof showToast === 'function') showToast(calcSoundEnabled ? '🔊 按鍵音效已開啟' : '🔇 按鍵音效已靜音');
-}
-
-function updateLcdFormatUI() {
-  const fmtBtn = document.getElementById('btnLcdFmt');
-  if (fmtBtn) fmtBtn.textContent = lcdFormatMode;
-  const sndBtn = document.getElementById('btnCalcSound');
-  if (sndBtn) sndBtn.textContent = calcSoundEnabled ? '🔊' : '🔇';
-}
-
-function applyLcdNumberFormat(rawStr, force = false) {
-  if (lcdFormatMode === 'Norm1') return rawStr;
-  const s = String(rawStr || '').trim();
-  if (!/^-?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(s)) return rawStr;
-  // Don't reformat while user is actively typing input (unless forced for history chips)
-  if (!force && typeof calcState !== 'undefined' && calcState.phase !== 'DISP' && calcState.phase !== 'END') return rawStr;
-  const n = Number(s);
-  if (!Number.isFinite(n)) return rawStr;
-  return lcdFormatMode === 'Fix2' ? n.toFixed(2) : n.toFixed(3);
-}
+// --- Step 4a: LCD Display Format & Web Audio loaded from /src/shared/calc-prefs.js ---
 
 // Wrap updateCalcUI to apply Norm1/Fix2/Fix3 formatting on displayed numeric results
 if (typeof updateCalcUI === 'function') {

@@ -9,9 +9,20 @@ const PAGES = [
 ];
 
 for (const p of PAGES) {
-  test(`${p.name} (${p.path}) loads cleanly with shared modules`, async ({ page }) => {
+  test(`${p.name} (${p.path}) loads cleanly with zero CSP violations`, async ({ page }) => {
     const pageErrors = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    // Capture any runtime Content-Security-Policy violations
+    await page.addInitScript(() => {
+      window.__cspViolations = [];
+      document.addEventListener('securitypolicyviolation', (e) => {
+        window.__cspViolations.push({
+          directive: e.violatedDirective,
+          blockedURI: e.blockedURI,
+        });
+      });
+    });
 
     const res = await page.goto(p.path, { waitUntil: 'domcontentloaded' });
     expect(res?.status()).toBe(200);
@@ -29,7 +40,6 @@ for (const p of PAGES) {
     expect(scopeCheck.hasCON4388).toBe(true);
 
     if (p.isSubject) {
-      // Verify zero-eval safeEvalMath
       await page.waitForFunction(() => typeof window.safeEvalMath === 'function');
       const mathCheck = await page.evaluate(() => {
         const sin30 = window.safeEvalMath('__sin(30)');
@@ -46,7 +56,6 @@ for (const p of PAGES) {
       expect(mathCheck.pow).toBe(512);
       expect(mathCheck.blocked).toBe(true);
 
-      // Verify shared FSRS-6 scheduler module
       await page.waitForFunction(() => Boolean(window.FSRS6 && typeof window.FSRS6.schedule === 'function'));
       const fsrsCheck = await page.evaluate(() => {
         const r = window.FSRS6.schedule(null, 3, Date.now());
@@ -56,7 +65,6 @@ for (const p of PAGES) {
       expect(fsrsCheck.ivl).toBeGreaterThanOrEqual(1);
     }
 
-    // Subject-specific deep regression checks
     if (p.path === '/con4342.html') {
       const log5bOk = await page.evaluate(() => {
         if (typeof window.setLog5bDrawStep !== 'function') return false;
@@ -77,6 +85,8 @@ for (const p of PAGES) {
       expect(isolation.has4388DrillTitle).toBe(true);
     }
 
+    const cspViolations = await page.evaluate(() => window.__cspViolations || []);
+    expect(cspViolations, `CSP violations on ${p.path}`).toEqual([]);
     expect(pageErrors, `Uncaught page errors on ${p.path}`).toEqual([]);
   });
 }

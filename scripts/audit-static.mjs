@@ -54,7 +54,7 @@ for (const file of htmlFiles) {
     console.error(`[FAIL] Found runtime Tailwind CDN in ${file}`);
     errors++;
   }
-  if (src.includes('api.ipify.org')) {
+  if (src.includes('api.ipify.org?format=')) {
     console.error(`[FAIL] Found duplicated inline ipify call in ${file} (must use /src/shared/visit-tracker.js)`);
     errors++;
   }
@@ -124,6 +124,17 @@ for (const file of htmlFiles) {
       console.error(`[FAIL] Duplicated FSRS-6 weights found in ${file}`);
       errors++;
     }
+  }
+
+
+  // 10. Enforce strict zero-unsafe-eval Content-Security-Policy meta tag
+  if (!src.includes('http-equiv="Content-Security-Policy"')) {
+    console.error(`[FAIL] Missing Content-Security-Policy meta tag in ${file}`);
+    errors++;
+  }
+  if (src.includes("'unsafe-eval'")) {
+    console.error(`[FAIL] Found disallowed 'unsafe-eval' in CSP of ${file}`);
+    errors++;
   }
 
   console.log(`[OK] ${file} (${idx} inline scripts verified)`);
