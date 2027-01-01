@@ -425,7 +425,7 @@ body.dark-mode .cs34-step-title, body.dark-mode .cs34-math { color:#f1f5f9; }
 body.dark-mode .cs34-clause { background:#334155; color:#cbd5e1; border-color:#475569; }
 body.dark-mode .cs34-unity, body.dark-mode .cs34-note { color:#cbd5e1; }
 body.dark-mode .cs34-unity-track { background:#334155; }
-.cs34-blank-step { margin:7px 0; padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0; border-left:3px solid #3b82f6; background:#f8fafc; transition:border-color .18s ease, background .18s ease; }
+.cs34-blank-step { margin:6px 0; padding:7px 10px; border-radius:7px; border:1px solid #e2e8f0; border-left:3px solid #2563eb; background:#ffffff; transition:border-color .18s ease, background .18s ease; }
 .cs34-blank-step.cs34-row-ok { border-left-color:#16a34a; background:#f0fdf4; }
 .cs34-blank-step.cs34-row-err { border-left-color:#dc2626; background:#fef2f2; }
 .cs34-blank-head { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-bottom:5px; }
@@ -435,8 +435,9 @@ body.dark-mode .cs34-unity-track { background:#334155; }
 .cs34-inline-check { border-color:#86efac; background:#f0fdf4; color:#15803d; }
 .cs34-inline-btn:hover { background:#dbeafe; }
 .cs34-inline-check:hover { background:#dcfce7; }
-.cs34-inline-formula { margin:2px 0 6px; padding:4px 8px; border-radius:6px; background:#ffffff; border:1px dashed #cbd5e1; overflow-x:auto; font-size:12px; color:#0f172a; }
-.cs34-inline-formula .katex-display { margin:0.15em 0 !important; text-align:left !important; }
+.cs34-inline-formula { margin:2px 0 6px; padding:4px 8px; border-radius:5px; background:#f8fafc; border:none; border-left:2px solid #cbd5e1; overflow-x:auto; font-size:12px; color:#0f172a; text-align:left !important; }
+.cs34-inline-formula .katex-display, .cs34-inline-formula .katex-display > .katex { margin:0.1em 0 !important; text-align:left !important; display:block !important; }
+.cs34-math .katex-display, .cs34-math .katex-display > .katex { margin:0.2em 0 !important; text-align:left !important; }
 .cs34-blank-step .formula-row { margin:2px 0 !important; }
 .cs34-live-unity { margin-top:6px; display:flex; flex-direction:column; gap:4px; }
 .cs34-live-unity:empty { display:none; }
@@ -450,6 +451,22 @@ body.dark-mode .cs34-blank-step.cs34-row-err { background:#450a0a; border-color:
 body.dark-mode .cs34-inline-formula, body.dark-mode .cs34-live-chip { background:#1e293b; border-color:#475569; color:#f1f5f9; }
 body.dark-mode .cs34-inline-btn { background:#1e3a8a; border-color:#3b82f6; color:#dbeafe; }
 body.dark-mode .cs34-inline-check { background:#14532d; border-color:#22c55e; color:#dcfce7; }
+.cs34-ws-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:9px 12px; margin:0 0 10px; border-radius:10px; background:linear-gradient(135deg,#f8fafc,#eff6ff); border:1px solid #cbd5e1; }
+.cs34-ws-title { display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:800; color:#0f172a; }
+.cs34-fill-prog { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#dbeafe; color:#1d4ed8; }
+.cs34-ws-tabs { display:flex; align-items:center; gap:4px; background:#e2e8f0; padding:3px; border-radius:8px; }
+.cs34-ws-tab { border:none; background:transparent; color:#475569; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:6px; cursor:pointer; transition:all .15s ease; }
+.cs34-ws-tab.active { background:#ffffff; color:#0f172a; box-shadow:0 1px 2px rgba(15,23,42,.1); }
+.cs34-step-num { display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:20px; padding:0 5px; border-radius:5px; font-size:10.5px; font-weight:800; font-family:ui-monospace,monospace; background:#dbeafe; color:#1d4ed8; }
+.cs34-expr-hint { font-size:10.5px; color:#64748b; margin-top:2px; }
+body.dark-mode .cs34-ws-bar { background:linear-gradient(135deg,#0f172a,#1e293b); border-color:#334155; }
+body.dark-mode .cs34-ws-title { color:#f8fafc; }
+body.dark-mode .cs34-fill-prog { background:#1e3a8a; color:#93c5fd; }
+body.dark-mode .cs34-ws-tabs { background:#1e293b; }
+body.dark-mode .cs34-ws-tab { color:#94a3b8; }
+body.dark-mode .cs34-ws-tab.active { background:#334155; color:#f8fafc; }
+body.dark-mode .cs34-step-num { background:#1e3a8a; color:#93c5fd; }
+#ml34Host.cs34-ml-hidden { display:none !important; }
 body.dark-mode .rubric-box { background:#0f172a; border-color:#334155; }
 body.dark-mode .rubric-head, body.dark-mode .rubric-item { color:#cbd5e1; }
 body.dark-mode .code-tbl th { background:#1e293b; color:#e2e8f0; border-color:#334155; }
@@ -3306,9 +3323,9 @@ window.renderML34Panel = renderML34Panel;
 function renderSymbolab34() {
   if (typeof renderML34Panel === "function") renderML34Panel();
   const host = document.getElementById('symbolab34Host');
-  if (!host || !currentPaper) return;
-
-  // STRICT ZERO-SPOILER EXAM MODE ISOLATION
+  if (host) host.innerHTML = '';
+  return;
+  // Retired redundant dark Symbolab panel (consolidated into Unified CalcSheet34 Workspace)
   if (document.body.classList.contains('exam-mode')) {
     host.innerHTML = `
       <div class="no-print" style="margin-top:16px;padding:12px 16px;border-radius:12px;background:#111114;border:1px solid rgba(255,255,255,0.10);color:#CBD5E1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
@@ -3724,7 +3741,7 @@ window.renderSymbolab34 = renderSymbolab34;
     el.innerHTML = html;
     const cont = document.getElementById('paperContainer');
     cont.insertAdjacentHTML('beforeend', renderRubricBox(q) + renderWorkedSolutionShell(q));
-    cont.insertAdjacentHTML('beforeend', '<div id="ml34Host"></div><div id="symbolab34Host"></div>');
+    cont.insertAdjacentHTML('beforeend', '<div id="ml34Host" class="cs34-ml-hidden"></div><div id="symbolab34Host"></div>');
     ml34StepCheck = {}; ml34RawLatex = {};
     sym34Open = {}; sym34Fb = null;
     renderSymbolab34(); if (typeof syncCheatSheetExamGuard === 'function') syncCheatSheetExamGuard();
@@ -3895,7 +3912,22 @@ window.renderSymbolab34 = renderSymbolab34;
         const fb = document.querySelector(`.ans-fb[data-fb="${inp.dataset.ansKey}"]`);
         if (fb) fb.textContent = '';
         updateLiveUnity34(currentPaper);
+        updateFillProgress34(currentPaper);
       });
+      const commitArith = () => {
+        const evaluated = evalSimpleArith34(inp.value);
+        if (Number.isFinite(evaluated)) {
+          const cleaned = String(round(evaluated, 3));
+          inp.value = cleaned;
+          userAnswers[inp.dataset.ansKey] = cleaned;
+          savedStore.answers[paperKey()] = { ...userAnswers };
+          saveStore();
+          updateLiveUnity34(currentPaper);
+          updateFillProgress34(currentPaper);
+        }
+      };
+      inp.addEventListener('blur', commitArith);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { commitArith(); } });
       inp.addEventListener('dragover', e => { e.preventDefault(); inp.classList.add('drag-over'); });
       inp.addEventListener('dragleave', () => inp.classList.remove('drag-over'));
       inp.addEventListener('drop', e => {
@@ -3915,6 +3947,7 @@ window.renderSymbolab34 = renderSymbolab34;
     saveStore();
     inp.classList.remove('correct', 'wrong');
     updateLiveUnity34(currentPaper);
+    updateFillProgress34(currentPaper);
     inp.focus();
   }
 
@@ -5772,8 +5805,126 @@ window.renderSymbolab34 = renderSymbolab34;
     }
   }
 
+  // Pure recursive-descent safe arithmetic evaluator (zero eval / zero new Function / CSP-safe)
+  function evalSimpleArith34(raw) {
+    const src = String(raw || '').trim().replace(/,/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+    if (!src || !/[+\-*/^()]/.test(src)) return NaN;
+    if (!/^[0-9eE.+\-*/^()\s]+$/.test(src)) return NaN;
+    let i = 0;
+    const skip = () => { while (i < src.length && src[i] === ' ') i++; };
+    const parseExpr = () => {
+      let v = parseTerm();
+      while (true) {
+        skip();
+        if (src[i] === '+') { i++; v += parseTerm(); }
+        else if (src[i] === '-') { i++; v -= parseTerm(); }
+        else break;
+      }
+      return v;
+    };
+    const parseTerm = () => {
+      let v = parsePow();
+      while (true) {
+        skip();
+        if (src[i] === '*') { i++; v *= parsePow(); }
+        else if (src[i] === '/') { i++; v /= parsePow(); }
+        else break;
+      }
+      return v;
+    };
+    const parsePow = () => {
+      let v = parseUnary();
+      skip();
+      if (src[i] === '^') { i++; v = Math.pow(v, parsePow()); }
+      return v;
+    };
+    const parseUnary = () => {
+      skip();
+      if (src[i] === '+') { i++; return parseUnary(); }
+      if (src[i] === '-') { i++; return -parseUnary(); }
+      if (src[i] === '(') {
+        i++;
+        const v = parseExpr();
+        skip();
+        if (src[i] === ')') i++;
+        return v;
+      }
+      const start = i;
+      while (i < src.length && /[0-9.]/.test(src[i])) i++;
+      if (i < src.length && (src[i] === 'e' || src[i] === 'E')) {
+        i++;
+        if (i < src.length && (src[i] === '+' || src[i] === '-')) i++;
+        while (i < src.length && /[0-9]/.test(src[i])) i++;
+      }
+      return start === i ? NaN : Number(src.slice(start, i));
+    };
+    const val = parseExpr();
+    skip();
+    return (i === src.length && Number.isFinite(val)) ? val : NaN;
+  }
+
+  function updateFillProgress34(q) {
+    const pill = document.getElementById('cs34FillProg');
+    if (!pill || !q) return;
+    const inputs = Array.from(document.querySelectorAll('#paperContainer .ans-input'));
+    const filled = inputs.filter(x => String(x.value || '').trim() !== '').length;
+    pill.textContent = `已填 ${filled} / ${inputs.length} 格`;
+  }
+
+  function setWorkspaceTab34(tab) {
+    const mlHost = document.getElementById('ml34Host');
+    const solBox = document.getElementById('workedSolutionBox');
+    const bar = document.getElementById('cs34TriggerBar');
+    document.querySelectorAll('.cs34-ws-tab').forEach(b => b.classList.toggle('active', b.dataset.wsTab === tab));
+    if (tab === 'mathlive') {
+      if (mlHost) mlHost.classList.remove('cs34-ml-hidden');
+      if (typeof ml34Open !== 'undefined' && !ml34Open && typeof toggleML34Panel === 'function') toggleML34Panel();
+      if (mlHost) mlHost.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else if (tab === 'sheet') {
+      if (mlHost) mlHost.classList.add('cs34-ml-hidden');
+      const isHidden = document.body.classList.contains('exam-mode') && !document.body.classList.contains('exam-graded');
+      if (isHidden) {
+        const revBtn = document.getElementById('btnRevealFullSteps');
+        if (revBtn) revBtn.click();
+      } else if (typeof currentPaper !== 'undefined' && currentPaper) {
+        revealWorkedSolution(currentPaper, cs34State.wrongKeys || [], null);
+        if (bar) bar.style.display = 'none';
+        if (solBox) solBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    } else {
+      if (mlHost) mlHost.classList.add('cs34-ml-hidden');
+    }
+  }
+
   function enhanceFormulaBlanks34(q) {
     const steps = buildCalcSheet34(q);
+    // Inject Unified EngineeringPaper-Style Toolbar at top of .answer-section (or first .part-block parent)
+    const ansSec = document.querySelector('#paperContainer .answer-section') || document.querySelector('#paperContainer .q-body');
+    if (ansSec && !document.getElementById('cs34WsBar')) {
+      const oldH3 = ansSec.querySelector(':scope > h3');
+      const headingText = oldH3 ? oldH3.textContent.trim() : '答題簿列式計算書';
+      if (oldH3) oldH3.style.display = 'none';
+      const wsBar = document.createElement('div');
+      wsBar.id = 'cs34WsBar';
+      wsBar.className = 'cs34-ws-bar';
+      wsBar.innerHTML = `
+        <div class="cs34-ws-title">
+          <span>📘 ${headingText.replace('答題簿列式填空', '答題簿列式計算書')}</span>
+          <span class="cs34-fill-prog" id="cs34FillProg">已填 0 格</span>
+        </div>
+        <div class="cs34-ws-tabs no-print">
+          <button type="button" class="cs34-ws-tab active" id="cs34TabBlanks" data-ws-tab="blanks">✏️ 列式填空</button>
+          <button type="button" class="cs34-ws-tab" id="cs34TabSheet" data-ws-tab="sheet">📖 完整計算書</button>
+          <button type="button" class="cs34-ws-tab" id="cs34TabMathLive" data-ws-tab="mathlive">∑ 公式鍵盤</button>
+        </div>`;
+      ansSec.insertBefore(wsBar, ansSec.firstChild);
+      wsBar.querySelectorAll('.cs34-ws-tab').forEach(btn => {
+        btn.addEventListener('click', () => setWorkspaceTab34(btn.dataset.wsTab));
+      });
+    }
+    const mlHost = document.getElementById('ml34Host');
+    if (mlHost) mlHost.classList.add('cs34-ml-hidden');
+
     const rows = Array.from(document.querySelectorAll('#paperContainer .formula-row'));
     rows.forEach((row, rIdx) => {
       if (row.closest('.cs34-blank-step')) return;
@@ -5802,6 +5953,7 @@ window.renderSymbolab34 = renderSymbolab34;
       head.className = 'cs34-blank-head cs34-inline-practice';
       head.innerHTML = `
         <div class="cs34-blank-meta">
+          <span class="cs34-step-num">${String(rIdx + 1).padStart(2, '0')}</span>
           ${clauses.map(c => `<span class="cs34-clause">${c}</span>`).join('')}
         </div>
         <div class="cs34-blank-actions">
@@ -5841,6 +5993,7 @@ window.renderSymbolab34 = renderSymbolab34;
       head.querySelector('.cs34-inline-check').addEventListener('click', () => checkBlankRow34(wrap, q));
     });
     updateLiveUnity34(q);
+    updateFillProgress34(q);
   }
 
   function syncInlineDrawersOnGrade34(q, wrongKeys = []) {

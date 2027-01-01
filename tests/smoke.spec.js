@@ -292,6 +292,16 @@ test('CON4334 CalcSheet34 3-stage KaTeX, Unity Check, Step Reveal & Exam Mode Lo
   await page.goto('/con4334.html', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#btnRevealStepByStep');
 
+  // Unified EngineeringPaper-style Workspace checks (zero redundant Symbolab panel, MathLive hidden until tab click)
+  await expect(page.locator('#cs34WsBar')).toBeVisible();
+  expect(await page.locator('#symbolabPanel').count()).toBe(0);
+  await expect(page.locator('#ml34Host')).toBeHidden();
+
+  // Direct safe arithmetic evaluation inside .ans-input (EngineeringPaper.xyz style, zero eval)
+  await page.fill('.ans-input[data-ans-key="wd"]', '1.4*(0.15*24+1.5)+1.6*4');
+  await page.locator('.ans-input[data-ans-key="wd"]').press('Enter');
+  expect(await page.locator('.ans-input[data-ans-key="wd"]').inputValue()).toBe('13.54');
+
   // Integrated CalcSheet34 inside formula blanks (AQ.1)
   expect(await page.locator('.cs34-blank-step').count()).toBeGreaterThanOrEqual(6);
   await page.waitForSelector('.cs34-blank-step .cs34-inline-formula .katex', { timeout: 10000 });
