@@ -3708,13 +3708,25 @@ window.renderSymbolab34 = renderSymbolab34;
     const stepBtn = document.getElementById('btnRevealStepByStep');
     const revBtn = document.getElementById('btnRevealFullSteps');
     const isExamHidden = () => document.body.classList.contains('exam-mode') && !document.body.classList.contains('exam-graded');
+    const warnExamLocked = () => {
+      const bar = document.getElementById('cs34TriggerBar');
+      if (!bar) return;
+      let note = document.getElementById('cs34ExamNotice');
+      if (!note) {
+        note = document.createElement('span');
+        note.id = 'cs34ExamNotice';
+        note.style.cssText = 'font-size:11.5px;color:#b91c1c;font-weight:700;';
+        bar.appendChild(note);
+      }
+      note.textContent = '🔒 考試模式已鎖定詳解，請先按「✅ 自動評分」後自動顯示完整列式。';
+    };
     if (stepBtn) stepBtn.onclick = () => {
-      if (isExamHidden()) { setMsg('考試模式已鎖定詳解，請按「自動評分」後自動顯示完整列式。', true); return; }
+      if (isExamHidden()) { warnExamLocked(); return; }
       revealWorkedSolution(q, [], 1);
       const bar = document.getElementById('cs34TriggerBar'); if (bar) bar.style.display = 'none';
     };
     if (revBtn) revBtn.onclick = () => {
-      if (isExamHidden()) { setMsg('考試模式已鎖定詳解，請按「自動評分」後自動顯示完整列式。', true); return; }
+      if (isExamHidden()) { warnExamLocked(); return; }
       revealWorkedSolution(q, [], null);
       const bar = document.getElementById('cs34TriggerBar'); if (bar) bar.style.display = 'none';
     };
