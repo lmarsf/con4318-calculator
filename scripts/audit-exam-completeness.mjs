@@ -83,6 +83,34 @@ for (const req of b1Required) {
   }
 }
 
+// Gate E: CON4342 Physical Sanity (hw <= h on all slope slices) & AY 24/25 + 25/26 Official Parity
+const c4342 = fs.readFileSync(path.join(ROOT, 'con4342.html'), 'utf8');
+const sliceRegex = /\{\s*no:\s*(\d+),\s*b:\s*([\d.]+),\s*h:\s*([\d.]+),\s*hw:\s*([\d.]+),\s*a:\s*(-?[\d.]+)\s*\}/g;
+let sliceMatches = 0;
+for (const m of c4342.matchAll(sliceRegex)) {
+  sliceMatches++;
+  const h = Number(m[3]);
+  const hw = Number(m[4]);
+  if (hw > h + 1e-9) {
+    errors.push(`con4342.html physical violation: Slice #${m[1]} has hw (${hw}) > h (${h})!`);
+  }
+}
+if (sliceMatches < 10) {
+  errors.push(`con4342.html: expected >= 10 slope slice definitions for hw<=h audit, found ${sliceMatches}`);
+}
+const c4342Required = [
+  { label: 'Topic 5 AY 24/25 Q.1(a) Triaxial', pattern: /Q\.1 \(a\) — UU Triaxial Test p'-q' Plot \(AY 2024\/25/ },
+  { label: 'Topic 5 AY 25/26 Q.1(a) Triaxial Mohr Circle', pattern: /Q\.1 \(a\) — UU Triaxial Test Mohr Circle Method \(AY 2025\/26/ },
+  { label: 'Topic 4 Q.5 Essay Reference Card', pattern: /id="q5EssayRef"/ },
+  { label: 'Topic 6 AY 25/26 Q.3(d) 1D Consolidation Assumptions', pattern: /id="q3dLogTimeRef"/ },
+  { label: 'Topic 6 AY 24/25 Q.3(d) Two Phases of Consolidation', pattern: /id="q3dRootTimeRef"/ },
+];
+for (const req of c4342Required) {
+  if (!req.pattern.test(c4342)) {
+    errors.push(`con4342.html omission detected: missing ${req.label}`);
+  }
+}
+
 if (errors.length > 0) {
   console.error('FAIL [audit:completeness]:');
   for (const e of errors) console.error('  -', e);

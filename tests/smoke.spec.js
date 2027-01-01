@@ -210,7 +210,7 @@ for (const p of PAGES) {
           [1, ['1617_2nc09', '1617_2nc10', 'test_sol_q2', 'a1_q3']],
           [2, ['test_sol_q4']],
           [4, ['a3_bored_gwt']],
-          [5, ['test_sol_q1', 'a1_q1']]
+          [5, ['2425', '2526', 'test_sol_q1', 'a1_q1']]
         ];
         for (const [topic, keys] of checks) {
           window.selectTopic(topic);

@@ -3812,6 +3812,8 @@ const TOPIC_PAPERS = {
     { key: 'rand', label: '🎲 隨機仿試卷新題' }
   ],
   5: [
+    { key: '2425', label: 'AY 24/25 Q1(a) (UU p′-q′)' },
+    { key: '2526', label: 'AY 25/26 Q1(a) (UU Mohr Circle)' },
     { key: '2627', label: 'AY 26/27 Test Q1(a)' },
     { key: 'test_sol_q1', label: 'Test Suggested Sol Q1 (CU)' },
     { key: 'a1_q1', label: 'Assignment 1 (151218) Q1 (CU)' },
@@ -4141,10 +4143,10 @@ function buildSlopePaper(key) {
     method = 'fellenius'; g = 19; c = 5; phi = 34; q5 = 10; targetF = 1.4;
     slices = [
       { no: 1, b: 2.5, h: 3.0, hw: 2.0, a: -10 },
-      { no: 2, b: 2.5, h: 3.0, hw: 4.0, a: -5 },
-      { no: 3, b: 2.5, h: 4.0, hw: 5.0, a: 12 },
+      { no: 2, b: 2.5, h: 4.0, hw: 3.0, a: -5 },
+      { no: 3, b: 2.5, h: 5.0, hw: 4.0, a: 12 },
       { no: 4, b: 2.5, h: 5.2, hw: 2.5, a: 35 },
-      { no: 5, b: 2.5, h: 2.0, hw: 5.0, a: 40 }
+      { no: 5, b: 2.5, h: 5.0, hw: 2.0, a: 40 }
     ];
   } else if (key === '2627') {
     title = 'Q.2 — Slope Stability: Fellenius Method (AY 2026/27 Test · 25 marks)';
@@ -5013,6 +5015,28 @@ function buildPilePaper(key) {
       <li>Calculate the skin resistance (<i>Q</i><sub>s</sub>); <span class="float-right text-xs font-bold">(${soilType === 'clay' ? 8 : 7} marks)</span></li>
       <li>Using a Factor of Safety of <b class="q-ref" data-qref="FoS">${FoS}</b>, estimate the net allowable pile load capacity (<i>Q</i><sub>all</sub>). <span class="float-right text-xs font-bold">(${soilType === 'clay' ? 6 : 3} marks)</span></li>
     </ol>
+    <details id="q5EssayRef" class="mt-2 p-2.5 rounded border border-amber-300 bg-amber-50/70 text-xs">
+      <summary class="cursor-pointer font-bold text-amber-900 select-none">歷屆 Q.5 論述小題必背要點（AY 24/25 Q.5(a) 6 分 &amp; AY 25/26 Q.5(b) 10 分）</summary>
+      <div class="mt-2 space-y-2 text-slate-800 leading-relaxed">
+        <div class="bg-white p-2 rounded border border-amber-200">
+          <div class="font-bold text-slate-900">AY 2024/25 Q.5(a) — Pile Classification (6 marks)</div>
+          <ul class="list-disc pl-5 mt-1 space-y-0.5 text-[11.5px]">
+            <li><b>(i) Displacement Piles（擠土樁，3 marks）</b>：打樁或壓樁時不挖出土體，直接將周圍土體向側向排擠壓密，提高樁周側摩阻力（但易引起鄰近土體隆起及超孔隙水壓）。<b>例子</b>：預製混凝土樁（Precast Concrete Pile）、打入式鋼 H 樁（Driven Steel H-pile）、閉口鋼管樁。</li>
+            <li><b>(ii) Replacement Piles（非擠土／鑽孔灌注樁，3 marks）</b>：先鑽孔／挖出土體形成樁孔，再放鋼筋籠並灌注混凝土取代原土體，低震動低噪音，適合香港市區密集環境。<b>例子</b>：大口徑鑽孔灌注樁（Large Diameter Bored Pile）、連續牆壁樁（Barrette Pile）、手挖沉箱（Hand-dug Caisson）。</li>
+          </ul>
+        </div>
+        <div class="bg-white p-2 rounded border border-amber-200">
+          <div class="font-bold text-slate-900">AY 2025/26 Q.5(b) — Conditions Requiring a Deep Foundation (10 marks)</div>
+          <ul class="list-disc pl-5 mt-1 space-y-0.5 text-[11.5px]">
+            <li>① 表層土體軟弱／高壓縮性（如軟黏土、鬆散填土），淺基礎承載力不足或沉降超標；</li>
+            <li>② 上部結構荷載極重（高層大廈、橋墩），須把荷載傳遞至深層堅硬土層或基岩（Bedrock）；</li>
+            <li>③ 承受巨大水平力、傾覆力矩或上拔力（Uplift / Tension，如高塔、擋土結構、地下室抗浮）；</li>
+            <li>④ 河床／海床沖刷（Scour）或高地下水位影響淺層地基穩定；</li>
+            <li>⑤ 鄰近既有建築物或地下管線，須控制差異沉降及減少開挖影響。</li>
+          </ul>
+        </div>
+      </div>
+    </details>
   `;
 
   const fields = [
@@ -5123,7 +5147,21 @@ function buildPilePaper(key) {
 // -------------------------------------------------------------------------
 function buildTriaxialPaper(key) {
   let title, tests;
-  if (key === '2627') {
+  if (key === '2425') {
+    title = "Q.1 (a) — UU Triaxial Test p'-q' Plot (AY 2024/25 · 10 marks)";
+    tests = [
+      { no: 1, s3: 40, ds: 60, u: 20 },
+      { no: 2, s3: 120, ds: 180, u: 80 },
+      { no: 3, s3: 180, ds: 240, u: 100 }
+    ];
+  } else if (key === '2526') {
+    title = "Q.1 (a) — UU Triaxial Test Mohr Circle Method (AY 2025/26 · 10 marks)";
+    tests = [
+      { no: 1, s3: 70, ds: 110, u: 30 },
+      { no: 2, s3: 180, ds: 200, u: 90 },
+      { no: 3, s3: 240, ds: 270, u: 110 }
+    ];
+  } else if (key === '2627') {
     title = "Q.1 (a) — UU Triaxial Test p'-q' Plot (AY 2026/27 Test · 10 marks)";
     tests = [
       { no: 1, s3: 20, ds: 30, u: 10 },
@@ -5178,11 +5216,22 @@ function buildTriaxialPaper(key) {
   const mapX = v => 50 + (v / maxP) * 320;
   const mapY = v => 170 - (v / maxQ) * 140;
 
+  const r3 = rows[rows.length - 1];
+  const thetaFail = 45 + phiEff / 2;
+  const tauFail3 = r3.q * Math.cos(phiEff * DEG2RAD);
+  const sigFail3 = r3.p - r3.q * Math.sin(phiEff * DEG2RAD);
+
   const bodyHtml = `
     <div class="border-b-2 border-slate-900 pb-2 mb-3 flex flex-wrap justify-between items-baseline gap-2">
       <h2 class="text-base font-bold">${title}</h2>
       <span class="text-xs font-bold">(10 marks)</span>
     </div>
+    ${key === '2526' ? `<div class="mb-2 p-2 rounded border border-indigo-200 bg-indigo-50/70 text-xs text-slate-800">
+      <b>AY 2025/26 Q.1(a)(ii) 補充核對（Test No. 3 破壞面 · 3 marks）：</b>
+      θ = 45° + φ′/2 = <b>${thetaFail.toFixed(1)}°</b> ｜
+      法向應力 σ′<sub>f</sub> = p′₃ − q′₃ sin φ′ = <b>${sigFail3.toFixed(1)} kPa</b> ｜
+      剪應力 τ<sub>f</sub> = q′₃ cos φ′ = <b>${tauFail3.toFixed(1)} kPa</b>
+    </div>` : ''}
     <p class="text-sm mb-2">
       Unconsolidated Undrained (UU) triaxial tests were carried out on a soil sample and its results are summarized in <b>Table Q.1(a)</b> below:
     </p>
@@ -6095,8 +6144,18 @@ function buildOedometerPaper(key) {
         <li>The coefficient of consolidation, <i>c</i><sub>v</sub> (m²/year) of the soil by using the <b>Log-Time method</b>. (Consider one year is 365 days, T<sub>50</sub> = 0.196) <span class="float-right text-xs font-bold">(10 marks)</span></li>
         <li>The coefficient of compressibility, <i>m</i><sub>v</sub> (m²/kN). <span class="float-right text-xs font-bold">(5 marks)</span></li>
         <li>The permeability, <i>k</i> (m/s). <span class="float-right text-xs font-bold">(5 marks)</span></li>
-        <li>Briefly describe the assumptions of <u>One-Dimensional</u> consolidation theory. <span class="float-right text-xs font-bold">(5 marks · 見標準答案核對)</span></li>
+        <li>Briefly describe the assumptions of <u>One-Dimensional</u> consolidation theory. <span class="float-right text-xs font-bold">(5 marks)</span></li>
       </ol>
+      <details id="q3dLogTimeRef" class="mt-2 p-2.5 rounded border border-amber-300 bg-amber-50/70 text-xs">
+        <summary class="cursor-pointer font-bold text-amber-900 select-none">AY 2025/26 Q.3(d) 必背要點：一維固結理論 5 大假設（5 marks）</summary>
+        <ul class="list-disc pl-5 mt-1.5 space-y-0.5 text-[11.5px] text-slate-800 leading-relaxed">
+          <li>土層均質（Homogeneous）、等向且完全飽和（Fully saturated, S<sub>r</sub> = 100%）。</li>
+          <li>土顆粒與孔隙水均不可壓縮（Incompressible），體積縮減完全來自孔隙水排出。</li>
+          <li>壓縮與滲流僅沿垂直單一方向發生（One-dimensional vertical drainage &amp; compression）。</li>
+          <li>滲流服從達西定律（Darcy's Law），且固結過程中滲透係數 <i>k</i> 與體積壓縮係數 <i>m</i><sub>v</sub> 維持常數。</li>
+          <li>應變微小（Small strain），土層厚度變化不影響排水路徑長度 <i>H</i><sub>dr</sub>。</li>
+        </ul>
+      </details>
     `;
 
     const fields = [
@@ -6332,8 +6391,16 @@ function buildOedometerPaper(key) {
     <ol class="list-[lower-roman] pl-6 text-sm space-y-1">
       <li>Determine the coefficient of consolidation, <i>c</i><sub>v</sub> (in m²/year). <span class="float-right text-xs font-bold">(7 marks)</span></li>
       <li>Determine the coefficient of volume compressibility, <i>m</i><sub>v</sub> (in m²/kN). <span class="float-right text-xs font-bold">(5 marks)</span></li>
-      <li>Find the permeability, <i>k</i> (in m/s) of the soil. <span class="float-right text-xs font-bold">(3 marks)</span></li>
+      <li>Find the permeability, <i>k</i> (in m/s) of the soil. <span class="float-right text-xs font-bold">(${key === '2425_2jan' ? 5 : 3} marks)</span></li>
+      ${key === '2425_2jan' ? '<li>Briefly explain the two phases of consolidation taken place in the specimen. <span class="float-right text-xs font-bold">(5 marks)</span></li>' : ''}
     </ol>
+    ${key === '2425_2jan' ? `<details id="q3dRootTimeRef" class="mt-2 p-2.5 rounded border border-amber-300 bg-amber-50/70 text-xs">
+      <summary class="cursor-pointer font-bold text-amber-900 select-none">AY 2024/25 Q.3(d) 必背要點：固結兩大階段（5 marks）</summary>
+      <ul class="list-disc pl-5 mt-1.5 space-y-0.5 text-[11.5px] text-slate-800 leading-relaxed">
+        <li><b>① 主固結（Primary Consolidation）</b>：外加荷載初期由孔隙水承受並產生超孔隙水壓（Excess pore water pressure, u<sub>e</sub>）；隨著水分逐漸排出，u<sub>e</sub> 消散並把荷載轉移至土骨架（Effective stress σ′ 增加），造成主要沉降。</li>
+        <li><b>② 次固結／蠕變（Secondary Consolidation / Creep）</b>：當超孔隙水壓基本消散完畢（u<sub>e</sub> ≈ 0）後，在有效應力維持常數的情況下，黏土顆粒間因黏滯滑移與結構重排而繼續發生緩慢的長期壓縮沉降。</li>
+      </ul>
+    </details>` : ''}
   `;
 
   const fields = [
