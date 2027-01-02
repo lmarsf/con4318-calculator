@@ -299,6 +299,14 @@
 .sfd-tab.active { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
 .sfd-readout { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:#1e40af; background:#dbeafe; padding:2px 8px; border-radius:6px; }
 .sfd-canvas-wrap { position:relative; height:252px; width:100%; }
+.bq4-lookup-guide { margin-top:8px; padding:8px 11px; border-radius:7px; background:#eff6ff; border:1px solid #bfdbfe; font-size:11.5px; line-height:1.55; color:#1e3a8a; }
+.bq4-lookup-guide b { color:#0f172a; }
+.bq4-lookup-guide .bq4-lg-head { font-weight:800; color:#1d4ed8; margin-bottom:3px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.bq4-lookup-guide .bq4-lg-pill { display:inline-block; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; font-weight:700; background:#dbeafe; color:#1e40af; padding:1px 6px; border-radius:4px; margin:0 2px; }
+body.dark-mode .bq4-lookup-guide { background:rgba(30,58,138,0.22); border-color:#3b82f6; color:#dbeafe; }
+body.dark-mode .bq4-lookup-guide b { color:#f8fafc; }
+body.dark-mode .bq4-lookup-guide .bq4-lg-head { color:#93c5fd; }
+body.dark-mode .bq4-lookup-guide .bq4-lg-pill { background:rgba(59,130,246,0.28); color:#bfdbfe; }
 .sfd-canvas-wrap canvas { width:100%; height:100%; display:block; border-radius:6px; cursor:crosshair; touch-action:none; }
 
 /* Dark Mode */
@@ -3819,23 +3827,35 @@ window.renderSymbolab34 = renderSymbolab34;
           </div>`;
       }
     } else {
+      const renderBq4Table83Guide = (pyVal, segHints) => {
+        const hintHtml = segHints.map(h =>
+          `<span class="bq4-lg-pill">${h.lbl}: A?=${h.l1} · B?=${h.p1} · C?=${h.l2} · D?=${h.p2}</span>`
+        ).join(' ');
+        return `<div class="bq4-lookup-guide">
+          <div class="bq4-lg-head">📖 表 8.3(a) 查表內插 3 步口訣（熱軋 UB 查 Table 8.3a，勿誤查焊接梁 8.3b）</div>
+          <div><b>① 鎖定直欄：</b>按翼緣厚度 T 查 Table 3.2 得 <b>p_y = ${pyVal} N/mm²</b>，於 Table 8.3(a) 頂部鎖定 <b>${pyVal}</b> 直欄。</div>
+          <div><b>② 夾住 λ_LT：</b>最左欄每 5 一跳，找出夾住 Prog 4 算出 λ_LT 的上下兩行（λ₁ 與 λ₂）。</div>
+          <div><b>③ 十字抄數入 Prog 4（A? B? C? D?）：</b>順序輸入下限 λ₁ → p_b1 → 上限 λ₂ → p_b2：${hintHtml}</div>
+        </div>`;
+      };
       if (p.kind === 'ch3_q5_cantilever_ltb') {
         const tAB = p.pbAB, tBC = p.pbBC;
         html += `
           <div class="q-body">
             <p><strong>官方講義 Ch3 Q.5（懸臂鋼梁 Case 1 / Case 2 LTB）：</strong>${p.sec}（D=607.6、t=11.1、r<sub>y</sub>=4.88 cm、S<sub>x</sub>=3281 cm³、u=0.870、x=38.0、β<sub>w</sub>=1）。最大剪力 V = <span class="q-val" data-k="Vmax">${p.Vmax}</span> kN；<strong>Case 1（AB 主跨 l<sub>e</sub>=7 m）</strong>：M₂=${p.M2}、M₃=${p.M3}、M₄=${p.M4}、M<sub>max</sub>=${p.MmaxAB} kNm；<strong>Case 2（BC 懸臂 l<sub>e</sub>=3 m）</strong>：M<sub>B</sub>=${p.MmaxBC} kNm（懸臂 m<sub>LT</sub>=1.0）。</p>
+            ${renderBq4Table83Guide(p.py, [{ lbl: 'AB 段', l1: tAB.l1, p1: tAB.p1, l2: tAB.l2, p2: tAB.p2 }, { lbl: 'BC 段', l1: tBC.l1, p1: tBC.p1, l2: tBC.l2, p2: tBC.p2 }])}
             <div class="part-block">
               <div class="part-title">(a) 抗剪承載力檢核 <span class="formula-hint">V_c = p_y t D / √3</span></div>
               <div class="formula-row">剪力容量 V_c = ${blank('Vc','Vmax','kN')}（V = ${p.Vmax} kN &lt; 0.6V_c → 低剪力無折減）</div>
             </div>
             <div class="part-block">
               <div class="part-title">(b) Case 1 主跨 AB LTB（l<sub>e</sub> = 7 m）<span class="formula-hint">Prog 4 Mode 1 &amp; Mode 2</span></div>
-              <div class="formula-row">λ_LT(AB) = ${blank('lamLT_AB','Vmax','')} ｜ 查表 p_b = ${blank('pbAB','Vmax','N/mm²')}（表8.3a: ${tAB.lo}→${tAB.plo}, ${tAB.hi}→${tAB.phi}）｜ M_b(AB) = ${blank('MbAB','Vmax','kNm')}</div>
+              <div class="formula-row">λ_LT(AB) = ${blank('lamLT_AB','Vmax','')} ｜ 查表 p_b = ${blank('pbAB','Vmax','N/mm²')}（表8.3a: ${tAB.l1}→${tAB.p1}, ${tAB.l2}→${tAB.p2}）｜ M_b(AB) = ${blank('MbAB','Vmax','kNm')}</div>
               <div class="formula-row">m_LT(AB) = ${blank('mLT_AB','Vmax','')} ｜ 等效設計彎矩 m_LT·M_max = ${blank('MdesAB','Vmax','kNm')} ≤ M_b</div>
             </div>
             <div class="part-block">
               <div class="part-title">(c) Case 2 懸臂 BC LTB（l<sub>e</sub> = 3 m，m<sub>LT</sub> = 1.0）<span class="formula-hint">Prog 4 Mode 2</span></div>
-              <div class="formula-row">λ_LT(BC) = ${blank('lamLT_BC','Vmax','')} ｜ 查表 p_b = ${blank('pbBC','Vmax','N/mm²')}（表8.3a: ${tBC.lo}→${tBC.plo}, ${tBC.hi}→${tBC.phi}）｜ M_b(BC) = ${blank('MbBC','Vmax','kNm')} &gt; ${p.MmaxBC} kNm</div>
+              <div class="formula-row">λ_LT(BC) = ${blank('lamLT_BC','Vmax','')} ｜ 查表 p_b = ${blank('pbBC','Vmax','N/mm²')}（表8.3a: ${tBC.l1}→${tBC.p1}, ${tBC.l2}→${tBC.p2}）｜ M_b(BC) = ${blank('MbBC','Vmax','kNm')} &gt; ${p.MmaxBC} kNm</div>
             </div>
           </div>`;
       } else if (p.kind === 'hw_asym_beam') {
@@ -3852,6 +3872,7 @@ window.renderSymbolab34 = renderSymbolab34;
                 <td><span class="q-val" data-k="tb">λ=${t.l1}→${t.p1}；λ=${t.l2}→${t.p2}</span></td>
               </tr></tbody>
             </table>
+            ${renderBq4Table83Guide(p.py, [{ lbl: 'AB 段', l1: t.l1, p1: t.p1, l2: t.l2, p2: t.p2 }])}
           </div>
           <div class="answer-section">
             <h3>答題簿列式填空（8 格）</h3>
@@ -3881,6 +3902,7 @@ window.renderSymbolab34 = renderSymbolab34;
                 <td><span class="q-val" data-k="tab">λ=${abT.l1}→${abT.p1}；λ=${abT.l2}→${abT.p2}</span></td>
               </tr></tbody>
             </table>
+            ${renderBq4Table83Guide(p.py, [{ lbl: 'BC 段', l1: bcT.l1, p1: bcT.p1, l2: bcT.l2, p2: bcT.p2 }, { lbl: 'AB 段', l1: abT.l1, p1: abT.p1, l2: abT.l2, p2: abT.p2 }])}
           </div>
           <div class="answer-section">
             <h3>答題簿列式填空（10 格）</h3>
@@ -3906,6 +3928,7 @@ window.renderSymbolab34 = renderSymbolab34;
               <thead><tr><th>r_y</th><th>S_x</th><th>u</th><th>x</th><th>全跨內插區間</th><th>BC 段內插區間</th></tr></thead>
               <tbody><tr><td><span class="q-val" data-k="ry">${p.ry}</span></td><td><span class="q-val" data-k="Sx">${p.Sx}</span></td><td><span class="q-val" data-k="ux">${p.u}</span></td><td><span class="q-val" data-k="ux">${p.x}</span></td><td><span class="q-val" data-k="tbc">λ=${cTab.l1}→${cTab.p1}；λ=${cTab.l2}→${cTab.p2}</span></td><td><span class="q-val" data-k="tbd">λ=${dTab.l1}→${dTab.p1}；λ=${dTab.l2}→${dTab.p2}</span></td></tr></tbody>
             </table>
+            ${renderBq4Table83Guide(p.py, [{ lbl: '全跨 8m', l1: cTab.l1, p1: cTab.p1, l2: cTab.l2, p2: cTab.p2 }, { lbl: 'BC 段 2m', l1: dTab.l1, p1: dTab.p1, l2: dTab.l2, p2: dTab.p2 }])}
           </div>
           <div class="answer-section">
             <h3>答題簿列式填空（12 格）</h3>
