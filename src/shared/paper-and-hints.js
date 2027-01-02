@@ -22,6 +22,7 @@
       code: 'CON4334',
       name: 'Structural Steelwork Design（結構鋼設計）',
       duration: '2 小時 30 分鐘（150 分鐘）',
+      durationMin: 150,
       codeRef: 'HK Code of Practice for the Structural Use of Steel 2011',
       rules: '本試卷模式已隱藏所有初學者提示、公式提示與參考詳解。可按右下角「考場計數機」隨時呼叫全螢幕 Casio fx-50FH / fx-3650P 計算，交卷或切回練習模式後即可查閱詳解。'
     },
@@ -29,6 +30,7 @@
       code: 'CON4342',
       name: 'Geotechnical and Foundation Engineering（岩土與基礎工程）',
       duration: '2 小時 30 分鐘（150 分鐘）',
+      durationMin: 150,
       codeRef: 'GEO Guide 1 / Geoguide 1 & IVE Formula Sheet',
       rules: '本試卷模式已鎖定所有提示卡、PRGM 原始碼與參考回歸線，模擬真實考場紙本閱讀。需要計數時請按右下角「考場計數機」彈出 Casio 模擬器。'
     },
@@ -36,6 +38,7 @@
       code: 'CON4388',
       name: 'Highway, Traffic and Drainage Engineering（道路、交通與排水工程）',
       duration: '2 小時（120 分鐘）',
+      durationMin: 120,
       codeRef: 'HyD TPDM / RD/GN042 / DSD Stormwater Drainage Manual',
       rules: '本試卷模式已鎖定所有初學者提示與 PRGM 原始碼，提供專注 A4 考卷介面。計算時可按右下角「考場計數機」開啟 Casio 全螢幕鍵盤。'
     }
@@ -866,6 +869,104 @@
         border-color: #6366f1 !important;
       }
 
+      /* ===== Phase 29: Paper Mode Countdown Timer, Progress Tracker & Mobile Overflow Guard ===== */
+      .ive-psh-exam-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: #0f172a;
+        color: #f8fafc;
+        border-radius: 8px;
+        padding: 9px 13px;
+        margin-bottom: 10px;
+      }
+      .ive-psh-timer-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .ive-psh-clock {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 18px;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        color: #38bdf8;
+        min-width: 78px;
+      }
+      .ive-psh-clock.warn { color: #fbbf24; }
+      .ive-psh-clock.danger { color: #f87171; }
+      .ive-psh-tbtn {
+        border: 1px solid rgba(148, 163, 184, 0.45);
+        background: rgba(30, 41, 59, 0.95);
+        color: #e2e8f0;
+        border-radius: 6px;
+        padding: 4px 9px;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .ive-psh-tbtn.running {
+        background: #0284c7;
+        border-color: #38bdf8;
+        color: #ffffff;
+      }
+      .ive-psh-prog-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .ive-psh-prog-track {
+        width: 96px;
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.3);
+        overflow: hidden;
+      }
+      .ive-psh-prog-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #38bdf8, #34d399);
+        transition: width 0.2s ease;
+      }
+      .ive-bc-head-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      .ive-bc-calc-jump {
+        border: 1px solid #0f766e;
+        background: #0d9488;
+        color: #ffffff;
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      /* Global Mobile Horizontal Overflow Guard (prevents iOS Safari shrink-to-fit zoom-out) */
+      @media (max-width: 768px) {
+        html, body {
+          max-width: 100% !important;
+          overflow-x: clip !important;
+        }
+        .paper-card, .code-card, .sfd-card, #mainGrid > section {
+          max-width: 100% !important;
+          box-sizing: border-box !important;
+        }
+        .paper-card table, #mainGrid table, pre, .katex-display {
+          max-width: 100% !important;
+          overflow-x: auto !important;
+          -webkit-overflow-scrolling: touch;
+        }
+      }
+
       @media print {
         #ivePaperCalcFab, .ive-psh-actions, #iveBeginnerCoach {
           display: none !important;
@@ -961,8 +1062,20 @@
     toggleBtn.setAttribute('data-bc-action', 'toggle-open');
     toggleBtn.textContent = state.open ? '收起新手提示 ▲' : '展開新手提示 ▼';
 
+    const headActions = document.createElement('div');
+    headActions.className = 'ive-bc-head-actions';
+
+    const calcJumpBtn = document.createElement('button');
+    calcJumpBtn.type = 'button';
+    calcJumpBtn.className = 'ive-bc-calc-jump';
+    calcJumpBtn.setAttribute('data-bc-action', 'open-fs-calc');
+    calcJumpBtn.textContent = '🖩 全螢幕計數機';
+
+    headActions.appendChild(calcJumpBtn);
+    headActions.appendChild(toggleBtn);
+
     head.appendChild(title);
-    head.appendChild(toggleBtn);
+    head.appendChild(headActions);
     coach.appendChild(head);
 
     if (!state.open) return;
@@ -1127,7 +1240,69 @@
     rules.className = 'ive-psh-rules';
     rules.textContent = meta.rules;
 
+    // Built-in Paper Mode Countdown Timer + Live Completion Bar
+    const examBar = document.createElement('div');
+    examBar.className = 'ive-psh-exam-bar';
+
+    const timerGroup = document.createElement('div');
+    timerGroup.className = 'ive-psh-timer-group';
+    const clock = document.createElement('span');
+    clock.id = 'ivePaperClock';
+    clock.className = 'ive-psh-clock';
+    const initMin = meta.durationMin || 150;
+    clock.textContent = `${String(initMin).padStart(2, '0')}:00`;
+
+    const startBtn = document.createElement('button');
+    startBtn.type = 'button';
+    startBtn.id = 'ivePaperTimerToggle';
+    startBtn.className = 'ive-psh-tbtn';
+    startBtn.setAttribute('data-paper-action', 'timer-toggle');
+    startBtn.textContent = '▶ 開始計時';
+
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'ive-psh-tbtn';
+    resetBtn.setAttribute('data-paper-action', 'timer-reset');
+    resetBtn.textContent = '↺ 重置';
+
+    const sprintBtn = document.createElement('button');
+    sprintBtn.type = 'button';
+    sprintBtn.className = 'ive-psh-tbtn';
+    sprintBtn.setAttribute('data-paper-action', 'timer-sprint');
+    sprintBtn.textContent = '⚡ 60分衝刺';
+
+    timerGroup.appendChild(clock);
+    timerGroup.appendChild(startBtn);
+    timerGroup.appendChild(resetBtn);
+    timerGroup.appendChild(sprintBtn);
+
+    const progGroup = document.createElement('div');
+    progGroup.className = 'ive-psh-prog-group';
+    const progText = document.createElement('span');
+    progText.id = 'ivePaperProgText';
+    progText.textContent = '📝 已作答：0 / 0 格';
+    const progTrack = document.createElement('div');
+    progTrack.className = 'ive-psh-prog-track';
+    const progFill = document.createElement('div');
+    progFill.id = 'ivePaperProgFill';
+    progFill.className = 'ive-psh-prog-fill';
+    progTrack.appendChild(progFill);
+    progGroup.appendChild(progText);
+    progGroup.appendChild(progTrack);
+
+    examBar.appendChild(timerGroup);
+    examBar.appendChild(progGroup);
+
+    // Add "交卷並批改檢討" button to header actions
+    const submitBtn = document.createElement('button');
+    submitBtn.type = 'button';
+    submitBtn.className = 'ive-psh-btn';
+    submitBtn.setAttribute('data-paper-action', 'submit-grade');
+    submitBtn.textContent = '✅ 交卷批改';
+    actions.insertBefore(submitBtn, exitBtn);
+
     header.appendChild(top);
+    header.appendChild(examBar);
     header.appendChild(metaRow);
     header.appendChild(rules);
     return header;
@@ -1221,6 +1396,7 @@
             paperBtn.classList.add('ive-paper-active', 'active');
           }
           renderCoach(subject, state);
+          updatePaperProgress();
         }, 0);
       } else {
         renderCoach(subject, state);
@@ -1257,6 +1433,64 @@
       }
     });
 
+    // Paper Mode Built-in Countdown Timer & Live Answer Completion Tracker
+    const defaultSeconds = ((SUBJECT_META[subject] && SUBJECT_META[subject].durationMin) || 150) * 60;
+    let remainingSec = defaultSeconds;
+    let timerHandle = null;
+
+    function formatClock(sec) {
+      const s = Math.max(0, sec);
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function updateClockUi() {
+      const clockEl = document.getElementById('ivePaperClock');
+      const toggleEl = document.getElementById('ivePaperTimerToggle');
+      if (clockEl) {
+        clockEl.textContent = formatClock(remainingSec);
+        clockEl.classList.toggle('warn', remainingSec <= 900 && remainingSec > 300);
+        clockEl.classList.toggle('danger', remainingSec <= 300);
+      }
+      if (toggleEl) {
+        toggleEl.classList.toggle('running', Boolean(timerHandle));
+        toggleEl.textContent = timerHandle ? '⏸ 暫停計時' : (remainingSec === 0 ? '⏰ 時間到' : '▶ 開始計時');
+      }
+    }
+
+    function stopPaperTimer() {
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+      }
+      updateClockUi();
+    }
+
+    function updatePaperProgress() {
+      const txtEl = document.getElementById('ivePaperProgText');
+      const fillEl = document.getElementById('ivePaperProgFill');
+      if (!txtEl || !fillEl) return;
+      const scope =
+        document.getElementById('paperContainer') ||
+        document.querySelector('#mainGrid > section') ||
+        document.body;
+      const inputs = Array.from(scope.querySelectorAll('input[type="text"], input[type="number"], input:not([type])')).filter(
+        (el) => !el.closest('#ivePaperSheetHeader') && !el.closest('#iveBeginnerCoach') && el.offsetParent !== null
+      );
+      const total = inputs.length;
+      const filled = inputs.filter((el) => String(el.value || '').trim().length > 0).length;
+      const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
+      txtEl.textContent = `📝 已作答：${filled} / ${total} 格 (${pct}%)`;
+      fillEl.style.width = `${pct}%`;
+    }
+
+    document.addEventListener('input', () => {
+      if (document.body.classList.contains('ive-paper-mode')) {
+        updatePaperProgress();
+      }
+    });
+
     // Paper Header actions
     paperHeader.addEventListener('click', (e) => {
       const actBtn = e.target.closest('[data-paper-action]');
@@ -1264,7 +1498,42 @@
       const act = actBtn.getAttribute('data-paper-action');
       if (act === 'print') {
         window.print();
+      } else if (act === 'timer-toggle') {
+        if (timerHandle) {
+          stopPaperTimer();
+        } else {
+          if (remainingSec <= 0) remainingSec = defaultSeconds;
+          timerHandle = setInterval(() => {
+            remainingSec = Math.max(0, remainingSec - 1);
+            updateClockUi();
+            if (remainingSec === 0) stopPaperTimer();
+          }, 1000);
+          updateClockUi();
+        }
+      } else if (act === 'timer-reset') {
+        stopPaperTimer();
+        remainingSec = defaultSeconds;
+        updateClockUi();
+      } else if (act === 'timer-sprint') {
+        stopPaperTimer();
+        remainingSec = 60 * 60;
+        updateClockUi();
+      } else if (act === 'submit-grade') {
+        stopPaperTimer();
+        setPaperMode(false);
+        const gradeBtn =
+          document.getElementById('btnGrade') ||
+          document.getElementById('btnCheckAll') ||
+          document.querySelector('[data-a42-click="gradeCurrentPaper"], [data-a88-click="gradeCurrentPaper"], [data-action="grade"]');
+        if (gradeBtn) {
+          gradeBtn.click();
+        } else {
+          const pracBtn =
+            document.getElementById('btnPractice') || document.getElementById('btnModePractice');
+          if (pracBtn) pracBtn.click();
+        }
       } else if (act === 'exit-to-practice') {
+        stopPaperTimer();
         setPaperMode(false);
         const pracBtn =
           document.getElementById('btnPractice') || document.getElementById('btnModePractice');
@@ -1314,6 +1583,10 @@
         } else if (act === 'reset-levels') {
           state.revealedLevel = 0;
           renderCoach(subject, state);
+        } else if (act === 'open-fs-calc') {
+          if (typeof window.__iveToggleCalcFullscreen === 'function') {
+            window.__iveToggleCalcFullscreen();
+          }
         }
         actBtn.blur();
       }
