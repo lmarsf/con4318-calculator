@@ -474,6 +474,13 @@
     style.id = 'ive-paper-hints-css';
     style.textContent = `
       /* ===== Beginner Coach Card (Practice Mode Only) ===== */
+      main.workspace > #iveBeginnerCoach,
+      main.workspace > #ivePaperSheetHeader {
+        grid-column: 1 / -1;
+      }
+      main.workspace > #iveBeginnerCoach {
+        margin-bottom: 0;
+      }
       #iveBeginnerCoach {
         margin: 0 0 14px 0;
         border-radius: 14px;

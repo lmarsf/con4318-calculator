@@ -781,6 +781,24 @@ test('Phases 25-30: Fullscreen Calculator Portal, In-Calc Hints, Exam Paper Mode
 
     // 2. Beginner Coach visible in Practice Mode + Fullscreen Calculator Portal & In-Calc Hints
     await expect(page.locator('#iveBeginnerCoach')).toBeVisible();
+    if (url === '/con4334.html') {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      const layout = await page.evaluate(() => {
+        const paper = document.getElementById('paperContainer')?.getBoundingClientRect();
+        const calc = document.querySelector('aside.calc-column')?.getBoundingClientRect();
+        const coach = document.getElementById('iveBeginnerCoach')?.getBoundingClientRect();
+        return {
+          paperW: paper ? paper.width : 0,
+          calcW: calc ? calc.width : 0,
+          paperLeft: paper ? paper.left : 0,
+          calcLeft: calc ? calc.left : 0,
+          coachW: coach ? coach.width : 0,
+        };
+      });
+      expect(layout.coachW).toBeGreaterThan(800);
+      expect(layout.paperW).toBeGreaterThan(layout.calcW);
+      expect(layout.paperLeft).toBeLessThan(layout.calcLeft);
+    }
     await page.click('#btnCalcFullscreen');
     await expect(page.locator('#iveCalcFsPortal')).toBeVisible();
     await expect(page.locator('#iveCalcModeHint')).toBeVisible();
