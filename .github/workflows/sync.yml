@@ -4,8 +4,22 @@ on:
   push:
     branches: ['main']
   workflow_dispatch:
+    inputs:
+      drive_file_id:
+        description: 'Optional Google Drive ZIP File ID (downloads single file directly)'
+        required: false
+        default: ''
+        type: string
+      commit_message:
+        description: 'Optional commit message'
+        required: false
+        default: 'Auto-sync Vite MPA + Tailwind v4 + PWA repo from Google Drive'
+        type: string
   schedule:
     - cron: '*/15 * * * *'
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 permissions:
   contents: write
@@ -37,33 +51,43 @@ jobs:
         if: github.event_name != 'push'
         env:
           DRIVE_FOLDER_ID: 1iHpjnHkkWWmM_259EX5rmr9sr5mvvwHm
+          DIRECT_FILE_ID: ${{ inputs.drive_file_id }}
         run: |
           python3 - << 'EOF'
           import os, re, shutil, sys, zipfile
           import gdown
 
-          folder_id = os.environ["DRIVE_FOLDER_ID"]
           dl_dir = "drive_dl"
           if os.path.exists(dl_dir):
               shutil.rmtree(dl_dir)
+          os.makedirs(dl_dir, exist_ok=True)
 
-          files = gdown.download_folder(id=folder_id, output=dl_dir, quiet=False)
-          if not files:
-              print("No files downloaded from Public_Deploy folder.")
-              sys.exit(1)
+          direct_id = os.environ.get("DIRECT_FILE_ID", "").strip()
+          if direct_id:
+              latest_zip = os.path.join(dl_dir, "direct_repo.zip")
+              print(f"Downloading single Drive ZIP directly: {direct_id}")
+              res = gdown.download(id=direct_id, output=latest_zip, quiet=False)
+              if not res or not os.path.exists(latest_zip):
+                  print("Direct gdown download failed.")
+                  sys.exit(1)
+          else:
+              folder_id = os.environ["DRIVE_FOLDER_ID"]
+              try:
+                  gdown.download_folder(id=folder_id, output=dl_dir, quiet=False, remaining_ok=True)
+              except Exception as err:
+                  print(f"Warning during folder download (continuing with downloaded files): {err}")
 
-          repo_zips = [
-              p for p in files
-              if re.match(r'^IVE_CIVIL_VITE_PWA_REPO_\d{8}(?:_\d{6})?\.zip$', os.path.basename(p))
-          ]
-          if not repo_zips:
-              print("Downloaded files:", files)
-              print("No IVE_CIVIL_VITE_PWA_REPO_*.zip found.")
-              sys.exit(1)
+              repo_zips = [
+                  os.path.join(dl_dir, f) for f in os.listdir(dl_dir)
+                  if re.match(r'^IVE_CIVIL_VITE_PWA_REPO_\d{8}(?:_\d{6})?\.zip$', f)
+              ]
+              if not repo_zips:
+                  print("No IVE_CIVIL_VITE_PWA_REPO_*.zip found in drive_dl.")
+                  sys.exit(1)
+              repo_zips.sort(key=lambda p: os.path.basename(p), reverse=True)
+              latest_zip = repo_zips[0]
 
-          repo_zips.sort(key=lambda p: os.path.basename(p), reverse=True)
-          latest_zip = repo_zips[0]
-          print(f"Latest Vite repo package: {latest_zip}")
+          print(f"Using Vite repo package: {latest_zip}")
 
           with zipfile.ZipFile(latest_zip, "r") as zf:
               for name in zf.namelist():
@@ -89,6 +113,8 @@ jobs:
 
       - name: Commit and push synced Vite source files if changed
         if: github.event_name != 'push'
+        env:
+          COMMIT_MSG: ${{ inputs.commit_message || 'Auto-sync Vite MPA + Tailwind v4 + PWA repo from Google Drive' }}
         run: |
           if [ -z "$(git status --porcelain)" ]; then
             echo "Repository files are already up to date."
@@ -97,7 +123,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Auto-sync Vite MPA + Tailwind v4 + PWA repo from Google Drive"
+          git commit -m "$COMMIT_MSG"
           git push
 
       - name: Setup Node.js 22
@@ -114,11 +140,49 @@ jobs:
       - name: Build Vite MPA + Tailwind v4 + PWA + SRI
         run: npm run build
 
+      - name: Upload bundle treemap report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-stats
+          path: reports/bundle-stats.html
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package.json') }}
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
       - name: Run Playwright 5-page smoke tests
         run: npm run test:e2e
+
+      - name: Run Lighthouse CI audit on dist
+        if: hashFiles('lighthouserc.json') != ''
+        continue-on-error: true
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          configPath: './lighthouserc.json'
+          uploadArtifacts: true
+
+      - name: Write CI Summary
+        if: always()
+        run: |
+          {
+            echo "## IVE Civil Build & Quality Summary"
+            echo "| Metric | Value |"
+            echo "| :--- | :--- |"
+            echo "| Trigger | \`${{ github.event_name }}\` |"
+            echo "| Commit | \`${{ github.sha }}\` |"
+            echo "| Dist Size | \`$(du -sh dist 2>/dev/null | cut -f1 || echo N/A)\` |"
+            echo "| HTML Pages | \`$(ls -1 dist/*.html 2>/dev/null | wc -l || echo 0)\` |"
+            echo "| Bundle Report | \`$(test -f reports/bundle-stats.html && echo Generated || echo Skipped)\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Playwright report on failure
         if: failure()
