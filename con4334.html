@@ -6185,23 +6185,76 @@ window.renderSymbolab34 = renderSymbolab34;
     }
 
     if (p.kind === 'ch3_q5_cantilever_ltb') {
+      const lowV = round(0.6 * a.Vc, 1);
       return [
-        { k:'Vc', title:'(a) 抗剪承載力檢核', clause:'HK Code Cl. 8.2.1', tex:`V_c = \\dfrac{345\\times 11.1\\times 607.6}{\\sqrt{3}\\times 1000} = \\mathbf{${a.Vc}\\,\\mathrm{kN}}`, unity:{ label:'V / V_c', val:p.Vmax/a.Vc, limit:1.0, ok:a.Vc>=p.Vmax } },
-        { k:'MdesAB', title:'(b) Case 1 主跨 AB LTB (l_e = 7 m)', clause:'HK Code Cl. 8.3.5', tex:`m_{LT} = \\mathbf{${a.mLT_AB}},\\; m_{LT} M_{\\max} = \\mathbf{${a.MdesAB}\\,\\mathrm{kNm}},\\; \\lambda_{LT} = \\mathbf{${a.lamLT_AB}} \\to p_b = ${a.pbAB} \\implies M_b = \\mathbf{${a.MbAB}\\,\\mathrm{kNm}}`, unity:{ label:'m_LT M_max / M_b', val:a.MdesAB/a.MbAB, limit:1.0, ok:a.MbAB>=a.MdesAB } },
-        { k:'MbBC', title:'(c) Case 2 懸臂 BC LTB (l_e = 3 m)', clause:'HK Code Cl. 8.3.5', tex:`\\lambda_{LT} = \\mathbf{${a.lamLT_BC}} \\to p_b = ${a.pbBC} \\implies M_b = \\mathbf{${a.MbBC}\\,\\mathrm{kNm}}`, unity:{ label:'M_B / M_b', val:p.MmaxBC/a.MbBC, limit:1.0, ok:a.MbBC>=p.MmaxBC } }
+        {
+          k:'Vc', title:'(a) 第一步：抗剪承載力與低剪力判別', clause:'HK Code Cl. 8.2.1',
+          tex:`\\begin{aligned}
+            V_c &= \\dfrac{p_y t D}{\\sqrt{3}} = \\dfrac{${p.py}\\times ${p.t}\\times ${p.D}}{\\sqrt{3}\\times 1000} = \\mathbf{${a.Vc}\\,\\mathrm{kN}} \\\\
+            0.6 V_c &= ${lowV}\\,\\mathrm{kN} > V_{\\max} = ${p.Vmax}\\,\\mathrm{kN} \\implies \\text{低剪力，彎矩容量無須折減}
+          \\end{aligned}`,
+          unity:{ label:'V / V_c', val:p.Vmax/a.Vc, limit:1.0, ok:a.Vc>=p.Vmax },
+          note:`題目已給出主跨 AB 四分點彎矩（M₂=${p.M2}、M₃=${p.M3}、M₄=${p.M4}、M_max=${p.MmaxAB} kNm）與懸臂 BC 根部彎矩（M_B=${p.MmaxBC} kNm），可直接進入 Prog 4 計算。`
+        },
+        {
+          k:'MdesAB', title:'(b) Case 1 主跨 AB LTB (l_e = 7 m)', clause:'HK Code Cl. 8.3.5',
+          tex:`\\begin{aligned}
+            m_{LT} &= 0.2 + \\dfrac{0.15(${p.M2}) + 0.5(${p.M3}) + 0.15(${p.M4})}{${p.MmaxAB}} = \\mathbf{${a.mLT_AB}} \\implies m_{LT} M_{\\max} = \\mathbf{${a.MdesAB}\\,\\mathrm{kNm}} \\\\
+            \\lambda_{LT} &= \\mathbf{${a.lamLT_AB}} \\to p_b = ${a.pbAB} \\implies M_b = \\dfrac{${a.pbAB}\\times ${p.Sx}}{1000} = \\mathbf{${a.MbAB}\\,\\mathrm{kNm}}
+          \\end{aligned}`,
+          unity:{ label:'m_LT M_max / M_b', val:a.MdesAB/a.MbAB, limit:1.0, ok:a.MbAB>=a.MdesAB }
+        },
+        {
+          k:'MbBC', title:'(c) Case 2 懸臂 BC LTB (l_e = 3 m)', clause:'HK Code Cl. 8.3.5',
+          tex:`\\lambda_{LT} = \\mathbf{${a.lamLT_BC}} \\to p_b = ${a.pbBC} \\implies M_b = \\dfrac{${a.pbBC}\\times ${p.Sx}}{1000} = \\mathbf{${a.MbBC}\\,\\mathrm{kNm}}`,
+          unity:{ label:'M_B / M_b', val:p.MmaxBC/a.MbBC, limit:1.0, ok:a.MbBC>=p.MmaxBC }
+        }
       ];
     }
     if (p.kind === 'hw_asym_beam') {
+      const halfL = round(p.L / 2, 2);
+      const udlTot = round(p.w * p.L, 2);
+      const z2 = round(p.LAB * 0.25, 2), z3 = round(p.LAB * 0.5, 2), z4 = round(p.LAB * 0.75, 2);
       return [
-        { k:'RA', title:'(a)–(b) 支座反力與最大彎矩', clause:'Statics', tex:`R_A = \\mathbf{${a.RA}\\,\\mathrm{kN}},\\quad R_C = \\mathbf{${a.RC}\\,\\mathrm{kN}},\\quad M_B = \\mathbf{${a.MB}\\,\\mathrm{kNm}}` },
-        { k:'Mb', title:'(c) AB 段 LTB 檢核 (L_E = 5 m)', clause:'HK Code Cl. 8.3.5', tex:`m_{LT} = \\mathbf{${a.mLT}},\\; m_{LT} M_{\\max} = \\mathbf{${a.mLT_Mx}\\,\\mathrm{kNm}},\\; \\lambda_{LT} = \\mathbf{${a.lamLT}} \\to p_b = ${a.pb} \\implies M_b = \\mathbf{${a.Mb}\\,\\mathrm{kNm}}`, unity:{ label:'m_LT M_max / M_b', val:a.mLT_Mx/a.Mb, limit:1.0, ok:a.Mb>=a.mLT_Mx } }
+        {
+          k:'RA', title:'(a)–(b) 第一步：支座反力與 AB 段關鍵彎矩完整算法', clause:'Statics',
+          tex:`\\begin{aligned}
+            \\Sigma M_C = 0:\quad R_A(${p.L}) &= ${p.PB}(${p.LBC}) + (${p.w}\\times ${p.L})(${halfL}) = ${round(p.PB*p.LBC,1)} + ${round(udlTot*halfL,1)} \\implies R_A = \\mathbf{${a.RA}\\,\\mathrm{kN}} \\\\
+            \\Sigma F_y = 0:\quad R_C &= ${p.PB} + ${p.w}(${p.L}) - ${a.RA} = \\mathbf{${a.RC}\\,\\mathrm{kN}} \\\\
+            M_B &= R_A(${p.LAB}) - \\tfrac{1}{2}(${p.w})(${p.LAB})^2 = ${a.RA}(${p.LAB}) - ${round(0.5*p.w*p.LAB*p.LAB,2)} = \\mathbf{${a.MB}\\,\\mathrm{kNm}} \\\\
+            \\text{四分點 } M(z) &= R_A z - \\tfrac{1}{2}w z^2 \\implies M_2(${z2})=\\mathbf{${p.M2}},\\; M_3(${z3})=\\mathbf{${p.M3}},\\; M_4(${z4})=\\mathbf{${p.M4}}\\,\\mathrm{kNm}
+          \\end{aligned}`,
+          note:'AB 段長 5 m 平分四等份：z = 1.25 m、2.5 m、3.75 m，直接代同一條切面公式 M(z) = R_A·z − ½w·z²，即可輸入 Prog 4 Mode 1。'
+        },
+        {
+          k:'Mb', title:'(c) AB 段 LTB 檢核 (L_E = 5 m)', clause:'HK Code Cl. 8.3.5',
+          tex:`\\begin{aligned}
+            m_{LT} &= 0.2 + \\dfrac{0.15(${p.M2}) + 0.5(${p.M3}) + 0.15(${p.M4})}{${a.MB}} = \\mathbf{${a.mLT}} \\implies m_{LT} M_{\\max} = \\mathbf{${a.mLT_Mx}\\,\\mathrm{kNm}} \\\\
+            \\lambda_{LT} &= \\mathbf{${a.lamLT}} \\to p_b = ${a.pb} \\implies M_b = \\dfrac{${a.pb}\\times ${p.Sx}}{1000} = \\mathbf{${a.Mb}\\,\\mathrm{kNm}}
+          \\end{aligned}`,
+          unity:{ label:'m_LT M_max / M_b', val:a.mLT_Mx/a.Mb, limit:1.0, ok:a.Mb>=a.mLT_Mx }
+        }
       ];
     }
     if (p.kind === 'overhang_ft') {
+      const LBD = p.LBC + p.LCD;
+      const halfBD = round(LBD / 2, 2);
+      const udlMom = round(p.w * LBD * halfBD, 1);
+      const pcMom = round(p.PC * p.LBC, 1);
+      const paMom = round(p.PA * p.LAB, 1);
       return [
-        { k:'RB', title:'(a)–(b) 支座反力與關鍵彎矩', clause:'Statics', tex:`R_B = \\mathbf{${a.RB}\\,\\mathrm{kN}},\\; R_D = \\mathbf{${a.RD}\\,\\mathrm{kN}},\\; |M_B| = \\mathbf{${a.MB}\\,\\mathrm{kNm}},\\; M_C = \\mathbf{${a.MC}\\,\\mathrm{kNm}}` },
-        { k:'Mb_bc', title:'(c) BC 段 LTB (L_E = 6 m)', clause:'HK Code Cl. 8.3.5', tex:`\\lambda_{LT} = \\mathbf{${a.lamLT_bc}} \\to p_b = ${a.pb_bc} \\implies M_b = \\mathbf{${a.Mb_bc}\\,\\mathrm{kNm}}`, unity:{ label:'M_C / M_b(BC)', val:a.MC/a.Mb_bc, limit:1.0, ok:a.Mb_bc>=a.MC } },
-        { k:'Mb_ab', title:'(d) AB 懸臂段 LTB (L_E = 4 m)', clause:'HK Code Cl. 8.3.5', tex:`\\lambda_{LT} = \\mathbf{${a.lamLT_ab}} \\to p_b = ${a.pb_ab} \\implies M_b = \\mathbf{${a.Mb_ab}\\,\\mathrm{kNm}}`, unity:{ label:'|M_B| / M_b(AB)', val:a.MB/a.Mb_ab, limit:1.0, ok:a.Mb_ab>=a.MB } }
+        {
+          k:'RB', title:'(a)–(b) 第一步：支座反力與關鍵彎矩完整算法', clause:'Statics',
+          tex:`\\begin{aligned}
+            \\Sigma M_B = 0:\quad R_D(${LBD}) + ${p.PA}(${p.LAB}) &= (${p.w}\\times ${LBD})(${halfBD}) + ${p.PC}(${p.LBC}) = ${udlMom} + ${pcMom} \\implies R_D = \\dfrac{${round(udlMom+pcMom-paMom,1)}}{${LBD}} = \\mathbf{${a.RD}\\,\\mathrm{kN}} \\\\
+            \\Sigma F_y = 0:\quad R_B &= ${p.PA} + (${p.w}\\times ${LBD}) + ${p.PC} - ${a.RD} = \\mathbf{${a.RB}\\,\\mathrm{kN}} \\\\
+            M_B\,(\\text{由 A 左切}) &= -${p.PA} \\times ${p.LAB} = -${a.MB}\\,\\mathrm{kNm} \\implies |M_B| = \\mathbf{${a.MB}\\,\\mathrm{kNm}} \\\\
+            M_C\,(\\text{由 D 右切}) &= R_D(${p.LCD}) - \\tfrac{1}{2}(${p.w})(${p.LCD})^2 = ${a.RD}(${p.LCD}) - ${round(0.5*p.w*p.LCD*p.LCD,1)} = \\mathbf{${a.MC}\\,\\mathrm{kNm}}
+          \\end{aligned}`,
+          note:'防呆口訣：對 B 點取矩搵 R_D（式內只出現 R_D）；UDL 永遠寫成「總力 (w·L_BD) × 中點力臂 (L_BD/2)」，切勿漏乘力臂。'
+        },
+        { k:'Mb_bc', title:'(c) BC 段 LTB (L_E = 6 m)', clause:'HK Code Cl. 8.3.5', tex:`\\lambda_{LT} = \\mathbf{${a.lamLT_bc}} \\to p_b = ${a.pb_bc} \\implies M_b = \\dfrac{${a.pb_bc}\\times ${p.Sx}}{1000} = \\mathbf{${a.Mb_bc}\\,\\mathrm{kNm}}`, unity:{ label:'M_C / M_b(BC)', val:a.MC/a.Mb_bc, limit:1.0, ok:a.Mb_bc>=a.MC } },
+        { k:'Mb_ab', title:'(d) AB 懸臂段 LTB (L_E = 4 m)', clause:'HK Code Cl. 8.3.5', tex:`\\lambda_{LT} = \\mathbf{${a.lamLT_ab}} \\to p_b = ${a.pb_ab} \\implies M_b = \\dfrac{${a.pb_ab}\\times ${p.Sx}}{1000} = \\mathbf{${a.Mb_ab}\\,\\mathrm{kNm}}`, unity:{ label:'|M_B| / M_b(AB)', val:a.MB/a.Mb_ab, limit:1.0, ok:a.Mb_ab>=a.MB } }
       ];
     }
 
@@ -6210,9 +6263,14 @@ window.renderSymbolab34 = renderSymbolab34;
     const lamD = round(100 * p.seg / p.ry, 2), vD = round(Math.pow(1 + 0.05 * Math.pow(lamD / p.x, 2), -0.25), 4);
     return [
       {
-        k: 'MC', title: '(a)–(b) 支座反力與關鍵彎矩 (3m + 4m)', clause: 'Statics',
-        tex: `V_A = V_E = \\dfrac{3(${p.P}) + ${p.w}(${p.L})}{2} = \\mathbf{${a.VA}\\,\\mathrm{kN}},\\quad M_B = M_D = \\mathbf{${a.MB}\\,\\mathrm{kNm}},\\quad M_C = \\mathbf{${a.MC}\\,\\mathrm{kNm}}`,
-        note: '完整剪力圖 SFD 與彎矩圖 BMD 請對照頁首互動 Canvas 圖表。'
+        k: 'MC', title: '(a)–(b) 第一步：支座反力與四分點彎矩完整算法 (3m + 4m)', clause: 'Statics',
+        tex: `\\begin{aligned}
+          V_A = V_E &= \\dfrac{3(${p.P}) + ${p.w}(${p.L})}{2} = \\mathbf{${a.VA}\\,\\mathrm{kN}} \\\\
+          M_2 = M_B\,(x=2\\,\\mathrm{m}) &= ${a.VA}(2) - \\tfrac{1}{2}(${p.w})(2)^2 = ${round(a.VA*2,1)} - ${round(0.5*p.w*4,1)} = \\mathbf{${a.MB}\\,\\mathrm{kNm}} \\\\
+          M_3 = M_C\,(x=4\\,\\mathrm{m}) &= ${a.VA}(4) - ${p.P}(4-2) - \\tfrac{1}{2}(${p.w})(4)^2 = ${round(a.VA*4,1)} - ${p.P*2} - ${round(0.5*p.w*16,1)} = \\mathbf{${a.MC}\\,\\mathrm{kNm}} \\\\
+          \\text{對稱：}\quad M_4 &= M_D = M_B = \\mathbf{${a.MB}\\,\\mathrm{kNm}},\\qquad M_{\\max} = M_C = \\mathbf{${a.MC}\\,\\mathrm{kNm}}
+        \\end{aligned}`,
+        note: '切面公式 M(x) = V_A·x − ½w·x² − ΣP_i(x − a_i)（只減去位於 x 左邊的集中力）；完整 SFD／BMD 見頁首互動圖。'
       },
       {
         k: 'mLT_c', title: '(c) 全跨無中間束制 m_LT 計算 (13 marks)', clause: 'HK Code Table 8.4a',
@@ -6342,12 +6400,12 @@ window.renderSymbolab34 = renderSymbolab34;
     Vc:       { keys:['Vc'], formula:String.raw`V_c = \dfrac{p_y t D}{\sqrt{3}}` },
     MdesAB:   { keys:['lamLT_AB','pbAB','MbAB','mLT_AB','MdesAB'], formula:String.raw`\lambda_{LT} = u v \lambda \sqrt{\beta_w},\quad M_b = p_b S_x,\quad m_{LT} M_{\max} \le M_b` },
     MbBC:     { keys:['lamLT_BC','pbBC','MbBC'], formula:String.raw`\lambda_{LT} = u v \lambda \sqrt{\beta_w},\qquad M_b = p_b S_x \ge M_B` },
-    RA:       { keys:['RA','RC','MB'], formula:String.raw`\Sigma M = 0 \implies R_A, R_C,\qquad M_{\max} = M_B` },
+    RA:       { keys:['RA','RC','MB'], formula:String.raw`\Sigma M_C=0:\; R_A L = P_B L_{BC} + (wL)\tfrac{L}{2},\quad R_C = P_B+wL-R_A,\quad M(z)=R_A z-\tfrac{1}{2}w z^2` },
     Mb:       { keys:['mLT','mLT_Mx','lamLT','pb','Mb'], formula:String.raw`m_{LT} = 0.2 + \dfrac{0.15 M_2 + 0.5 M_3 + 0.15 M_4}{M_{\max}},\quad M_b = p_b S_x` },
-    RB:       { keys:['RB','RD','MB','MC'], formula:String.raw`\Sigma M = 0 \implies R_B, R_D,\qquad |M_B|, M_C` },
+    RB:       { keys:['RB','RD','MB','MC'], formula:String.raw`\Sigma M_B=0:\; R_D L_{BD}+P_A L_{AB} = (w L_{BD})\tfrac{L_{BD}}{2}+P_C L_{BC},\quad M_B=-P_A L_{AB},\quad M_C=R_D L_{CD}-\tfrac{1}{2}w L_{CD}^2` },
     Mb_bc:    { keys:['lamLT_bc','pb_bc','Mb_bc'], formula:String.raw`\lambda_{LT} = u v \lambda \sqrt{\beta_w},\qquad M_b = p_b S_x \ge M_C` },
     Mb_ab:    { keys:['lamLT_ab','pb_ab','Mb_ab'], formula:String.raw`\lambda_{LT} = u v \lambda \sqrt{\beta_w},\qquad M_b = p_b S_x \ge |M_B|` },
-    MC:       { keys:['VA','MB','MC'], formula:String.raw`V_A = V_E = \dfrac{3 P + w L}{2},\qquad M_B = M_D,\quad M_C` },
+    MC:       { keys:['VA','MB','MC'], formula:String.raw`V_A=\dfrac{3P+wL}{2},\quad M_2=M_B=V_A(2)-\tfrac{1}{2}w(2)^2,\quad M_3=M_C=V_A(4)-P(2)-\tfrac{1}{2}w(4)^2` },
     mLT_c:    { keys:['mLT_c','mLT_Mx_c','lamLT_c','pb_c','Mb_c'], formula:String.raw`m_{LT} = 0.2 + \dfrac{0.15 M_2 + 0.5 M_3 + 0.15 M_4}{M_{\max}},\quad \lambda_{LT} = u v \lambda,\quad m_{LT} M_x \le M_b` },
     Mb_c:     { keys:['lamLT_c','pb_c','Mb_c'], formula:String.raw`\lambda_{LT} = u v \lambda \sqrt{\beta_w},\qquad M_b = p_b S_x` },
     Mb_d:     { keys:['mLT_Mx_d','lamLT_d','pb_d','Mb_d'], formula:String.raw`m_{LT} M_x = 0.90 M_C \le M_b = p_b S_x` }
