@@ -42,21 +42,21 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-      <button id="btnCheatSheet" type="button" onclick="openCheatSheetDrawer()" title="開啟本科核心公式與 Casio 變數速查抽屜"
+      <button id="btnCheatSheet" type="button" data-a88-click="openCheatSheetDrawer" title="開啟本科核心公式與 Casio 變數速查抽屜"
         class="text-[11px] bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 px-2.5 py-1 rounded-full text-sky-200 font-bold transition">
         公式速查
       </button>
-      <button onclick="downloadHtmlBackup()" title="將目前整份網頁下載成離線 HTML 備份檔"
+      <button data-a88-click="downloadHtmlBackup" title="將目前整份網頁下載成離線 HTML 備份檔"
         class="text-[11px] bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 px-2.5 py-1 rounded-full text-emerald-200 font-bold transition">
         💾 備份 HTML
       </button>
-      <button onclick="toggleTabletSwap()" title="左右互換計數機與試卷位置" class="hidden md:inline-flex items-center text-[11px] bg-white/10 hover:bg-white/20 border border-white/20 px-2 py-1 rounded-full text-slate-200 font-bold transition">⇄ 左右互換</button>
-      <button id="btnTabletStack" onclick="toggleTabletStack()" title="切換雙欄或單欄檢視" class="hidden md:inline-flex items-center text-[11px] bg-white/10 hover:bg-white/20 border border-white/20 px-2 py-1 rounded-full text-slate-200 font-bold transition">⛶ 單欄展開</button>
-      <button id="btnSpeedDrillHeader" onclick="openMnemonicDrill()" title="60 秒「見字入數」變數與連問防呆速測" class="text-[11px] bg-teal-500/25 hover:bg-teal-500/40 border border-teal-300/60 px-2.5 py-1 rounded-full text-teal-100 font-extrabold transition shadow-sm">⚡ 60秒見字入數速測</button>
-      <button id="btnUnlockHeader" onclick="openUnlockModal(activeCodeTab || 1)" class="text-[11px] bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 px-2.5 py-1 rounded-full text-amber-200 font-extrabold transition shadow-sm">🔓 解鎖程式碼 (轉數快 $38)</button>
+      <button data-a88-click="toggleTabletSwap" title="左右互換計數機與試卷位置" class="hidden md:inline-flex items-center text-[11px] bg-white/10 hover:bg-white/20 border border-white/20 px-2 py-1 rounded-full text-slate-200 font-bold transition">⇄ 左右互換</button>
+      <button id="btnTabletStack" data-a88-click="toggleTabletStack" title="切換雙欄或單欄檢視" class="hidden md:inline-flex items-center text-[11px] bg-white/10 hover:bg-white/20 border border-white/20 px-2 py-1 rounded-full text-slate-200 font-bold transition">⛶ 單欄展開</button>
+      <button id="btnSpeedDrillHeader" data-a88-click="openMnemonicDrill" title="60 秒「見字入數」變數與連問防呆速測" class="text-[11px] bg-teal-500/25 hover:bg-teal-500/40 border border-teal-300/60 px-2.5 py-1 rounded-full text-teal-100 font-extrabold transition shadow-sm">⚡ 60秒見字入數速測</button>
+      <button id="btnUnlockHeader" data-a88-click="openUnlockModal" class="text-[11px] bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 px-2.5 py-1 rounded-full text-amber-200 font-extrabold transition shadow-sm">🔓 解鎖程式碼 (轉數快 $38)</button>
       <div class="inline-flex bg-white/10 border border-white/20 rounded-full p-0.5 text-xs font-bold">
-        <button id="btnModeExam" onclick="setAppMode('exam')" class="px-3 py-1 rounded-full bg-emerald-600 text-white transition">🎓 考試模式</button>
-        <button id="btnModePractice" onclick="setAppMode('practice')" class="px-3 py-1 rounded-full text-slate-200 hover:text-white transition">📘 練習模式</button>
+        <button id="btnModeExam" data-a88-click="setAppMode" data-a88-a1="exam" class="px-3 py-1 rounded-full bg-emerald-600 text-white transition">🎓 考試模式</button>
+        <button id="btnModePractice" data-a88-click="setAppMode" data-a88-a1="practice" class="px-3 py-1 rounded-full text-slate-200 hover:text-white transition">📘 練習模式</button>
       </div>
     </div>
   </div>
@@ -65,10 +65,10 @@
   <div class="bg-slate-800 border-t border-slate-700/80">
     <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap gap-1.5" id="topicButtons">
-        <button data-topic="1" onclick="selectTopic(1)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition">B1 交通增長與時空圖 (Prog 1)</button>
-        <button data-topic="2" onclick="selectTopic(2)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">B2 視距與豎曲線 (Prog 2)</button>
-        <button data-topic="3" onclick="selectTopic(3)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">B3 路面設計 RD/GN042 (Prog 3)</button>
-        <button data-topic="4" onclick="selectTopic(4)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">B4 排水管流量 (Prog 4)</button>
+        <button data-topic="1" data-a88-click="selectTopic" data-a88-a1="1" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition">B1 交通增長與時空圖 (Prog 1)</button>
+        <button data-topic="2" data-a88-click="selectTopic" data-a88-a1="2" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">B2 視距與豎曲線 (Prog 2)</button>
+        <button data-topic="3" data-a88-click="selectTopic" data-a88-a1="3" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">B3 路面設計 RD/GN042 (Prog 3)</button>
+        <button data-topic="4" data-a88-click="selectTopic" data-a88-a1="4" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">B4 排水管流量 (Prog 4)</button>
       </div>
       <div class="flex flex-wrap items-center gap-1.5" id="paperButtons"></div>
     </div>
@@ -79,7 +79,7 @@
 <div id="betaNoticeBar" class="bg-amber-50 border-b border-amber-200 text-amber-950 text-xs px-3 sm:px-5 py-1.5">
   <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
     <span><strong>🧪 CON4388 測試版 (BETA)：</strong>全套 4 題網頁模擬器與列式練習完全免費；實體 Casio fx-50FH / fx-3650P 程式碼可透過轉數快 <strong>3714615</strong> 解鎖。</span>
-    <button onclick="document.getElementById('betaNoticeBar').classList.add('hidden')" class="text-amber-800 hover:text-amber-950 font-bold">收起 ✕</button>
+    <button data-a88-click="hideBetaNotice" class="text-amber-800 hover:text-amber-950 font-bold">收起 ✕</button>
   </div>
 </div>
 <main id="mainGrid" class="max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4 flex-1 grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
@@ -151,25 +151,25 @@
           </div>
           <div class="flex items-center justify-between pt-1">
             <span class="text-[10px] text-slate-400">⚠️ 標註 ①→② 為同字母連續提示防呆</span>
-            <button type="button" onclick="openMnemonicDrill()" class="px-2 py-0.5 rounded bg-teal-600 hover:bg-teal-500 text-white text-[10px] font-bold transition">⚡ 60 秒速測</button>
+            <button type="button" data-a88-click="openMnemonicDrill" class="px-2 py-0.5 rounded bg-teal-600 hover:bg-teal-500 text-white text-[10px] font-bold transition">⚡ 60 秒速測</button>
           </div>
         </div>
       </details>
 
       <!-- Program Quick-Run Row -->
       <div class="grid grid-cols-4 gap-1.5 mb-2">
-        <button id="btnPrg1" onclick="startProgram(1)" class="key-btn key-prg py-1.5 text-xs">Prog 1<span class="block text-[9px] font-normal opacity-80">交通/時空</span></button>
-        <button id="btnPrg2" onclick="startProgram(2)" class="key-btn key-prg py-1.5 text-xs">Prog 2<span class="block text-[9px] font-normal opacity-80">視距/豎曲</span></button>
-        <button id="btnPrg3" onclick="startProgram(3)" class="key-btn key-prg py-1.5 text-xs">Prog 3<span class="block text-[9px] font-normal opacity-80">路面荷載</span></button>
-        <button id="btnPrg4" onclick="startProgram(4)" class="key-btn key-prg py-1.5 text-xs">Prog 4<span class="block text-[9px] font-normal opacity-80">排水管</span></button>
+        <button id="btnPrg1" data-a88-click="startProgram" data-a88-a1="1" class="key-btn key-prg py-1.5 text-xs">Prog 1<span class="block text-[9px] font-normal opacity-80">交通/時空</span></button>
+        <button id="btnPrg2" data-a88-click="startProgram" data-a88-a1="2" class="key-btn key-prg py-1.5 text-xs">Prog 2<span class="block text-[9px] font-normal opacity-80">視距/豎曲</span></button>
+        <button id="btnPrg3" data-a88-click="startProgram" data-a88-a1="3" class="key-btn key-prg py-1.5 text-xs">Prog 3<span class="block text-[9px] font-normal opacity-80">路面荷載</span></button>
+        <button id="btnPrg4" data-a88-click="startProgram" data-a88-a1="4" class="key-btn key-prg py-1.5 text-xs">Prog 4<span class="block text-[9px] font-normal opacity-80">排水管</span></button>
       </div>
 
       {{> casio-keypad}}
       <!-- Collapsible Register Inspector & Casio Code Drawer -->
     <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
       <div class="flex border-b border-slate-200 text-xs font-bold">
-        <button onclick="toggleDrawer('reg')" id="tabDrawerReg" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">記憶體暫存器 (A–M)</button>
-        <button onclick="toggleDrawer('code')" id="tabDrawerCode" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-slate-100 text-slate-700 border-l border-slate-200 transition">查看 4 條計數機程式碼</button>
+        <button data-a88-click="toggleDrawer" data-a88-a1="reg" id="tabDrawerReg" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">記憶體暫存器 (A–M)</button>
+        <button data-a88-click="toggleDrawer" data-a88-a1="code" id="tabDrawerCode" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-slate-100 text-slate-700 border-l border-slate-200 transition">查看 4 條計數機程式碼</button>
       </div>
       <div id="drawerReg" class="hidden p-3 bg-slate-50/70">
         <div id="regGrid" class="grid grid-cols-4 gap-1.5 text-xs font-mono"></div>
@@ -177,14 +177,14 @@
       <div id="drawerCode" class="hidden p-3 bg-slate-900 text-slate-100">
         <div class="flex items-center justify-between gap-1.5 mb-2">
           <div class="flex gap-1">
-            <button onclick="showCodeTab(1)" class="code-tab-btn px-2 py-0.5 rounded bg-emerald-600 text-[11px] font-bold">P1</button>
-            <button onclick="showCodeTab(2)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P2</button>
-            <button onclick="showCodeTab(3)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P3</button>
-            <button onclick="showCodeTab(4)" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P4</button>
+            <button data-a88-click="showCodeTab" data-a88-a1="1" class="code-tab-btn px-2 py-0.5 rounded bg-emerald-600 text-[11px] font-bold">P1</button>
+            <button data-a88-click="showCodeTab" data-a88-a1="2" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P2</button>
+            <button data-a88-click="showCodeTab" data-a88-a1="3" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P3</button>
+            <button data-a88-click="showCodeTab" data-a88-a1="4" class="code-tab-btn px-2 py-0.5 rounded bg-slate-700 text-[11px] font-bold">P4</button>
           </div>
           <div class="flex items-center gap-1.5">
-            <button id="btnCodeUnlockInline" onclick="openUnlockModal(activeCodeTab || 1)" class="px-2.5 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold transition">🔓 轉數快 $38 解鎖</button>
-            <button id="btnCodeCopy" onclick="copyActiveProgCode()" class="hidden px-2.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold">複製程式碼</button>
+            <button id="btnCodeUnlockInline" data-a88-click="openUnlockModal" class="px-2.5 py-0.5 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold transition">🔓 轉數快 $38 解鎖</button>
+            <button id="btnCodeCopy" data-a88-click="copyActiveProgCode" class="hidden px-2.5 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-[11px] font-bold">複製程式碼</button>
           </div>
         </div>
         <div id="codeCapacityMeter" class="mb-2 p-2 rounded-lg bg-slate-800/90 border border-slate-700/80"></div>
@@ -205,19 +205,19 @@
     <div id="examToolsBar" class="no-print bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex flex-wrap items-center gap-1.5">
         <span class="font-extrabold text-slate-700">⏱ 倒數計時</span>
-        <select id="timerPreset" onchange="resetExamTimer()" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-700 text-xs">
+        <select id="timerPreset" data-a88-change="resetExamTimer" class="px-2 py-1 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-700 text-xs">
           <option value="30">30 分鐘</option>
           <option value="60" selected>60 分鐘</option>
           <option value="120">120 分鐘</option>
         </select>
         <span id="examTimerDisplay" class="font-mono font-black text-sm px-2.5 py-0.5 rounded-lg bg-slate-900 text-emerald-300 tracking-wider">60:00</span>
-        <button id="btnTimerToggle" onclick="toggleExamTimer()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold transition">▶ 開始</button>
-        <button onclick="resetExamTimer()" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">↺ 重設</button>
+        <button id="btnTimerToggle" data-a88-click="toggleExamTimer" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold transition">▶ 開始</button>
+        <button data-a88-click="resetExamTimer" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">↺ 重設</button>
       </div>
       <div class="flex flex-wrap items-center gap-1.5">
         <span id="autoSaveBadge" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">💾 自動存檔就緒</span>
-        <button id="btnMistakeLog" onclick="openMistakeModal()" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold transition">📒 錯題本 (0)</button>
-        <button onclick="window.print()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold transition">🖨 列印試卷</button>
+        <button id="btnMistakeLog" data-a88-click="openMistakeModal" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold transition">📒 錯題本 (0)</button>
+        <button data-a88-click="printPage" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-bold transition">🖨 列印試卷</button>
       </div>
     </div>
 
@@ -991,7 +991,7 @@ function updateCalcUI() {
   const warnBox = document.getElementById('calcSanityWarn');
   if (warnBox) {
     if (calcSanityMsg) {
-      warnBox.innerHTML = `<span>⚠️ ${escapeHtml(calcSanityMsg)}</span><button type="button" onclick="undoCalcStep()" class="shrink-0 px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white font-bold text-[10px]">↩ 退回重打</button>`;
+      warnBox.innerHTML = `<span>⚠️ ${escapeHtml(calcSanityMsg)}</span><button type="button" data-a88-click="undoCalcStep" class="shrink-0 px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white font-bold text-[10px]">↩ 退回重打</button>`;
       warnBox.classList.remove('hidden');
     } else {
       warnBox.classList.add('hidden');
@@ -1286,9 +1286,9 @@ function renderHistoryChips() {
     const label = appMode === 'practice' ? `<span class="text-slate-400 mr-1">${escapeHtml(item.tag)}:</span>` : '';
     return `
       <span draggable="true"
-        ondragstart="onChipDragStart(event, ${idx})"
-        ontouchstart="onTouchDragStart(event, ${idx})"
-        onclick="insertToActiveField(${item.val})"
+        data-a88-dragstart-idx="${idx}"
+        data-a88-touchstart-idx="${idx}"
+        data-a88-click="insertToActiveField" data-a88-a1="${item.val}"
         title="點擊直接填入選中格，或按住拖拉至任意答題框"
         class="drag-chip inline-flex items-center px-2 py-0.5 rounded-md bg-slate-800 hover:bg-emerald-700 border border-slate-600 text-[11px] font-mono font-bold text-teal-300 transition">
         <span class="opacity-50 mr-1">⠿</span>${label}${escapeHtml(shown)}
@@ -1685,15 +1685,15 @@ function renderInlineBlank(id, practiceHint = '數值', widthPx = 74) {
     : '';
   return `
     <span data-ans-card="${id}"
-      ondragover="onAnsDragOver(event)"
-      ondragenter="onAnsDragEnter(event, this)"
-      ondragleave="onAnsDragLeave(event, this)"
-      ondrop="onAnsDrop(event, '${id}', this)"
+      data-a88-dragover="1"
+      data-a88-dragenter="1"
+      data-a88-dragleave="1"
+      data-a88-drop="ans" data-a88-drop-id="${id}"
       class="eq-blank-wrap ${cls} ${isAct ? 'active-target-card' : ''}">
       <input type="text" inputmode="decimal" data-ans-input="${id}" value="${val}"
         style="width:${Math.max(widthPx, 76)}px"
-        onfocus="setActiveField('${id}', 'ans')"
-        oninput="onAnsChange('${id}', this.value)"
+        data-a88-focus="ans" data-a88-focus-id="${id}"
+        data-a88-input="onAnsChange" data-a88-in-id="${id}"
         placeholder="${escapeHtml(ph)}"
         class="eq-blank-input">
     </span>${feedback}`;
@@ -1708,15 +1708,15 @@ function renderSubBlank(id, practiceHint = '', widthPx = 48) {
   const tip = g && !g.ok ? `正確代入值：${Number(g.expected.toFixed(4))}` : '填入或由計數機拖拉數值';
   return `
     <span data-sub-card="${id}" title="${escapeHtml(tip)}"
-      ondragover="onAnsDragOver(event)"
-      ondragenter="onAnsDragEnter(event, this)"
-      ondragleave="onAnsDragLeave(event, this)"
-      ondrop="onSubDrop(event, '${id}', this)"
+      data-a88-dragover="1"
+      data-a88-dragenter="1"
+      data-a88-dragleave="1"
+      data-a88-drop="sub" data-a88-drop-id="${id}"
       class="eq-sub-wrap ${cls} ${isAct ? 'active-sub-wrap' : ''}">
       <input type="text" inputmode="decimal" data-sub-input="${id}" value="${val}"
         style="width:${widthPx}px"
-        onfocus="setActiveField('${id}', 'sub')"
-        oninput="onSubChange('${id}', this.value)"
+        data-a88-focus="sub" data-a88-focus-id="${id}"
+        data-a88-input="onSubChange" data-a88-in-id="${id}"
         placeholder="${escapeHtml(ph)}"
         class="eq-sub-input">
     </span>`;
@@ -2424,7 +2424,7 @@ function renderConceptLabHtml(topicId) {
         <span id="labVal_${topicId}_${c.key}" class="font-mono text-teal-700">${st[c.key]}${c.unit}</span>
       </div>
       <input type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${st[c.key]}"
-        oninput="updateConceptLab(${topicId}, '${c.key}', this.value)"
+        data-a88-input="updateConceptLab" data-a88-in-topic="${topicId}" data-a88-in-key="${c.key}"
         class="w-full accent-teal-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"/>
     </label>
   `).join('');
@@ -2443,7 +2443,7 @@ function renderConceptLabHtml(topicId) {
             else if (oi === qz.ans) cls += 'bg-emerald-50 border-emerald-400 text-emerald-900 font-bold';
             else if (oi === picked) cls += 'bg-rose-50 border-rose-400 text-rose-900 font-bold';
             else cls += 'bg-slate-50 border-slate-200 text-slate-400';
-            return `<button type="button" onclick="pickConceptQuiz(${topicId}, ${qi}, ${oi})" class="${cls}">${String.fromCharCode(65 + oi)}. ${opt}</button>`;
+            return `<button type="button" data-a88-click="pickConceptQuiz" data-a88-a1="${topicId}" data-a88-a2="${qi}" data-a88-a3="${oi}" class="${cls}">${String.fromCharCode(65 + oi)}. ${opt}</button>`;
           }).join('')}
         </div>
         ${picked !== undefined ? `<div class="mt-1.5 text-[11px] px-2 py-1 rounded ${isRight ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-900'}">${isRight ? '✓ 答對！' : '✗ 再想一下：'}${qz.hint}</div>` : ''}
@@ -2451,7 +2451,7 @@ function renderConceptLabHtml(topicId) {
   }).join('');
 
   return `
-    <details id="conceptLabBox" ${conceptLabOpen ? 'open' : ''} ontoggle="conceptLabOpen = this.open" class="sans-ui my-3 rounded-xl border border-teal-300 bg-teal-50/60 p-3">
+    <details id="conceptLabBox" ${conceptLabOpen ? 'open' : ''} data-a88-toggle="conceptLab" class="sans-ui my-3 rounded-xl border border-teal-300 bg-teal-50/60 p-3">
       <summary class="cursor-pointer font-extrabold text-xs text-teal-900 select-none flex items-center justify-between gap-2">
         <span>💡 看不懂原理？打開「${lab.title}」（生活比喻＋拖拉滑桿＋概念自測）</span>
         <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-teal-700 border border-teal-200">獨立沙箱 · 零洩題</span>
@@ -2503,7 +2503,7 @@ function selectTopic(topicId) {
   });
   const papers = TOPIC_PAPERS[topicId];
   document.getElementById('paperButtons').innerHTML = papers.map(p => `
-    <button data-paper="${p.key}" onclick="loadPaper('${p.key}')"
+    <button data-paper="${p.key}" data-a88-click="loadPaper" data-a88-a1="${p.key}"
       class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">${escapeHtml(p.label)}</button>
   `).join('');
   loadPaper(papers[0].key);
@@ -2835,7 +2835,7 @@ function renderSymbolabPanelHtml(p) {
           <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">ZERO-SPOILER</span>
           <span><strong>模擬考模式</strong>：Symbolab 逐步推導（Show Steps）與單步答案核對已自動鎖定，切換至「練習模式」即可開啟。</span>
         </div>
-        <button onclick="setAppMode('practice')" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+        <button data-a88-click="setAppMode" data-a88-a1="practice" class="px-3 py-1 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
           切換練習模式
         </button>
       </div>`;
@@ -2853,7 +2853,7 @@ function renderSymbolabPanelHtml(p) {
     const isOpen = !!symOpenSteps[getSymStepKey(idx)];
     return `
       <div class="sym-step-item ${isOpen ? 'open' : ''}">
-        <button type="button" class="sym-step-btn" onclick="toggleSymStep(${idx})">
+        <button type="button" class="sym-step-btn" data-a88-click="toggleSymStep" data-a88-a1="${idx}">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0"
                   style="background:${isOpen ? '#10B981' : 'rgba(56,189,248,0.16)'};color:${isOpen ? '#04130D' : '#7DD3FC'};">${idx + 1}</span>
@@ -2876,7 +2876,7 @@ function renderSymbolabPanelHtml(p) {
   const isStep4Open = !!symOpenSteps[getSymStepKey(3)];
   const step4Html = `
     <div class="sym-step-item ${isStep4Open ? 'open' : ''}">
-      <button type="button" class="sym-step-btn" onclick="toggleSymStep(3)">
+      <button type="button" class="sym-step-btn" data-a88-click="toggleSymStep" data-a88-a1="3">
         <div class="flex items-center gap-2.5 min-w-0">
           <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0"
                 style="background:${isStep4Open ? '#10B981' : 'rgba(245,158,11,0.18)'};color:${isStep4Open ? '#04130D' : '#FCD34D'};">4</span>
@@ -2922,7 +2922,7 @@ function renderSymbolabPanelHtml(p) {
           </div>
           <p class="text-[11px] text-slate-400 mt-0.5 mb-0">${renderInlineKatex(escapeHtml(cfg.subtitle))}</p>
         </div>
-        <button type="button" onclick="setAllSymSteps(${allOpen ? 'false' : 'true'})"
+        <button type="button" data-a88-click="setAllSymSteps" data-a88-a1="${allOpen ? 'false' : 'true'}"
                 class="px-3 py-1.5 rounded-lg text-[11px] font-bold transition"
                 style="background:rgba(56,189,248,0.14);border:1px solid rgba(255,255,255,0.14);color:#7DD3FC;">
           ${allOpen ? '▲ 全部收合 (Hide Steps)' : '▼ 展開全部步驟 (Show All Steps)'}
@@ -2937,19 +2937,19 @@ function renderSymbolabPanelHtml(p) {
             </div>
             <div class="flex flex-wrap gap-1.5 mb-2.5">
               ${fields.map(f => `
-                <button type="button" onclick="selectSymVerifyField('${f.id}')" class="sym-verify-pill ${f.id === activeField.id ? 'active' : ''}">
+                <button type="button" data-a88-click="selectSymVerifyField" data-a88-a1="${f.id}" class="sym-verify-pill ${f.id === activeField.id ? 'active' : ''}">
                   ${escapeHtml(f.label)}
                 </button>
               `).join('')}
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <input id="symVerifyInput" type="number" step="any" value="${escapeHtml(prefillVal)}"
-                     onkeydown="if(event.key==='Enter'){event.preventDefault();runSymVerify();}"
+                     data-a88-enter="runSymVerify"
                      placeholder="輸入 ${escapeHtml(activeField.label)} 的數值..."
                      class="flex-1 min-w-[160px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-mono font-bold text-slate-100 focus:outline-none"
                      style="background:#131E35;border:1px solid rgba(148,163,184,0.28);">
               <span class="text-xs font-mono text-slate-400">${escapeHtml(activeField.unit || '')}</span>
-              <button type="button" onclick="runSymVerify()" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition" style="background:#10B981;color:#04130D;">
+              <button type="button" data-a88-click="runSymVerify" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition" style="background:#10B981;color:#04130D;">
                 核對答案 (Verify)
               </button>
             </div>
@@ -3019,7 +3019,7 @@ function evalMathLiveExpr(rawStr) {
     .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
   if (/^[0-9eE.+\-*/()\sMathsqrtpowPI,]+$/.test(clean)) {
     try {
-      const v = Function('"use strict"; return (' + clean + ');')();
+      const v = typeof window.safeEvalMath === 'function' ? window.safeEvalMath(clean) : NaN;
       if (typeof v === 'number' && Number.isFinite(v)) return v;
     } catch (e) {}
   }
@@ -3137,7 +3137,7 @@ function renderMathLiveDecompHtml(p) {
               <div class="flex items-center gap-2">
                 <span id="mlEvalPreview_${f.id}" class="text-[11px] font-mono font-bold text-emerald-300">${userAns[f.id] ? '= ' + escapeHtml(userAns[f.id]) : ''}</span>
                 ${appMode === 'practice' ? `
-                  <button type="button" onclick="checkMLSingleStep('${f.id}')"
+                  <button type="button" data-a88-click="checkMLSingleStep" data-a88-a1="${f.id}"
                           class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition"
                           style="background:#10B981;color:#04130D;">✓ 核對本步</button>
                 ` : ''}
@@ -3145,8 +3145,8 @@ function renderMathLiveDecompHtml(p) {
             </div>
             <math-field id="mlField_${f.id}" class="ml-slot-field" readonly virtual-keyboard-mode="manual">${tex}</math-field>
             <input id="mlFallback_${f.id}" type="text" value="${escapeHtml(fbVal)}"
-                   oninput="onMLSlotInput('${f.id}', this.value)"
-                   onkeydown="if(event.key==='Enter' && appMode==='practice'){event.preventDefault();checkMLSingleStep('${f.id}');}"
+                   data-a88-input="onMLSlotInput" data-a88-in-id="${f.id}"
+                   data-a88-enter="checkMLSingleStep" data-a88-enter-id="${f.id}"
                    placeholder="或於此直接輸入數值／算式（支援 +, -, *, /, ^），例：3600/2.4"
                    class="ml-fallback-input mt-2">
             ${st ? `<div class="mt-2 text-xs font-semibold ${st.ok ? 'text-emerald-300' : 'text-amber-300'}">${escapeHtml(st.msg)}</div>` : ''}
@@ -3190,10 +3190,10 @@ function renderExamSheet() {
         const isAct = activeFieldId === f.id;
         return `
           <div data-ans-card="${f.id}"
-            ondragover="onAnsDragOver(event)"
-            ondragenter="onAnsDragEnter(event, this)"
-            ondragleave="onAnsDragLeave(event, this)"
-            ondrop="onAnsDrop(event, '${f.id}', this)"
+            data-a88-dragover="1"
+            data-a88-dragenter="1"
+            data-a88-dragleave="1"
+            data-a88-drop="ans" data-a88-drop-id="${f.id}"
             class="bg-white border border-slate-300 rounded-lg p-2 transition ${cls} ${isAct ? 'active-target-card' : ''}">
             <div class="flex items-center justify-between gap-1 mb-1">
               <label class="block text-[11px] font-bold text-slate-700">${escapeHtml(f.label)}</label>
@@ -3201,8 +3201,8 @@ function renderExamSheet() {
             </div>
             <div class="flex items-center gap-1.5">
               <input type="text" inputmode="decimal" data-ans-input="${f.id}" value="${escapeHtml(userAns[f.id] || '')}"
-                onfocus="setActiveField('${f.id}')"
-                oninput="onAnsChange('${f.id}', this.value)" placeholder="輸入或拖拉數值至此"
+                data-a88-focus="ans" data-a88-focus-id="${f.id}"
+                data-a88-input="onAnsChange" data-a88-in-id="${f.id}" placeholder="輸入或拖拉數值至此"
                 class="w-full px-2 py-1 text-sm font-mono font-bold border border-slate-300 rounded focus:outline-none focus:border-emerald-600">
               <span class="text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(f.unit)}</span>
             </div>
@@ -3218,7 +3218,7 @@ function renderExamSheet() {
     : `<div class="cs-sheet-panel">
          <div class="cs-sheet-head">
            <span class="text-xs font-extrabold text-slate-800">📋 完整答題簿列式計算書 (Model Engineering Calculation Sheet)</span>
-           <button type="button" onclick="window.print()" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-[11px] font-bold">🖨 列印計算書</button>
+           <button type="button" data-a88-click="printPage" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-[11px] font-bold">🖨 列印計算書</button>
          </div>
          <div class="text-sm leading-relaxed">${p.modelHtml || ''}</div>
        </div>`;
@@ -3234,16 +3234,16 @@ function renderExamSheet() {
         <div class="cs-ws-title">
           <span>📘 答題簿列式計算書</span>
           <span class="cs-fill-prog" id="csFillProg">已填 0 格</span>
-          <button onclick="toggleRefHighlight()" class="px-2 py-0.5 rounded-md text-[11px] font-bold border transition ${refHighlightOn ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-white text-slate-500 border-slate-300'}">
+          <button data-a88-click="toggleRefHighlight" class="px-2 py-0.5 rounded-md text-[11px] font-bold border transition ${refHighlightOn ? 'bg-amber-100 text-amber-900 border-amber-400' : 'bg-white text-slate-500 border-slate-300'}">
             🔦 亮題：${refHighlightOn ? '開' : '關'}
           </button>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <div class="cs-ws-tabs no-print">
-            <button type="button" onclick="setAnsViewMode('eq')" class="cs-ws-tab ${ansViewMode === 'eq' ? 'active' : ''}">✏️ 列式填空</button>
-            <button type="button" onclick="setAnsViewMode('compact')" class="cs-ws-tab ${ansViewMode === 'compact' ? 'active' : ''}">🔢 精簡數值</button>
-            <button type="button" onclick="setAnsViewMode('sheet')" class="cs-ws-tab ${ansViewMode === 'sheet' ? 'active' : ''}">📖 完整計算書</button>
-            <button type="button" onclick="setAnsViewMode('mathlive')" class="cs-ws-tab ${ansViewMode === 'mathlive' ? 'active' : ''}">∑ 公式鍵盤</button>
+            <button type="button" data-a88-click="setAnsViewMode" data-a88-a1="eq" class="cs-ws-tab ${ansViewMode === 'eq' ? 'active' : ''}">✏️ 列式填空</button>
+            <button type="button" data-a88-click="setAnsViewMode" data-a88-a1="compact" class="cs-ws-tab ${ansViewMode === 'compact' ? 'active' : ''}">🔢 精簡數值</button>
+            <button type="button" data-a88-click="setAnsViewMode" data-a88-a1="sheet" class="cs-ws-tab ${ansViewMode === 'sheet' ? 'active' : ''}">📖 完整計算書</button>
+            <button type="button" data-a88-click="setAnsViewMode" data-a88-a1="mathlive" class="cs-ws-tab ${ansViewMode === 'mathlive' ? 'active' : ''}">∑ 公式鍵盤</button>
           </div>
           ${scoreBadge}
         </div>
@@ -3252,19 +3252,19 @@ function renderExamSheet() {
       ${answerAreaBody}
 
       <div class="flex flex-wrap items-center gap-2 mt-4">
-        <button onclick="gradePaper()" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+        <button data-a88-click="gradePaper" class="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
           批改對答案 (Grade)
         </button>
-        <button onclick="toggleModelSolution()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold transition">
+        <button data-a88-click="toggleModelSolution" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold transition">
           ${showModelSolution ? '隱藏滿分答題簿書寫範本' : '顯示滿分答題簿書寫範本'}
         </button>
-        <button onclick="saveProgressBackup()" class="px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition">
+        <button data-a88-click="saveProgressBackup" class="px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold transition">
           📌 暫存作答
         </button>
-        <button onclick="restoreProgressBackup()" class="px-3 py-2 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-900 border border-teal-300 text-xs font-bold transition">
+        <button data-a88-click="restoreProgressBackup" class="px-3 py-2 rounded-lg bg-teal-100 hover:bg-teal-200 text-teal-900 border border-teal-300 text-xs font-bold transition">
           ↩ 還原快照
         </button>
-        <button onclick="userAns={};userSub={};gradeState=null;renderExamSheet();" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
+        <button data-a88-click="clearExamSheet" class="px-3 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
           清空答案
         </button>
       </div>
@@ -3805,13 +3805,13 @@ function openMistakeModal() {
             <div class="text-slate-600">你的答案：<span class="font-mono font-bold text-rose-600">${escapeHtmlLite(m.got)}</span> ｜ 正確答案：<span class="font-mono font-bold text-emerald-700">${escapeHtmlLite(m.expected)}</span></div>
             <div class="text-[10px] text-slate-400">${metaFsrs} ｜ 記錄：${escapeHtmlLite(m.time)}</div>
           </div>
-          <button onclick="jumpToMistake(${m.topic}, ${m.paperIdx})" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white font-bold text-[11px] shrink-0">前往該題 →</button>
+          <button data-a88-click="jumpToMistake" data-a88-a1="${m.topic}" data-a88-a2="${m.paperIdx}" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 text-white font-bold text-[11px] shrink-0">前往該題 →</button>
         </div>
         <div class="grid grid-cols-4 gap-1.5 pt-1.5 border-t border-slate-100">
-          <button onclick="rateMistakeFsrs('${safeKey}', 1)" class="py-1 px-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px] leading-tight">重來<div class="font-mono font-normal opacity-80">${p1}</div></button>
-          <button onclick="rateMistakeFsrs('${safeKey}', 2)" class="py-1 px-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[10px] leading-tight">困難<div class="font-mono font-normal opacity-80">${p2}</div></button>
-          <button onclick="rateMistakeFsrs('${safeKey}', 3)" class="py-1 px-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[10px] leading-tight">良好<div class="font-mono font-normal opacity-80">${p3}</div></button>
-          <button onclick="rateMistakeFsrs('${safeKey}', 4)" class="py-1 px-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-[10px] leading-tight">簡單<div class="font-mono font-normal opacity-80">${p4}</div></button>
+          <button data-a88-click="rateMistakeFsrs" data-a88-a1="${safeKey}" data-a88-a2="1" class="py-1 px-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px] leading-tight">重來<div class="font-mono font-normal opacity-80">${p1}</div></button>
+          <button data-a88-click="rateMistakeFsrs" data-a88-a1="${safeKey}" data-a88-a2="2" class="py-1 px-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[10px] leading-tight">困難<div class="font-mono font-normal opacity-80">${p2}</div></button>
+          <button data-a88-click="rateMistakeFsrs" data-a88-a1="${safeKey}" data-a88-a2="3" class="py-1 px-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-[10px] leading-tight">良好<div class="font-mono font-normal opacity-80">${p3}</div></button>
+          <button data-a88-click="rateMistakeFsrs" data-a88-a1="${safeKey}" data-a88-a2="4" class="py-1 px-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-[10px] leading-tight">簡單<div class="font-mono font-normal opacity-80">${p4}</div></button>
         </div>
       </div>`;
     }).join('');
@@ -3850,20 +3850,20 @@ window.addEventListener('load', () => {
 </script>
 
 <!-- FPS (轉數快 3714615) Code-Only License Unlock Modal -->
-<div id="fpsUnlockModal" onclick="if(event.target===this)closeUnlockModal()" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4">
+<div id="fpsUnlockModal" data-a88-backdrop="closeUnlockModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4">
   <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
     <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
       <div>
         <h3 class="text-base font-extrabold tracking-tight">🔓 解鎖 CON4388 計數機程式碼</h3>
         <p id="fpsModalSubtitle" class="text-[11px] text-amber-300 mt-0.5">全套 4 題模擬器免費試用｜P1–P4 程式碼 HK$38 / 條</p>
       </div>
-      <button onclick="closeUnlockModal()" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
+      <button data-a88-click="closeUnlockModal" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
     </div>
     <div class="p-5 space-y-4 text-sm text-slate-700 max-h-[82vh] overflow-y-auto">
       <div class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-extrabold text-amber-900">香港轉數快 FPS ID</span>
-          <button id="btnCopyFpsId" onclick="copyFpsId()" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition">📋 複製 3714615</button>
+          <button id="btnCopyFpsId" data-a88-click="copyFpsId" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold transition">📋 複製 3714615</button>
         </div>
         <div class="text-2xl font-mono font-black tracking-wider text-slate-900">3714615</div>
         <div class="text-xs text-amber-900 leading-relaxed">
@@ -3883,9 +3883,9 @@ window.addEventListener('load', () => {
       <div>
         <label for="fpsKeyInput" class="block text-xs font-extrabold text-slate-700 mb-1">輸入授權碼（永久離線保存在此瀏覽器）：</label>
         <div class="flex gap-2">
-          <input id="fpsKeyInput" type="text" placeholder="EC-4388P1-XXXX-XXXX" onkeydown="if(event.key==='Enter')submitLicenseKey()"
+          <input id="fpsKeyInput" type="text" placeholder="EC-4388P1-XXXX-XXXX" data-a88-enter="submitLicenseKey"
             class="flex-1 px-3 py-2 rounded-lg border-2 border-slate-300 focus:border-emerald-600 outline-none font-mono text-sm uppercase tracking-wide" />
-          <button onclick="submitLicenseKey()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shrink-0 transition">立即解鎖</button>
+          <button data-a88-click="submitLicenseKey" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shrink-0 transition">立即解鎖</button>
         </div>
         <div id="fpsKeyMsg" class="text-xs mt-1.5 min-h-[1rem]"></div>
       </div>
@@ -3969,7 +3969,7 @@ window.addEventListener('load', () => {
 </div>
 
 <!-- Step 3: Mistake Log Modal -->
-<div id="mistakeModal" onclick="if(event.target===this)closeMistakeModal()" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4">
+<div id="mistakeModal" data-a88-backdrop="closeMistakeModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm items-center justify-center p-4">
   <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[82vh] flex flex-col overflow-hidden border border-slate-200">
     <div class="bg-slate-900 text-white px-5 py-3.5 space-y-2">
       <div class="flex items-center justify-between">
@@ -3977,20 +3977,20 @@ window.addEventListener('load', () => {
           <h3 class="text-base font-extrabold tracking-tight">📒 CON4388 錯題本 · FSRS-6 智能排程</h3>
           <p id="fsrsHeaderSummary" class="text-[11px] text-emerald-300 mt-0.5">FSRS-6 記憶曲線排程，考前自動安排到期重練</p>
         </div>
-        <button onclick="closeMistakeModal()" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
+        <button data-a88-click="closeMistakeModal" class="text-slate-300 hover:text-white text-lg font-bold px-2">✕</button>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700/80 text-[11px]">
         <label class="flex items-center gap-1.5 text-slate-300">
           <span>考期截止日：</span>
-          <input id="fsrsDeadlineInput" type="date" onchange="setFsrsDeadline(this.value)" class="rounded bg-slate-800 border border-slate-600 px-2 py-0.5 text-white font-mono text-[11px]">
+          <input id="fsrsDeadlineInput" type="date" data-a88-change="setFsrsDeadline" class="rounded bg-slate-800 border border-slate-600 px-2 py-0.5 text-white font-mono text-[11px]">
         </label>
-        <button id="btnFsrsFilterDue" onclick="toggleMistakeDueFilter()" class="px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-600 font-bold text-[11px]">只看到期</button>
+        <button id="btnFsrsFilterDue" data-a88-click="toggleMistakeDueFilter" class="px-2.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-600 font-bold text-[11px]">只看到期</button>
       </div>
     </div>
     <div id="mistakeListBody" class="p-4 overflow-y-auto space-y-2.5 text-xs flex-1 bg-slate-50"></div>
     <div class="px-4 py-3 bg-white border-t border-slate-200 flex items-center justify-between">
-      <button onclick="clearMistakeLog()" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs transition">🗑 清空錯題本</button>
-      <button onclick="closeMistakeModal()" class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">關閉</button>
+      <button data-a88-click="clearMistakeLog" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs transition">🗑 清空錯題本</button>
+      <button data-a88-click="closeMistakeModal" class="px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">關閉</button>
     </div>
   </div>
 </div>
@@ -4193,7 +4193,7 @@ window.addEventListener('load', () => {
         <div class="text-sm font-extrabold text-teal-300">⚡ CON4388 見字入數 60 秒速測</div>
         <div class="text-[11px] text-slate-400">考前特訓：Prog 1–4 變數口訣＋同字母連問 ①/② 防呆＋單位陷阱</div>
       </div>
-      <button onclick="closeMnemonicDrill()" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-slate-200">✕ 關閉</button>
+      <button data-a88-click="closeMnemonicDrill" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-slate-200">✕ 關閉</button>
     </div>
 
     <!-- Stats Bar -->
@@ -4332,7 +4332,7 @@ function nextMnemonicDrillQ() {
     <div class="text-sm font-bold text-slate-100 leading-snug">${escapeHtml(raw.q)}</div>
     <div id="drillOpts" class="space-y-2">
       ${shuffledOpts.map((o, i) => `
-        <button type="button" onclick="answerMnemonicDrill(${i})"
+        <button type="button" data-a88-click="answerMnemonicDrill" data-a88-a1="${i}"
           class="drill-opt-btn w-full text-left px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-100 transition flex items-center gap-2">
           <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-slate-700 text-[10px] font-mono text-teal-300 shrink-0">${i + 1}</span>
           <span>${escapeHtml(o.text)}</span>
@@ -4415,8 +4415,8 @@ function finishMnemonicDrill() {
       </div>
     ` : `<div class="bg-emerald-500/15 border border-emerald-400/40 rounded-xl p-3 text-center text-xs font-bold text-emerald-200">🎯 本輪零失誤！考場見字入數已經穩如泰山！</div>`}
     <div class="flex gap-2 pt-1">
-      <button onclick="startMnemonicDrill()" class="flex-1 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold transition">🔁 再戰 60 秒</button>
-      <button onclick="closeMnemonicDrill()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold transition">返回練習</button>
+      <button data-a88-click="startMnemonicDrill" class="flex-1 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-extrabold transition">🔁 再戰 60 秒</button>
+      <button data-a88-click="closeMnemonicDrill" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold transition">返回練習</button>
     </div>
   `;
 }
@@ -4465,7 +4465,7 @@ function finishMnemonicDrill() {
             <div style="font-size:10px;font-weight:800;color:#34D399;letter-spacing:0.06em;text-transform:uppercase;">Symbolab Cheat Sheet · KaTeX</div>
             <div style="font-size:15px;font-weight:800;color:#F8FAFC;margin-top:2px;">${CS_CFG.title}</div>
           </div>
-          <button type="button" onclick="closeCheatSheetDrawer()" style="padding:6px 11px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(148,163,184,0.25);color:#F8FAFC;font-size:12px;font-weight:700;cursor:pointer;">✕ 關閉</button>
+          <button type="button" data-a88-click="closeCheatSheetDrawer" style="padding:6px 11px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(148,163,184,0.25);color:#F8FAFC;font-size:12px;font-weight:700;cursor:pointer;">✕ 關閉</button>
         </div>
         <div class="cs-body">
           <div class="cs-section">
@@ -4501,9 +4501,156 @@ function finishMnemonicDrill() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.closeCheatSheetDrawer(); });
   window.addEventListener('load', () => window.syncCheatSheetExamGuard());
 })();
+
+// ==================== PHASE 23: STRICT CSP EVENT DELEGATION (ZERO INLINE on*=) ====================
+(function bindCon4388StrictCspDelegation() {
+  if (window.__con4388CspDelegated) return;
+  window.__con4388CspDelegated = true;
+
+  document.addEventListener('click', (ev) => {
+    const bd = ev.target && ev.target.closest ? ev.target.closest('[data-a88-backdrop]') : null;
+    if (bd && ev.target === bd) {
+      const act = bd.getAttribute('data-a88-backdrop');
+      if (act === 'closeMistakeModal') closeMistakeModal();
+      else if (act === 'closeUnlockModal') closeUnlockModal();
+      return;
+    }
+    const el = ev.target && ev.target.closest ? ev.target.closest('[data-a88-click]') : null;
+    if (!el) return;
+    const act = el.getAttribute('data-a88-click');
+    const a1 = el.getAttribute('data-a88-a1');
+    const a2 = el.getAttribute('data-a88-a2');
+    const a3 = el.getAttribute('data-a88-a3');
+    switch (act) {
+      case 'answerMnemonicDrill': answerMnemonicDrill(Number(a1)); break;
+      case 'checkMLSingleStep': checkMLSingleStep(a1); break;
+      case 'clearMistakeLog': clearMistakeLog(); break;
+      case 'closeCheatSheetDrawer': closeCheatSheetDrawer(); break;
+      case 'closeMistakeModal': closeMistakeModal(); break;
+      case 'closeMnemonicDrill': closeMnemonicDrill(); break;
+      case 'closeUnlockModal': closeUnlockModal(); break;
+      case 'copyActiveProgCode': copyActiveProgCode(); break;
+      case 'copyFpsId': copyFpsId(); break;
+      case 'hideBetaNotice': { const b = document.getElementById('betaNoticeBar'); if (b) b.classList.add('hidden'); break; }
+      case 'downloadHtmlBackup': downloadHtmlBackup(); break;
+      case 'gradePaper': gradePaper(); break;
+      case 'insertToActiveField': insertToActiveField(Number(a1)); break;
+      case 'jumpToMistake': jumpToMistake(Number(a1), Number(a2)); break;
+      case 'loadPaper': loadPaper(a1); break;
+      case 'openCheatSheetDrawer': openCheatSheetDrawer(); break;
+      case 'openMistakeModal': openMistakeModal(); break;
+      case 'openMnemonicDrill': openMnemonicDrill(); break;
+      case 'openUnlockModal': openUnlockModal(activeCodeTab || 1); break;
+      case 'pickConceptQuiz': pickConceptQuiz(Number(a1), Number(a2), Number(a3)); break;
+      case 'rateMistakeFsrs': rateMistakeFsrs(a1, Number(a2)); break;
+      case 'resetExamTimer': resetExamTimer(); break;
+      case 'restoreProgressBackup': restoreProgressBackup(); break;
+      case 'runSymVerify': runSymVerify(); break;
+      case 'saveProgressBackup': saveProgressBackup(); break;
+      case 'selectSymVerifyField': selectSymVerifyField(a1); break;
+      case 'selectTopic': selectTopic(Number(a1)); break;
+      case 'setAllSymSteps': setAllSymSteps(a1 === 'true'); break;
+      case 'setAnsViewMode': setAnsViewMode(a1); break;
+      case 'setAppMode': setAppMode(a1); break;
+      case 'showCodeTab': showCodeTab(Number(a1)); break;
+      case 'startMnemonicDrill': startMnemonicDrill(); break;
+      case 'startProgram': startProgram(Number(a1)); break;
+      case 'submitLicenseKey': submitLicenseKey(); break;
+      case 'toggleDrawer': toggleDrawer(a1); break;
+      case 'toggleExamTimer': toggleExamTimer(); break;
+      case 'toggleMistakeDueFilter': toggleMistakeDueFilter(); break;
+      case 'toggleModelSolution': toggleModelSolution(); break;
+      case 'toggleRefHighlight': toggleRefHighlight(); break;
+      case 'toggleSymStep': toggleSymStep(Number(a1)); break;
+      case 'toggleTabletStack': toggleTabletStack(); break;
+      case 'toggleTabletSwap': toggleTabletSwap(); break;
+      case 'undoCalcStep': undoCalcStep(); break;
+      case 'clearExamSheet': userAns = {}; userSub = {}; gradeState = null; renderExamSheet(); break;
+      case 'printPage': window.print(); break;
+    }
+  });
+
+  document.addEventListener('change', (ev) => {
+    const el = ev.target && ev.target.closest ? ev.target.closest('[data-a88-change]') : null;
+    if (!el) return;
+    const act = el.getAttribute('data-a88-change');
+    if (act === 'resetExamTimer') resetExamTimer();
+    else if (act === 'setFsrsDeadline') setFsrsDeadline(el.value);
+  });
+
+  document.addEventListener('input', (ev) => {
+    const el = ev.target && ev.target.closest ? ev.target.closest('[data-a88-input]') : null;
+    if (!el) return;
+    const act = el.getAttribute('data-a88-input');
+    if (act === 'onAnsChange') onAnsChange(el.getAttribute('data-a88-in-id'), el.value);
+    else if (act === 'onMLSlotInput') onMLSlotInput(el.getAttribute('data-a88-in-id'), el.value);
+    else if (act === 'onSubChange') onSubChange(el.getAttribute('data-a88-in-id'), el.value);
+    else if (act === 'updateConceptLab') updateConceptLab(Number(el.getAttribute('data-a88-in-topic')), el.getAttribute('data-a88-in-key'), el.value);
+  });
+
+  document.addEventListener('focusin', (ev) => {
+    const el = ev.target && ev.target.closest ? ev.target.closest('[data-a88-focus]') : null;
+    if (!el) return;
+    const kind = el.getAttribute('data-a88-focus');
+    const id = el.getAttribute('data-a88-focus-id');
+    setActiveField(id, kind);
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter') return;
+    const el = ev.target && ev.target.closest ? ev.target.closest('[data-a88-enter]') : null;
+    if (!el) return;
+    const act = el.getAttribute('data-a88-enter');
+    if (act === 'checkMLSingleStep' && appMode === 'practice') {
+      ev.preventDefault();
+      checkMLSingleStep(el.getAttribute('data-a88-enter-id'));
+    } else if (act === 'submitLicenseKey') {
+      submitLicenseKey();
+    } else if (act === 'runSymVerify') {
+      ev.preventDefault();
+      runSymVerify();
+    }
+  });
+
+  document.addEventListener('dragover', (ev) => {
+    if (ev.target && ev.target.closest && ev.target.closest('[data-a88-dragover]')) onAnsDragOver(ev);
+  });
+  document.addEventListener('dragenter', (ev) => {
+    const el = ev.target && ev.target.closest ? ev.target.closest('[data-a88-dragenter]') : null;
+    if (el) onAnsDragEnter(ev, el);
+  });
+  document.addEventListener('dragleave', (ev) => {
+    const el = ev.target && ev.target.closest ? ev.target.closest('[data-a88-dragleave]') : null;
+    if (el) onAnsDragLeave(ev, el);
+  });
+  document.addEventListener('dragstart', (ev) => {
+    const el = ev.target && ev.target.closest ? ev.target.closest('[data-a88-dragstart-idx]') : null;
+    if (el) onChipDragStart(ev, Number(el.getAttribute('data-a88-dragstart-idx')));
+  });
+  document.addEventListener('drop', (ev) => {
+    const el = ev.target && ev.target.closest ? ev.target.closest('[data-a88-drop]') : null;
+    if (!el) return;
+    const kind = el.getAttribute('data-a88-drop');
+    const id = el.getAttribute('data-a88-drop-id');
+    if (kind === 'ans') onAnsDrop(ev, id, el);
+    else if (kind === 'sub') onSubDrop(ev, id, el);
+  });
+  document.addEventListener('touchstart', (ev) => {
+    const el = ev.target && ev.target.closest ? ev.target.closest('[data-a88-touchstart-idx]') : null;
+    if (el) onTouchDragStart(ev, Number(el.getAttribute('data-a88-touchstart-idx')));
+  }, { passive: true });
+  document.addEventListener('toggle', (ev) => {
+    const el = ev.target;
+    if (el && el.getAttribute && el.getAttribute('data-a88-toggle') === 'conceptLab') {
+      conceptLabOpen = el.open;
+    }
+  }, true);
+})();
 </script>
 <!-- PWA Service Worker Registration (Workbox 7.4.1) -->
 <script type="module" src="/src/shared/pwa-register.js"></script>
+<script type="module" src="/src/shared/calc-fullscreen.js"></script>
+<script type="module" src="/src/shared/paper-and-hints.js"></script>
 
 <svg id="qRefLeaderSvg" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:35;overflow:visible;">
   <defs>

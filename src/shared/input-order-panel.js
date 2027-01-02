@@ -470,3 +470,16 @@ if (document.readyState === 'loading') {
 } else {
   bindEvents();
 }
+
+// Prevent focused calculator/Prog buttons from hijacking keyboard Enter (CON4342 & CON4388 parity with CON4334)
+if (typeof document !== 'undefined' && !window.__iveCalcBlurBound) {
+  window.__iveCalcBlurBound = true;
+  document.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest
+      ? e.target.closest('button.prog-btn, button.key, button.c-key, button.calc-key, button[data-io-launch], button[data-io-tab], button[data-a88-click="startProgram"], button[data-a88-click="undoCalcStep"], button[data-a42-click="startProgram"], button[data-a42-click="undoCalcStep"], button[onclick*="startProgram"], button[onclick*="pressKey"], button[onclick*="pressEXE"], button[onclick*="calc"], #btnUndo, #btnQuickFill')
+      : null;
+    if (btn && typeof btn.blur === 'function') {
+      btn.blur();
+    }
+  }, true);
+}

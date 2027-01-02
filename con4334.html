@@ -3706,10 +3706,17 @@ window.renderSymbolab34 = renderSymbolab34;
           </div>
         </div>`;
     } else if (q.id === 'bq2') {
+      const renderBq2Guide = (pwVal, isBoltEcc) => `<div class="bq4-lookup-guide">
+        <div class="bq4-lg-head">📖 連接檢核防呆 3 步口訣（HK Steel Code Table 9.5 / 9.2a）</div>
+        <div><b>① Gr 8.8 螺栓必背強度：</b>抗剪 <b>p_s = 375</b>、螺栓承壓 <b>p_bb = 1000</b>、S355 鋼板承壓 <b>p_bs = 460</b>、抗拉 <b>p_t = 560 N/mm²</b>（雙剪記得 ×2，孔徑 d_h = d + 2 mm）。</div>
+        <div><b>② 角銲道喉厚換算：</b>有效喉厚 a = <b>0.7 s</b>，本題銲道強度 <b>p_w = ${pwVal} N/mm²</b> → 所需銲腳 <b>s_req = f_R / (0.7 × ${pwVal})</b>（單位統一用 N/mm 除 N/mm² 得 mm）。</div>
+        <div><b>③ 最易失分位：</b>${isBoltEcc ? '偏心螺栓拉剪複合比上限為 <b>≤ 1.4</b>（非 1.0）；四邊圍銲 J = (b+d)³/6（單位換算 10⁶ mm³）。' : '雙角鋼抗拉先取 <b>A_e = min(1.1 A_net, A_g)</b> 再算 <b>P_t = p_y(A_e − 0.25 a₂)</b>；角鋼承壓 t_p 為兩片角鋼合計厚度。'}</div>
+      </div>`;
       if (p.kind === 'ch2_q3_torsion_bolts') {
         html += `
           <div class="q-body">
             <p><strong>官方講義 Ch2 Q.3（螺栓群受扭＋受剪）：</strong>整個鋼托架受極限荷載 <span class="q-val" data-k="Ptot">${p.Ptot}</span> kN（由 2 塊托架板均分），荷載偏心距 <span class="q-val" data-k="eb">${p.e}</span> mm。每板設 8 顆 M16 Grade 8.8 螺栓（2 列 × 4 排：x = ±50 mm，y = ±50、±150 mm；A<sub>s</sub> = 157 mm²，p<sub>s</sub> = 375 N/mm²）。試求最不利角點螺栓合力並檢核 M16 抗剪承載力。</p>
+            ${renderBq2Guide(220, true)}
             <div class="part-block">
               <div class="part-title">(a) 單板荷載與螺栓群極慣性矩 <span class="formula-hint">J = Σx² + Σy²</span></div>
               <div class="formula-row">單板荷載 P = ${blank('P1','Ptot','kN')} ｜ Σx²+Σy² = ${blank('J','eb','mm²')} ｜ 角點半徑 r = ${blank('r','eb','mm')}</div>
@@ -3724,6 +3731,7 @@ window.renderSymbolab34 = renderSymbolab34;
           <div class="q-body">
             <p><strong>Q.2 抗拉拼接（1000 kN）：</strong>主板 <span class="q-val" data-k="tp">${p.tpMain}</span> mm、雙蓋板各 10 mm（總厚 <span class="q-val" data-k="tp">${p.tpCov}</span> mm），板寬 200 mm，每側 <span class="q-val" data-k="nb">${p.N}</span> 顆 Gr 8.8 M<span class="q-val" data-k="d">${p.d}</span> 雙剪螺栓（A_s=${p.As}，孔徑 ${p.hole}，e=${p.eBolt}，l_c=${p.lc}）。</p>
             <p><strong>Q.3 單側托架四邊圍銲：</strong>圍銲 <span class="q-val" data-k="wxy">${p.wx}×${p.wy}</span> mm，偏心距 e = <span class="q-val" data-k="ew">${p.ew}</span> mm，DL = <span class="q-val" data-k="Pw">${p.DLw}</span>、LL = <span class="q-val" data-k="Pw">${p.LLw}</span> kN，Class 42（<span class="q-val" data-k="pw">p_w=${p.pw}</span>）。</p>
+            ${renderBq2Guide(p.pw, false)}
           </div>
           <div class="answer-section">
             <h3>答題簿列式填空（10 格）</h3>
@@ -3742,6 +3750,7 @@ window.renderSymbolab34 = renderSymbolab34;
           <div class="q-body">
             <p><strong>(a) 偏心螺栓群（24/25 FT）：</strong>10 顆 M22 Grade 8.8 螺栓（每側 <span class="q-val" data-k="rows">${p.rows}</span> 排 @ <span class="q-val" data-k="pitch">${p.pitch}</span> mm c/c，首排距底緣 <span class="q-val" data-k="y1">${p.y1}</span> mm；<span class="q-val" data-k="As">A_s=${p.As}</span> mm²，p_s=375，p_t=<span class="q-val" data-k="pt">${p.pt}</span> N/mm²），設計荷載 <span class="q-val" data-k="Pb">${p.Pbolt}</span> kN @ <span class="q-val" data-k="eb">${p.ebolt}</span> mm。</p>
             <p><strong>(b) 四邊圍銲受扭銲道：</strong>鋼板 <span class="q-val" data-k="wxy">${p.wx}</span> × <span class="q-val" data-k="wxy">${p.wy}</span> mm（偏心距 e = <span class="q-val" data-k="ew">${p.ew}</span> mm），DL = <span class="q-val" data-k="Pw">${p.DLw}</span> kN、LL = <span class="q-val" data-k="Pw">${p.LLw}</span> kN，S355＋Class 42（<span class="q-val" data-k="pw">p_w=${p.pw}</span> N/mm²）。</p>
+            ${renderBq2Guide(p.pw, true)}
           </div>
           <div class="answer-section">
             <h3>答題簿列式填空（10 格）</h3>
@@ -3761,6 +3770,7 @@ window.renderSymbolab34 = renderSymbolab34;
           <div class="q-body">
             <p><strong>(a) 雙角鋼螺栓連接：</strong>2 支 <span class="q-val" data-k="ang">${p.L1}×${p.L2}×${p.tAng}</span> 角鋼配 20 mm 節點板（<span class="q-val" data-k="tp">t_p=${p.tp}</span> mm），拉力 <span class="q-val" data-k="Pu">${p.Pu}</span> kN，<span class="q-val" data-k="nb">${p.nBolts}</span> 顆 M16 Gr8.8 雙剪螺栓（<span class="q-val" data-k="As">A_s=157</span>，孔徑 <span class="q-val" data-k="d">18</span> mm，端距 <span class="q-val" data-k="eb">${p.eBolt}</span>，淨距 <span class="q-val" data-k="pb">${p.lc}</span>）。</p>
             <p><strong>(b) 鋼托架角銲道：</strong>533×210×122 UB（<span class="q-val" data-k="wD">D=544.5</span>），P = <span class="q-val" data-k="Pw">${p.Pw}</span> kN @ e = <span class="q-val" data-k="ew">${p.ew}</span> mm，p_w = <span class="q-val" data-k="pw">${p.pw}</span>；翼板 <span class="q-val" data-k="wsf">${p.sf}</span>×<span class="q-val" data-k="wB0">${p.B0}</span>，腹板 2×<span class="q-val" data-k="wsw">${p.sw}</span>×<span class="q-val" data-k="wa0">${p.a0}</span>。</p>
+            ${renderBq2Guide(p.pw, false)}
           </div>
           <div class="answer-section">
             <h3>答題簿列式填空（11 格）</h3>
@@ -3776,6 +3786,12 @@ window.renderSymbolab34 = renderSymbolab34;
           </div>`;
       }
     } else if (q.id === 'bq3') {
+      const renderBq3Guide = (pyVal, pcVal, pbVal, leVal, ryVal) => `<div class="bq4-lookup-guide">
+        <div class="bq4-lg-head">📖 鋼柱壓彎查表 3 步口訣（Table 8.8c 曲線 c ＋ Table 8.3a）</div>
+        <div><b>① 弱軸壓屈 p_cy：</b>λ_y = 100 L_E / r_y（${leVal} m ÷ ${ryVal} cm），UC 繞弱軸 y-y 查 <b>Table 8.8(c) 曲線 c（p_y = ${pyVal} 欄）</b> → 得 <b>p_cy = ${pcVal} N/mm²</b>。</div>
+        <div><b>② 鋼柱 LTB p_b：</b>簡化法 λ_LT = 50 L / r_y，查 <b>Table 8.3(a)（p_y = ${pyVal} 欄）</b> → 得 <b>p_b = ${pbVal} N/mm²</b>，M_b = p_b S_x / 1000。</div>
+        <div><b>③ 兩項複合檢核（均須 ≤ 1.0）：</b>檢核一（整體挫屈）分母用 <b>p_y Z_x</b>；檢核二（LTB）分母用 <b>M_b</b>（上下柱平分彎矩記得 ×0.5 再乘放大係數）。</div>
+      </div>`;
       if (p.kind === 'braced_ft') {
         html += `
           <div class="q-body">
@@ -3791,6 +3807,7 @@ window.renderSymbolab34 = renderSymbolab34;
                 <td><span class="q-val" data-k="pb">${p.pb}</span></td>
               </tr></tbody>
             </table>
+            ${renderBq3Guide(p.py, p.pc, p.pb, p.LE, p.ry)}
           </div>
           <div class="answer-section">
             <h3>答題簿列式填空（8 格）</h3>
@@ -3812,6 +3829,7 @@ window.renderSymbolab34 = renderSymbolab34;
               <thead><tr><th>Ag</th><th>Sx / Zx</th><th>Sy / Zy</th><th>rx / ry</th><th>p_cy</th><th>p_b</th></tr></thead>
               <tbody><tr><td><span class="q-val" data-k="Ag">${p.Ag}</span></td><td><span class="q-val" data-k="SZx">${p.Sx}</span> / <span class="q-val" data-k="SZx">${p.Zx}</span></td><td><span class="q-val" data-k="SZy">${p.Sy}</span> / <span class="q-val" data-k="SZy">${p.Zy}</span></td><td><span class="q-val" data-k="rxy">${p.rx}</span> / <span class="q-val" data-k="rxy">${p.ry}</span></td><td><span class="q-val" data-k="pc">${p.pc}</span></td><td><span class="q-val" data-k="pb">${p.pb}</span></td></tr></tbody>
             </table>
+            ${renderBq3Guide(p.py, p.pc, p.pb, p.LE, p.ry)}
           </div>
           <div class="answer-section">
             <h3>答題簿列式填空（11 格）</h3>
@@ -6161,8 +6179,22 @@ window.renderSymbolab34 = renderSymbolab34;
         ];
       }
       return [
-        { k:'J', title:'(a) 單板荷載與螺栓群極慣性矩', clause:'Ch2 Q.3', tex:`P = \\dfrac{${p.Ptot}}{2} = \\mathbf{${a.P1}\\,\\mathrm{kN}},\\quad J = \\Sigma x^2 + \\Sigma y^2 = \\mathbf{${a.J}\\,\\mathrm{mm^2}},\\quad r = \\mathbf{${a.r}\\,\\mathrm{mm}}` },
-        { k:'FR', title:'(b) 最不利角點螺栓合力檢核', clause:'HK Code Cl. 9.3.6', tex:`F_T = \\mathbf{${a.FT}\\,\\mathrm{kN}},\\; F_s = \\mathbf{${a.Fs}\\,\\mathrm{kN}} \\implies F_R = \\mathbf{${a.FR}\\,\\mathrm{kN}},\\; P_s = \\mathbf{${a.Ps}\\,\\mathrm{kN}}`, unity:{ label:'F_R / P_s', val:a.FR/a.Ps, limit:1.0, ok:a.Ps>=a.FR } }
+        {
+          k:'J', title:'(a) 第一步：單板荷載、極慣性矩 J 與角點半徑 r 完整算法', clause:'Ch2 Q.3 Statics',
+          tex:`\\begin{aligned}
+            P &= \\dfrac{${p.Ptot}}{2} = \\mathbf{${a.P1}\\,\\mathrm{kN}},\\qquad M = P \\cdot e = ${a.P1} \\times ${p.e} = ${round(a.P1*p.e,0)}\\,\\mathrm{kN\\cdot mm} \\\\
+            J &= \\Sigma x^2 + \\Sigma y^2 = 8(50^2) + 4(50^2 + 150^2) = 20000 + 100000 = \\mathbf{${a.J}\\,\\mathrm{mm^2}} \\\\
+            r &= \\sqrt{50^2 + 150^2} = \\mathbf{${a.r}\\,\\mathrm{mm}}
+          \\end{aligned}`
+        },
+        {
+          k:'FR', title:'(b) 最不利角點螺栓合力檢核', clause:'HK Code Cl. 9.3.6',
+          tex:`\\begin{aligned}
+            F_T &= \\dfrac{M r}{J} = \\mathbf{${a.FT}\\,\\mathrm{kN}},\\qquad F_s = \\dfrac{${a.P1}}{8} = \\mathbf{${a.Fs}\\,\\mathrm{kN}} \\\\
+            F_R &= \\sqrt{F_s^2 + F_T^2 + 2 F_s F_T \\cos\\phi} = \\mathbf{${a.FR}\\,\\mathrm{kN}} \\le P_s = 0.375 \\times 157 = \\mathbf{${a.Ps}\\,\\mathrm{kN}}
+          \\end{aligned}`,
+          unity:{ label:'F_R / P_s', val:a.FR/a.Ps, limit:1.0, ok:a.Ps>=a.FR }
+        }
       ];
     }
 
@@ -6201,7 +6233,7 @@ window.renderSymbolab34 = renderSymbolab34;
       }
       return [
         { k:'csTot', title:'(b) 斷面承載力複合檢核', clause:'HK Code Cl. 8.9.1', tex:`M_{cx} = \\mathbf{${a.Mcx}},\\; M_{cy} = \\mathbf{${a.Mcy}\\,\\mathrm{kNm}} \\implies \\text{斷面比} = \\mathbf{${a.csTot}}`, unity:{ label:'斷面複合比', val:a.csTot, limit:1.0, ok:a.csTot<=1.0 } },
-        { k:'lamY', title:'(c) 長細比與查表強度', clause:'Table 8.8c & 8.3a', tex:`\\lambda_y = \\mathbf{${a.lamY}} \\to p_{cy} = ${p.pc},\\qquad \\lambda_{LT} = \\mathbf{${a.lamLT}} \\to p_b = ${p.pb},\\; M_b = \\mathbf{${a.Mb}\\,\\mathrm{kNm}}` },
+        { k:'lamY', title:'(c) 長細比與查表強度完整算法', clause:'Table 8.8c & 8.3a', tex:`\\begin{aligned} \\lambda_y &= \\dfrac{100(${p.LE})}{${p.ry}} = \\mathbf{${a.lamY}} \\xrightarrow{\\text{Table 8.8c}} p_{cy} = ${p.pc}\\,\\mathrm{N/mm^2} \\\\ \\lambda_{LT} &= \\dfrac{50(${p.LE})}{${p.ry}} = \\mathbf{${a.lamLT}} \\xrightarrow{\\text{Table 8.3a}} p_b = ${p.pb} \\implies M_b = \\dfrac{${p.pb}\\times ${p.Sx}}{1000} = \\mathbf{${a.Mb}\\,\\mathrm{kNm}} \\end{aligned}` },
         { k:'chk1', title:'(c) 檢核一：整體挫屈', clause:'HK Code Cl. 8.9.2', tex:`\\text{Check 1} = \\mathbf{${a.chk1}}`, unity:{ label:'Check 1', val:a.chk1, limit:1.0, ok:a.chk1<=1.0 } },
         { k:'chk2', title:'(c) 檢核二：側向扭轉挫屈 (LTB)', clause:'HK Code Cl. 8.9.2', tex:`\\text{Check 2} = \\mathbf{${a.chk2}}`, unity:{ label:'Check 2', val:a.chk2, limit:1.0, ok:a.chk2<=1.0 } }
       ];
@@ -7448,6 +7480,8 @@ body.dark-mode #paperContainer .paper-header .paper-meta {
 </style>
 <!-- PWA Service Worker Registration (Workbox 7.4.1) -->
 <script type="module" src="/src/shared/pwa-register.js"></script>
+<script type="module" src="/src/shared/calc-fullscreen.js"></script>
+<script type="module" src="/src/shared/paper-and-hints.js"></script>
 
 <svg id="qRefLeaderSvg" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:34;overflow:visible;">
   <defs>

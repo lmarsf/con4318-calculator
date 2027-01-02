@@ -308,7 +308,7 @@ for (const file of htmlFiles) {
   }
 
   // Check #23. Phase 13: Enforce 0 inline on*= handlers and 0 Function() in con4334.html
-  if (file === 'index.html' || file === 'con4334.html') {
+  if (file === 'index.html' || file === 'con4334.html' || file === 'con4342.html' || file === 'con4388.html') {
     const inlineOn = src.match(/\bon[a-z]+\s*=\s*["'][^"']*["']/gi) || [];
     if (inlineOn.length > 0) {
       console.error(`[FAIL] Check #23: ${file} has ${inlineOn.length} inline on*= handler(s)`);
