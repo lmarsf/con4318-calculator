@@ -240,17 +240,21 @@ function initPhase9Html5Enhancements() {
     });
   }
 
-  // 3. Auto-decode #ive=... shared calculation snapshot into native HTML5 Popover
-  if (window.location.hash && window.location.hash.startsWith('#ive=')) {
-    decodeHashState(window.location.hash)
-      .then((data) => {
-        if (data) {
-          iveIdbMirror.save('last_received_share', data);
-          showSharedSnapshotPopover(data);
-        }
-      })
-      .catch(() => {});
-  }
+  // 3. Auto-decode #ive=... shared calculation snapshot on load AND same-document hashchange
+  const checkSharedHash = () => {
+    if (window.location.hash && window.location.hash.startsWith('#ive=')) {
+      decodeHashState(window.location.hash)
+        .then((data) => {
+          if (data) {
+            iveIdbMirror.save('last_received_share', data);
+            showSharedSnapshotPopover(data);
+          }
+        })
+        .catch(() => {});
+    }
+  };
+  checkSharedHash();
+  window.addEventListener('hashchange', checkSharedHash);
 }
 
 if (typeof window !== 'undefined') {
