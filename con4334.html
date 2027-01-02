@@ -3530,7 +3530,7 @@ window.renderSymbolab34 = renderSymbolab34;
         <div class="answer-section">
           <h3>答題簿列式填空（14 格）</h3>
           <div class="part-block">
-            <div class="part-title">(a)(i)–(iii) 荷載 (5m)、內力 (10m) 與斷面等級 (4m) <span class="formula-hint">${p.singleMid ? 'Prog 1：B-2 單集中力請於 M? 輸 0.5×V1、D? 輸 0.5×L2' : 'Prog 1 一條龍'}</span></div>
+            <div class="part-title">(a)(i)–(iii) 荷載 (5m)、內力 (10m) 與斷面等級 (4m) <span class="formula-hint">${p.singleMid ? (p.twoSideB1 ? 'Prog 1：B-2 單集中力請於 M? 輸 V1 (=0.5×2V1)、D? 輸 0.5×L2' : 'Prog 1：B-2 單集中力請於 M? 輸 0.5×V1、D? 輸 0.5×L2') : 'Prog 1 一條龍'}</span></div>
             <div class="formula-row">w_d = ${blank('wd','slab,ll','kPa')} ｜ ε = ${blank('eps','py','')}</div>
             <div class="formula-row">B1：w₁ = ${blank('w1','b1S,b1m','kN/m')} ｜ V₁ = ${blank('v1','b1L,b1S,b1m','kN')} ｜ M₁ = ${blank('m1','b1L,b1S,b1m','kNm')}</div>
             <div class="formula-row">B2：w_sw = ${blank('wsw2','b2m','kN/m')} ｜ V₂ = ${blank('v2','b2L,b2m','kN')} ｜ M₂ = ${blank('m2','b2L,b2a,b2m','kNm')}</div>
@@ -4123,7 +4123,9 @@ window.renderSymbolab34 = renderSymbolab34;
     const qfBtn = document.getElementById('btnQuickFill');
     if (qfBtn) {
       qfBtn.disabled = isPrompt34;
-      qfBtn.textContent = isPrompt34 ? '輸入中' : '填入目前空格';
+      const smartKey34 = (!isPrompt34 && calc.mode === 'disp' && !document.body.classList.contains('exam-mode') && typeof resolveDispTargetKey34 === 'function')
+        ? resolveDispTargetKey34(calc.dispShort) : null;
+      qfBtn.textContent = isPrompt34 ? '輸入中' : (smartKey34 ? `填入 ${calc.dispShort || smartKey34}` : '填入目前空格');
       qfBtn.style.opacity = isPrompt34 ? '0.45' : '1';
       qfBtn.style.cursor = isPrompt34 ? 'not-allowed' : 'pointer';
     }
@@ -4157,10 +4159,24 @@ window.renderSymbolab34 = renderSymbolab34;
 
   const __prevReg34 = { A: 0, B: 0, C: 0, D: 0, X: 0, Y: 0, M: 0 };
   const DISP_SHORT_TO_KEY34 = {
-    wd: 'wd', 'ε': 'eps', Vmax: 'v1', Mmax: 'm1', Vc: 'vc1', Mcx: 'mcx1',
-    Ps: 'psTot', 'ΣPs': 'psTot', J: 'J', fR: 'fR',
+    wd: 'wd', 'ε': 'eps',
+    w: ['w1', 'wsw2'], Vmax: ['v1', 'v2'], Mmax: ['m1', 'm2'], Vc: ['vc1', 'vc2'], Mcx: ['mcx1', 'mcx2'],
+    'Δ': 'delta', 'L/360': 'deltaLim',
+    Ps: 'psTot', 'ΣPs': 'psTot', J: 'J', fR: 'fR', sreq: 'sreq',
     Fc: 'Fc', lamY: 'lamY', lamLT: 'lamLT', Mb: 'Mb', mLT: 'mLT'
   };
+  function resolveDispTargetKey34(dispShort) {
+    const spec = DISP_SHORT_TO_KEY34[dispShort];
+    if (!spec) return null;
+    if (typeof spec === 'string') return document.querySelector(`.ans-input[data-ans-key="${spec}"]`) ? spec : null;
+    // Array fallback (e.g. B1 -> B2): pick first empty or currently focused blank in list
+    if (activeInputEl && spec.includes(activeInputEl.dataset.ansKey)) return activeInputEl.dataset.ansKey;
+    for (const k of spec) {
+      const el = document.querySelector(`.ans-input[data-ans-key="${k}"]`);
+      if (el && !el.value.trim()) return k;
+    }
+    return spec.find(k => document.querySelector(`.ans-input[data-ans-key="${k}"]`)) || null;
+  }
 
   function resolvePromptKeys34(hint) {
     const h = String(hint || '');
@@ -4293,7 +4309,7 @@ window.renderSymbolab34 = renderSymbolab34;
       if (dot) dot.style.background = '#34d399';
       if (badge) badge.textContent = `P${String(calc.prog).toUpperCase()} · ${calc.dispShort || 'DISP'}`;
       if (qf && !qf.disabled) qf.classList.add('calc-fill-sensor-glow');
-      const targetKey = DISP_SHORT_TO_KEY34[calc.dispShort] || null;
+      const targetKey = resolveDispTargetKey34(calc.dispShort);
       const inp = targetKey ? document.querySelector(`.ans-input[data-ans-key="${targetKey}"]`) : null;
       if (inp) {
         inp.classList.add('ans-calc-sensor');
@@ -4944,8 +4960,26 @@ window.renderSymbolab34 = renderSymbolab34;
   document.getElementById('btnQuickFill').addEventListener('click', () => {
     if (calc.mode === 'prompt') { showToast('目前等待輸入參數，請先按 EXE 出結果再填入'); return; }
     const v = getLcdRawVal();
-    if (activeInputEl && v && v !== 'Math ERROR') { fillInput(activeInputEl, v); showToast(`已填入 ${v}`); }
-    else showToast('請先點選左側任意空格');
+    if (!v || v === 'Math ERROR') { showToast('目前沒有可填入的有效數值'); return; }
+    let targetEl = activeInputEl;
+    if (!document.body.classList.contains('exam-mode') && calc.mode === 'disp' && typeof resolveDispTargetKey34 === 'function') {
+      const smartKey = resolveDispTargetKey34(calc.dispShort);
+      if (smartKey) {
+        const smartEl = document.querySelector(`.ans-input[data-ans-key="${smartKey}"]`);
+        if (smartEl) {
+          targetEl = smartEl;
+          activeInputEl = smartEl;
+          smartEl.focus({ preventScroll: true });
+          smartEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    }
+    if (targetEl) {
+      fillInput(targetEl, v);
+      showToast(`已填入 [${targetEl.dataset.ansKey || '空格'}] = ${v}`);
+    } else {
+      showToast('請先點選左側任意空格');
+    }
   });
   document.querySelectorAll('.prog-btn').forEach(b => b.addEventListener('click', () => startProgram(b.dataset.prog)));
   document.querySelectorAll('.key').forEach(k => k.addEventListener('click', () => {
@@ -4958,36 +4992,6 @@ window.renderSymbolab34 = renderSymbolab34;
     if (ins) { if (calc.mode === 'disp') { calc.prog = null; calc.mode = 'idle'; calc.expr = ''; } calc.expr += ins; calc.shift = false; updateLCD(); }
   }));
 
-  // Physical Keyboard Support for CON4334 Casio Simulator (active when not typing in inputs)
-  document.addEventListener('keydown', (e) => {
-    const t = e.target;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.tagName === 'MATH-FIELD' || t.isContentEditable)) return;
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const k = e.key;
-    if (/^[0-9.()+\-*/^]$/.test(k)) {
-      e.preventDefault();
-      if (calc.mode === 'disp') { calc.prog = null; calc.mode = 'idle'; calc.expr = ''; }
-      calc.expr += (k === '*' ? '×' : k === '/' ? '÷' : k);
-      calc.shift = false;
-      updateLCD();
-    } else if (k === 'Enter') {
-      if (calc.mode === 'prompt' || calc.mode === 'disp' || calc.expr.trim()) {
-        e.preventDefault();
-        pressEXE();
-      }
-    } else if (k === 'Backspace') {
-      if (calc.expr.length) {
-        e.preventDefault();
-        calc.expr = calc.expr.slice(0, -1);
-        updateLCD();
-      }
-    } else if (k === 'Escape') {
-      e.preventDefault();
-      calc.prog = null; calc.mode = 'idle'; calc.expr = ''; calc.val = 0; calc.dispQueue = []; calc.promptHint = ''; sanityMsg34 = '';
-      updateLCD();
-      if (typeof renderInputOrder34 === 'function') renderInputOrder34(io34State.prog || '1', io34State.mode, null, '');
-    }
-  });
 
   document.getElementById('qTabs').addEventListener('click', e => {
     const b = e.target.closest('.q-tab'); if (!b) return;
@@ -5342,7 +5346,8 @@ window.renderSymbolab34 = renderSymbolab34;
   // ==================== HTML5 PHYSICAL KEYBOARD DIRECT CONTROL ====================
   document.addEventListener('keydown', e => {
     const tag = document.activeElement ? document.activeElement.tagName : '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'MATH-FIELD') return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (document.getElementById('sandboxModal').classList.contains('open')) {
       if (e.key === 'Escape') document.getElementById('sandboxModal').classList.remove('open');
       return;
@@ -5359,8 +5364,9 @@ window.renderSymbolab34 = renderSymbolab34;
       e.preventDefault(); calc.expr = calc.expr.slice(0, -1); playBeep('key'); updateLCD();
     } else if (e.key === 'Escape') {
       e.preventDefault();
-      calc.prog = null; calc.mode = 'idle'; calc.expr = ''; calc.val = 0; calc.dispQueue = []; calc.promptHint = '';
+      calc.prog = null; calc.mode = 'idle'; calc.expr = ''; calc.val = 0; calc.dispQueue = []; calc.promptHint = ''; sanityMsg34 = '';
       playBeep('key'); updateLCD();
+      if (typeof renderInputOrder34 === 'function') renderInputOrder34(io34State.prog || '1', io34State.mode, null, '');
     }
   });
 
