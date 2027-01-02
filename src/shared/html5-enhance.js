@@ -417,36 +417,7 @@ function initScenarioUx() {
     }
   }, { passive: true });
 
-  document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const active = document.activeElement;
-    if (active && (
-      /^(INPUT|TEXTAREA|SELECT|MATH-FIELD)$/.test(active.tagName) ||
-      active.isContentEditable
-    )) {
-      return;
-    }
-    if (typeof window.pressKey !== 'function') return;
-    if (/^[0-9.()+\-]$/.test(e.key)) {
-      e.preventDefault();
-      window.pressKey(e.key);
-    } else if (e.key === '*') {
-      e.preventDefault();
-      window.pressKey('×');
-    } else if (e.key === '/') {
-      e.preventDefault();
-      window.pressKey('÷');
-    } else if (e.key === 'Enter' && typeof window.pressEXE === 'function') {
-      e.preventDefault();
-      window.pressEXE();
-    } else if (e.key === 'Backspace') {
-      if (typeof window.pressDel === 'function') { e.preventDefault(); window.pressDel(); }
-      else if (typeof window.pressDEL === 'function') { e.preventDefault(); window.pressDEL(); }
-    } else if (e.key === 'Delete' && typeof window.pressAC === 'function') {
-      e.preventDefault();
-      window.pressAC();
-    }
-  });
+  // Note: subject pages already register native Casio keydown shortcuts (avoid double-firing).
 
   const lcdEl = document.getElementById('lcdBottom');
   if (asideEl && sectionEl && lcdEl && !document.getElementById('iveMobileThumbBar')) {
