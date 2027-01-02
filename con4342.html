@@ -22,6 +22,7 @@
   <script type="module" src="/src/shared/html5-enhance.js"></script>
   <script type="module" src="/src/shared/fsrs6-core.js"></script>
   <script type="module" src="/src/shared/calc-prefs.js"></script>
+  <script type="module" src="/src/shared/input-order-panel.js"></script>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -104,6 +105,22 @@
         </div>
         <div id="progRegLedStrip" class="flex flex-wrap gap-1"></div>
       </div>
+
+      <!-- Practice Mode Question-Synced Calculator Input Order Panel (auto-hidden in Exam Mode) -->
+      <details open id="iveInputOrderBox" data-subject="con4342" class="hidden">
+        <summary>
+          <span>📋 對應題目計算機輸入順序（即時高亮）</span>
+          <span id="iveIoProgTag" class="ive-io-tag">Prog 1</span>
+        </summary>
+        <div class="ive-io-body">
+          <div class="ive-io-head">
+            <span id="iveIoTitle" class="ive-io-title">Prog 1</span>
+            <button type="button" data-io-launch="1" class="ive-io-launch">▶ 啟動程式</button>
+          </div>
+          <div id="iveIoTabs" class="ive-io-tabs hidden"></div>
+          <div id="iveIoList" class="ive-io-list"></div>
+        </div>
+      </details>
 
       <!-- Practice Mode Collapsible 「💡 見字入數」 Variable Mnemonic Table (auto-hidden in Exam Mode) -->
       <details id="mnemonicCheatBox" class="hidden bg-slate-900/80 border border-teal-500/40 rounded-xl px-2.5 py-1.5 mb-2.5 text-[11px] text-slate-200">
@@ -7068,6 +7085,7 @@ function updateMnemonicCheatBox(activeProgId) {
     box.removeAttribute('open');
   }
   const pid = activeProgId || (calcState && calcState.progId) || currentTopic || 1;
+  if (typeof window.syncIveInputOrderPanel === 'function') window.syncIveInputOrderPanel({ subject: 'con4342', appMode, progId: pid, calcState });
   const activeVar = (calcState && calcState.mode === 'PRGM' && calcState.phase === 'PROMPT') ? calcState.promptVar : null;
   const tag = document.getElementById('mnemonicActiveTag');
   if (tag) {

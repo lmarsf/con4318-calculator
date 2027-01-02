@@ -653,3 +653,57 @@ test('Phase 15: index.html Zero-Inline Event Delegation & Strict SHA-256 CSP (No
   const violations = await page.evaluate(() => window.__cspViolations || []);
   expect(violations).toEqual([]);
 });
+
+test('Phase 16: CON4342 & CON4388 Question-Synced Calculator Input Order Panel & Exam Mode Lock', async ({ page }) => {
+  // 1. CON4342 (Prog 1-7): hidden in default Exam Mode -> visible in Practice Mode -> live highlight advances on EXE
+  {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    await page.goto('/con4342.html', { waitUntil: 'networkidle' });
+    const box = page.locator('#iveInputOrderBox');
+    await expect(box).toBeHidden();
+
+    await page.evaluate(() => window.setAppMode('practice'));
+    await expect(box).toBeVisible();
+    await expect(page.locator('#iveIoProgTag')).toContainText('Prog 1');
+    await expect(page.locator('#iveIoList .ive-io-row')).toHaveCount(9);
+
+    // Start Prog 1 -> Step 1 (X?) active; input 10 + EXE -> Step 2 (A?) active
+    await page.click('#btnPrg1');
+    await expect(page.locator('#iveIoList .ive-io-row.ive-io-active')).toContainText('X?');
+    await page.click('[data-calc-key="1"]');
+    await page.click('[data-calc-key="0"]');
+    await page.click('[data-calc-act="exe"]');
+    await expect(page.locator('#iveIoList .ive-io-row.ive-io-active')).toContainText('A?');
+
+    // Switch back to Exam Mode -> hides cleanly (zero spoilers)
+    await page.evaluate(() => window.setAppMode('exam'));
+    await expect(box).toBeHidden();
+    expect(pageErrors, 'CON4342 input-order panel errors').toEqual([]);
+  }
+
+  // 2. CON4388 (Prog 1-4): hidden in Exam Mode -> visible in Practice Mode -> branch tabs & live highlight on EXE
+  {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    await page.goto('/con4388.html', { waitUntil: 'networkidle' });
+    const box = page.locator('#iveInputOrderBox');
+    await expect(box).toBeHidden();
+
+    await page.evaluate(() => window.setAppMode('practice'));
+    await expect(box).toBeVisible();
+    await expect(page.locator('#iveIoTabs .ive-io-tab')).toHaveCount(2);
+
+    // Start Prog 1 -> Step 1 (A?) active; enter 1 + EXE -> Mode 1 Step 2 (B? AADT1) active
+    await page.click('#btnPrg1');
+    await expect(page.locator('#iveIoList .ive-io-row.ive-io-active')).toContainText('A?');
+    await page.click('[data-calc-key="1"]');
+    await page.click('[data-calc-act="exe"]');
+    await expect(page.locator('#iveIoList .ive-io-row.ive-io-active')).toContainText('B?');
+
+    // Switch back to Exam Mode -> hides cleanly (zero spoilers)
+    await page.evaluate(() => window.setAppMode('exam'));
+    await expect(box).toBeHidden();
+    expect(pageErrors, 'CON4388 input-order panel errors').toEqual([]);
+  }
+});
