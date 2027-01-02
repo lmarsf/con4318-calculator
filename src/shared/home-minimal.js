@@ -353,8 +353,8 @@
     hero.innerHTML = `
       <div>
         <div class="ive-bp-kicker">IVE CIVIL · HK CODE &amp; CASIO FX-50FH / 3650P</div>
-        <h1 class="ive-bp-h1">結構藍圖級 <span>fx-50FH</span> 歷屆真題模擬平台</h1>
-        <p class="ive-bp-sub">專為 IVE 土木工程學生設計：離線 PWA 模擬、試卷模式倒數防鎖屏、初學者逐步提示、iPad＋iPhone 雙屏即時聯機，減少考場入數與單位換算失誤。</p>
+        <h1 class="ive-bp-h1">IVE 土木工程<br><span>Casio</span> 實戰模擬平台</h1>
+        <p class="ive-bp-sub">專為香港 IVE 土木工程高級文憑打造：結合歷屆試卷模擬、見字入數防呆計數機、iPad＋iPhone 雙屏聯機與拖拉滑桿物理實驗室，打開瀏覽器免費任練。</p>
         <div class="ive-bp-ctas">
           <a href="#subjects" class="ive-bp-cta-pri">開始免費試用模擬器 →</a>
           <a href="con4334.html?mode=paper" class="ive-bp-cta-sec">直入 CON4334 試卷模式</a>

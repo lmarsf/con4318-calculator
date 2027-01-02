@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://script.google.com https://script.googleusercontent.com https://api.ipify.org https://api64.ipify.org; worker-src 'self' blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://script.google.com https://script.googleusercontent.com https://api.ipify.org https://api64.ipify.org https://0.peerjs.com wss://0.peerjs.com; worker-src 'self' blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self';">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>CON4318 Casio fx-50FH / fx-3650P 試卷實戰計數機模擬器</title>
 <link rel="stylesheet" href="/src/styles/main.css">
@@ -6061,6 +6061,10 @@ window.addEventListener('load', () => {
 </script>
 <!-- PWA Service Worker Registration (Workbox 7.4.1) -->
 <script type="module" src="/src/shared/pwa-register.js"></script>
+<script type="module" src="/src/shared/calc-fullscreen.js"></script>
+<script type="module" src="/src/shared/paper-and-hints.js"></script>
+<script type="module" src="/src/shared/dual-screen-p2p.js"></script>
+<script type="module" src="/src/shared/ux-powerups.js"></script>
 
 <svg id="qRefLeaderSvg" aria-hidden="true" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:35;overflow:visible;">
   <defs>

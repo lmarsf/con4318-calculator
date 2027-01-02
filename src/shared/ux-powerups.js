@@ -8,10 +8,10 @@
  */
 (function initIveUxPowerups() {
   if (typeof document === 'undefined' || window.__iveUxPowerupsInit) return;
-  if (/con4318/i.test(window.location.pathname || '')) return;
   window.__iveUxPowerupsInit = true;
 
   const SOUND_KEY = 'ive_casio_sound_on_v1';
+  const TOUR_DONE_KEY = 'ive_tour_done_v1';
   const STYLE_ID = 'iveUxPowerupsStyle';
 
   function injectStyles() {
@@ -183,6 +183,67 @@
     }
   }
 
+
+  async function runGuidedTour(force) {
+    try {
+      if (!force && localStorage.getItem(TOUR_DONE_KEY) === '1') return;
+      const [{ driver }] = await Promise.all([
+        import('driver.js'),
+        import('driver.js/dist/driver.css')
+      ]);
+      const candidates = [
+        {
+          element: '#btnModePaper',
+          popover: {
+            title: '1/4 · 試卷模式（A4 考卷＋倒數防鎖屏）',
+            description: '一鍵切換仿真實考場 A4 試卷介面，自動鎖定提示並開啟倒數計時器與螢幕防鎖屏。'
+          }
+        },
+        {
+          element: '#btnCalcFullscreen',
+          popover: {
+            title: '2/4 · 全螢幕 Casio 計數機',
+            description: '手機或 iPad 一按滿屏放大 Casio 鍵盤，練習模式下仲有內置 PRGM 入數提示條。'
+          }
+        },
+        {
+          element: '#btnDualScreenP2p',
+          popover: {
+            title: '3/4 · iPad＋iPhone 雙屏即時聯機',
+            description: '平板掃 QR Code 變身試卷螢幕，手機變身實體感 Casio 計數機，按 EXE 即時回傳結果。'
+          }
+        },
+        {
+          element: '#btnOpenCmdPalette',
+          popover: {
+            title: '4/4 · ⌘K 快速指令面板',
+            description: '隨時按 Ctrl+K / ⌘K（或點擊呢粒制）秒速切換科目、模式、音效同雙屏聯機。'
+          }
+        }
+      ];
+      const steps = candidates.filter((s) => {
+        const el = document.querySelector(s.element);
+        return Boolean(el && el.offsetParent !== null);
+      });
+      if (steps.length === 0) return;
+      const drv = driver({
+        showProgress: true,
+        animate: true,
+        allowClose: true,
+        nextBtnText: '下一步 →',
+        prevBtnText: '← 上一步',
+        doneBtnText: '開始溫書 ✓',
+        steps,
+        onDestroyed: () => {
+          try { localStorage.setItem(TOUR_DONE_KEY, '1'); } catch (_e) {}
+        }
+      });
+      drv.drive();
+    } catch (_err) {
+      // Fail silently if offline/blocked
+    }
+  }
+
   function mount() {
     injectStyles();
 
@@ -205,13 +266,35 @@
       cmdBtn.title = '快速跳轉命令面板 (Ctrl+K / ⌘K)';
       cmdBtn.textContent = '⌘K';
 
+      const tourBtn = document.createElement('button');
+      tourBtn.id = 'btnStartTour';
+      tourBtn.type = 'button';
+      tourBtn.className = 'ive-pu-btn';
+      tourBtn.title = '重播 4 步互動功能導覽（driver.js）';
+      tourBtn.textContent = '🗺️ 導覽';
+
       const uxLeft = shell.querySelector('#iveUxToolbar > div:first-child');
       const calcTop = shell.querySelector('.calc-top');
       const target = uxLeft || calcTop;
       if (target) {
         target.appendChild(soundBtn);
         target.appendChild(cmdBtn);
+        target.appendChild(tourBtn);
       }
+
+      tourBtn.addEventListener('click', () => {
+        tourBtn.blur();
+        runGuidedTour(true);
+      });
+
+      // Auto-run 4-step tour ONCE for real first-time visitors (never during Playwright/deep-links)
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const isDeepLink = Boolean(sp.get('mode') || sp.get('calc') || sp.get('p2p') || (window.location.hash || '').startsWith('#ive='));
+        if (!navigator.webdriver && !isDeepLink && localStorage.getItem(TOUR_DONE_KEY) !== '1') {
+          setTimeout(() => runGuidedTour(false), 1200);
+        }
+      } catch (_e) {}
 
       soundBtn.addEventListener('click', () => {
         soundOn = !soundOn;
@@ -293,14 +376,17 @@
           { label: '🔗 開啟雙屏聯機（iPad 試卷 ＋ iPhone 計數機）', cat: '聯機', run: () => { const b = document.getElementById('btnDualScreenP2p'); if (b) b.click(); } },
           { label: '💡 顯示／收起計算機內置入數提示', cat: '功能', run: () => { const b = document.getElementById('btnCalcHintToggle'); if (b) b.click(); } },
           { label: '🔊 切換 Casio 按鍵音效', cat: '設定', run: () => { const b = document.getElementById('btnCalcSound'); if (b) b.click(); } },
+          { label: '🗺️ 啟動 4 步互動導覽（試卷／全螢幕／雙屏／⌘K）', cat: '教學', run: () => runGuidedTour(true) },
           { label: '🖨️ 列印當前頁面／A4 試卷', cat: '功能', run: () => window.print() }
         );
       }
       cmds.push(
         { label: '🏠 返回 IVE Civil 首頁門戶', cat: '跳轉', run: () => { location.href = 'index.html'; } },
+        { label: '📙 前往 CON4318 臨時工程設計', cat: '科目', run: () => { location.href = 'con4318.html'; } },
         { label: '📘 前往 CON4334 鋼結構設計', cat: '科目', run: () => { location.href = 'con4334.html'; } },
         { label: '📙 前往 CON4342 岩土與基礎工程', cat: '科目', run: () => { location.href = 'con4342.html'; } },
         { label: '📗 前往 CON4388 道路、交通與排水', cat: '科目', run: () => { location.href = 'con4388.html'; } },
+        { label: '📄 直入 CON4318 試卷模式', cat: '捷徑', run: () => { location.href = 'con4318.html?mode=paper'; } },
         { label: '📄 直入 CON4334 試卷模式', cat: '捷徑', run: () => { location.href = 'con4334.html?mode=paper'; } },
         { label: '📄 直入 CON4342 試卷模式', cat: '捷徑', run: () => { location.href = 'con4342.html?mode=paper'; } },
         { label: '📄 直入 CON4388 試卷模式', cat: '捷徑', run: () => { location.href = 'con4388.html?mode=paper'; } }

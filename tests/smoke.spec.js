@@ -759,7 +759,7 @@ test('Phase 17: CON4334 Optimized Input Logic (Mode Guard, Zero-Div Block, Undo 
 });
 
 test('Phases 25-30: Fullscreen Calculator Portal, In-Calc Hints, Exam Paper Mode & Deep-Links (CON4334/4342/4388)', async ({ page }) => {
-  for (const url of ['/con4334.html', '/con4342.html', '/con4388.html']) {
+  for (const url of ['/con4318.html', '/con4334.html', '/con4342.html', '/con4388.html']) {
     const pageErrors = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
@@ -770,17 +770,21 @@ test('Phases 25-30: Fullscreen Calculator Portal, In-Calc Hints, Exam Paper Mode
       });
     });
 
-    // 1. Strict SHA-256 CSP check (no unsafe-inline in script-src)
+    // 1. Strict SHA-256 CSP check on migrated pages (con4318 preserves legacy inline PRGM handlers)
     await page.goto(`${url}?mode=practice`, { waitUntil: 'networkidle' });
-    const cspContent = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
-    expect(cspContent).toBeTruthy();
-    const scriptSrcMatch = cspContent.match(/script-src\s+([^;]+)/i);
-    expect(scriptSrcMatch).toBeTruthy();
-    expect(scriptSrcMatch[1]).not.toContain("'unsafe-inline'");
-    expect(scriptSrcMatch[1]).toContain("'sha256-");
+    if (url !== '/con4318.html') {
+      const cspContent = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+      expect(cspContent).toBeTruthy();
+      const scriptSrcMatch = cspContent.match(/script-src\s+([^;]+)/i);
+      expect(scriptSrcMatch).toBeTruthy();
+      expect(scriptSrcMatch[1]).not.toContain("'unsafe-inline'");
+      expect(scriptSrcMatch[1]).toContain("'sha256-");
+    }
 
     // 2. Beginner Coach visible in Practice Mode + Fullscreen Calculator Portal & In-Calc Hints
     await expect(page.locator('#iveBeginnerCoach')).toBeVisible();
+    await expect(page.locator('#btnDualScreenP2p')).toBeVisible();
+    await expect(page.locator('#btnStartTour')).toBeVisible();
     if (url === '/con4334.html') {
       await page.setViewportSize({ width: 1280, height: 800 });
       const layout = await page.evaluate(() => {

@@ -11,6 +11,7 @@
 
   function detectSubject() {
     const p = (location.pathname || '').toLowerCase();
+    if (p.includes('con4318') || document.title.includes('CON4318')) return 'con4318';
     if (p.includes('con4334') || document.getElementById('btnPractice')) return 'con4334';
     if (p.includes('con4342') || document.title.includes('CON4342')) return 'con4342';
     if (p.includes('con4388') || document.title.includes('CON4388')) return 'con4388';
@@ -18,6 +19,14 @@
   }
 
   const SUBJECT_META = {
+    con4318: {
+      code: 'CON4318',
+      name: 'Temporary Works Design（臨時工程設計）',
+      duration: '2 小時 30 分鐘（150 分鐘）',
+      durationMin: 150,
+      codeRef: 'CIRIA Report 108 / BS 5975 / HK CoP Temporary Works',
+      rules: '本試卷模式已鎖定所有初學者提示、公式提示與 PRGM 原始碼，模擬真實考場紙本閱讀。計算時可按右下角「考場計數機」開啟 Casio 全螢幕鍵盤。'
+    },
     con4334: {
       code: 'CON4334',
       name: 'Structural Steelwork Design（結構鋼設計）',
@@ -49,6 +58,117 @@
    * Keyed by subject -> topic/question key
    */
   const BEGINNER_HINTS = {
+    con4318: {
+      '1': {
+        badge: 'A1 CIRIA 108 石屎側壓力',
+        prog: 'Prog 1（石屎側壓封頂）',
+        steps: [
+          '① 先分清結構類型係「牆身（Wall）」定「柱身（Column）」，並睇清楚石屎品種（OPC / 緩凝劑）以決定係數 C1 與 C2。',
+          '② 用 CIRIA 108 公式計最大側壓 P_max = γ [ C1 √R + C2 K √(H - C1 √R) ]，其中溫度係數 K = (36 / (T + 16))²。',
+          '③ 最後一定要同靜液壓 γ·H 比較取較小值（P_design = min(P_max, γ·H)），並畫出封頂深度 h_max = P_design / γ 之梯形壓力圖。'
+        ],
+        glossary: [
+          ['R (m/h)', '混凝土垂直澆築速率（Rate of placing）'],
+          ['H (m)', '單次澆築高度（Pour height），柱高與牆高分別處理'],
+          ['T (°C)', '澆築時混凝土溫度，溫度越低凝固越慢，K 越大、側壓越高！'],
+          ['K', '溫度係數 = (36 / (T + 16))²，T = 20°C 時 K = 1.0'],
+          ['C1 / C2', '形狀與振搗係數（牆身 C1=1.0、柱 C1=1.5）及外加劑係數'],
+          ['γ (kN/m³)', '濕混凝土容重，香港常用 25 kN/m³']
+        ],
+        calcOrder: '按 [Prog] [1] [EXE] → 順序輸入 H, R, T, C1, C2 與 γ，程式即時輸出 K、P_max、封頂高度 h_max 及總推力。',
+        traps: [
+          '⚠️ 忘記同靜液壓 γ·H 比較！當澆築極快或溫度極低時，公式計出嘅 P_max 可能大過 γ·H，設計值絕唔可以超過 γ·H！',
+          '⚠️ 牆身（Wall）C1 = 1.0，柱身（Column）C1 = 1.5；題目講有緩凝劑（Retarder）時 C2 會增大，切勿照抄默認值。',
+          '⚠️ 若 C1 √R ≥ H，根號內變負數，代表直接取靜液壓 γ·H。'
+        ],
+        levels: [
+          '💡 思路方向：先搵出 C1、C2 → 算溫度係數 K → 代入 CIRIA 108 求 P_max → 同 γ·H 取細值定出封頂深度。',
+          '📐 核心公式：K = (36/(T+16))²；P_max = γ [C1√R + C2 K √(H - C1√R)] ≤ γH；h_max = P_design / γ。',
+          '✅ 合理範圍自檢：一般 3m–4m 牆身側壓約 40–85 kPa；20°C 時 K 必為 1.0，低於 20°C 時 K > 1.0。'
+        ]
+      },
+      '2': {
+        badge: 'Cofferdam 鋼板樁圍堰設計',
+        prog: 'Prog 2（圍堰主動／被動土壓）',
+        steps: [
+          '① 先劃出圍堰兩側土層與地下水位線：開挖面外（主動側）推向基坑，開挖面內（被動側）提供抗力。',
+          '② 計主動係數 K_a 與被動係數 K_p，逐層計有效土壓 σ′_h 及靜水壓 u（留意水位以下用有效容重 γ′ = γ_sat - 9.81）。',
+          '③ 對支撐點（Strut / Prop）取矩計最小板樁入土深度 D，並核對抗管湧（Piping / Hydraulic heave）安全係數。'
+        ],
+        glossary: [
+          ['K_a / K_p', '主動土壓係數 (1-sinφ)/(1+sinφ) 與被動係數 (1+sinφ)/(1-sinφ)'],
+          ['γ′', '浮容重 = γ_sat - 9.81（kN/m³）'],
+          ['D', '板樁在開挖面以下之入土深度（Embedment depth, m）'],
+          ['FoS_p', '被動土壓折減係數或抗轉動安全係數（常見 1.5–2.0）'],
+          ['i_c', '臨界水力梯度 = γ′ / γ_w ≈ 1.0，用於核對抗管湧']
+        ],
+        calcOrder: '按 [Prog] [2] [EXE] → 輸入 φ′、γ、水位差與開挖深度，程式輸出各深度壓力點及支撐反力。',
+        traps: [
+          '⚠️ 靜水壓力 u = 9.81 h_w 絕唔可以乘 K_a 或 K_p！',
+          '⚠️ 被動土壓在設計時常要除以安全係數 FoS（或乘折減係數），切勿把未折減被動土壓直接當設計抗力。',
+          '⚠️ 算入土深度 D 後，實務上常按題目要求把理論深度再乘 1.2（加長 20%）作最終施工深度。'
+        ],
+        levels: [
+          '💡 思路方向：畫淨水壓＋土壓分佈圖 → 算主動側傾覆矩 M_A 與被動側抗力矩 M_P → 解入土深度 D → 驗算抗管湧。',
+          '📐 核心公式：K_a = tan²(45°-φ′/2)；K_p = 1/K_a；P_a = 0.5 K_a γ′ H²；抗管湧 FoS = i_c / i_exit。',
+          '✅ 合理範圍自檢：φ′ = 30° 時 K_a = 0.333、K_p = 3.0；一般淺圍堰入土深度 D 約為開挖深度嘅 0.5–1.0 倍。'
+        ]
+      },
+      '3': {
+        badge: '樓板與牆身模板設計（Formwork）',
+        prog: 'Prog 3（模板三項校核）',
+        steps: [
+          '① 先計算總設計荷載 w（恆載：濕石屎自重＋模板自重；施工活載：工人、工具與堆料荷載，按 BS 5975 / 題目取值）。',
+          '② 按傳力路徑由上而下逐層校核：面板（Plywood / Sheathing）→ 次楞（Joist）→ 主楞（Bearer）→ 支撐柱（Prop）。',
+          '③ 每一層均需完成三項校核：① 抗彎應力 f_b ≤ p_b（或 M ≤ M_R）；② 抗剪應力 f_v ≤ p_v；③ 撓度 δ ≤ 限值（如 L/270 或 3mm）。'
+        ],
+        glossary: [
+          ['w (kN/m² 或 kN/m)', '面荷載轉線荷載時記住乘支承間距 s（w_line = q × s）！'],
+          ['M_max', '單跨簡支 wL²/8；多跨連續常見 0.1 wL²（即 wL²/10）'],
+          ['V_max', '單跨 wL/2；多跨連續邊跨支座常見 0.6 wL'],
+          ['δ_max', '單跨 5wL⁴/(384EI)；多跨連續常見 wL⁴/(145EI) 或題目係數'],
+          ['Z / I', '截面模量（mm³）與慣性矩（mm⁴），注意寬度 b 與厚度 d 次序']
+        ],
+        calcOrder: '按 [Prog] [3] [EXE] → 輸入面荷載、跨距 L、間距 s 及材料容許應力，程式自動輸出彎矩、剪力與撓度比對。',
+        traps: [
+          '⚠️ 單位地獄：w 係 kN/m（即 N/mm），L 係 m 時，算撓度 δ (mm) 必須將 L 轉 mm（L×1000）先代入 L⁴！',
+          '⚠️ 搞錯「單跨」定「三跨以上連續梁」係數：連續梁彎矩係 wL²/10、剪力係 0.6wL，題目有講多跨就要用連續係數。',
+          '⚠️ 支撐柱（Prop）荷載要按「受荷面積 = 主楞間距 × 支撐間距」計算，並核對單支 Prop 容許承載力。'
+        ],
+        levels: [
+          '💡 思路方向：先算總面荷載 q (kN/m²) → 按「面板 → 次楞 → 主楞 → 支撐」順序把面荷載乘間距變線荷載 → 每層驗 M、V、δ。',
+          '📐 核心公式：M = k_m w L²；V = k_v w L；δ = k_d w L⁴ / (E I)；f_b = M / Z ≤ f_allow。',
+          '✅ 合理範圍自檢：19mm 夾板次楞間距多在 300–450 mm；撓度限值一般為 2–3 mm，若計出 > 50 mm 多數係 L 或 I 單位錯！'
+        ]
+      },
+      '4': {
+        badge: '棚架與臨時支撐穩定性（Scaffolding）',
+        prog: 'Prog 4（棚架抗風與穩定）',
+        steps: [
+          '① 先確定棚架高度 H、寬度 B、受風遮蔽面積（如圍網／帆布透風率）與設計風壓 q_w。',
+          '② 計水平風荷載 F_w 與其合力作用高度，求傾覆彎矩 M_o = Σ(F_w · h_i)。',
+          '③ 計棚架自重與壓重（Kentledge）產生嘅穩定彎矩 M_r = W · (B/2)，核對抗傾覆 FoS = M_r / M_o 與連牆件（Tie）拉力。'
+        ],
+        glossary: [
+          ['q_w (kPa)', '設計風壓，視乎香港風速高度修正係數與棚架位置'],
+          ['M_o / M_r', '傾覆彎矩（Overturning moment）與穩定彎矩（Restoring moment）'],
+          ['FoS', '抗傾覆安全係數 = M_r / M_o（臨時結構常要求 ≥ 1.5 或 2.0）'],
+          ['Tie force', '連牆件（狗臂架／拉桿）需承受之水平拉力／推力（kN）'],
+          ['Kentledge', '底部壓重塊（混凝土配重），用於在無連牆件時提供額外 M_r']
+        ],
+        calcOrder: '按 [Prog] [4] [EXE] → 輸入風壓、寬高尺寸、自重與安全係數目標，即出 M_o、M_r、FoS 與所需壓重。',
+        traps: [
+          '⚠️ 算穩定彎矩力臂時，均勻自重嘅力臂係棚架底寬一半 B/2（唔係全寬 B！）。',
+          '⚠️ 獨立塔式棚架高度與最小底寬比（H/B）有上限（室內常限 3.5，室外常限 3.0），超標必須加外伸支腳或連牆件。',
+          '⚠️ 題目若有斜撐或防塵網（Debris netting），受風面積會大幅上升，記得乘題目指定之形狀／透風係數。'
+        ],
+        levels: [
+          '💡 思路方向：先計風荷載與作用點高度 → 算傾覆矩 M_o → 算自重穩定矩 M_r → 核對 FoS 是否達標，不足則計所需配重或連牆拉力。',
+          '📐 核心公式：F_w = C_f · q_w · A；M_o = F_w · (H/2)；M_r = W · (B/2)；FoS = M_r / M_o ≥ 目標值。',
+          '✅ 合理範圍自檢：獨立棚架 FoS 必大於 1.5（或題目規定 2.0）；每點連牆件設計拉力常在 3.5–12.5 kN 範圍。'
+        ]
+      }
+    },
     con4334: {
       aq1: {
         badge: 'AQ.1 側向約束鋼梁設計',
@@ -1000,6 +1120,7 @@
     const btns = Array.from(document.querySelectorAll('#topicButtons button[data-topic]'));
     const active = btns.find(
       (b) =>
+        b.className.includes('bg-blue-600') ||
         b.className.includes('bg-emerald-600') ||
         b.className.includes('bg-sky-600') ||
         b.className.includes('bg-indigo-600') ||

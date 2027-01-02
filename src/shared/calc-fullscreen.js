@@ -6,7 +6,6 @@
  */
 (function initIveCalcFullscreen() {
   if (typeof document === 'undefined' || window.__iveCalcFsInit) return;
-  if (/con4318/i.test(window.location.pathname || '')) return;
   window.__iveCalcFsInit = true;
 
   const STYLE_ID = 'iveCalcFsStyle';
@@ -14,6 +13,7 @@
 
   function detectSubject() {
     const p = (window.location.pathname || '').toLowerCase();
+    if (p.includes('con4318') || document.title.includes('CON4318')) return 'con4318';
     if (p.includes('con4334') || document.getElementById('btnPractice')) return 'con4334';
     if (p.includes('con4342') || document.title.includes('CON4342')) return 'con4342';
     if (p.includes('con4388') || document.title.includes('CON4388')) return 'con4388';
@@ -21,6 +21,28 @@
   }
 
   const PROG_HINTS = {
+    con4318: {
+      '1': {
+        tag: 'Prog 1 · A1 石屎側壓 (CIRIA 108)',
+        flow: '入數次序：依序輸入澆築高度 H(m)、澆築速率 R(m/h)、溫度 T(°C)、C1/C2 係數與容重 γ，每項按 [EXE] 自動比較封頂壓力 P_max。',
+        tip: '⚠️ CIRIA 108 必取 P_max 與靜液壓 γ·H 兩者較小值，並檢查 H ≥ h_max 條件。'
+      },
+      '2': {
+        tag: 'Prog 2 · Cofferdam 圍堰穩定',
+        flow: '入數次序：輸入主動／被動土層參數 φ′、γ、水深與開挖深度，按 [EXE] 核對板樁入土深度 D 與抗管湧安全係數。',
+        tip: '⚠️ 水位以下必用有效容重 γ′ = γ_sat - 9.81，靜水壓 u 唔乘 K_a！'
+      },
+      '3': {
+        tag: 'Prog 3 · 模板設計（樓板／牆身）',
+        flow: '入數次序：輸入模板荷載 w、支承間距 L 與截面參數，依序校核抗彎彎矩、剪力與撓度 δ。',
+        tip: '⚠️ 連續多跨模板留意彎矩係數（如 0.1wL² / wL²/10）同撓度限值 L/270 或 3mm。'
+      },
+      '4': {
+        tag: 'Prog 4 · 棚架與支撐穩定性',
+        flow: '入數次序：輸入風壓 q、受風面積、架高 H 與自重 W，按 [EXE] 計算傾覆彎矩 M_o、穩定彎矩 M_r 與安全係數。',
+        tip: '⚠️ 抗傾覆 FoS = M_r / M_o 一般要求 ≥ 1.5~2.0，留意力臂量度基準點（支點）。'
+      }
+    },
     con4334: {
       '1': {
         tag: 'Prog 1 · AQ.1 鋼梁一條龍',
@@ -110,6 +132,7 @@
   };
 
   const TOPIC_TO_PROG = {
+    con4318: { '1': '1', '2': '2', '3': '3', '4': '4' },
     con4334: { aq1: '1', bq2: '2a', bq3: '3', bq4: '4' },
     con4342: { '1': '1', '2': '2', '3': '3', '4': '4', '5': '5', '6': '6', '7': '7' },
     con4388: { '1': '1', '2': '2', '3': '3', '4': '4' }
@@ -137,6 +160,7 @@
     const btns = Array.from(document.querySelectorAll('#topicButtons button[data-topic]'));
     const active = btns.find(
       (b) =>
+        b.className.includes('bg-blue-600') ||
         b.className.includes('bg-emerald-600') ||
         b.className.includes('bg-sky-600') ||
         b.className.includes('bg-indigo-600') ||

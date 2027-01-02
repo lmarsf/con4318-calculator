@@ -8,7 +8,6 @@
  */
 (function initIveDualScreenP2P() {
   if (typeof document === 'undefined' || window.__iveDualP2pInit) return;
-  if (/con4318/i.test(window.location.pathname || '')) return;
   window.__iveDualP2pInit = true;
 
   const PEER_PREFIX = 'ivecivil-';
@@ -27,6 +26,7 @@
 
   function detectSubject() {
     const p = (window.location.pathname || '').toLowerCase();
+    if (p.includes('con4318') || document.title.includes('CON4318')) return 'con4318';
     if (p.includes('con4334') || document.getElementById('btnPractice')) return 'con4334';
     if (p.includes('con4342') || document.title.includes('CON4342')) return 'con4342';
     if (p.includes('con4388') || document.title.includes('CON4388')) return 'con4388';
