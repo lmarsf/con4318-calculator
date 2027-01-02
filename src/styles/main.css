@@ -1,1 +1,19 @@
 @import "tailwindcss";
+
+/* Modern HTML5 MPA Cross-Document View Transitions (Chrome 126+, Safari 18.2+; zero-cost fallback) */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+  }
+}

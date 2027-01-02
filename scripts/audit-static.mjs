@@ -42,6 +42,23 @@ try {
   errors++;
 }
 
+// Check #19a. Enforce Modern HTML5 baseline (MPA @view-transition, ARIA live toast, idb-keyval)
+const mainCss = fs.readFileSync(path.join(root, 'src', 'styles', 'main.css'), 'utf8');
+if (!mainCss.includes('@view-transition')) {
+  console.error('[FAIL] Missing @view-transition in src/styles/main.css');
+  errors++;
+}
+const toastPartial = fs.readFileSync(path.join(root, 'src', 'partials', 'toast-ghost.html'), 'utf8');
+if (!toastPartial.includes('role="status"') || !toastPartial.includes('aria-live="polite"')) {
+  console.error('[FAIL] Missing ARIA live region attributes in src/partials/toast-ghost.html');
+  errors++;
+}
+const pkgJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+if (!pkgJson?.dependencies?.['idb-keyval']) {
+  console.error('[FAIL] Missing idb-keyval dependency in package.json');
+  errors++;
+}
+
 for (const file of htmlFiles) {
   const full = path.join(root, file);
   const rawSrc = fs.readFileSync(full, 'utf8');
@@ -252,6 +269,12 @@ for (const file of htmlFiles) {
     errors++;
   }
 
+  // Check #19b. Enforce /src/shared/html5-enhance.js across all 5 HTML pages
+  if (!src.includes('/src/shared/html5-enhance.js')) {
+    console.error(`[FAIL] Missing '/src/shared/html5-enhance.js' in ${file}`);
+    errors++;
+  }
+
   console.log(`[OK] ${file} (${idx} inline scripts verified)`);
 }
 
@@ -259,4 +282,4 @@ if (errors > 0) {
   console.error(`\nStatic audit FAILED with ${errors} error(s).`);
   process.exit(1);
 }
-console.log('\nPASS: All 18 static, security, PWA, HTML-partial, Lighthouse-config, license-sync, and storage-isolation checks passed!');
+console.log('\nPASS: All 19 static, security, PWA, HTML-partial, Lighthouse-config, license-sync, and storage-isolation checks passed!');

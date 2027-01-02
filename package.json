@@ -30,6 +30,7 @@
     "vite-plugin-sri-gen": "^1.7.6"
   },
   "dependencies": {
+    "idb-keyval": "^6.3.0",
     "katex": "^0.16.11"
   }
 }

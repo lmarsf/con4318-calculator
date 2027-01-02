@@ -473,3 +473,27 @@ test('Offline-Ready Local KaTeX & Lazy MathLive Network Contract', async ({ page
     page.off('request', onReq);
   }
 });
+
+test('Modern HTML5 APIs: View Transitions, ARIA Live Toast, IDB Mirror & Native Compression Share', async ({ page }) => {
+  await page.goto('/con4388.html', { waitUntil: 'networkidle' });
+  const result = await page.evaluate(async () => {
+    const toast = document.getElementById('toastBox');
+    const role = toast ? toast.getAttribute('role') : null;
+    const ariaLive = toast ? toast.getAttribute('aria-live') : null;
+    const caps = window.iveHtml5Caps || null;
+    const saved = await window.iveIdbMirror.save('phase8_smoke_key', { ok: true, v: 8 });
+    const loaded = await window.iveIdbMirror.load('phase8_smoke_key');
+    await window.iveIdbMirror.remove('phase8_smoke_key');
+    const payload = { subj: 'CON4388', topic: 3, aadt: 12000 };
+    const encoded = await window.encodeHashState(payload);
+    const decoded = await window.decodeHashState(encoded);
+    return { role, ariaLive, caps, saved, loaded, encoded, decoded };
+  });
+  expect(result.role).toBe('status');
+  expect(result.ariaLive).toBe('polite');
+  expect(result.caps && result.caps.indexedDB).toBe(true);
+  expect(result.saved).toBe(true);
+  expect(result.loaded).toEqual({ ok: true, v: 8 });
+  expect(typeof result.encoded).toBe('string');
+  expect(result.decoded).toEqual({ subj: 'CON4388', topic: 3, aadt: 12000 });
+});
