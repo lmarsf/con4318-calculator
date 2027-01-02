@@ -1160,6 +1160,9 @@ math-field.ml-slot-field, math-field#civilMathField {
     transition: background 0.15s, border-color 0.15s;
   }
   .io34-row:hover { background: rgba(51, 65, 85, 0.75); }
+  .io34-row.io34-done { opacity: 0.72; }
+  .io34-row.io34-done .io34-num { color: #34d399; }
+  .io34-lbl { white-space: normal; line-height: 1.32; word-break: break-word; }
   .io34-row.io34-active {
     background: rgba(14, 165, 233, 0.24);
     border-color: #38bdf8;
@@ -4105,8 +4108,9 @@ window.renderSymbolab34 = renderSymbolab34;
     document.getElementById('lcdStepTag').textContent = calc.mode === 'prompt' ? `${calc.promptVar}?` : calc.mode === 'disp' ? 'EXE▶' : 'READY';
     const exprEl = document.getElementById('lcdExpr'), valEl = document.getElementById('lcdVal');
     if (calc.mode === 'prompt') {
+      const regDefault = (calc.promptVar && Number.isFinite(calc.vars[calc.promptVar])) ? calc.vars[calc.promptVar] : 0;
       exprEl.textContent = `${calc.promptVar}? ${calc.expr}`;
-      valEl.textContent = calc.expr ? '' : fmt(calc.ans);
+      valEl.textContent = calc.expr ? '' : fmt(regDefault);
     } else if (calc.mode === 'disp') {
       exprEl.textContent = calc.promptHint || 'Disp';
       valEl.textContent = fmt(calc.val);
@@ -4326,8 +4330,8 @@ window.renderSymbolab34 = renderSymbolab34;
             { v: 'A?', label: '受載板寬 s (m；主梁輸 0)', val: p.b1S != null ? `B1:${p.b1S} / B2:0` : 's 或 0', k: 'b1S', match: '受載板寬' },
             { v: 'B?', label: '鋼梁單位重 m (kg/m)', val: p.b1Mass != null ? `B1:${p.b1Mass} / B2:${p.b2Mass}` : 'kg/m', k: 'b1m', match: '單位重' },
             { v: 'X?', label: '鋼梁跨距 L (m)', val: p.b1L != null ? `B1:${p.b1L} / B2:${p.b2L}` : 'm', k: 'b1L', match: '跨距' },
-            { v: 'M?', label: '集中力 P (kN｜UDL 輸 0 跳過第 8 步)', val: 'B1:0 / B2:R_B1', k: 'b2a', match: '集中力' },
-            { v: 'D?', label: '距支座距離 a (m｜僅 P≠0 出現)', val: p.b2a != null ? `B2:${p.b2a}（B1 跳過）` : 'B2:a 或 0.5×L', k: 'b2a', match: '距支座' },
+            { v: 'M?', label: '集中力 P (kN｜UDL 輸 0 跳過第 8 步)', val: p.singleMid ? 'B1:0 / B2:0.5×P (=V₁)' : 'B1:0 / B2:R_B1', k: 'b2a', match: '集中力' },
+            { v: 'D?', label: '距支座距離 a (m｜僅 P≠0 出現)', val: p.singleMid ? `B2:${p.b2L ? (p.b2L/2) : '0.5L'}（單中力）` : (p.b2a != null ? `B2:${p.b2a}（B1 跳過）` : 'B2:a 或 0.5×L'), k: 'b2a', match: '距支座' },
             { v: 'A?', label: '梁深 D (mm｜Data File 左→右)', val: p.b1D != null ? `B1:${p.b1D} / B2:${p.b2D}` : 'D (mm)', k: 'b1tD', match: '梁深' },
             { v: 'B?', label: '腹板厚 t (mm｜緊接 D 後)', val: p.b1t != null ? `B1:${p.b1t} / B2:${p.b2t}` : 't (mm)', k: 'b1tD', match: '腹板厚' },
             { v: 'A?', label: '彈性模數 Z_x (cm³｜Data File 左→右)', val: p.b1Zx != null ? `B1:${p.b1Zx} / B2:${p.b2Zx}` : 'cm³', k: 'b1SZ', match: 'Z_x' },
@@ -4508,7 +4512,13 @@ window.renderSymbolab34 = renderSymbolab34;
         : `<span style="font-size:10px;color:#94a3b8;">${spec.modes[0].label}</span>`;
       modesEl.querySelectorAll('[data-io34-mode]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          io34State.mode = Number(btn.getAttribute('data-io34-mode')) || 0;
+          const picked = Number(btn.getAttribute('data-io34-mode')) || 0;
+          io34State.mode = picked;
+          if (calc.mode === 'prompt' && String(calc.promptHint || '').includes('選模式')) {
+            calc.expr = String(picked + 1);
+            pressEXE();
+            return;
+          }
           renderInputOrder34(io34State.prog, io34State.mode, calc.promptVar, calc.promptHint);
         });
       });
@@ -4525,10 +4535,11 @@ window.renderSymbolab34 = renderSymbolab34;
 
     listEl.innerHTML = activeMode.steps.map((st, idx) => {
       const isAct = idx === activeIdx;
-      return `<div class="io34-row${isAct ? ' io34-active' : ''}" data-io34-k="${st.k || ''}" title="點擊查看題目對應數值">
-        <span class="io34-num">${idx + 1}</span>
+      const isDone = activeIdx >= 0 && idx < activeIdx;
+      return `<div class="io34-row${isAct ? ' io34-active' : ''}${isDone ? ' io34-done' : ''}" data-io34-k="${st.k || ''}" title="點擊查看題目對應數值">
+        <span class="io34-num">${isDone ? '✓' : (idx + 1)}</span>
         <span class="io34-var">${st.v}</span>
-        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${st.label}${isAct ? ' <strong style="color:#38bdf8;">◀</strong>' : ''}</span>
+        <span class="io34-lbl">${st.label}${isAct ? ' <strong style="color:#38bdf8;">◀</strong>' : ''}</span>
         <span class="io34-val">${st.val}</span>
       </div>`;
     }).join('');
@@ -4601,18 +4612,35 @@ window.renderSymbolab34 = renderSymbolab34;
     calc.vars = sn.vars; calc.dispQueue = sn.dispQueue; calc.nextAction = sn.nextAction;
     sanityMsg34 = '';
     updateLCD();
+    if (typeof renderInputOrder34 === 'function') {
+      renderInputOrder34(calc.prog || io34State.prog || '1', io34State.mode, calc.promptVar, calc.promptHint);
+    }
     showToast('已退回上一步 ↩');
   }
-  function checkSanity34(hint, val) {
+  function validatePromptInput34(hint, val) {
     const h = String(hint || '');
-    if (!Number.isFinite(val)) return '';
-    if ((h.includes('py') || h.includes('降伏強度') || h.includes('強度')) && (val < 150 || val > 600)) {
-      return `鋼材強度 py 通常在 235–460 N/mm² 之間（剛輸入 ${val}），請確認。`;
+    if (!Number.isFinite(val)) return { block: true, msg: '輸入數值無效（NaN / Infinity），請重新輸入。' };
+    if (h.includes('選模式') && val !== 1 && val !== 2) {
+      return { block: true, msg: `請輸入 1 或 2 選擇模式（剛輸入 ${val}）。` };
     }
-    if ((h.includes('跨度') || h.includes('長度') || h.includes('高度') || h.includes('厚度') || h.includes('寬度')) && val <= 0) {
-      return `幾何尺寸應大於 0（剛輸入 ${val}），請確認。`;
+    const mustPos = ['I_x', '梁深 D', '腹板厚 t', 'Z_x', 'S_x', 'Z_y', 'S_y', 'A_g', 'A_s', 'r_x', 'r_y',
+      '跨距 L', '有效長 L_E', 'p_y', 'p_w', 'p_s', 'p_t', 'p_c', 'p_b', 'M_max', 'β_w', '排數 n', '螺栓總數 N', '剪力面數', '孔徑 h', '厚 t', '梁高 D', '圍銲寬度', '圍銲高度'];
+    if (mustPos.some(k => h.includes(k)) && val <= 0) {
+      return { block: true, msg: `「${h.split('(')[0].trim()}」必須大於 0（避免除以 0 出錯），請重新輸入。` };
     }
-    return '';
+    if (h.includes('p_y') && (val < 150 || val > 600)) {
+      return { block: false, msg: `鋼材設計強度 p_y 通常在 235–460 N/mm²（剛輸入 ${val}），請確認。` };
+    }
+    if (h.includes('p_w') && (val < 120 || val > 400)) {
+      return { block: false, msg: `銲道設計強度 p_w 通常在 160–320 N/mm²（剛輸入 ${val}），請確認。` };
+    }
+    if (h.includes('β_w') && val > 1.001) {
+      return { block: false, msg: `截面係數 β_w 應 ≤ 1.0（Class 1/2 輸 1，剛輸入 ${val}），請確認。` };
+    }
+    return { block: false, msg: '' };
+  }
+  function checkSanity34(hint, val) {
+    return validatePromptInput34(hint, val).msg;
   }
 
   function startProgram(key) {
@@ -4857,9 +4885,18 @@ window.renderSymbolab34 = renderSymbolab34;
     if (calc.mode === 'disp') { pushUndo34(); sanityMsg34 = ''; advanceDisp(); return; }
     if (calc.mode === 'prompt') {
       try {
-        const val = calc.expr.trim() === '' ? 0 : evalCasioExpr(calc.expr, calc.ans);
+        const regFallback = (calc.promptVar && Number.isFinite(calc.vars[calc.promptVar])) ? calc.vars[calc.promptVar] : 0;
+        const val = calc.expr.trim() === '' ? regFallback : evalCasioExpr(calc.expr, calc.ans);
+        const chk = validatePromptInput34(calc.promptHint, val);
+        if (chk.block) {
+          sanityMsg34 = chk.msg;
+          calc.expr = '';
+          updateLCD();
+          showToast(chk.msg);
+          return;
+        }
         pushUndo34();
-        sanityMsg34 = checkSanity34(calc.promptHint, val);
+        sanityMsg34 = chk.msg;
         calc.ans = val;
         if (calc.promptVar && Object.prototype.hasOwnProperty.call(calc.vars, calc.promptVar)) {
           calc.vars[calc.promptVar] = val;
@@ -4915,11 +4952,42 @@ window.renderSymbolab34 = renderSymbolab34;
     const act = k.dataset.act, ins = k.dataset.ins;
     playBeep(act === 'exe' ? 'exe' : 'key');
     if (act === 'shift') { calc.shift = !calc.shift; updateLCD(); return; }
-    if (act === 'ac') { calc.prog = null; calc.mode = 'idle'; calc.expr = ''; calc.val = 0; calc.dispQueue = []; calc.promptHint = ''; updateLCD(); return; }
+    if (act === 'ac') { calc.prog = null; calc.mode = 'idle'; calc.expr = ''; calc.val = 0; calc.dispQueue = []; calc.promptHint = ''; sanityMsg34 = ''; updateLCD(); if (typeof renderInputOrder34 === 'function') renderInputOrder34(io34State.prog || '1', io34State.mode, null, ''); return; }
     if (act === 'del') { calc.expr = calc.expr.slice(0, -1); updateLCD(); return; }
     if (act === 'exe') { pressEXE(); return; }
     if (ins) { if (calc.mode === 'disp') { calc.prog = null; calc.mode = 'idle'; calc.expr = ''; } calc.expr += ins; calc.shift = false; updateLCD(); }
   }));
+
+  // Physical Keyboard Support for CON4334 Casio Simulator (active when not typing in inputs)
+  document.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.tagName === 'MATH-FIELD' || t.isContentEditable)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (/^[0-9.()+\-*/^]$/.test(k)) {
+      e.preventDefault();
+      if (calc.mode === 'disp') { calc.prog = null; calc.mode = 'idle'; calc.expr = ''; }
+      calc.expr += (k === '*' ? '×' : k === '/' ? '÷' : k);
+      calc.shift = false;
+      updateLCD();
+    } else if (k === 'Enter') {
+      if (calc.mode === 'prompt' || calc.mode === 'disp' || calc.expr.trim()) {
+        e.preventDefault();
+        pressEXE();
+      }
+    } else if (k === 'Backspace') {
+      if (calc.expr.length) {
+        e.preventDefault();
+        calc.expr = calc.expr.slice(0, -1);
+        updateLCD();
+      }
+    } else if (k === 'Escape') {
+      e.preventDefault();
+      calc.prog = null; calc.mode = 'idle'; calc.expr = ''; calc.val = 0; calc.dispQueue = []; calc.promptHint = ''; sanityMsg34 = '';
+      updateLCD();
+      if (typeof renderInputOrder34 === 'function') renderInputOrder34(io34State.prog || '1', io34State.mode, null, '');
+    }
+  });
 
   document.getElementById('qTabs').addEventListener('click', e => {
     const b = e.target.closest('.q-tab'); if (!b) return;

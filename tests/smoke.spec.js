@@ -707,3 +707,42 @@ test('Phase 16: CON4342 & CON4388 Question-Synced Calculator Input Order Panel &
     expect(pageErrors, 'CON4388 input-order panel errors').toEqual([]);
   }
 });
+
+test('Phase 17: CON4334 Optimized Input Logic (Mode Guard, Zero-Div Block, Undo Sync & Keyboard)', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', (err) => pageErrors.push(err.message));
+  await page.goto('/con4334.html', { waitUntil: 'networkidle' });
+
+  // 1. Mode validation guardrail on Prog 2A (entering 9 stays on mode prompt with warning; clicking Mode 2 tab submits 2)
+  await page.click('.prog-btn[data-prog="2a"]');
+  await page.keyboard.press('9');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#calcSanityWarn34')).toBeVisible();
+  await expect(page.locator('#lcdStepTag')).toHaveText('X?');
+  await page.locator('#io34Modes .io34-mode-btn').nth(1).click();
+  await expect(page.locator('#lcdStepTag')).toHaveText('A?');
+
+  // 2. Zero-division block + Undo sync on Prog 1
+  await page.click('.prog-btn[data-prog="1"]');
+  await page.keyboard.type('5');
+  await page.keyboard.press('Enter'); // A = 5 -> B?
+  await expect(page.locator('#io34List .io34-row.io34-active')).toContainText('B?');
+  await expect(page.locator('#io34List .io34-row.io34-done')).toHaveCount(1);
+
+  // Undo moves active highlight back to Step 1 (A?)
+  await page.click('#btnCalcUndo34');
+  await expect(page.locator('#io34List .io34-row.io34-active')).toContainText('A?');
+
+  // Entering p_y = 0 at Step 3 is blocked (stays on C?)
+  await page.keyboard.type('5');
+  await page.keyboard.press('Enter'); // A=5 -> B?
+  await page.keyboard.type('4');
+  await page.keyboard.press('Enter'); // B=4 -> Disp wd
+  await page.keyboard.press('Enter'); // -> C? (p_y)
+  await page.keyboard.type('0');
+  await page.keyboard.press('Enter'); // Blocked!
+  await expect(page.locator('#calcSanityWarn34')).toBeVisible();
+  await expect(page.locator('#lcdStepTag')).toHaveText('C?');
+
+  expect(pageErrors).toEqual([]);
+});
