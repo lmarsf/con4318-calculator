@@ -641,13 +641,24 @@ test('Phase 15: index.html Zero-Inline Event Delegation & Strict SHA-256 CSP (No
   expect(scriptSrcMatch[1]).not.toContain("'unsafe-inline'");
   expect(scriptSrcMatch[1]).toContain("'sha256-");
 
-  // 2. Verify refactored Event Delegation works cleanly (Unlock Modal open/close + Plan tab switch)
+  // 2. Verify Phase 34 Blueprint Hero, Tool Dock expand + refactored Event Delegation (Unlock Modal & Plan tab)
+  await expect(page.locator('#iveBlueprintHero')).toBeVisible();
   await page.click('#btnHeaderUnlock');
   await expect(page.locator('#fpsUnlockModal')).toBeVisible();
   await page.click('[data-idx-act="closeUnlock"]');
   await expect(page.locator('#fpsUnlockModal')).toBeHidden();
+  const pricingPill = page.locator('#iveHomeDock [data-sec-id="pricing"]');
+  if (await pricingPill.count()) {
+    await pricingPill.click();
+  }
+  await expect(page.locator('#planBtn_single')).toBeVisible();
   await page.click('#planBtn_single');
   await expect(page.locator('#planBtn_single')).toHaveClass(/active/);
+  const syncPill = page.locator('#iveHomeDock [data-sec-id="syncHubSection"]');
+  if (await syncPill.count()) {
+    await syncPill.click();
+    await expect(page.locator('#syncHubSection')).toContainText('道路、交通與排水');
+  }
 
   // 3. Zero CSP violations throughout interactions
   const violations = await page.evaluate(() => window.__cspViolations || []);
