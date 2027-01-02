@@ -3,6 +3,8 @@ import { defineConfig } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import sri from 'vite-plugin-sri-gen';
+import { visualizer } from 'rollup-plugin-visualizer';
+import { viteHtmlPartials } from './scripts/vite-html-partials.mjs';
 
 export default defineConfig({
   base: './',
@@ -20,6 +22,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    viteHtmlPartials(__dirname),
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
@@ -104,5 +107,12 @@ export default defineConfig({
       },
     }),
     sri(),
+    visualizer({
+      filename: 'reports/bundle-stats.html',
+      template: 'treemap',
+      gzipSize: true,
+      brotliSize: true,
+      open: false,
+    }),
   ],
 });

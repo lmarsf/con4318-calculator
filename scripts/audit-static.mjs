@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { renderHtmlPartials } from './vite-html-partials.mjs';
 
 const root = process.cwd();
 const htmlFiles = ['index.html', 'con4318.html', 'con4334.html', 'con4342.html', 'con4388.html'];
@@ -11,6 +12,7 @@ const requiredPublicAssets = [
   'public/pwa-512x512.png',
   'public/pwa-maskable-512x512.png',
 ];
+const requiredPartials = ['casio-lcd-strip', 'casio-keypad', 'toast-ghost'];
 let errors = 0;
 
 for (const asset of requiredPublicAssets) {
@@ -21,11 +23,55 @@ for (const asset of requiredPublicAssets) {
   }
 }
 
+// 18a. Verify shared HTML partials & Lighthouse CI config
+for (const pName of requiredPartials) {
+  const pFull = path.join(root, 'src', 'partials', `${pName}.html`);
+  if (!fs.existsSync(pFull) || fs.statSync(pFull).size < 50) {
+    console.error(`[FAIL] Missing or empty HTML partial: src/partials/${pName}.html`);
+    errors++;
+  }
+}
+try {
+  const lh = JSON.parse(fs.readFileSync(path.join(root, 'lighthouserc.json'), 'utf8'));
+  if (lh?.ci?.collect?.staticDistDir !== './dist') {
+    console.error('[FAIL] lighthouserc.json must set ci.collect.staticDistDir to "./dist"');
+    errors++;
+  }
+} catch (err) {
+  console.error(`[FAIL] Invalid or missing lighthouserc.json: ${err.message}`);
+  errors++;
+}
+
 for (const file of htmlFiles) {
   const full = path.join(root, file);
-  const src = fs.readFileSync(full, 'utf8');
+  const rawSrc = fs.readFileSync(full, 'utf8');
+  let src = rawSrc;
+  try {
+    src = renderHtmlPartials(rawSrc, file, root);
+  } catch (err) {
+    console.error(`[FAIL] Partial expansion error in ${file}: ${err.message}`);
+    errors++;
+  }
   const subjectMatch = file.match(/^con(\d{4})\.html$/);
   const subjectCode = subjectMatch ? subjectMatch[1] : null;
+
+  // 18b. Enforce shared HTML partials + zero inline <style> on 4318/4342/4388
+  if (file === 'con4318.html' || file === 'con4342.html' || file === 'con4388.html') {
+    for (const pName of requiredPartials) {
+      if (!rawSrc.includes(`{{> ${pName}}}`)) {
+        console.error(`[FAIL] Missing '{{> ${pName}}}' partial include in ${file}`);
+        errors++;
+      }
+    }
+    if (/\{\{>|\{\{\s*(?:brandColor|brandSubtitle|lcdInitialTop|dispLabelColor|altFnBtn)/.test(src)) {
+      console.error(`[FAIL] Unresolved Handlebars token left in expanded ${file}`);
+      errors++;
+    }
+    if (/<style[\s>]/i.test(src)) {
+      console.error(`[FAIL] Inline <style> tag still present in ${file} (must live in /src/styles/exam-workspace.css)`);
+      errors++;
+    }
+  }
 
   // 1. Validate all inline <script> blocks with vm.Script
   const scriptRe = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
@@ -113,7 +159,6 @@ for (const file of htmlFiles) {
     }
   }
 
-
   // 9. Enforce shared FSRS-6 module on all 4 subject pages (zero duplicated weight arrays)
   if (subjectCode) {
     if (!src.includes('/src/shared/fsrs6-core.js')) {
@@ -126,7 +171,6 @@ for (const file of htmlFiles) {
     }
   }
 
-
   // 10. Enforce strict zero-unsafe-eval Content-Security-Policy meta tag
   if (!src.includes('http-equiv="Content-Security-Policy"')) {
     console.error(`[FAIL] Missing Content-Security-Policy meta tag in ${file}`);
@@ -136,7 +180,6 @@ for (const file of htmlFiles) {
     console.error(`[FAIL] Found disallowed 'unsafe-eval' in CSP of ${file}`);
     errors++;
   }
-
 
   // 11. Forbid stray ASCII control characters (< 0x20 except \t, \n, \r) that break parse5/vite-plugin-pwa
   for (let ci = 0; ci < src.length; ci++) {
@@ -163,7 +206,6 @@ for (const file of htmlFiles) {
     }
   }
 
-
   // 13. Enforce local Vite-bundled KaTeX on all 5 pages & shared workspace CSS/JS on 4318/4342/4388
   if (!src.includes('/src/shared/katex-local.js')) {
     console.error(`[FAIL] Missing local KaTeX bundle '/src/shared/katex-local.js' in ${file}`);
@@ -182,7 +224,6 @@ for (const file of htmlFiles) {
     }
   }
 
-
   // 14. Enforce rel="noopener" on every target="_blank" anchor (reverse-tabnabbing defense)
   for (const am of src.matchAll(/<a\b[^>]*target="_blank"[^>]*>/gi)) {
     if (!/noopener/i.test(am[0])) {
@@ -191,13 +232,11 @@ for (const file of htmlFiles) {
     }
   }
 
-
   // 15. Forbid duplicated AYZZ Dark Precision inline CSS in 4318/4342/4388 (must live in exam-workspace.css)
   if ((file === 'con4318.html' || file === 'con4342.html' || file === 'con4388.html') && src.includes('AYZZ DARK PRECISION DESIGN SYSTEM')) {
     console.error(`[FAIL] Duplicated AYZZ Dark Precision inline CSS found in ${file} (must live in /src/styles/exam-workspace.css)`);
     errors++;
   }
-
 
   // 16. Forbid duplicated CASIO_KEY_GUIDE / decodeProgCode in 4318/4342/4388 (must live in workspace-core.js)
   if (file === 'con4318.html' || file === 'con4342.html' || file === 'con4388.html') {
@@ -206,7 +245,6 @@ for (const file of htmlFiles) {
       errors++;
     }
   }
-
 
   // 17. Enforce single-source-of-truth license-core.js (zero duplicated computeChecksum/verifyLicenseKey in HTML)
   if (/function\s+(?:computeChecksum|verifyLicenseKey|getUnlockedScopes|saveUnlockedScope)\s*\(/.test(src)) {
@@ -221,4 +259,4 @@ if (errors > 0) {
   console.error(`\nStatic audit FAILED with ${errors} error(s).`);
   process.exit(1);
 }
-console.log('\nPASS: All Step 1–3 static, security, PWA, license-sync, and storage-isolation checks passed!');
+console.log('\nPASS: All 18 static, security, PWA, HTML-partial, Lighthouse-config, license-sync, and storage-isolation checks passed!');

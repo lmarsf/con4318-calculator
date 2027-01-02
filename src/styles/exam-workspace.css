@@ -961,3 +961,36 @@ math-field.ml-slot-field, math-field#civilMathField {
 .cs-sheet-panel { background:#ffffff; border:1px solid #cbd5e1; border-left:4px solid #059669; border-radius:10px; padding:14px 16px; }
 .cs-sheet-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-bottom:8px; margin-bottom:10px; border-bottom:1px solid #e2e8f0; }
 .cs-sheet-lock { padding:12px 14px; border-radius:10px; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; font-size:12.5px; font-weight:700; }
+
+/* CON4318 Practice Banner & Dock Helpers */
+.practice-cta-pulse {
+      animation: practicePulse 1.8s infinite;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24) !important;
+      color: #0f172a !important;
+      font-weight: 800 !important;
+    }
+.hint-glow-card {
+      background: linear-gradient(135deg, #fef08a 0%, #fde047 100%) !important;
+      border: 2px solid #f59e0b !important;
+      border-left: 6px solid #d97706 !important;
+      color: #451a03 !important;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35), inset 0 1px 0 rgba(255,255,255,0.65) !important;
+    }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+/* Sleek internal scrollbar for sticky calculator dock on tablets */
+    .calc-dock-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+.calc-dock-scroll::-webkit-scrollbar { width: 5px; }
+.calc-dock-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 999px;
+    }
+/* Safe-area horizontal padding for notched/modern tablets in landscape */
+    header, main, #practiceWelcomeBanner {
+      padding-left: max(0.75rem, env(safe-area-inset-left));
+      padding-right: max(0.75rem, env(safe-area-inset-right));
+    }

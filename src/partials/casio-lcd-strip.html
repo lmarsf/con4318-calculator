@@ -1,0 +1,60 @@
+<!-- Brand + Solar -->
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <div class="text-xs font-extrabold tracking-widest text-slate-200">CASIO <span class="{{brandColor}}">fx-50FH</span> <span class="text-[10px] font-normal text-slate-400">/ 3650P</span></div>
+          <div class="text-[10px] text-slate-400">{{brandSubtitle}}</div>
+        </div>
+        <div class="solar-panel w-20 h-5 rounded"></div>
+      </div>
+
+      <!-- 2-Line LCD Screen -->
+      <div class="lcd-screen rounded-xl p-2.5 mb-2.5">
+        <div class="flex items-center justify-between text-[10px] font-bold opacity-80 border-b border-black/15 pb-1 mb-1">
+          <div class="flex items-center gap-1.5">
+            <span id="indShift" class="px-1 rounded bg-black/80 text-[#cfdeb9] hidden">S</span>
+            <span>DEG</span>
+            <span>COMP</span>
+            <button id="btnLcdFmt" type="button" onclick="cycleLcdFormat()" title="切換 LCD 顯示格式 (Norm1 / Fix2 / Fix3)" class="lcd-pill-btn text-[10px]">Norm1</button>
+            <button id="btnCalcSound" type="button" onclick="toggleCalcSound()" title="開關按鍵音效" class="lcd-pill-btn text-[10px]">🔇</button>
+            <span id="indPrgm" class="px-1 rounded bg-black/15 hidden">PRGM</span>
+          </div>
+          <span id="indDisp" class="font-extrabold hidden">Disp ◢</span>
+        </div>
+        <!-- Line 1: Prompt / Expression -->
+        <div id="lcdTop" class="text-xs sm:text-sm min-h-[20px] truncate opacity-90">{{lcdInitialTop}}</div>
+        <!-- Line 2: Draggable Result / Input -->
+        <div class="flex items-center justify-between gap-2 mt-0.5">
+          <div id="lcdMainDrag" draggable="true"
+            ondragstart="onLCDDragStart(event)"
+            ontouchstart="onTouchDragStart(event, 'LCD')"
+            title="按住拖拉至右側答題框"
+            class="drag-chip flex-1 flex items-center justify-between bg-black/5 hover:bg-black/10 rounded px-1.5 py-0.5 min-h-[34px]">
+            <span class="text-xs opacity-50 mr-1">⠿</span>
+            <span id="lcdBottom" class="text-xl sm:text-2xl font-extrabold tracking-tight text-right truncate">0</span>
+          </div>
+          <button id="btnCalcUndo" onclick="undoCalcStep()" disabled title="退回上一步程式輸入（打錯數不用重跑）"
+            class="sans-ui shrink-0 px-1.5 py-1.5 rounded-lg bg-slate-700 hover:bg-amber-600 text-white text-[11px] font-bold shadow transition opacity-40 cursor-not-allowed">
+            ↩
+          </button>
+          <button id="btnQuickFillLCD" onclick="insertCurrentLCD()" title="直接填入目前選中的答題框並跳下一格"
+            class="sans-ui shrink-0 px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-800 text-white text-[11px] font-bold shadow transition">
+            填入 ➔
+          </button>
+        </div>
+      </div>
+
+      <!-- Recent Disp Draggable Strip & Decimal Setting -->
+      <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-2 mb-2.5">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="text-[10px] font-bold {{dispLabelColor}}">近期 Disp 暫存列（拖拉或點擊快填）</span>
+          <select id="fillDecimals" onchange="renderHistoryChips()" class="bg-slate-800 text-slate-200 border border-slate-600 rounded px-1.5 py-0.5 text-[10px] font-bold outline-none">
+            <option value="lcd" selected>跟隨 LCD</option>
+            <option value="3">3 位小數</option>
+            <option value="2">2 位小數</option>
+            <option value="raw">原值</option>
+          </select>
+        </div>
+        <div id="dispHistoryBar" class="flex flex-wrap gap-1.5 min-h-[26px] max-h-[96px] overflow-y-auto pr-1">
+          <span class="text-[10px] text-slate-400">執行 Prog 1–4 或按 EXE 計算後，結果會自動出現在此列。</span>
+        </div>
+      </div>

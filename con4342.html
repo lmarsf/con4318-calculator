@@ -88,67 +88,7 @@
   <!-- LEFT COLUMN: Casio fx-50FH / fx-3650P Simulator -->
   <aside class="md:col-span-5 xl:col-span-4 md:sticky md:top-[108px] md:max-h-[calc(100vh-120px)] md:overflow-y-auto space-y-3">
     <div class="calc-shell rounded-2xl p-3.5 text-white">
-      <!-- Brand + Solar -->
-      <div class="flex items-center justify-between mb-2">
-        <div>
-          <div class="text-xs font-extrabold tracking-widest text-slate-200">CASIO <span class="text-emerald-400">fx-50FH</span> <span class="text-[10px] font-normal text-slate-400">/ 3650P</span></div>
-          <div class="text-[10px] text-slate-400">CON4342 GEOTECHNICAL · TWO-WAY POWER</div>
-        </div>
-        <div class="solar-panel w-20 h-5 rounded"></div>
-      </div>
-
-      <!-- 2-Line LCD Screen -->
-      <div class="lcd-screen rounded-xl p-2.5 mb-2.5">
-        <div class="flex items-center justify-between text-[10px] font-bold opacity-80 border-b border-black/15 pb-1 mb-1">
-          <div class="flex items-center gap-1.5">
-            <span id="indShift" class="px-1 rounded bg-black/80 text-[#cfdeb9] hidden">S</span>
-            <span>DEG</span>
-            <span>COMP</span>
-            <button id="btnLcdFmt" type="button" onclick="cycleLcdFormat()" title="切換 LCD 顯示格式 (Norm1 / Fix2 / Fix3)" class="lcd-pill-btn text-[10px]">Norm1</button>
-            <button id="btnCalcSound" type="button" onclick="toggleCalcSound()" title="開關按鍵音效" class="lcd-pill-btn text-[10px]">🔇</button>
-            <span id="indPrgm" class="px-1 rounded bg-black/15 hidden">PRGM</span>
-          </div>
-          <span id="indDisp" class="font-extrabold hidden">Disp ◢</span>
-        </div>
-        <!-- Line 1: Prompt / Expression -->
-        <div id="lcdTop" class="text-xs sm:text-sm min-h-[20px] truncate opacity-90">COMP Mode</div>
-        <!-- Line 2: Draggable Result / Input -->
-        <div class="flex items-center justify-between gap-2 mt-0.5">
-          <div id="lcdMainDrag" draggable="true"
-            ondragstart="onLCDDragStart(event)"
-            ontouchstart="onTouchDragStart(event, 'LCD')"
-            title="按住拖拉至右側答題框"
-            class="drag-chip flex-1 flex items-center justify-between bg-black/5 hover:bg-black/10 rounded px-1.5 py-0.5 min-h-[34px]">
-            <span class="text-xs opacity-50 mr-1">⠿</span>
-            <span id="lcdBottom" class="text-xl sm:text-2xl font-extrabold tracking-tight text-right truncate">0</span>
-          </div>
-          <button id="btnCalcUndo" onclick="undoCalcStep()" disabled title="退回上一步程式輸入（打錯數不用重跑）"
-            class="sans-ui shrink-0 px-1.5 py-1.5 rounded-lg bg-slate-700 hover:bg-amber-600 text-white text-[11px] font-bold shadow transition opacity-40 cursor-not-allowed">
-            ↩
-          </button>
-          <button id="btnQuickFillLCD" onclick="insertCurrentLCD()" title="直接填入目前選中的答題框並跳下一格"
-            class="sans-ui shrink-0 px-2 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-800 text-white text-[11px] font-bold shadow transition">
-            填入 ➔
-          </button>
-        </div>
-      </div>
-
-      <!-- Recent Disp Draggable Strip & Decimal Setting -->
-      <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-2 mb-2.5">
-        <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="text-[10px] font-bold text-teal-300">近期 Disp 暫存列（拖拉或點擊快填）</span>
-          <select id="fillDecimals" onchange="renderHistoryChips()" class="bg-slate-800 text-slate-200 border border-slate-600 rounded px-1.5 py-0.5 text-[10px] font-bold outline-none">
-            <option value="lcd" selected>跟隨 LCD</option>
-            <option value="3">3 位小數</option>
-            <option value="2">2 位小數</option>
-            <option value="raw">原值</option>
-          </select>
-        </div>
-        <div id="dispHistoryBar" class="flex flex-wrap gap-1.5 min-h-[26px] max-h-[96px] overflow-y-auto pr-1">
-          <span class="text-[10px] text-slate-400">執行 Prog 1–4 或按 EXE 計算後，結果會自動出現在此列。</span>
-        </div>
-      </div>
-
+      {{> casio-lcd-strip}}
       <!-- Practice Mode Live Hint Banner inside Calc (hidden in Exam Mode) -->
       <div id="calcLiveHint" class="hidden bg-amber-400/15 border border-amber-400/40 rounded-lg px-2.5 py-1.5 mb-2 text-[11px] text-amber-200 leading-snug"></div>
       <div id="calcSanityWarn" class="hidden bg-rose-500/20 border border-rose-400/70 rounded-lg px-2.5 py-1.5 mb-2 text-[11px] text-rose-100 leading-snug flex items-center justify-between gap-2"></div>
@@ -223,49 +163,8 @@
         <button id="btnPrg7" onclick="startProgram(7)" class="key-btn key-prg py-1.5 text-xs">Prog 7<span class="block text-[9px] font-normal opacity-80">基礎沉降</span></button>
       </div>
 
-      <!-- Scientific Function Rows -->
-      <div class="grid grid-cols-5 gap-1.5 mb-2">
-        <button onclick="toggleShift()" id="btnShift" class="key-btn key-shf py-1.5 text-[11px]">SHIFT</button>
-        <button onclick="pressKey('(')" class="key-btn key-fn py-1.5">(</button>
-        <button onclick="pressKey(')')" class="key-btn key-fn py-1.5">)</button>
-        <button onclick="pressFn('sqrt')" class="key-btn key-fn py-1.5" id="keySqrt">√(</button>
-        <button onclick="pressFn('sq')" class="key-btn key-fn py-1.5" id="keySq">x²</button>
-
-        <button onclick="pressFn('sin')" class="key-btn key-fn py-1.5" id="keySin">sin</button>
-        <button onclick="pressFn('cos')" class="key-btn key-fn py-1.5" id="keyCos">cos</button>
-        <button onclick="pressFn('tan')" class="key-btn key-fn py-1.5" id="keyTan">tan</button>
-        <button onclick="pressFn('log')" class="key-btn key-fn py-1.5" id="keyLog">log</button>
-        <button onclick="pressKey('Ans')" class="key-btn key-fn py-1.5">Ans</button>
-      </div>
-
-      <!-- Main Numeric Keypad -->
-      <div class="grid grid-cols-5 gap-1.5">
-        <button onclick="pressKey('7')" class="key-btn key-num py-2.5 text-base">7</button>
-        <button onclick="pressKey('8')" class="key-btn key-num py-2.5 text-base">8</button>
-        <button onclick="pressKey('9')" class="key-btn key-num py-2.5 text-base">9</button>
-        <button onclick="pressDel()" class="key-btn key-ac py-2.5 text-xs">DEL</button>
-        <button onclick="pressAC()" class="key-btn key-ac py-2.5 text-xs">AC</button>
-
-        <button onclick="pressKey('4')" class="key-btn key-num py-2.5 text-base">4</button>
-        <button onclick="pressKey('5')" class="key-btn key-num py-2.5 text-base">5</button>
-        <button onclick="pressKey('6')" class="key-btn key-num py-2.5 text-base">6</button>
-        <button onclick="pressKey('×')" class="key-btn key-op py-2.5 text-base">×</button>
-        <button onclick="pressKey('÷')" class="key-btn key-op py-2.5 text-base">÷</button>
-
-        <button onclick="pressKey('1')" class="key-btn key-num py-2.5 text-base">1</button>
-        <button onclick="pressKey('2')" class="key-btn key-num py-2.5 text-base">2</button>
-        <button onclick="pressKey('3')" class="key-btn key-num py-2.5 text-base">3</button>
-        <button onclick="pressKey('+')" class="key-btn key-op py-2.5 text-base">+</button>
-        <button onclick="pressKey('-')" class="key-btn key-op py-2.5 text-base">−</button>
-
-        <button onclick="pressKey('0')" class="key-btn key-num py-2.5 text-base">0</button>
-        <button onclick="pressKey('.')" class="key-btn key-num py-2.5 text-base">.</button>
-        <button onclick="pressKey('(-)')" class="key-btn key-op py-2.5 text-xs">(-)</button>
-        <button onclick="pressEXE()" class="key-btn key-exe col-span-2 py-2.5 text-sm tracking-wider">EXE</button>
-      </div>
-    </div>
-
-    <!-- Collapsible Register Inspector & Casio Code Drawer -->
+      {{> casio-keypad}}
+      <!-- Collapsible Register Inspector & Casio Code Drawer -->
     <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
       <div class="flex border-b border-slate-200 text-xs font-bold">
         <button onclick="toggleDrawer('reg')" id="tabDrawerReg" class="flex-1 py-2 px-3 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">記憶體暫存器 (A–M)</button>
@@ -328,9 +227,7 @@
   </section>
 </main>
 
-<!-- Floating Ghost for Touch Dragging & Custom Toast -->
-<div id="touchGhost">0</div>
-<div id="toastBox" class="px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl border border-slate-700"></div>
+{{> toast-ghost}}
 
 <script>
 // =========================================================================
