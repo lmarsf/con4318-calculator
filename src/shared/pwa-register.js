@@ -68,6 +68,22 @@ function showUpdateBanner(applyUpdate) {
 if (!window.__ivePwaRegistered) {
   window.__ivePwaRegistered = true;
 
+  // Auto-reload once when a newly deployed SW takes control of an already-cached tab
+  if ('serviceWorker' in navigator) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloading) return;
+      try {
+        const lastReload = Number(sessionStorage.getItem('ive_sw_last_reload') || 0);
+        if (Date.now() - lastReload < 10000) return;
+        sessionStorage.setItem('ive_sw_last_reload', String(Date.now()));
+      } catch { /* ignore storage errors */ }
+      reloading = true;
+      window.location.reload();
+    });
+  }
+
   const updateSW = registerSW({
     immediate: true,
     onNeedRefresh() {
@@ -85,6 +101,19 @@ if (!window.__ivePwaRegistered) {
       window.__iveSwReg = reg;
       if (typeof window.updatePwaStatusUI === 'function') {
         window.updatePwaStatusUI('ready');
+      }
+      if (reg && typeof reg.update === 'function') {
+        // Check for new deployment whenever returning to the tab or every 5 minutes
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            reg.update().catch(() => {});
+          }
+        });
+        setInterval(() => {
+          if (document.visibilityState === 'visible') {
+            reg.update().catch(() => {});
+          }
+        }, 5 * 60 * 1000);
       }
     },
     onRegisterError() {

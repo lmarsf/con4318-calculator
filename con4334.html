@@ -4956,8 +4956,9 @@ window.renderSymbolab34 = renderSymbolab34;
   document.getElementById('lcdVal').addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', getLcdRawVal()));
   enableTouchDrag(document.getElementById('lcdVal'), getLcdRawVal);
 
-  document.getElementById('btnCalcUndo34')?.addEventListener('click', undoCalc34);
-  document.getElementById('btnQuickFill').addEventListener('click', () => {
+  document.getElementById('btnCalcUndo34')?.addEventListener('click', (e) => { e.currentTarget.blur(); undoCalc34(); });
+  document.getElementById('btnQuickFill').addEventListener('click', (e) => {
+    e.currentTarget.blur();
     if (calc.mode === 'prompt') { showToast('目前等待輸入參數，請先按 EXE 出結果再填入'); return; }
     const v = getLcdRawVal();
     if (!v || v === 'Math ERROR') { showToast('目前沒有可填入的有效數值'); return; }
@@ -4981,8 +4982,9 @@ window.renderSymbolab34 = renderSymbolab34;
       showToast('請先點選左側任意空格');
     }
   });
-  document.querySelectorAll('.prog-btn').forEach(b => b.addEventListener('click', () => startProgram(b.dataset.prog)));
+  document.querySelectorAll('.prog-btn').forEach(b => b.addEventListener('click', () => { b.blur(); startProgram(b.dataset.prog); }));
   document.querySelectorAll('.key').forEach(k => k.addEventListener('click', () => {
+    k.blur();
     const act = k.dataset.act, ins = k.dataset.ins;
     playBeep(act === 'exe' ? 'exe' : 'key');
     if (act === 'shift') { calc.shift = !calc.shift; updateLCD(); return; }
