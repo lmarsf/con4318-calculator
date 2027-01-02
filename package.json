@@ -31,7 +31,7 @@
   },
   "dependencies": {
     "idb-keyval": "^6.3.0",
-    "katex": "^0.16.11",
+    "katex": "^0.19.5",
     "peerjs": "1.5.5",
     "qrcode-generator": "1.4.4",
     "driver.js": "1.3.1"
