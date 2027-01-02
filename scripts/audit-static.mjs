@@ -59,6 +59,18 @@ if (!pkgJson?.dependencies?.['idb-keyval']) {
   errors++;
 }
 
+// Check #20. Enforce Phase 9 zero-inline #btnShareCalcState + native Popover API in html5-enhance.js
+const lcdPartial = fs.readFileSync(path.join(root, 'src', 'partials', 'casio-lcd-strip.html'), 'utf8');
+if (!lcdPartial.includes('id="btnShareCalcState"') || /id="btnShareCalcState"[^>]*onclick=/i.test(lcdPartial)) {
+  console.error('[FAIL] Missing zero-inline #btnShareCalcState in src/partials/casio-lcd-strip.html');
+  errors++;
+}
+const html5Js = fs.readFileSync(path.join(root, 'src', 'shared', 'html5-enhance.js'), 'utf8');
+if (!html5Js.includes("setAttribute('popover', 'auto')") || !html5Js.includes("setAttribute('role', 'dialog')")) {
+  console.error('[FAIL] Missing native Popover API or ARIA dialog enhancement in src/shared/html5-enhance.js');
+  errors++;
+}
+
 for (const file of htmlFiles) {
   const full = path.join(root, file);
   const rawSrc = fs.readFileSync(full, 'utf8');
@@ -282,4 +294,4 @@ if (errors > 0) {
   console.error(`\nStatic audit FAILED with ${errors} error(s).`);
   process.exit(1);
 }
-console.log('\nPASS: All 19 static, security, PWA, HTML-partial, Lighthouse-config, license-sync, and storage-isolation checks passed!');
+console.log('\nPASS: All 20 static, security, PWA, HTML-partial, Lighthouse-config, license-sync, and storage-isolation checks passed!');

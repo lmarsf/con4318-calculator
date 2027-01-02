@@ -497,3 +497,30 @@ test('Modern HTML5 APIs: View Transitions, ARIA Live Toast, IDB Mirror & Native 
   expect(typeof result.encoded).toBe('string');
   expect(result.decoded).toEqual({ subj: 'CON4388', topic: 3, aadt: 12000 });
 });
+
+test('Phase 9 HTML5 UI: Zero-Inline Share Button, Native Popover #ive= Restore & Modal ARIA/Esc', async ({ page }) => {
+  await page.goto('/con4388.html', { waitUntil: 'networkidle' });
+  const initCheck = await page.evaluate(async () => {
+    const btn = document.getElementById('btnShareCalcState');
+    const modal = document.getElementById('mistakeModal');
+    const token = await window.encodeHashState({ subj: 'CON4388', lcd: '42.85', history: ['42.85', '18.20'] });
+    return {
+      hasShareBtn: Boolean(btn),
+      hasInlineOnclick: btn ? btn.hasAttribute('onclick') : true,
+      modalRole: modal ? modal.getAttribute('role') : null,
+      modalAria: modal ? modal.getAttribute('aria-modal') : null,
+      token,
+    };
+  });
+  expect(initCheck.hasShareBtn).toBe(true);
+  expect(initCheck.hasInlineOnclick).toBe(false);
+  expect(initCheck.modalRole).toBe('dialog');
+  expect(initCheck.modalAria).toBe('true');
+
+  // Navigate to #ive=<token> and verify native Popover API snapshot opens
+  await page.goto(`/con4388.html#ive=${initCheck.token}`, { waitUntil: 'networkidle' });
+  const pop = page.locator('#iveSharedPopover');
+  await expect(pop).toBeVisible();
+  await expect(pop).toHaveAttribute('popover', 'auto');
+  await expect(pop).toContainText('42.85');
+});
