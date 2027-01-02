@@ -23,7 +23,7 @@
   "devDependencies": {
     "@playwright/test": "^1.52.0",
     "@tailwindcss/vite": "^4.1.8",
-    "rollup-plugin-visualizer": "^5.14.0",
+    "rollup-plugin-visualizer": "^7.3.0",
     "tailwindcss": "^4.1.8",
     "vite": "^6.3.5",
     "vite-plugin-pwa": "^1.0.0",
