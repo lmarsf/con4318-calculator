@@ -1,12 +1,14 @@
 import { get as idbGet, set as idbSet, del as idbDel, keys as idbKeys } from 'idb-keyval';
 
 /**
- * Phase 8 & 9: Modern HTML5 Living Standard Progressive Enhancements
+ * Phase 8–10: Modern HTML5 Living Standard & Real-World Scenario UX Enhancements
  * - IndexedDB offline mirror via idb-keyval (breaks localStorage 5 MB limit)
- * - Native Web Share API with clipboard fallback + zero-inline #btnShareCalcState binding
- * - Native CompressionStream ('gzip') URL-hash state encoder/decoder (#ive=...)
- * - Native HTML5 Popover API (popover="auto") banner for shared calculation snapshots
- * - Native ARIA dialog semantics (role="dialog", aria-modal="true") & Escape key dismissal
+ * - Native Web Share API + gzip CompressionStream URL-hash (#ive=...) + Popover API restore
+ * - Modal ARIA dialog semantics + Escape dismissal
+ * - Scenario 1 (MTR Commute): Mobile Bottom Thumb Bar with live LCD mirror & 1-tap Calc/Question jump
+ * - Scenario 2 (iPad/Desktop Study): Left/Right handedness swap + Keyboard-First Casio control + Haptic tap
+ * - Scenario 3 (Late-Night / Eye Comfort): 3-level Exam Paper font scale (sm / md / lg)
+ * - Scenario 4 (Offline Confidence): Live online/offline readiness badge
  */
 
 export const iveHtml5Caps = {
@@ -16,6 +18,7 @@ export const iveHtml5Caps = {
   webShare: typeof navigator !== 'undefined' && typeof navigator.share === 'function',
   indexedDB: typeof indexedDB !== 'undefined',
   compressionStream: typeof CompressionStream === 'function' && typeof DecompressionStream === 'function',
+  vibrate: typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function',
 };
 
 export const iveIdbMirror = {
@@ -181,6 +184,164 @@ export function showSharedSnapshotPopover(data) {
   return pop;
 }
 
+function getMainWorkspaceEl() {
+  return document.getElementById('mainGrid') || document.getElementById('mainWorkspace') || document.querySelector('main');
+}
+
+function initScenarioUx() {
+  const mainEl = getMainWorkspaceEl();
+  const asideEl = mainEl ? mainEl.querySelector(':scope > aside') : null;
+  const sectionEl = mainEl ? mainEl.querySelector(':scope > section') : null;
+
+  // Scenario 2: Left/Right Handedness Swap (iPad / Desktop)
+  const applyCalcSide = (side) => {
+    if (!mainEl) return;
+    const normalized = side === 'right' ? 'right' : 'left';
+    mainEl.setAttribute('data-calc-side', normalized);
+    try { localStorage.setItem('ive_ux_calc_side', normalized); } catch {}
+    const btn = document.getElementById('btnSwapHand');
+    if (btn) btn.textContent = normalized === 'right' ? '⇄ 機移左' : '⇄ 機移右';
+  };
+
+  let savedSide = 'left';
+  try { savedSide = localStorage.getItem('ive_ux_calc_side') || 'left'; } catch {}
+  applyCalcSide(savedSide);
+
+  const swapBtn = document.getElementById('btnSwapHand');
+  if (swapBtn && !swapBtn.dataset.uxBound) {
+    swapBtn.dataset.uxBound = '1';
+    swapBtn.addEventListener('click', () => {
+      const next = (mainEl && mainEl.getAttribute('data-calc-side') === 'right') ? 'left' : 'right';
+      applyCalcSide(next);
+      if (typeof window.showToast === 'function') {
+        window.showToast(next === 'right' ? '已切換為右手計數機佈局' : '已切換為左手計數機佈局');
+      }
+    });
+  }
+
+  // Scenario 3: 3-level Exam Paper Font Scale (md -> lg -> sm)
+  const scaleOrder = ['md', 'lg', 'sm'];
+  const scaleLabel = { md: 'A 標準', lg: 'A+ 大字', sm: 'A- 緊湊' };
+  const applyFontScale = (scale) => {
+    if (!mainEl) return;
+    const s = scaleOrder.includes(scale) ? scale : 'md';
+    mainEl.setAttribute('data-paper-scale', s);
+    try { localStorage.setItem('ive_ux_font_scale', s); } catch {}
+    const lbl = scaleLabel[s];
+    const btn = document.getElementById('btnCycleFontScale');
+    if (btn) btn.textContent = lbl;
+    const mobBtn = document.getElementById('btnMobFontScale');
+    if (mobBtn) mobBtn.textContent = s === 'lg' ? 'A+' : s === 'sm' ? 'A-' : 'A';
+  };
+
+  let savedScale = 'md';
+  try { savedScale = localStorage.getItem('ive_ux_font_scale') || 'md'; } catch {}
+  applyFontScale(savedScale);
+
+  const cycleScale = () => {
+    const cur = (mainEl && mainEl.getAttribute('data-paper-scale')) || 'md';
+    const next = scaleOrder[(scaleOrder.indexOf(cur) + 1) % scaleOrder.length];
+    applyFontScale(next);
+    if (typeof window.showToast === 'function') {
+      window.showToast(`試卷字體已切換：${scaleLabel[next]}`);
+    }
+  };
+
+  const fontBtn = document.getElementById('btnCycleFontScale');
+  if (fontBtn && !fontBtn.dataset.uxBound) {
+    fontBtn.dataset.uxBound = '1';
+    fontBtn.addEventListener('click', cycleScale);
+  }
+
+  // Scenario 4: Live Online / Offline Readiness Pill
+  const updateNetStatus = () => {
+    const pill = document.getElementById('iveNetStatusPill');
+    if (!pill) return;
+    if (navigator.onLine) {
+      pill.textContent = '● 離線就緒';
+      pill.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+    } else {
+      pill.textContent = '● 離線模式';
+      pill.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40';
+    }
+  };
+  updateNetStatus();
+  window.addEventListener('online', updateNetStatus);
+  window.addEventListener('offline', updateNetStatus);
+
+  // Scenario 2b: Keyboard-First Casio Control + Mobile Haptic Tap
+  document.addEventListener('pointerdown', (e) => {
+    if (!iveHtml5Caps.vibrate) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('.key-btn')) {
+      try { navigator.vibrate(8); } catch {}
+    }
+  }, { passive: true });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const active = document.activeElement;
+    if (active && (
+      /^(INPUT|TEXTAREA|SELECT|MATH-FIELD)$/.test(active.tagName) ||
+      active.isContentEditable
+    )) {
+      return;
+    }
+    if (typeof window.pressKey !== 'function') return;
+    if (/^[0-9.()+\-*/]$/.test(e.key)) {
+      e.preventDefault();
+      window.pressKey(e.key);
+    } else if (e.key === 'Enter' && typeof window.pressEXE === 'function') {
+      e.preventDefault();
+      window.pressEXE();
+    } else if (e.key === 'Backspace') {
+      if (typeof window.pressDEL === 'function') { e.preventDefault(); window.pressDEL(); }
+      else if (typeof window.pressDel === 'function') { e.preventDefault(); window.pressDel(); }
+    } else if (e.key === 'Delete' && typeof window.pressAC === 'function') {
+      e.preventDefault();
+      window.pressAC();
+    }
+  });
+
+  // Scenario 1: Mobile Commute Bottom Thumb Bar (md:hidden)
+  const lcdEl = document.getElementById('lcdBottom');
+  if (asideEl && sectionEl && lcdEl && !document.getElementById('iveMobileThumbBar')) {
+    const bar = document.createElement('nav');
+    bar.id = 'iveMobileThumbBar';
+    bar.setAttribute('aria-label', '手機單手快捷導覽');
+    bar.className = 'md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur border-t border-slate-700/80 px-3 pt-2 flex items-center justify-between gap-2 shadow-2xl';
+    bar.innerHTML = `
+      <div class="flex items-center gap-1.5 min-w-0 flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1">
+        <span class="text-[10px] font-bold text-emerald-400 shrink-0">LCD</span>
+        <span id="iveThumbLcd" class="font-mono text-xs font-extrabold text-slate-100 truncate">0</span>
+      </div>
+      <button id="btnMobJumpCalc" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-sky-600 active:bg-sky-500 text-white text-[11px] font-bold">🧮 計數機</button>
+      <button id="btnMobJumpQ" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-600 active:bg-emerald-500 text-white text-[11px] font-bold">🎯 回亮題</button>
+      <button id="btnMobFontScale" type="button" title="切換試卷字體大小" class="shrink-0 px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 text-[11px] font-bold">A</button>
+    `;
+    document.body.appendChild(bar);
+    document.body.classList.add('has-mobile-thumb-bar');
+
+    const thumbLcd = document.getElementById('iveThumbLcd');
+    const syncLcd = () => {
+      if (thumbLcd && lcdEl) thumbLcd.textContent = (lcdEl.textContent || '0').trim();
+    };
+    syncLcd();
+    const obs = new MutationObserver(syncLcd);
+    obs.observe(lcdEl, { childList: true, characterData: true, subtree: true });
+
+    document.getElementById('btnMobJumpCalc')?.addEventListener('click', () => {
+      asideEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('btnMobJumpQ')?.addEventListener('click', () => {
+      const activeRef = document.querySelector('.q-ref.q-calc-sensor') || sectionEl;
+      activeRef.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    document.getElementById('btnMobFontScale')?.addEventListener('click', cycleScale);
+    applyFontScale(savedScale);
+  }
+}
+
 function initPhase9Html5Enhancements() {
   if (typeof document === 'undefined') return;
 
@@ -255,6 +416,9 @@ function initPhase9Html5Enhancements() {
   };
   checkSharedHash();
   window.addEventListener('hashchange', checkSharedHash);
+
+  // 4. Phase 10 Real-World Scenario UX Enhancements
+  initScenarioUx();
 }
 
 if (typeof window !== 'undefined') {

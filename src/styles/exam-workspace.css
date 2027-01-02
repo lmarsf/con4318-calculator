@@ -994,3 +994,21 @@ math-field.ml-slot-field, math-field#civilMathField {
       padding-left: max(0.75rem, env(safe-area-inset-left));
       padding-right: max(0.75rem, env(safe-area-inset-right));
     }
+
+/* Phase 10: Real-World Scenario UX */
+@media (min-width: 768px) {
+  main[data-calc-side="right"] > aside { order: 2; }
+  main[data-calc-side="right"] > section { order: 1; }
+  #iveMobileThumbBar { display: none !important; }
+}
+main[data-paper-scale="lg"] > section { font-size: 1.09rem; line-height: 1.68; }
+main[data-paper-scale="sm"] > section { font-size: 0.92rem; line-height: 1.48; }
+#iveMobileThumbBar {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+@media (max-width: 767px) {
+  body.has-mobile-thumb-bar { padding-bottom: 4.5rem; }
+}
+@media print {
+  #iveMobileThumbBar, #iveUxToolbar { display: none !important; }
+}

@@ -524,3 +524,25 @@ test('Phase 9 HTML5 UI: Zero-Inline Share Button, Native Popover #ive= Restore &
   await expect(pop).toHaveAttribute('popover', 'auto');
   await expect(pop).toContainText('42.85');
 });
+
+test('Phase 10 Scenario UX: Handedness Swap, Font Scale, Keyboard Calc & Mobile Thumb Bar', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/con4388.html', { waitUntil: 'networkidle' });
+
+  // 1. iPad/Desktop Left-Right Handedness Swap & Font Scale
+  await page.click('#btnSwapHand');
+  await expect(page.locator('#mainGrid')).toHaveAttribute('data-calc-side', 'right');
+  await page.click('#btnCycleFontScale');
+  await expect(page.locator('#mainGrid')).toHaveAttribute('data-paper-scale', 'lg');
+  await expect(page.locator('#iveNetStatusPill')).toContainText('離線');
+
+  // 2. Keyboard-First Casio Input (focus outside input)
+  await page.keyboard.press('7');
+  await page.keyboard.press('8');
+  await expect(page.locator('#lcdBottom')).toContainText('78');
+
+  // 3. Mobile Commute Bottom Thumb Bar visibility & synced LCD readout
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('#iveMobileThumbBar')).toBeVisible();
+  await expect(page.locator('#iveThumbLcd')).toContainText('78');
+});

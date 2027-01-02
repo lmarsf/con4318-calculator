@@ -71,6 +71,17 @@ if (!html5Js.includes("setAttribute('popover', 'auto')") || !html5Js.includes("s
   errors++;
 }
 
+// Check #21. Enforce Phase 10 Scenario UX Toolbar (zero inline onclick) & Mobile Thumb Bar CSS
+if (!lcdPartial.includes('id="iveUxToolbar"') || !lcdPartial.includes('id="btnSwapHand"') || !lcdPartial.includes('id="btnCycleFontScale"')) {
+  console.error('[FAIL] Missing Phase 10 #iveUxToolbar controls in src/partials/casio-lcd-strip.html');
+  errors++;
+}
+const wsCss = fs.readFileSync(path.join(root, 'src', 'styles', 'exam-workspace.css'), 'utf8');
+if (!wsCss.includes('data-calc-side="right"') || !wsCss.includes('#iveMobileThumbBar')) {
+  console.error('[FAIL] Missing Phase 10 handedness/mobile-thumb-bar CSS in src/styles/exam-workspace.css');
+  errors++;
+}
+
 for (const file of htmlFiles) {
   const full = path.join(root, file);
   const rawSrc = fs.readFileSync(full, 'utf8');
@@ -294,4 +305,4 @@ if (errors > 0) {
   console.error(`\nStatic audit FAILED with ${errors} error(s).`);
   process.exit(1);
 }
-console.log('\nPASS: All 20 static, security, PWA, HTML-partial, Lighthouse-config, license-sync, and storage-isolation checks passed!');
+console.log('\nPASS: All 21 static, security, PWA, HTML-partial, Lighthouse-config, license-sync, and storage-isolation checks passed!');
