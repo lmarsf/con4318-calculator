@@ -308,14 +308,14 @@ for (const file of htmlFiles) {
   }
 
   // Check #23. Phase 13: Enforce 0 inline on*= handlers and 0 Function() in con4334.html
-  if (file === 'con4334.html') {
+  if (file === 'index.html' || file === 'con4334.html') {
     const inlineOn = src.match(/\bon[a-z]+\s*=\s*["'][^"']*["']/gi) || [];
     if (inlineOn.length > 0) {
-      console.error(`[FAIL] Check #23: con4334.html has ${inlineOn.length} inline on*= handler(s)`);
+      console.error(`[FAIL] Check #23: ${file} has ${inlineOn.length} inline on*= handler(s)`);
       errors++;
     }
     if (/\bFunction\s*\(/.test(src)) {
-      console.error(`[FAIL] Check #23: con4334.html still contains dynamic Function() constructor`);
+      console.error(`[FAIL] Check #23: ${file} still contains dynamic Function() constructor`);
       errors++;
     }
   }

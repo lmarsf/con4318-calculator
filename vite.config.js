@@ -108,7 +108,7 @@ export default defineConfig({
       },
     }),
     sri(),
-    viteCspHash({ pages: ['con4334.html'] }),
+    viteCspHash({ pages: ['index.html', 'con4334.html'] }),
     visualizer({
       filename: 'reports/bundle-stats.html',
       template: 'treemap',

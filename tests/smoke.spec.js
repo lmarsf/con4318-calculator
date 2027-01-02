@@ -622,3 +622,34 @@ test('Phase 13: CON4334 Zero-Inline Event Delegation & Strict SHA-256 CSP (No un
   const violations = await page.evaluate(() => window.__cspViolations || []);
   expect(violations).toEqual([]);
 });
+
+test('Phase 15: index.html Zero-Inline Event Delegation & Strict SHA-256 CSP (No unsafe-inline script-src)', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__cspViolations = [];
+    document.addEventListener('securitypolicyviolation', (e) => {
+      window.__cspViolations.push(`${e.violatedDirective}: ${e.blockedURI || e.sample}`);
+    });
+  });
+
+  await page.goto('/index.html', { waitUntil: 'networkidle' });
+
+  // 1. Verify built CSP meta eliminates 'unsafe-inline' from script-src and injects sha256 hashes
+  const cspContent = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+  expect(cspContent).toBeTruthy();
+  const scriptSrcMatch = cspContent.match(/script-src\s+([^;]+)/i);
+  expect(scriptSrcMatch).toBeTruthy();
+  expect(scriptSrcMatch[1]).not.toContain("'unsafe-inline'");
+  expect(scriptSrcMatch[1]).toContain("'sha256-");
+
+  // 2. Verify refactored Event Delegation works cleanly (Unlock Modal open/close + Plan tab switch)
+  await page.click('#btnHeaderUnlock');
+  await expect(page.locator('#fpsUnlockModal')).toBeVisible();
+  await page.click('[data-idx-act="closeUnlock"]');
+  await expect(page.locator('#fpsUnlockModal')).toBeHidden();
+  await page.click('#planBtn_single');
+  await expect(page.locator('#planBtn_single')).toHaveClass(/active/);
+
+  // 3. Zero CSP violations throughout interactions
+  const violations = await page.evaluate(() => window.__cspViolations || []);
+  expect(violations).toEqual([]);
+});
