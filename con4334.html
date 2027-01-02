@@ -1103,6 +1103,8 @@ math-field.ml-slot-field, math-field#civilMathField {
   .sensor34-dot { width: 8px; height: 8px; border-radius: 9999px; background: #22d3ee; flex-shrink: 0; }
   .sensor34-badge { padding: 1px 6px; border-radius: 6px; background: rgba(6, 182, 212, 0.2); border: 1px solid rgba(34, 211, 238, 0.4); font-family: monospace; font-size: 10px; color: #a5f3fc; flex-shrink: 0; }
   #progRegLedStrip { display: flex; flex-wrap: wrap; gap: 4px; }
+  #codeTitle { color: #0f172a !important; }
+  body.dark #codeTitle { color: #f8fafc !important; }
   #inputOrderBox34 {
     margin: 6px 0;
     border: 1px solid rgba(14, 165, 233, 0.35);
@@ -4324,12 +4326,14 @@ window.renderSymbolab34 = renderSymbolab34;
             { v: 'A?', label: '受載板寬 s (m；主梁輸 0)', val: p.b1S != null ? `B1:${p.b1S} / B2:0` : 's 或 0', k: 'b1S', match: '受載板寬' },
             { v: 'B?', label: '鋼梁單位重 m (kg/m)', val: p.b1Mass != null ? `B1:${p.b1Mass} / B2:${p.b2Mass}` : 'kg/m', k: 'b1m', match: '單位重' },
             { v: 'X?', label: '鋼梁跨距 L (m)', val: p.b1L != null ? `B1:${p.b1L} / B2:${p.b2L}` : 'm', k: 'b1L', match: '跨距' },
-            { v: 'M?', label: '集中力 P (UDL 輸 0)', val: 'B1:0 / B2:R_B1', k: 'b2a', match: '集中力' },
+            { v: 'M?', label: '集中力 P (kN｜UDL 輸 0 跳過第 8 步)', val: 'B1:0 / B2:R_B1', k: 'b2a', match: '集中力' },
+            { v: 'D?', label: '距支座距離 a (m｜僅 P≠0 出現)', val: p.b2a != null ? `B2:${p.b2a}（B1 跳過）` : 'B2:a 或 0.5×L', k: 'b2a', match: '距支座' },
             { v: 'A?', label: '梁深 D (mm｜Data File 左→右)', val: p.b1D != null ? `B1:${p.b1D} / B2:${p.b2D}` : 'D (mm)', k: 'b1tD', match: '梁深' },
             { v: 'B?', label: '腹板厚 t (mm｜緊接 D 後)', val: p.b1t != null ? `B1:${p.b1t} / B2:${p.b2t}` : 't (mm)', k: 'b1tD', match: '腹板厚' },
             { v: 'A?', label: '彈性模數 Z_x (cm³｜Data File 左→右)', val: p.b1Zx != null ? `B1:${p.b1Zx} / B2:${p.b2Zx}` : 'cm³', k: 'b1SZ', match: 'Z_x' },
             { v: 'B?', label: '塑性模數 S_x (cm³｜緊接 Z_x 後)', val: p.b1Sx != null ? `B1:${p.b1Sx} / B2:${p.b2Sx}` : 'cm³', k: 'b1SZ', match: 'S_x' },
-            { v: 'M?', label: '未加乘活載 w′（不檢核輸 0）', val: (p.ll && p.b1S) ? `${p.ll}×${p.b1S}` : 'LL×s 或 0', k: 'b1Ix', match: '未加乘活載' },
+            { v: 'M?', label: '未加乘活載 w′（輸 0 跳回第 4 步算 B2；非 0 續入第 14 步）', val: (p.ll && p.b1S) ? `B1:${p.ll}×${p.b1S} / B2:0` : 'LL×s 或 0', k: 'b1Ix', match: '未加乘活載' },
+            { v: 'A?', label: '慣性矩 I_x (cm⁴｜僅 w′≠0 出現；出 Δ & L/360 後自動回第 4 步)', val: p.b1Ix != null ? `B1:${p.b1Ix} / B2:${p.b2Ix}` : 'cm⁴', k: 'b1Ix', match: 'I_x' },
           ]
         }]
       };
