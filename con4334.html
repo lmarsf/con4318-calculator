@@ -298,7 +298,7 @@
 .sfd-tab { border:1px solid #cbd5e1; background:#fff; color:#334155; border-radius:6px; padding:2px 8px; font-size:11px; font-weight:700; cursor:pointer; }
 .sfd-tab.active { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
 .sfd-readout { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:#1e40af; background:#dbeafe; padding:2px 8px; border-radius:6px; }
-.sfd-canvas-wrap { position:relative; height:196px; width:100%; }
+.sfd-canvas-wrap { position:relative; height:252px; width:100%; }
 .sfd-canvas-wrap canvas { width:100%; height:100%; display:block; border-radius:6px; cursor:crosshair; touch-action:none; }
 
 /* Dark Mode */
@@ -2386,37 +2386,181 @@ math-field.ml-slot-field, math-field#civilMathField {
     if (q.id === 'aq1') {
       const modeTitle = p.twoSideB1
         ? '雙側 B1 搭接 B2 跨中（集中力 = 2V₁）'
-        : p.singleMid ? 'B-2 跨中單支 B-1 集中力' : 'B2 雙集中力樓板框架';
-      return `<svg viewBox="0 0 560 156" width="560" height="156"><rect x="10" y="8" width="540" height="140" fill="#fff" stroke="#cbd5e1" rx="6"/>
-        <text x="24" y="25" font-size="11.5" font-weight="700" fill="#0f172a">Figure AQ1 — 樓板鋼梁平面（${modeTitle}｜S355 側向完全束制）</text>
-        <line x1="65" y1="42" x2="65" y2="122" stroke="#0f172a" stroke-width="3.2"/>
-        <line x1="485" y1="42" x2="485" y2="122" stroke="#0f172a" stroke-width="3.2"/>
-        <rect x="61" y="50" width="8" height="8" fill="#0f172a"/><rect x="481" y="50" width="8" height="8" fill="#0f172a"/>
-        <rect x="61" y="106" width="8" height="8" fill="#0f172a"/><rect x="481" y="106" width="8" height="8" fill="#0f172a"/>
-        ${p.twoSideB1
-          ? `<line x1="65" y1="82" x2="485" y2="82" stroke="#1d4ed8" stroke-width="3.2"/>
-             <line x1="275" y1="40" x2="275" y2="124" stroke="#dc2626" stroke-width="2.6" stroke-dasharray="6,3"/>
-             <circle cx="275" cy="82" r="5" fill="#dc2626"/>
-             <text x="286" y="58" font-size="11" font-weight="700" fill="#dc2626">B1 上側 (L=${p.b1L}m, s=${p.b1S}m)</text>
-             <text x="286" y="114" font-size="11" font-weight="700" fill="#dc2626">B1 下側 (L=${p.b1L}m, s=${p.b1S}m)</text>
-             <text x="165" y="74" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">主梁 B2 (L=${p.b2L} m)</text>
-             <text x="385" y="74" font-size="10.5" font-weight="700" fill="#dc2626" text-anchor="middle">跨中 2V₁（${p.b2a}m / ${p.b2L-p.b2a}m）</text>`
-          : p.singleMid
-          ? `<line x1="65" y1="54" x2="485" y2="54" stroke="#1d4ed8" stroke-width="2.8"/>
-             <line x1="65" y1="110" x2="485" y2="110" stroke="#1d4ed8" stroke-width="2.8"/>
-             <line x1="275" y1="54" x2="275" y2="110" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5,3"/>
-             <circle cx="275" cy="54" r="4.5" fill="#dc2626"/>
-             <text x="284" y="86" font-size="11.5" font-weight="700" fill="#dc2626">B-1 (L=${p.b1L}m, s=${p.b1S}m)</text>
-             <text x="275" y="46" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">主梁 B-2（跨距 ${p.b2L} m，跨中 ${p.b2a} m 受單支 B-1 集中力）</text>`
-          : `<line x1="65" y1="54" x2="485" y2="54" stroke="#1d4ed8" stroke-width="2.8"/>
-             <line x1="65" y1="110" x2="485" y2="110" stroke="#1d4ed8" stroke-width="2.8"/>
-             <line x1="205" y1="54" x2="205" y2="110" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5,3"/>
-             <line x1="345" y1="54" x2="345" y2="110" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5,3"/>
-             <circle cx="205" cy="54" r="4" fill="#dc2626"/><circle cx="345" cy="54" r="4" fill="#dc2626"/>
-             <text x="196" y="86" font-size="11" font-weight="700" text-anchor="end">B1 (L=${p.b1L}m)</text>
-             <text x="354" y="86" font-size="11" font-weight="700">B1 (s=${p.b1S}m)</text>
-             <text x="275" y="46" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">主梁 B2（跨距 ${p.b2L} m，於 ${p.b2a} m / ${p.b2L-p.b2a} m 受雙集中力）</text>`}
-        <text x="275" y="138" font-size="10.5" fill="#475569" text-anchor="middle">混凝土板 ${Math.round(p.slabThick*1000)} mm｜裝修 ${p.finishes} kN/m²｜活載 ${p.ll} kN/m²｜B1:${p.b1Name}｜B2:${p.b2Name}</text>
+        : p.singleMid ? 'B-2 跨中單支 B-1 集中力（R = V₁）' : 'B2 雙集中力樓板框架（對稱 V₁ / V₁）';
+      const b2Rest = round(p.b2L - p.b2a, 2);
+      const halfS = round(p.b1S / 2, 2);
+      const defs = `<defs>
+        <marker id="aqDimArr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 7.5 4 L 0 7 z" fill="#475569"/>
+        </marker>
+        <marker id="aqLoadArr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto">
+          <path d="M 0 1 L 7.5 4 L 0 7 z" fill="#d97706"/>
+        </marker>
+        <pattern id="aqTribHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(217,119,6,0.22)" stroke-width="1.5"/>
+        </pattern>
+      </defs>`;
+
+      let bodySvg = '';
+      if (p.twoSideB1) {
+        bodySvg = `
+          <!-- Tributary slab zone for B1 (both sides) -->
+          <rect x="218" y="62" width="184" height="114" fill="rgba(251,191,36,0.14)" stroke="#d97706" stroke-width="1.1" stroke-dasharray="4,3" rx="3"/>
+          <rect x="218" y="62" width="184" height="114" fill="url(#aqTribHatch)" rx="3"/>
+          <!-- Slab-to-B1 load arrows -->
+          <line x1="234" y1="84" x2="294" y2="84" stroke="#d97706" stroke-width="1.4" marker-end="url(#aqLoadArr)"/>
+          <line x1="386" y1="84" x2="326" y2="84" stroke="#d97706" stroke-width="1.4" marker-end="url(#aqLoadArr)"/>
+          <line x1="234" y1="152" x2="294" y2="152" stroke="#d97706" stroke-width="1.4" marker-end="url(#aqLoadArr)"/>
+          <line x1="386" y1="152" x2="326" y2="152" stroke="#d97706" stroke-width="1.4" marker-end="url(#aqLoadArr)"/>
+          <!-- Perimeter edge beams -->
+          <line x1="96" y1="62" x2="96" y2="176" stroke="#334155" stroke-width="2.6"/>
+          <line x1="524" y1="62" x2="524" y2="176" stroke="#334155" stroke-width="2.6"/>
+          <!-- Primary Beam B2 (central) -->
+          <line x1="96" y1="119" x2="524" y2="119" stroke="#1d4ed8" stroke-width="4"/>
+          <!-- Columns -->
+          <rect x="90" y="113" width="12" height="12" fill="#0f172a" rx="1.5"/>
+          <rect x="518" y="113" width="12" height="12" fill="#0f172a" rx="1.5"/>
+          <!-- Secondary Beams B1 (top & bottom) -->
+          <line x1="310" y1="62" x2="310" y2="176" stroke="#dc2626" stroke-width="2.8" stroke-dasharray="6,3.5"/>
+          <!-- Point load node 2V1 -->
+          <circle cx="310" cy="119" r="7.5" fill="#fff" stroke="#dc2626" stroke-width="2.2"/>
+          <circle cx="310" cy="119" r="4" fill="#dc2626"/>
+          <!-- Callout badges -->
+          <rect x="128" y="95" width="96" height="18" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+          <text x="176" y="108" font-size="10.5" font-weight="700" fill="#1d4ed8" text-anchor="middle">主梁 B2 (L₂=${p.b2L}m)</text>
+          <rect x="330" y="95" width="118" height="18" rx="4" fill="#fef2f2" stroke="#fca5a5"/>
+          <text x="389" y="108" font-size="10.5" font-weight="700" fill="#b91c1c" text-anchor="middle">跨中傳力 2V₁ (雙側)</text>
+          <text x="264" y="75" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="middle">s/2=${halfS}m</text>
+          <text x="356" y="75" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="middle">s/2=${halfS}m</text>
+          <text x="310" y="191" font-size="10" font-weight="700" fill="#b45309" text-anchor="middle">受載板寬 s = ${p.b1S} m（上/下次梁 B1 跨距各 L₁ = ${p.b1L} m）</text>
+          <!-- Horizontal dimensions -->
+          <line x1="96" y1="48" x2="306" y2="48" stroke="#475569" stroke-width="1.1" marker-start="url(#aqDimArr)" marker-end="url(#aqDimArr)"/>
+          <line x1="314" y1="48" x2="524" y2="48" stroke="#475569" stroke-width="1.1" marker-start="url(#aqDimArr)" marker-end="url(#aqDimArr)"/>
+          <text x="201" y="44" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">a = ${p.b2a} m</text>
+          <text x="419" y="44" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">${b2Rest} m</text>
+          <!-- Right vertical dimension -->
+          <line x1="548" y1="62" x2="548" y2="117" stroke="#475569" stroke-width="1.1" marker-start="url(#aqDimArr)" marker-end="url(#aqDimArr)"/>
+          <line x1="548" y1="121" x2="548" y2="176" stroke="#475569" stroke-width="1.1" marker-start="url(#aqDimArr)" marker-end="url(#aqDimArr)"/>
+          <text x="556" y="93" font-size="9.5" font-weight="700" fill="#334155">L₁=${p.b1L}m</text>
+          <text x="556" y="152" font-size="9.5" font-weight="700" fill="#334155">L₁=${p.b1L}m</text>
+        `;
+      } else if (p.singleMid) {
+        bodySvg = `
+          <!-- Tributary slab zone for B-1 -->
+          <rect x="204" y="76" width="212" height="90" fill="rgba(251,191,36,0.14)" stroke="#d97706" stroke-width="1.1" stroke-dasharray="4,3" rx="3"/>
+          <rect x="204" y="76" width="212" height="90" fill="url(#aqTribHatch)" rx="3"/>
+          <!-- Slab-to-B1 load arrows -->
+          <line x1="222" y1="121" x2="294" y2="121" stroke="#d97706" stroke-width="1.5" marker-end="url(#aqLoadArr)"/>
+          <line x1="398" y1="121" x2="326" y2="121" stroke="#d97706" stroke-width="1.5" marker-end="url(#aqLoadArr)"/>
+          <!-- Side edge beams -->
+          <line x1="96" y1="68" x2="96" y2="174" stroke="#334155" stroke-width="2.8"/>
+          <line x1="524" y1="68" x2="524" y2="174" stroke="#334155" stroke-width="2.8"/>
+          <!-- Primary Beams B-2 -->
+          <line x1="96" y1="76" x2="524" y2="76" stroke="#1d4ed8" stroke-width="3.8"/>
+          <line x1="96" y1="166" x2="524" y2="166" stroke="#1d4ed8" stroke-width="3.4"/>
+          <!-- 4 Columns -->
+          <rect x="90" y="70" width="12" height="12" fill="#0f172a" rx="1.5"/>
+          <rect x="518" y="70" width="12" height="12" fill="#0f172a" rx="1.5"/>
+          <rect x="90" y="160" width="12" height="12" fill="#0f172a" rx="1.5"/>
+          <rect x="518" y="160" width="12" height="12" fill="#0f172a" rx="1.5"/>
+          <!-- Secondary Beam B-1 -->
+          <line x1="310" y1="76" x2="310" y2="166" stroke="#dc2626" stroke-width="2.8" stroke-dasharray="6,3.5"/>
+          <!-- Point load node V1 -->
+          <circle cx="310" cy="76" r="7" fill="#fff" stroke="#dc2626" stroke-width="2.2"/>
+          <circle cx="310" cy="76" r="3.8" fill="#dc2626"/>
+          <!-- Labels -->
+          <rect x="122" y="84" width="90" height="18" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+          <text x="167" y="97" font-size="10.5" font-weight="700" fill="#1d4ed8" text-anchor="middle">主梁 B-2</text>
+          <rect x="330" y="83" width="106" height="18" rx="4" fill="#fef2f2" stroke="#fca5a5"/>
+          <text x="383" y="96" font-size="10.5" font-weight="700" fill="#b91c1c" text-anchor="middle">集中力 R = V₁</text>
+          <text x="256" y="114" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="middle">s/2=${halfS}m</text>
+          <text x="364" y="114" font-size="9.5" font-weight="700" fill="#b45309" text-anchor="middle">s/2=${halfS}m</text>
+          <rect x="242" y="136" width="136" height="20" rx="4" fill="#fff" fill-opacity="0.92" stroke="#fca5a5"/>
+          <text x="310" y="150" font-size="10.5" font-weight="700" fill="#dc2626" text-anchor="middle">次梁 B-1 (L₁=${p.b1L}m, s=${p.b1S}m)</text>
+          <!-- Horizontal dimension chain -->
+          <line x1="96" y1="54" x2="306" y2="54" stroke="#475569" stroke-width="1.1" marker-start="url(#aqDimArr)" marker-end="url(#aqDimArr)"/>
+          <line x1="314" y1="54" x2="524" y2="54" stroke="#475569" stroke-width="1.1" marker-start="url(#aqDimArr)" marker-end="url(#aqDimArr)"/>
+          <text x="201" y="49" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">a = ${p.b2a} m</text>
+          <text x="419" y="49" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">${b2Rest} m</text>
+          <text x="310" y="187" font-size="10" font-weight="700" fill="#1e3a8a" text-anchor="middle">主梁 B-2 總跨距 L₂ = ${p.b2L} m ｜ 受載板寬 s = ${p.b1S} m（單向樓板 → B-1 → B-2）</text>
+          <!-- Right vertical dimension -->
+          <line x1="548" y1="76" x2="548" y2="166" stroke="#475569" stroke-width="1.1" marker-start="url(#aqDimArr)" marker-end="url(#aqDimArr)"/>
+          <text x="556" y="125" font-size="10" font-weight="700" fill="#334155">L₁=${p.b1L}m</text>
+        `;
+      } else {
+        bodySvg = `
+          <!-- Tributary slab zone for left B1 (width s = s/2 + s/2) -->
+          <rect x="167" y="76" width="143" height="90" fill="rgba(251,191,36,0.16)" stroke="#d97706" stroke-width="1.1" stroke-dasharray="4,3" rx="3"/>
+          <rect x="167" y="76" width="143" height="90" fill="url(#aqTribHatch)" rx="3"/>
+          <!-- Slab-to-B1 load arrows -->
+          <line x1="181" y1="121" x2="225" y2="121" stroke="#d97706" stroke-width="1.5" marker-end="url(#aqLoadArr)"/>
+          <line x1="296" y1="121" x2="252" y2="121" stroke="#d97706" stroke-width="1.5" marker-end="url(#aqLoadArr)"/>
+          <!-- Side edge beams -->
+          <line x1="96" y1="68" x2="96" y2="174" stroke="#334155" stroke-width="2.8"/>
+          <line x1="524" y1="68" x2="524" y2="174" stroke="#334155" stroke-width="2.8"/>
+          <!-- Primary Beams B2 -->
+          <line x1="96" y1="76" x2="524" y2="76" stroke="#1d4ed8" stroke-width="3.8"/>
+          <line x1="96" y1="166" x2="524" y2="166" stroke="#1d4ed8" stroke-width="3.4"/>
+          <!-- 4 Columns -->
+          <rect x="90" y="70" width="12" height="12" fill="#0f172a" rx="1.5"/>
+          <rect x="518" y="70" width="12" height="12" fill="#0f172a" rx="1.5"/>
+          <rect x="90" y="160" width="12" height="12" fill="#0f172a" rx="1.5"/>
+          <rect x="518" y="160" width="12" height="12" fill="#0f172a" rx="1.5"/>
+          <!-- Two Secondary Beams B1 -->
+          <line x1="238" y1="76" x2="238" y2="166" stroke="#dc2626" stroke-width="2.6" stroke-dasharray="6,3.5"/>
+          <line x1="382" y1="76" x2="382" y2="166" stroke="#dc2626" stroke-width="2.6" stroke-dasharray="6,3.5"/>
+          <!-- Point load nodes V1 -->
+          <circle cx="238" cy="76" r="6.5" fill="#fff" stroke="#dc2626" stroke-width="2.2"/>
+          <circle cx="238" cy="76" r="3.5" fill="#dc2626"/>
+          <circle cx="382" cy="76" r="6.5" fill="#fff" stroke="#dc2626" stroke-width="2.2"/>
+          <circle cx="382" cy="76" r="3.5" fill="#dc2626"/>
+          <!-- Reaction pills -->
+          <rect x="217" y="83" width="42" height="16" rx="4" fill="#fef2f2" stroke="#fca5a5"/>
+          <text x="238" y="95" font-size="9.5" font-weight="700" fill="#b91c1c" text-anchor="middle">R = V₁</text>
+          <rect x="361" y="83" width="42" height="16" rx="4" fill="#fef2f2" stroke="#fca5a5"/>
+          <text x="382" y="95" font-size="9.5" font-weight="700" fill="#b91c1c" text-anchor="middle">R = V₁</text>
+          <!-- Tributary labels -->
+          <text x="203" y="114" font-size="9" font-weight="700" fill="#b45309" text-anchor="middle">s/2</text>
+          <text x="274" y="114" font-size="9" font-weight="700" fill="#b45309" text-anchor="middle">s/2</text>
+          <rect x="180" y="138" width="116" height="19" rx="4" fill="#fff" fill-opacity="0.93" stroke="#f59e0b"/>
+          <text x="238" y="151" font-size="10" font-weight="700" fill="#b45309" text-anchor="middle">受載板寬 s = ${p.b1S} m</text>
+          <rect x="394" y="114" width="108" height="20" rx="4" fill="#fff" fill-opacity="0.93" stroke="#fca5a5"/>
+          <text x="448" y="128" font-size="10.5" font-weight="700" fill="#dc2626" text-anchor="middle">次梁 B1 (L₁=${p.b1L}m)</text>
+          <rect x="106" y="84" width="56" height="18" rx="4" fill="#eff6ff" stroke="#93c5fd"/>
+          <text x="134" y="97" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="middle">主梁 B2</text>
+          <!-- Horizontal dimension chain (a, s, a) -->
+          <line x1="96" y1="54" x2="234" y2="54" stroke="#475569" stroke-width="1.1" marker-start="url(#aqDimArr)" marker-end="url(#aqDimArr)"/>
+          <line x1="242" y1="54" x2="378" y2="54" stroke="#475569" stroke-width="1.1" marker-start="url(#aqDimArr)" marker-end="url(#aqDimArr)"/>
+          <line x1="386" y1="54" x2="524" y2="54" stroke="#475569" stroke-width="1.1" marker-start="url(#aqDimArr)" marker-end="url(#aqDimArr)"/>
+          <text x="165" y="49" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">a = ${p.b2a} m</text>
+          <text x="310" y="49" font-size="10" font-weight="700" fill="#b45309" text-anchor="middle">s = ${p.b1S} m</text>
+          <text x="455" y="49" font-size="10" font-weight="700" fill="#334155" text-anchor="middle">a = ${p.b2a} m</text>
+          <text x="310" y="187" font-size="10" font-weight="700" fill="#1e3a8a" text-anchor="middle">主梁 B2 總跨距 L₂ = ${p.b2L} m（於 ${p.b2a} m / ${b2Rest} m 受雙集中力 V₁）</text>
+          <!-- Right vertical dimension -->
+          <line x1="548" y1="76" x2="548" y2="166" stroke="#475569" stroke-width="1.1" marker-start="url(#aqDimArr)" marker-end="url(#aqDimArr)"/>
+          <text x="556" y="125" font-size="10" font-weight="700" fill="#334155">L₁=${p.b1L}m</text>
+        `;
+      }
+
+      return `<svg viewBox="0 0 640 246" width="640" height="246">${defs}
+        <rect x="6" y="6" width="628" height="234" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" rx="8"/>
+        <text x="20" y="26" font-size="12" font-weight="800" fill="#0f172a">Figure AQ1 — 樓板鋼梁結構平面圖（${modeTitle}）</text>
+        ${bodySvg}
+        <!-- Legend Row -->
+        <line x1="20" y1="198" x2="620" y2="198" stroke="#e2e8f0" stroke-width="1"/>
+        <rect x="24" y="205" width="9" height="9" fill="#0f172a" rx="1"/>
+        <text x="38" y="213" font-size="9.5" font-weight="700" fill="#334155">柱 Column</text>
+        <line x1="100" y1="210" x2="122" y2="210" stroke="#1d4ed8" stroke-width="3.4"/>
+        <text x="128" y="213" font-size="9.5" font-weight="700" fill="#1d4ed8">主梁 B2 (s=0 + 集中力)</text>
+        <line x1="252" y1="210" x2="274" y2="210" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="5,3"/>
+        <text x="280" y="213" font-size="9.5" font-weight="700" fill="#dc2626">次梁 B1 (受載寬 s)</text>
+        <circle cx="388" cy="210" r="4" fill="#dc2626"/>
+        <text x="397" y="213" font-size="9.5" font-weight="700" fill="#b91c1c">傳力集中點</text>
+        <rect x="466" y="205" width="14" height="9" fill="rgba(251,191,36,0.28)" stroke="#d97706" stroke-dasharray="3,2"/>
+        <text x="485" y="213" font-size="9.5" font-weight="700" fill="#b45309">樓板受載帶 (s/2+s/2)</text>
+        <!-- Spec Strip -->
+        <rect x="18" y="220" width="604" height="16" rx="4" fill="#f8fafc"/>
+        <text x="320" y="232" font-size="10" font-weight="600" fill="#475569" text-anchor="middle">S355 側向完全束制 ｜ 混凝土板 ${Math.round(p.slabThick*1000)} mm ｜ 裝修 ${p.finishes} kN/m² ｜ 活載 ${p.ll} kN/m² ｜ B1: ${p.b1Name} ｜ B2: ${p.b2Name}</text>
       </svg>`;
     }
     if (q.id === 'bq2') {
@@ -5489,7 +5633,7 @@ window.renderSymbolab34 = renderSymbolab34;
       const data = computeBeamDiagData(q, activeSfdBeam);
       const rect = canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      const W = Math.max(300, Math.round(rect.width)), H = Math.max(160, Math.round(rect.height));
+      const W = Math.max(320, Math.round(rect.width)), H = Math.max(220, Math.round(rect.height));
       canvas.width = W * dpr; canvas.height = H * dpr;
       const ctx = canvas.getContext('2d');
       ctx.scale(dpr, dpr);
@@ -5497,76 +5641,222 @@ window.renderSymbolab34 = renderSymbolab34;
       ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
       ctx.fillRect(0, 0, W, H);
 
-      const padL = 44, padR = 16, plotW = W - padL - padR;
-      const sfdTop = 14, sfdH = 74, sfdMid = sfdTop + sfdH / 2;
-      const bmdTop = 104, bmdH = 76, bmdMid = bmdTop + bmdH / 2;
+      const padL = 56, padR = 24, plotW = W - padL - padR;
+      const beamY = 20;
+      const sfdTop = 36, sfdH = 82, sfdMid = sfdTop + sfdH / 2;
+      const bmdTop = 136, bmdH = 86;
+      const axisY = H - 14;
       const xToPx = (x) => padL + (x / data.L) * plotW;
 
-      ctx.strokeStyle = dark ? '#334155' : '#cbd5e1';
-      ctx.lineWidth = 1;
+      // Compute exact min/max for smarter vertical scaling & peak callouts
+      let minM = 0, maxPosM = 0, peakMPt = data.pts[0];
+      data.pts.forEach(pt => {
+        if (pt.M < minM) minM = pt.M;
+        if (pt.M > maxPosM) { maxPosM = pt.M; peakMPt = pt; }
+      });
+      if (Math.abs(minM) > maxPosM) {
+        peakMPt = data.pts.reduce((best, pt) => Math.abs(pt.M) > Math.abs(best.M) ? pt : best, data.pts[0]);
+      }
+      const purePosM = minM >= -0.02 * data.maxM;
+      const bmdZero = purePosM
+        ? (bmdTop + bmdH - 8)
+        : (bmdTop + 12 + (maxPosM / Math.max(1e-6, maxPosM - minM)) * (bmdH - 22));
+      const bmdScale = purePosM
+        ? ((bmdH - 22) / Math.max(1e-6, data.maxM))
+        : ((bmdH - 22) / Math.max(1e-6, maxPosM - minM));
+      const sfdScale = (sfdH * 0.40) / Math.max(1e-6, data.maxV);
+
+      // Helper for crisp pill badge text
+      const drawBadge = (text, x, y, bg, fg, align = 'center') => {
+        ctx.font = 'bold 10px ui-monospace,SFMono-Regular,Menlo,monospace';
+        const tw = ctx.measureText(text).width;
+        const bw = tw + 8, bh = 14;
+        let bx = x - bw / 2;
+        if (align === 'left') bx = x;
+        if (align === 'right') bx = x - bw;
+        bx = Math.max(padL, Math.min(W - padR - bw, bx));
+        const by = y - bh / 2;
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 3);
+        else ctx.rect(bx, by, bw, bh);
+        ctx.fill();
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, bx + 4, y + 0.5);
+      };
+
+      // 1. Top Beam Schematic Bar with Supports & Load Arrows
+      ctx.strokeStyle = dark ? '#64748b' : '#334155';
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.moveTo(padL, sfdMid); ctx.lineTo(W - padR, sfdMid);
-      ctx.moveTo(padL, bmdMid); ctx.lineTo(W - padR, bmdMid);
+      ctx.moveTo(xToPx(0), beamY);
+      ctx.lineTo(xToPx(data.L), beamY);
       ctx.stroke();
 
-      ctx.fillStyle = dark ? '#94a3b8' : '#475569';
-      ctx.font = 'bold 10px ui-monospace,monospace';
-      ctx.fillText('V (kN)', 4, sfdTop + 10);
-      ctx.fillText('M (kNm)', 4, bmdTop + 10);
+      // Determine support positions
+      let supports = [0, data.L];
+      if (q.id === 'bq4' && q.p && q.p.kind === 'overhang_ft') supports = [4, 14];
+      else if (q.id === 'bq4' && q.p && q.p.kind === 'ch3_q5_cantilever_ltb') supports = [0, q.p.LAB];
 
+      supports.forEach(sx => {
+        const px = xToPx(sx);
+        ctx.fillStyle = dark ? '#94a3b8' : '#334155';
+        ctx.beginPath();
+        ctx.moveTo(px, beamY + 1);
+        ctx.lineTo(px - 5, beamY + 9);
+        ctx.lineTo(px + 5, beamY + 9);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // Beam label on left of schematic
+      ctx.fillStyle = dark ? '#cbd5e1' : '#334155';
+      ctx.font = 'bold 10px ui-monospace,SFMono-Regular,Menlo,monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(q.id === 'aq1' ? (activeSfdBeam === 'b1' ? 'B1 簡支' : 'B2 主梁') : '簡支梁', 6, beamY);
+
+      // Subtle UDL wave / arrows for B1 or markers for point loads
+      data.markers.forEach(mk => {
+        if (mk.lbl === '中跨') return;
+        const mx = xToPx(mk.x);
+        ctx.strokeStyle = dark ? '#f87171' : '#dc2626';
+        ctx.fillStyle = dark ? '#f87171' : '#dc2626';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(mx, 4); ctx.lineTo(mx, beamY - 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(mx, beamY - 1);
+        ctx.lineTo(mx - 3.2, beamY - 6.5);
+        ctx.lineTo(mx + 3.2, beamY - 6.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.font = 'bold 9.5px ui-monospace,monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(mk.lbl, mx + 4, 10);
+      });
+
+      // 2. Subtle grid & zero baselines
+      ctx.strokeStyle = dark ? 'rgba(148,163,184,0.14)' : 'rgba(148,163,184,0.28)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 3]);
+      [sfdTop + 6, sfdTop + sfdH - 6, bmdTop + 10].forEach(gy => {
+        ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = dark ? '#475569' : '#94a3b8';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padL, sfdMid); ctx.lineTo(W - padR, sfdMid);
+      ctx.moveTo(padL, bmdZero); ctx.lineTo(W - padR, bmdZero);
+      ctx.stroke();
+
+      // Left axis titles + zero tick
+      ctx.fillStyle = dark ? '#38bdf8' : '#1d4ed8';
+      ctx.font = 'bold 10.5px ui-monospace,SFMono-Regular,Menlo,monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('V (kN)', 6, sfdTop + 10);
+      ctx.fillStyle = dark ? '#f87171' : '#dc2626';
+      ctx.fillText('M (kNm)', 6, bmdTop + 12);
+
+      ctx.fillStyle = dark ? '#64748b' : '#64748b';
+      ctx.font = '10px ui-monospace,monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText('0', padL - 6, sfdMid);
+      ctx.fillText('0', padL - 6, bmdZero);
+
+      // 3. SFD Curve & Fill
       ctx.beginPath();
       ctx.moveTo(xToPx(0), sfdMid);
-      data.pts.forEach(pt => ctx.lineTo(xToPx(pt.x), sfdMid - (pt.V / data.maxV) * (sfdH * 0.42)));
+      data.pts.forEach(pt => ctx.lineTo(xToPx(pt.x), sfdMid - pt.V * sfdScale));
       ctx.lineTo(xToPx(data.L), sfdMid);
       ctx.closePath();
       ctx.fillStyle = dark ? 'rgba(56,189,248,0.22)' : 'rgba(37,99,235,0.16)';
       ctx.fill();
       ctx.beginPath();
       data.pts.forEach((pt, i) => {
-        const px = xToPx(pt.x), py = sfdMid - (pt.V / data.maxV) * (sfdH * 0.42);
+        const px = xToPx(pt.x), py = sfdMid - pt.V * sfdScale;
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       });
-      ctx.strokeStyle = dark ? '#38bdf8' : '#2563eb'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = dark ? '#38bdf8' : '#2563eb'; ctx.lineWidth = 2.2; ctx.stroke();
 
+      // SFD start/end value badges
+      const vStart = data.pts[0].V, vEnd = data.pts[data.pts.length - 1].V;
+      const sfdBg = dark ? 'rgba(15,23,42,0.88)' : 'rgba(239,246,255,0.94)';
+      const sfdFg = dark ? '#38bdf8' : '#1d4ed8';
+      drawBadge(`${vStart >= 0 ? '+' : ''}${round(vStart, 1)} kN`, xToPx(0) + 4, sfdMid - vStart * sfdScale + (vStart >= 0 ? 11 : -11), sfdBg, sfdFg, 'left');
+      drawBadge(`${vEnd >= 0 ? '+' : ''}${round(vEnd, 1)} kN`, xToPx(data.L) - 4, sfdMid - vEnd * sfdScale + (vEnd >= 0 ? 11 : -11), sfdBg, sfdFg, 'right');
+
+      // 4. BMD Curve & Fill
       ctx.beginPath();
-      ctx.moveTo(xToPx(0), bmdMid);
-      data.pts.forEach(pt => ctx.lineTo(xToPx(pt.x), bmdMid - (pt.M / data.maxM) * (bmdH * 0.42)));
-      ctx.lineTo(xToPx(data.L), bmdMid);
+      ctx.moveTo(xToPx(0), bmdZero);
+      data.pts.forEach(pt => ctx.lineTo(xToPx(pt.x), bmdZero - pt.M * bmdScale));
+      ctx.lineTo(xToPx(data.L), bmdZero);
       ctx.closePath();
       ctx.fillStyle = dark ? 'rgba(248,113,113,0.24)' : 'rgba(220,38,38,0.16)';
       ctx.fill();
       ctx.beginPath();
       data.pts.forEach((pt, i) => {
-        const px = xToPx(pt.x), py = bmdMid - (pt.M / data.maxM) * (bmdH * 0.42);
+        const px = xToPx(pt.x), py = bmdZero - pt.M * bmdScale;
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       });
-      ctx.strokeStyle = dark ? '#f87171' : '#dc2626'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = dark ? '#f87171' : '#dc2626'; ctx.lineWidth = 2.2; ctx.stroke();
 
+      // Peak M marker dot & callout
+      const pmx = xToPx(peakMPt.x), pmy = bmdZero - peakMPt.M * bmdScale;
+      ctx.fillStyle = dark ? '#f87171' : '#dc2626';
+      ctx.beginPath(); ctx.arc(pmx, pmy, 3.5, 0, Math.PI * 2); ctx.fill();
+      const bmdBg = dark ? 'rgba(15,23,42,0.9)' : 'rgba(254,242,242,0.95)';
+      const bmdFg = dark ? '#fca5a5' : '#b91c1c';
+      drawBadge(`Mmax = ${round(peakMPt.M, 1)} kNm`, pmx, pmy + (peakMPt.M >= 0 ? 14 : -14), bmdBg, bmdFg, 'center');
+
+      // 5. Key Vertical Markers & Span Distance Axis
       ctx.setLineDash([3, 3]);
       ctx.strokeStyle = dark ? '#475569' : '#94a3b8';
-      ctx.fillStyle = dark ? '#cbd5e1' : '#334155';
+      ctx.lineWidth = 1;
       data.markers.forEach(mk => {
         const mx = xToPx(mk.x);
         ctx.beginPath(); ctx.moveTo(mx, sfdTop); ctx.lineTo(mx, bmdTop + bmdH); ctx.stroke();
-        ctx.fillText(mk.lbl, mx + 3, H - 4);
       });
       ctx.setLineDash([]);
 
-      ctx.fillStyle = dark ? '#38bdf8' : '#1d4ed8';
-      ctx.fillText(`|V|max=${round(data.maxV,1)}`, W - padR - 84, sfdTop + 10);
-      ctx.fillStyle = dark ? '#f87171' : '#dc2626';
-      ctx.fillText(`|M|max=${round(data.maxM,1)}`, W - padR - 88, bmdTop + 10);
+      // Distance axis ticks (0, markers, L)
+      const ticks = [{ x: 0, lbl: '0 m' }, { x: data.L, lbl: `${round(data.L, 1)} m` }];
+      data.markers.forEach(mk => {
+        if (mk.x > 0.05 * data.L && mk.x < 0.95 * data.L) {
+          ticks.push({ x: mk.x, lbl: `${round(mk.x, 1)} m (${mk.lbl})` });
+        }
+      });
+      ctx.fillStyle = dark ? '#94a3b8' : '#475569';
+      ctx.font = 'bold 10px ui-monospace,SFMono-Regular,Menlo,monospace';
+      ctx.textBaseline = 'middle';
+      ticks.forEach(tk => {
+        const tx = xToPx(tk.x);
+        ctx.strokeStyle = dark ? '#475569' : '#cbd5e1';
+        ctx.beginPath(); ctx.moveTo(tx, bmdTop + bmdH); ctx.lineTo(tx, bmdTop + bmdH + 4); ctx.stroke();
+        ctx.textAlign = tk.x === 0 ? 'left' : (tk.x === data.L ? 'right' : 'center');
+        ctx.fillText(tk.lbl, tx, axisY);
+      });
 
+      // Summary max badges top-right of each panel
+      drawBadge(`|V|max = ${round(data.maxV, 1)} kN`, W - padR, sfdTop + 9, sfdBg, sfdFg, 'right');
+      drawBadge(`|M|max = ${round(data.maxM, 1)} kNm`, W - padR, bmdTop + 10, bmdBg, bmdFg, 'right');
+
+      // 6. Interactive Hover Crosshair
       const readout = document.getElementById('sfdReadout');
       if (hoverX !== null && hoverX >= 0 && hoverX <= data.L) {
         const hx = xToPx(hoverX), { V, M } = data.evalVM(hoverX);
-        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.moveTo(hx, sfdTop); ctx.lineTo(hx, bmdTop + bmdH); ctx.stroke();
-        const vy = sfdMid - (V / data.maxV) * (sfdH * 0.42);
-        const my = bmdMid - (M / data.maxM) * (bmdH * 0.42);
+        const vy = sfdMid - V * sfdScale;
+        const my = bmdZero - M * bmdScale;
         ctx.fillStyle = '#f59e0b';
-        ctx.beginPath(); ctx.arc(hx, vy, 3.8, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(hx, my, 3.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(hx, vy, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(hx, my, 4.2, 0, Math.PI * 2); ctx.fill();
         if (readout) readout.textContent = `x = ${round(hoverX,2)} m ｜ V = ${round(V,2)} kN ｜ M = ${round(M,2)} kNm`;
       } else if (readout) {
         readout.textContent = `跨度 0–${data.L} m｜滑過圖表讀取 V(x) 與 M(x)`;
@@ -5575,7 +5865,7 @@ window.renderSymbolab34 = renderSymbolab34;
 
     const handleMove = (clientX) => {
       const rect = canvas.getBoundingClientRect();
-      const padL = 44, padR = 16, plotW = Math.max(1, rect.width - padL - padR);
+      const padL = 56, padR = 24, plotW = Math.max(1, rect.width - padL - padR);
       const frac = Math.max(0, Math.min(1, (clientX - rect.left - padL) / plotW));
       const data = computeBeamDiagData(q, activeSfdBeam);
       lastSfdHoverX = frac * data.L;
@@ -7050,9 +7340,15 @@ html body, html body.dark-mode, html body.exam-mode {
 
 /* === CON4334 CONTRAST & LEGIBILITY FIX === */
 #paperContainer .paper-header .paper-title {
-  color: #F8FAFC !important;
+  color: #0F172A !important;
 }
 #paperContainer .paper-header .paper-meta {
+  color: #475569 !important;
+}
+body.dark-mode #paperContainer .paper-header .paper-title {
+  color: #F8FAFC !important;
+}
+body.dark-mode #paperContainer .paper-header .paper-meta {
   color: #CBD5E1 !important;
 }
 #paperContainer .formula-row,
