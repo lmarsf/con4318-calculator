@@ -684,7 +684,7 @@
         font-family: 'Noto Sans TC', 'Times New Roman', serif;
       }
       body.ive-paper-mode #ivePaperSheetHeader {
-        display: block;
+        display: block !important;
       }
       .ive-psh-top {
         display: flex;
@@ -1355,6 +1355,9 @@
       if (ws && paperCard) {
         ws.insertBefore(paperHeader, paperCard);
         paperCard.insertAdjacentElement('beforebegin', coachEl);
+      } else if (ws) {
+        ws.insertBefore(coachEl, ws.firstChild);
+        ws.insertBefore(paperHeader, coachEl);
       }
     } else {
       const rightSection = document.querySelector('#mainGrid > section');
@@ -1616,7 +1619,17 @@
       const sp = new URLSearchParams(window.location.search);
       const urlMode = (sp.get('mode') || '').toLowerCase();
       if (urlMode === 'paper') {
-        setTimeout(() => setPaperMode(true), 40);
+        setPaperMode(true);
+        setTimeout(() => {
+          if (!document.body.classList.contains('ive-paper-mode')) setPaperMode(true);
+          updatePaperProgress();
+        }, 120);
+        setTimeout(() => {
+          document.body.classList.add('ive-paper-mode');
+          if (paperBtn) paperBtn.classList.add('ive-paper-active', 'active');
+          renderCoach(subject, state);
+          updatePaperProgress();
+        }, 400);
       } else if (urlMode === 'practice') {
         setTimeout(() => {
           const pracBtn = document.getElementById('btnPractice') || document.getElementById('btnModePractice');
