@@ -76,6 +76,8 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
+        navigateFallback: null,
+        ignoreURLParametersMatching: [/^mode$/, /^calc$/, /^p2p$/, /^topic$/, /^utm_/, /^fbclid$/],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         runtimeCaching: [
           {
