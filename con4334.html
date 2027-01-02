@@ -1675,8 +1675,8 @@ math-field.ml-slot-field, math-field#civilMathField {
   const PROG_META = {
     '1': {
       title: "Prog 1：AQ.1 鋼梁一條龍 V2（上至下・左至右 D→t / Z→S｜COMP）",
-      bytes: 215,
-      enc: 'fK3IpnILB8/AwhEXAhkFdR0AGxsOrcXZGq3ZljkO2qvUE2nPu60ZBgEE9poPZqHN0Quso5E7AWmkx/EnCwd11qGTP2EuI2N7eXCssqFwAhKk1sFvCQjTsqRpDycVDmhlc356dtG3qm+kx/EnDNW3pnsLeBB8rcTZBCA6WxMAAid5stW/dw18HxgEd3Wu2OFBDgtlGgIDDW8ekuHPpJU7c1lFWg1+dUkHISNuBQkfDW8essSPORkABgNzbe/+rdTpSQMsWBMDAhKk1sFsCQjTsqRzDycPDgGI9K3GrhsCEe7xYWMdA9WmljwO16veDnl0ocncdgk7CQN0ExLuhAYBBAbToo9GDAGI9H5+BAPTr49Mb7GroXoLeQsB16reCCw/LG9+DjkO2qvUEWkYAwcBeW5vAe77eHt8bX2Ng3LTr49MYWMdA2/ygwUHBc/b7UkMLDshFAM='
+      bytes: 230,
+      enc: 'fK3IpnILB8/AwhEXAhkFdR0AGxsOrcXZGq3ZljkO2qvUE2nPu60ZBgEE9poPZqHN0Quso5E7AWmkx/EnCwd11qGTP2EuI2N7eXCssqFwAhKk1sFvCQjTsqRpDycVDmhlc356dtG3qm+kx/EnDNW3pnsLeBB8rcTZBCA6WxMAAid5stW/dw18HxgEd3Wu2OFBDgtlGgIDDW8ekuHPpJU7c1lFWg1+dUkHISNuBQkfDW8essSPORkABgNzbe/+rdTpSQMsWBMDAhKk1sFsCQjTsqRzDycPDgGI9K3GrhsCEe7xYWMdA9WmljwO16veDnl0ocncdgk7CQN0ExLuhAYBBAbTs78NdQAJgPh/BAMB2qvUEmkncQlw1rGjdM/K3QFxAa3Zljlw2rrkWmzPtaV8DnsMBc/L3QQkNyBuBAk7B8/AwhIXBgcBBHtpaxmP+HRzdGF894Rw2rrkWmIdAwdp94ECAx2u2OFBBCA6WxMB'
     },
     '2a': {
       title: "Prog 2A：25/26 BQ.2 雙角鋼＋托架銲道 V2（d→A_s / P,e,p_w,D 順向｜COMP）",
@@ -4827,7 +4827,7 @@ window.renderSymbolab34 = renderSymbolab34;
                 setPrompt('A', '梁深 D (mm，Blue Book 左→右先 D 後 t)', D => { setPrompt('B', '腹板厚 t (mm)', t => {
                   showDisps([{ val: V.C * D * t / Math.sqrt(3) / 1000, label: '剪力容量 V_c (kN)', short: 'Vc' }], () => {
                     setPrompt('A', '彈性模數 Z_x (cm³，Blue Book 左→右先 Z 後 S)', zx => { setPrompt('B', '塑性模數 S_x (cm³)', sx => {
-                      showDisps([{ val: 1.2 * V.C * zx / 1000, label: '1.2 p_y Z_x (kNm)', short: '1.2Zx' }, { val: V.C * sx / 1000, label: 'M_cx = p_y S_x (kNm)', short: 'Mcx' }], () => {
+                      showDisps([{ val: Math.min(V.C * sx, 1.2 * V.C * zx) / 1000, label: 'M_cx = min(p_y S_x, 1.2 p_y Z_x) (kNm)', short: 'Mcx' }, { val: 1.2 * V.C * zx / 1000, label: '上限檢核 1.2 p_y Z_x (kNm)', short: '1.2Zx' }], () => {
                         setPrompt('M', '未加乘活載 w\' (不檢核輸 0)', wp => {
                           if (wp === 0) { prog1Loop(); return; }
                           setPrompt('A', 'I_x (cm⁴)', ix => {
