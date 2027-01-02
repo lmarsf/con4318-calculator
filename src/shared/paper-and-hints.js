@@ -1610,8 +1610,22 @@
       obs.observe(pGuide, { attributes: true, attributeFilter: ['class'] });
     }
 
-    // Initial render
+    // Initial render + URL deep-link support (?mode=paper | ?mode=practice)
     renderCoach(subject, state);
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const urlMode = (sp.get('mode') || '').toLowerCase();
+      if (urlMode === 'paper') {
+        setTimeout(() => setPaperMode(true), 40);
+      } else if (urlMode === 'practice') {
+        setTimeout(() => {
+          const pracBtn = document.getElementById('btnPractice') || document.getElementById('btnModePractice');
+          if (pracBtn) pracBtn.click();
+          state.open = true;
+          renderCoach(subject, state);
+        }, 40);
+      }
+    } catch (_e) {}
   }
 
   if (document.readyState === 'loading') {

@@ -746,3 +746,45 @@ test('Phase 17: CON4334 Optimized Input Logic (Mode Guard, Zero-Div Block, Undo 
 
   expect(pageErrors).toEqual([]);
 });
+
+test('Phases 25-30: Fullscreen Calculator Portal, In-Calc Hints, Exam Paper Mode & Deep-Links (CON4334/4342/4388)', async ({ page }) => {
+  for (const url of ['/con4334.html', '/con4342.html', '/con4388.html']) {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.addInitScript(() => {
+      window.__cspViolations = [];
+      document.addEventListener('securitypolicyviolation', (e) => {
+        window.__cspViolations.push(`${e.violatedDirective}: ${e.blockedURI || e.sample}`);
+      });
+    });
+
+    // 1. Strict SHA-256 CSP check (no unsafe-inline in script-src)
+    await page.goto(`${url}?mode=practice`, { waitUntil: 'networkidle' });
+    const cspContent = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+    expect(cspContent).toBeTruthy();
+    const scriptSrcMatch = cspContent.match(/script-src\s+([^;]+)/i);
+    expect(scriptSrcMatch).toBeTruthy();
+    expect(scriptSrcMatch[1]).not.toContain("'unsafe-inline'");
+    expect(scriptSrcMatch[1]).toContain("'sha256-");
+
+    // 2. Beginner Coach visible in Practice Mode + Fullscreen Calculator Portal & In-Calc Hints
+    await expect(page.locator('#iveBeginnerCoach')).toBeVisible();
+    await page.click('#btnCalcFullscreen');
+    await expect(page.locator('#iveCalcFsPortal')).toBeVisible();
+    await expect(page.locator('#iveCalcModeHint')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#iveCalcFsPortal')).toHaveCount(0);
+
+    // 3. Exam Paper Mode (?mode=paper): A4 header, timer, progress tracker, Beginner Coach hidden
+    await page.goto(`${url}?mode=paper`, { waitUntil: 'networkidle' });
+    await expect(page.locator('#ivePaperSheetHeader')).toBeVisible();
+    await expect(page.locator('#ivePaperClock')).toBeVisible();
+    await expect(page.locator('#ivePaperProgText')).toBeVisible();
+    await expect(page.locator('#iveBeginnerCoach')).toBeHidden();
+
+    const violations = await page.evaluate(() => window.__cspViolations || []);
+    expect(violations, `CSP violations on ${url}`).toEqual([]);
+    expect(pageErrors, `Page errors on ${url}`).toEqual([]);
+  }
+});

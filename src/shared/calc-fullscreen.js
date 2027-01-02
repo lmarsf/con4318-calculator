@@ -614,6 +614,12 @@
     });
 
     renderCalcHint();
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if ((sp.get('calc') || '').toLowerCase() === 'fs') {
+        setTimeout(() => applyState(true), 60);
+      }
+    } catch (_e) {}
   }
 
   if (document.readyState === 'loading') {
