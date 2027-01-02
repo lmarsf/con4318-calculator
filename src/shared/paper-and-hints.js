@@ -1273,10 +1273,14 @@
       actBtn.blur();
     });
 
-    // Floating Exam Calculator drawer toggle
+    // Floating Exam Calculator drawer toggle (uses full-bleed Portal fullscreen on iOS/mobile when available)
     fab.addEventListener('click', () => {
-      const opened = document.body.classList.toggle('ive-paper-calc-open');
-      fab.textContent = opened ? '✕ 返回試卷' : '🖩 考場計數機';
+      if (typeof window.__iveToggleCalcFullscreen === 'function') {
+        window.__iveToggleCalcFullscreen();
+      } else {
+        const opened = document.body.classList.toggle('ive-paper-calc-open');
+        fab.textContent = opened ? '✕ 返回試卷' : '🖩 考場計數機';
+      }
       fab.blur();
     });
 

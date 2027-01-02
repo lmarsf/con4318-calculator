@@ -1,7 +1,8 @@
 /**
  * One-Tap Fullscreen + Mobile 100dvh Adaptive Large Keypad for Casio fx-50FH / fx-3650P Simulator
  * Shared across CON4334, CON4342, and CON4388 (CON4318 excluded by design).
- * Zero inline event handlers (strict SHA-256 CSP compatible), graceful iOS Safari 100dvh fallback.
+ * Zero inline event handlers (strict SHA-256 CSP compatible).
+ * Uses a body-level Portal + sibling hide so iOS Safari never leaks background overflow on the right edge.
  */
 (function initIveCalcFullscreen() {
   if (typeof document === 'undefined' || window.__iveCalcFsInit) return;
@@ -46,25 +47,55 @@
         background: #b91c1c;
       }
 
+      /* Lock root & hide background page siblings so iOS Safari collapses any wide-table overflow */
+      html.ive-calc-fs-active,
       body.ive-calc-fs-active {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100dvh !important;
         overflow: hidden !important;
         overscroll-behavior: none !important;
+        background: #0f172a !important;
       }
 
-      .calc-shell.ive-calc-fullscreen {
+      body.ive-calc-fs-active > :not(#iveCalcFsPortal) {
+        display: none !important;
+      }
+
+      #iveCalcFsPortal {
         position: fixed !important;
         inset: 0 !important;
-        z-index: 9999 !important;
-        width: 100vw !important;
-        max-width: 100vw !important;
+        z-index: 2147483000 !important;
+        width: 100% !important;
+        max-width: none !important;
         height: 100dvh !important;
         max-height: 100dvh !important;
+        background: #0f172a !important;
+        display: flex !important;
+        flex-direction: column !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+      }
+
+      #iveCalcFsPortal > .calc-shell.ive-calc-fullscreen {
+        position: relative !important;
+        inset: auto !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        flex: 1 1 auto !important;
         margin: 0 !important;
         border-radius: 0 !important;
         border: none !important;
+        box-shadow: none !important;
         display: flex !important;
         flex-direction: column !important;
         overflow-y: auto !important;
+        overflow-x: hidden !important;
         -webkit-overflow-scrolling: touch;
         background: #0f172a !important;
         box-sizing: border-box !important;
@@ -72,13 +103,14 @@
         gap: 6px;
       }
 
-      .calc-shell.ive-calc-fullscreen > * {
+      #iveCalcFsPortal > .calc-shell.ive-calc-fullscreen > * {
         width: 100%;
         flex-shrink: 0;
+        box-sizing: border-box;
       }
 
       @media (min-width: 640px) {
-        .calc-shell.ive-calc-fullscreen > * {
+        #iveCalcFsPortal > .calc-shell.ive-calc-fullscreen > * {
           max-width: 520px;
           margin-inline: auto;
         }
@@ -166,15 +198,53 @@
     }
 
     let isFullscreen = false;
+    let savedScrollY = 0;
+    let anchorComment = null;
+    let portalEl = null;
 
     const applyState = (active) => {
-      isFullscreen = Boolean(active);
-      shell.classList.toggle('ive-calc-fullscreen', isFullscreen);
-      document.body.classList.toggle('ive-calc-fs-active', isFullscreen);
+      const next = Boolean(active);
+      if (next === isFullscreen) return;
+      isFullscreen = next;
+
+      if (isFullscreen) {
+        savedScrollY = window.scrollY || window.pageYOffset || 0;
+        if (!anchorComment) {
+          anchorComment = document.createComment('ive-calc-fs-anchor');
+        }
+        if (shell.parentNode && !anchorComment.parentNode) {
+          shell.parentNode.insertBefore(anchorComment, shell);
+        }
+        if (!portalEl) {
+          portalEl = document.createElement('div');
+          portalEl.id = 'iveCalcFsPortal';
+        }
+        portalEl.appendChild(shell);
+        if (!portalEl.parentNode) {
+          document.body.appendChild(portalEl);
+        }
+        shell.classList.add('ive-calc-fullscreen');
+        document.documentElement.classList.add('ive-calc-fs-active');
+        document.body.classList.add('ive-calc-fs-active');
+        window.scrollTo(0, 0);
+        shell.scrollTop = 0;
+      } else {
+        document.documentElement.classList.remove('ive-calc-fs-active');
+        document.body.classList.remove('ive-calc-fs-active');
+        shell.classList.remove('ive-calc-fullscreen');
+        if (anchorComment && anchorComment.parentNode) {
+          anchorComment.parentNode.insertBefore(shell, anchorComment);
+          anchorComment.parentNode.removeChild(anchorComment);
+        }
+        if (portalEl && portalEl.parentNode) {
+          portalEl.parentNode.removeChild(portalEl);
+        }
+        window.scrollTo(0, savedScrollY);
+      }
+
       btn.classList.toggle('is-active', isFullscreen);
       btn.setAttribute('aria-pressed', isFullscreen ? 'true' : 'false');
       btn.textContent = isFullscreen ? '✕ 退出全螢幕' : '⛶ 全螢幕';
-      if (isFullscreen) shell.scrollTop = 0;
     };
 
     const toggleFullscreen = async () => {
@@ -189,9 +259,12 @@
           await document.exitFullscreen();
         }
       } catch (_err) {
-        // Graceful fallback: CSS 100dvh fixed fullscreen still works on iOS Safari & restricted iframes
+        // Graceful fallback: Portal + 100dvh fullscreen works edge-to-edge on iOS Safari
       }
     };
+
+    // Expose clean helper so Paper Mode's floating calculator button can reuse the exact same Portal
+    window.__iveToggleCalcFullscreen = toggleFullscreen;
 
     btn.addEventListener('click', () => {
       btn.blur();
