@@ -573,6 +573,11 @@ test('CON4334 Question-Synced Calculator Input Order Panel & Live Step Highlight
   await expect(box).toBeVisible();
   await expect(page.locator('#io34ProgTag')).toContainText('Prog 1');
   await expect(page.locator('#io34List .io34-row')).toHaveCount(12);
+  // Verify V2 Blue Book Left-to-Right order: Step 8 is D, Step 9 is t, Step 10 is Z_x, Step 11 is S_x
+  await expect(page.locator('#io34List .io34-row').nth(7)).toContainText('梁深 D');
+  await expect(page.locator('#io34List .io34-row').nth(8)).toContainText('腹板厚 t');
+  await expect(page.locator('#io34List .io34-row').nth(9)).toContainText('Z_x');
+  await expect(page.locator('#io34List .io34-row').nth(10)).toContainText('S_x');
 
   // Start Prog 1 -> Step 1 (A?) highlights active; enter 5 + EXE -> Step 2 (B?) highlights active
   await page.click('.prog-btn[data-prog="1"]');
