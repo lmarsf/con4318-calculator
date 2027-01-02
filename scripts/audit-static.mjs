@@ -307,6 +307,19 @@ for (const file of htmlFiles) {
     errors++;
   }
 
+  // Check #23. Phase 13: Enforce 0 inline on*= handlers and 0 Function() in con4334.html
+  if (file === 'con4334.html') {
+    const inlineOn = src.match(/\bon[a-z]+\s*=\s*["'][^"']*["']/gi) || [];
+    if (inlineOn.length > 0) {
+      console.error(`[FAIL] Check #23: con4334.html has ${inlineOn.length} inline on*= handler(s)`);
+      errors++;
+    }
+    if (/\bFunction\s*\(/.test(src)) {
+      console.error(`[FAIL] Check #23: con4334.html still contains dynamic Function() constructor`);
+      errors++;
+    }
+  }
+
   console.log(`[OK] ${file} (${idx} inline scripts verified)`);
 }
 
@@ -314,4 +327,4 @@ if (errors > 0) {
   console.error(`\nStatic audit FAILED with ${errors} error(s).`);
   process.exit(1);
 }
-console.log('\nPASS: All 22 static, security, PWA, HTML-partial, Lighthouse-config, license-sync, and storage-isolation checks passed!');
+console.log('\nPASS: All 23 static, security, PWA, HTML-partial, Lighthouse-config, license-sync, and storage-isolation checks passed!');

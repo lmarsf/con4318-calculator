@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import sri from 'vite-plugin-sri-gen';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { viteHtmlPartials } from './scripts/vite-html-partials.mjs';
+import { viteCspHash } from './scripts/vite-csp-hash.mjs';
 
 export default defineConfig({
   base: './',
@@ -107,6 +108,7 @@ export default defineConfig({
       },
     }),
     sri(),
+    viteCspHash({ pages: ['con4334.html'] }),
     visualizer({
       filename: 'reports/bundle-stats.html',
       template: 'treemap',

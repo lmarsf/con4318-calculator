@@ -1218,7 +1218,7 @@ math-field.ml-slot-field, math-field#civilMathField {
     <button class="btn" id="btnSound" type="button" title="Web Audio 實體按鍵音效">🔊 音效</button>
     <button class="btn" id="btnTheme" type="button" title="切換夜間深色模式">🌙 深色</button>
     <button class="btn btn-fps" id="btnUnlockHeader" type="button">🔓 解鎖程式碼 (轉數快 $38)</button>
-    <button class="btn" id="btnCheatSheet" type="button" onclick="openCheatSheetDrawer()" title="開啟本科核心公式與 Casio 變數速查抽屜">公式速查</button>
+    <button class="btn" id="btnCheatSheet" type="button" data-csp34-act="openCheatSheet" title="開啟本科核心公式與 Casio 變數速查抽屜">公式速查</button>
     <button class="btn" id="btnBackup" type="button">💾 備份 HTML</button>
   </div>
 </header>
@@ -2905,7 +2905,7 @@ math-field.ml-slot-field, math-field#civilMathField {
           <span id="lab34Val_${qId}_${c.key}" class="lab34-ctrl-val">${st[c.key]}${c.unit}</span>
         </div>
         <input type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${st[c.key]}"
-          oninput="window.updateConceptLab34('${qId}', '${c.key}', this.value)"/>
+          data-csp34-input="conceptLab" data-qid="${qId}" data-ckey="${c.key}"/>
       </label>
     `).join('');
 
@@ -2924,7 +2924,7 @@ math-field.ml-slot-field, math-field#civilMathField {
                 else if (oi === picked) cls += ' bad';
                 else cls += ' dim';
               }
-              return `<button type="button" onclick="window.pickConceptQuiz34('${qId}', ${qi}, ${oi})" class="${cls}">${String.fromCharCode(65 + oi)}. ${opt}</button>`;
+              return `<button type="button" data-csp34-act="pickQuiz" data-qid="${qId}" data-qi="${qi}" data-oi="${oi}" class="${cls}">${String.fromCharCode(65 + oi)}. ${opt}</button>`;
             }).join('')}
           </div>
           ${picked !== undefined ? `<div class="lab34-qhint ${isRight ? 'ok' : 'bad'}">${isRight ? '✓ 答對！' : '✗ 再想一下：'}${qz.hint}</div>` : ''}
@@ -2932,7 +2932,7 @@ math-field.ml-slot-field, math-field#civilMathField {
     }).join('');
 
     return `
-      <details id="conceptLab34Box" class="lab34-box" ${conceptLab34Open ? 'open' : ''} ontoggle="window._setConceptLab34Open(this.open)">
+      <details id="conceptLab34Box" class="lab34-box" ${conceptLab34Open ? 'open' : ''} data-csp34-toggle="conceptLab">
         <summary class="lab34-sum">
           <span>💡 看不懂原理？打開「${lab.title}」（生活比喻＋拖拉滑桿＋概念自測）</span>
           <span class="lab34-tag">獨立沙箱 · 零洩題</span>
@@ -3202,7 +3202,7 @@ function evalML34Expr(rawStr) {
     .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
   if (/^[0-9eE.+\-*/()\sMathsqrtpowPI,]+$/.test(clean)) {
     try {
-      const v = Function('"use strict"; return (' + clean + ');')();
+      const v = typeof window.safeEvalMath === 'function' ? window.safeEvalMath(clean.replace(/Math\.sqrt/g, 'sqrt').replace(/Math\.PI/g, 'PI')) : NaN;
       if (typeof v === 'number' && Number.isFinite(v)) return v;
     } catch (e) {}
   }
@@ -3288,7 +3288,7 @@ function renderML34Panel() {
           <strong style="font-size:13px;">公式拆解互動答題（雙向同步主試卷）</strong>
           ${isExam ? '<span style="padding:2px 8px;border-radius:4px;font-size:10px;font-weight:800;background:rgba(16,185,129,0.2);color:#6EE7B7;border:1px solid rgba(52,211,153,0.35);">考試零洩題模式</span>' : ''}
         </div>
-        <button type="button" onclick="window.toggleML34Panel()" style="padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;background:${ml34Open ? '#0284C7' : '#1E293B'};color:#F8FAFC;border:1px solid rgba(56,189,248,0.4);cursor:pointer;">
+        <button type="button" data-csp34-act="toggleML34" style="padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;background:${ml34Open ? '#0284C7' : '#1E293B'};color:#F8FAFC;border:1px solid rgba(56,189,248,0.4);cursor:pointer;">
           ${ml34Open ? '收起公式拆解 ▲' : '開啟公式拆解 (MathLive) ▼'}
         </button>
       </div>
@@ -3317,13 +3317,12 @@ function renderML34Panel() {
                   </div>
                   <div style="display:flex;align-items:center;gap:8px;">
                     <span id="ml34Prev_${k}" style="font-size:11px;font-family:monospace;font-weight:700;color:#6EE7B7;">${userAnswers[k] ? '= ' + userAnswers[k] : ''}</span>
-                    ${!isExam ? `<button type="button" onclick="window.checkML34Step('${k}')" style="padding:4px 10px;border-radius:8px;font-size:11px;font-weight:800;background:#10B981;color:#04130D;border:none;cursor:pointer;">✓ 核對本步</button>` : ''}
+                    ${!isExam ? `<button type="button" data-csp34-act="checkML34" data-key="${k}" style="padding:4px 10px;border-radius:8px;font-size:11px;font-weight:800;background:#10B981;color:#04130D;border:none;cursor:pointer;">✓ 核對本步</button>` : ''}
                   </div>
                 </div>
                 <math-field id="ml34Field_${k}" class="ml-slot-field" readonly virtual-keyboard-mode="manual">${tex}</math-field>
                 <input id="ml34Fb_${k}" type="text" value="${String(fbVal).replace(/"/g, '&quot;')}"
-                       oninput="window.onML34SlotInput('${k}', this.value)"
-                       onkeydown="if(event.key==='Enter' && !document.body.classList.contains('exam-mode')){event.preventDefault();window.checkML34Step('${k}');}"
+                       data-csp34-input="ml34Slot" data-csp34-enter="checkML34" data-key="${k}"
                        placeholder="或直接輸入數值／算式（例：1.4*12+1.6*15）"
                        class="ml-fallback-input" style="margin-top:8px;">
                 ${st ? `<div style="margin-top:6px;font-size:12px;font-weight:600;color:${st.ok ? '#6EE7B7' : '#FCD34D'};">${st.msg}</div>` : ''}
@@ -3369,7 +3368,7 @@ function renderSymbolab34() {
     host.innerHTML = `
       <div class="no-print" style="margin-top:16px;padding:12px 16px;border-radius:12px;background:#111114;border:1px solid rgba(255,255,255,0.10);color:#CBD5E1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
         <div><span style="padding:2px 8px;border-radius:4px;font-size:10px;font-weight:800;background:rgba(16,185,129,0.2);color:#6EE7B7;border:1px solid rgba(52,211,153,0.35);margin-right:6px;">ZERO-SPOILER</span><strong>考試模式</strong>：Symbolab 逐步推導（Show Steps）與單步答案核對已自動鎖定，切換至「練習模式」即可開啟。</div>
-        <button type="button" onclick="document.getElementById('btnPractice').click()" style="padding:5px 12px;border-radius:8px;font-size:11px;font-weight:800;background:#F59E0B;color:#0F172A;border:none;cursor:pointer;">切換練習模式</button>
+        <button type="button" data-csp34-act="switchPractice" style="padding:5px 12px;border-radius:8px;font-size:11px;font-weight:800;background:#F59E0B;color:#0F172A;border:none;cursor:pointer;">切換練習模式</button>
       </div>`;
     return;
   }
@@ -3386,7 +3385,7 @@ function renderSymbolab34() {
     const isOpen = !!sym34Open[getSym34Key(idx)];
     return `
       <div class="sym-step-item ${isOpen ? 'open' : ''}">
-        <button type="button" class="sym-step-btn" onclick="toggleSym34Step(${idx})">
+        <button type="button" class="sym-step-btn" data-csp34-act="toggleSymStep" data-idx="${idx}">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
             <span style="width:24px;height:24px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;background:${isOpen ? '#10B981' : 'rgba(56,189,248,0.16)'};color:${isOpen ? '#04130D' : '#7DD3FC'};">${idx + 1}</span>
             <span style="font-size:13px;font-weight:700;color:#F1F5F9;">${renderInlineKatex34(st.title)}</span>
@@ -3406,7 +3405,7 @@ function renderSymbolab34() {
   const isStep4Open = !!sym34Open[getSym34Key(3)];
   const step4Html = `
     <div class="sym-step-item ${isStep4Open ? 'open' : ''}">
-      <button type="button" class="sym-step-btn" onclick="toggleSym34Step(3)">
+      <button type="button" class="sym-step-btn" data-csp34-act="toggleSymStep" data-idx="3">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
           <span style="width:24px;height:24px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;background:${isStep4Open ? '#10B981' : 'rgba(245,158,11,0.18)'};color:${isStep4Open ? '#04130D' : '#FCD34D'};">4</span>
           <span style="font-size:13px;font-weight:700;color:#F1F5F9;">本題最終核對數值（Final Checkpoints · 展開前不洩題）</span>
@@ -3449,7 +3448,7 @@ function renderSymbolab34() {
           </div>
           <p style="margin:4px 0 0;font-size:11px;color:#94A3B8;">${renderInlineKatex34(cfg.subtitle)}</p>
         </div>
-        <button type="button" onclick="setAllSym34Steps(${allOpen ? 'false' : 'true'})"
+        <button type="button" data-csp34-act="setAllSymSteps" data-open="${allOpen ? '0' : '1'}"
                 style="padding:6px 12px;border-radius:8px;font-size:11px;font-weight:700;background:rgba(56,189,248,0.14);border:1px solid rgba(255,255,255,0.14);color:#7DD3FC;cursor:pointer;">
           ${allOpen ? '▲ 全部收合 (Hide Steps)' : '▼ 展開全部步驟 (Show All Steps)'}
         </button>
@@ -3462,14 +3461,14 @@ function renderSymbolab34() {
               <span style="font-size:11px;color:#94A3B8;">點選目標變數並輸入你的手算或計數機數值</span>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
-              ${keys.map(k => `<button type="button" onclick="selectSym34Field('${k}')" class="sym-verify-pill ${k === sym34SelKey ? 'active' : ''}">${k}</button>`).join('')}
+              ${keys.map(k => `<button type="button" data-csp34-act="selectSymField" data-key="${k}" class="sym-verify-pill ${k === sym34SelKey ? 'active' : ''}">${k}</button>`).join('')}
             </div>
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
               <input id="sym34VerifyInput" type="number" step="any" value="${prefill}"
-                     onkeydown="if(event.key==='Enter'){event.preventDefault();runSym34Verify();}"
+                     data-csp34-enter="runSymVerify"
                      placeholder="輸入 ${sym34SelKey} 的數值..."
                      style="flex:1;min-width:150px;padding:7px 11px;border-radius:8px;font-size:13px;font-family:monospace;font-weight:700;color:#F8FAFC;background:#131E35;border:1px solid rgba(148,163,184,0.28);outline:none;">
-              <button type="button" onclick="runSym34Verify()" style="padding:7px 14px;border-radius:8px;font-size:12px;font-weight:800;background:#10B981;color:#04130D;border:none;cursor:pointer;">核對答案 (Verify)</button>
+              <button type="button" data-csp34-act="runSymVerify" style="padding:7px 14px;border-radius:8px;font-size:12px;font-weight:800;background:#10B981;color:#04130D;border:none;cursor:pointer;">核對答案 (Verify)</button>
             </div>
             ${fbHtml}
           </div>
@@ -6875,7 +6874,7 @@ window.renderSymbolab34 = renderSymbolab34;
             <div style="font-size:10px;font-weight:800;color:#34D399;letter-spacing:0.06em;text-transform:uppercase;">Symbolab Cheat Sheet · KaTeX</div>
             <div style="font-size:15px;font-weight:800;color:#F8FAFC;margin-top:2px;">${CS_CFG.title}</div>
           </div>
-          <button type="button" onclick="closeCheatSheetDrawer()" style="padding:6px 11px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(148,163,184,0.25);color:#F8FAFC;font-size:12px;font-weight:700;cursor:pointer;">✕ 關閉</button>
+          <button type="button" data-csp34-act="closeCheatSheet" style="padding:6px 11px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(148,163,184,0.25);color:#F8FAFC;font-size:12px;font-weight:700;cursor:pointer;">✕ 關閉</button>
         </div>
         <div class="cs-body">
           <div class="cs-section">
@@ -6909,6 +6908,57 @@ window.renderSymbolab34 = renderSymbolab34;
     }
   };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.closeCheatSheetDrawer(); });
+
+  // Phase 13: Zero-Inline CSP Event Delegation for CON4334 (replaces all 16 inline on*= handlers)
+  if (!window.__con4334CspDelegated) {
+    window.__con4334CspDelegated = true;
+    document.addEventListener('click', (ev) => {
+      const el = ev.target && ev.target.closest ? ev.target.closest('[data-csp34-act]') : null;
+      if (!el) return;
+      const act = el.getAttribute('data-csp34-act');
+      if (act === 'openCheatSheet' && typeof window.openCheatSheetDrawer === 'function') window.openCheatSheetDrawer();
+      else if (act === 'closeCheatSheet' && typeof window.closeCheatSheetDrawer === 'function') window.closeCheatSheetDrawer();
+      else if (act === 'pickQuiz' && typeof window.pickConceptQuiz34 === 'function') {
+        window.pickConceptQuiz34(el.dataset.qid, Number(el.dataset.qi), Number(el.dataset.oi));
+      } else if (act === 'toggleML34' && typeof window.toggleML34Panel === 'function') window.toggleML34Panel();
+      else if (act === 'checkML34' && typeof window.checkML34Step === 'function') window.checkML34Step(el.dataset.key);
+      else if (act === 'switchPractice') document.getElementById('btnPractice')?.click();
+      else if (act === 'toggleSymStep' && typeof window.toggleSym34Step === 'function') window.toggleSym34Step(Number(el.dataset.idx));
+      else if (act === 'setAllSymSteps' && typeof window.setAllSym34Steps === 'function') window.setAllSym34Steps(el.dataset.open === '1');
+      else if (act === 'selectSymField' && typeof window.selectSym34Field === 'function') window.selectSym34Field(el.dataset.key);
+      else if (act === 'runSymVerify' && typeof window.runSym34Verify === 'function') window.runSym34Verify();
+    });
+    document.addEventListener('input', (ev) => {
+      const el = ev.target;
+      if (!el || !el.getAttribute) return;
+      const kind = el.getAttribute('data-csp34-input');
+      if (kind === 'conceptLab' && typeof window.updateConceptLab34 === 'function') {
+        window.updateConceptLab34(el.dataset.qid, el.dataset.ckey, el.value);
+      } else if (kind === 'ml34Slot' && typeof window.onML34SlotInput === 'function') {
+        window.onML34SlotInput(el.dataset.key, el.value);
+      }
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter') return;
+      const el = ev.target;
+      if (!el || !el.getAttribute) return;
+      const act = el.getAttribute('data-csp34-enter');
+      if (act === 'checkML34' && !document.body.classList.contains('exam-mode') && typeof window.checkML34Step === 'function') {
+        ev.preventDefault();
+        window.checkML34Step(el.dataset.key);
+      } else if (act === 'runSymVerify' && typeof window.runSym34Verify === 'function') {
+        ev.preventDefault();
+        window.runSym34Verify();
+      }
+    });
+    document.addEventListener('toggle', (ev) => {
+      const el = ev.target;
+      if (el && el.getAttribute && el.getAttribute('data-csp34-toggle') === 'conceptLab' && typeof window._setConceptLab34Open === 'function') {
+        window._setConceptLab34Open(el.open);
+      }
+    }, true);
+  }
+
   window.addEventListener('load', () => window.syncCheatSheetExamGuard());
 })();
 </script>

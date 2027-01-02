@@ -585,3 +585,32 @@ test('CON4334 Question-Synced Calculator Input Order Panel & Live Step Highlight
   await page.evaluate(() => document.body.classList.add('exam-mode'));
   await expect(box).toBeHidden();
 });
+
+test('Phase 13: CON4334 Zero-Inline Event Delegation & Strict SHA-256 CSP (No unsafe-inline script-src)', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__cspViolations = [];
+    document.addEventListener('securitypolicyviolation', (e) => {
+      window.__cspViolations.push(`${e.violatedDirective}: ${e.blockedURI || e.sample}`);
+    });
+  });
+
+  await page.goto('/con4334.html', { waitUntil: 'networkidle' });
+
+  // 1. Verify built CSP meta eliminates 'unsafe-inline' from script-src and injects sha256 hashes
+  const cspContent = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+  expect(cspContent).toBeTruthy();
+  const scriptSrcMatch = cspContent.match(/script-src\s+([^;]+)/i);
+  expect(scriptSrcMatch).toBeTruthy();
+  expect(scriptSrcMatch[1]).not.toContain("'unsafe-inline'");
+  expect(scriptSrcMatch[1]).toContain("'sha256-");
+
+  // 2. Verify refactored Event Delegation works cleanly (Cheat Sheet drawer + Symbolab step toggle)
+  await page.click('#btnCheatSheet');
+  await expect(page.locator('#cheatSheetOverlay')).toHaveClass(/open/);
+  await page.click('[data-csp34-act="closeCheatSheet"]');
+  await expect(page.locator('#cheatSheetOverlay')).not.toHaveClass(/open/);
+
+  // 3. Zero CSP violations throughout interactions
+  const violations = await page.evaluate(() => window.__cspViolations || []);
+  expect(violations).toEqual([]);
+});
