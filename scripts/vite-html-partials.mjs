@@ -7,21 +7,21 @@ export const SUBJECT_PARTIAL_CONTEXT = {
     brandSubtitle: 'PROGRAMMABLE · TWO-WAY POWER',
     lcdInitialTop: '0',
     dispLabelColor: 'text-sky-300',
-    altFnBtn: `<button onclick="pressKey('^')" class="key-btn key-fn py-1.5">^</button>`,
+    altFnBtn: `<button type="button" data-calc-key="^" class="key-btn key-fn py-1.5">^</button>`,
   },
   'con4342.html': {
     brandColor: 'text-emerald-400',
     brandSubtitle: 'CON4342 GEOTECHNICAL · TWO-WAY POWER',
     lcdInitialTop: 'COMP Mode',
     dispLabelColor: 'text-teal-300',
-    altFnBtn: `<button onclick="pressFn('log')" class="key-btn key-fn py-1.5" id="keyLog">log</button>`,
+    altFnBtn: `<button type="button" data-calc-fn="log" class="key-btn key-fn py-1.5" id="keyLog">log</button>`,
   },
   'con4388.html': {
     brandColor: 'text-emerald-400',
     brandSubtitle: 'CON4388 HIGHWAY & TRANSPORT · TWO-WAY POWER',
     lcdInitialTop: 'COMP Mode',
     dispLabelColor: 'text-teal-300',
-    altFnBtn: `<button onclick="pressFn('log')" class="key-btn key-fn py-1.5" id="keyLog">log</button>`,
+    altFnBtn: `<button type="button" data-calc-fn="log" class="key-btn key-fn py-1.5" id="keyLog">log</button>`,
   },
 };
 

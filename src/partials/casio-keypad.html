@@ -1,41 +1,41 @@
-<!-- Scientific Function Rows -->
+<!-- Scientific Function Rows (Zero-Inline CSP Event Delegation) -->
       <div class="grid grid-cols-5 gap-1.5 mb-2">
-        <button onclick="toggleShift()" id="btnShift" class="key-btn key-shf py-1.5 text-[11px]">SHIFT</button>
-        <button onclick="pressKey('(')" class="key-btn key-fn py-1.5">(</button>
-        <button onclick="pressKey(')')" class="key-btn key-fn py-1.5">)</button>
-        <button onclick="pressFn('sqrt')" class="key-btn key-fn py-1.5" id="keySqrt">√(</button>
-        <button onclick="pressFn('sq')" class="key-btn key-fn py-1.5" id="keySq">x²</button>
+        <button type="button" data-calc-act="shift" id="btnShift" class="key-btn key-shf py-1.5 text-[11px]">SHIFT</button>
+        <button type="button" data-calc-key="(" class="key-btn key-fn py-1.5">(</button>
+        <button type="button" data-calc-key=")" class="key-btn key-fn py-1.5">)</button>
+        <button type="button" data-calc-fn="sqrt" class="key-btn key-fn py-1.5" id="keySqrt">√(</button>
+        <button type="button" data-calc-fn="sq" class="key-btn key-fn py-1.5" id="keySq">x²</button>
 
-        <button onclick="pressFn('sin')" class="key-btn key-fn py-1.5" id="keySin">sin</button>
-        <button onclick="pressFn('cos')" class="key-btn key-fn py-1.5" id="keyCos">cos</button>
-        <button onclick="pressFn('tan')" class="key-btn key-fn py-1.5" id="keyTan">tan</button>
+        <button type="button" data-calc-fn="sin" class="key-btn key-fn py-1.5" id="keySin">sin</button>
+        <button type="button" data-calc-fn="cos" class="key-btn key-fn py-1.5" id="keyCos">cos</button>
+        <button type="button" data-calc-fn="tan" class="key-btn key-fn py-1.5" id="keyTan">tan</button>
         {{{altFnBtn}}}
-        <button onclick="pressKey('Ans')" class="key-btn key-fn py-1.5">Ans</button>
+        <button type="button" data-calc-key="Ans" class="key-btn key-fn py-1.5">Ans</button>
       </div>
 
-      <!-- Main Numeric Keypad -->
+      <!-- Main Numeric Keypad (Zero-Inline CSP Event Delegation) -->
       <div class="grid grid-cols-5 gap-1.5">
-        <button onclick="pressKey('7')" class="key-btn key-num py-2.5 text-base">7</button>
-        <button onclick="pressKey('8')" class="key-btn key-num py-2.5 text-base">8</button>
-        <button onclick="pressKey('9')" class="key-btn key-num py-2.5 text-base">9</button>
-        <button onclick="pressDel()" class="key-btn key-ac py-2.5 text-xs">DEL</button>
-        <button onclick="pressAC()" class="key-btn key-ac py-2.5 text-xs">AC</button>
+        <button type="button" data-calc-key="7" class="key-btn key-num py-2.5 text-base">7</button>
+        <button type="button" data-calc-key="8" class="key-btn key-num py-2.5 text-base">8</button>
+        <button type="button" data-calc-key="9" class="key-btn key-num py-2.5 text-base">9</button>
+        <button type="button" data-calc-act="del" class="key-btn key-ac py-2.5 text-xs">DEL</button>
+        <button type="button" data-calc-act="ac" class="key-btn key-ac py-2.5 text-xs">AC</button>
 
-        <button onclick="pressKey('4')" class="key-btn key-num py-2.5 text-base">4</button>
-        <button onclick="pressKey('5')" class="key-btn key-num py-2.5 text-base">5</button>
-        <button onclick="pressKey('6')" class="key-btn key-num py-2.5 text-base">6</button>
-        <button onclick="pressKey('×')" class="key-btn key-op py-2.5 text-base">×</button>
-        <button onclick="pressKey('÷')" class="key-btn key-op py-2.5 text-base">÷</button>
+        <button type="button" data-calc-key="4" class="key-btn key-num py-2.5 text-base">4</button>
+        <button type="button" data-calc-key="5" class="key-btn key-num py-2.5 text-base">5</button>
+        <button type="button" data-calc-key="6" class="key-btn key-num py-2.5 text-base">6</button>
+        <button type="button" data-calc-key="×" class="key-btn key-op py-2.5 text-base">×</button>
+        <button type="button" data-calc-key="÷" class="key-btn key-op py-2.5 text-base">÷</button>
 
-        <button onclick="pressKey('1')" class="key-btn key-num py-2.5 text-base">1</button>
-        <button onclick="pressKey('2')" class="key-btn key-num py-2.5 text-base">2</button>
-        <button onclick="pressKey('3')" class="key-btn key-num py-2.5 text-base">3</button>
-        <button onclick="pressKey('+')" class="key-btn key-op py-2.5 text-base">+</button>
-        <button onclick="pressKey('-')" class="key-btn key-op py-2.5 text-base">−</button>
+        <button type="button" data-calc-key="1" class="key-btn key-num py-2.5 text-base">1</button>
+        <button type="button" data-calc-key="2" class="key-btn key-num py-2.5 text-base">2</button>
+        <button type="button" data-calc-key="3" class="key-btn key-num py-2.5 text-base">3</button>
+        <button type="button" data-calc-key="+" class="key-btn key-op py-2.5 text-base">+</button>
+        <button type="button" data-calc-key="-" class="key-btn key-op py-2.5 text-base">−</button>
 
-        <button onclick="pressKey('0')" class="key-btn key-num py-2.5 text-base">0</button>
-        <button onclick="pressKey('.')" class="key-btn key-num py-2.5 text-base">.</button>
-        <button onclick="pressKey('(-)')" class="key-btn key-op py-2.5 text-xs">(-)</button>
-        <button onclick="pressEXE()" class="key-btn key-exe col-span-2 py-2.5 text-sm tracking-wider">EXE</button>
+        <button type="button" data-calc-key="0" class="key-btn key-num py-2.5 text-base">0</button>
+        <button type="button" data-calc-key="." class="key-btn key-num py-2.5 text-base">.</button>
+        <button type="button" data-calc-key="(-)" class="key-btn key-op py-2.5 text-xs">(-)</button>
+        <button type="button" data-calc-act="exe" class="key-btn key-exe col-span-2 py-2.5 text-sm tracking-wider">EXE</button>
       </div>
     </div>

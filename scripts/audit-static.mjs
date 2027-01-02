@@ -82,6 +82,15 @@ if (!wsCss.includes('data-calc-side="right"') || !wsCss.includes('#iveMobileThum
   errors++;
 }
 
+// Check #22. Enforce ZERO inline on*= event handlers across all src/partials/*.html (CSP hardening Stage 1)
+for (const pName of requiredPartials) {
+  const pContent = fs.readFileSync(path.join(root, 'src', 'partials', `${pName}.html`), 'utf8');
+  if (/\son[a-z]+\s*=/i.test(pContent)) {
+    console.error(`[FAIL] Inline event handler found in src/partials/${pName}.html (must use data-calc-* Event Delegation)`);
+    errors++;
+  }
+}
+
 for (const file of htmlFiles) {
   const full = path.join(root, file);
   const rawSrc = fs.readFileSync(full, 'utf8');
@@ -305,4 +314,4 @@ if (errors > 0) {
   console.error(`\nStatic audit FAILED with ${errors} error(s).`);
   process.exit(1);
 }
-console.log('\nPASS: All 21 static, security, PWA, HTML-partial, Lighthouse-config, license-sync, and storage-isolation checks passed!');
+console.log('\nPASS: All 22 static, security, PWA, HTML-partial, Lighthouse-config, license-sync, and storage-isolation checks passed!');

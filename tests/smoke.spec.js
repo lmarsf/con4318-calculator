@@ -536,13 +536,33 @@ test('Phase 10 Scenario UX: Handedness Swap, Font Scale, Keyboard Calc & Mobile 
   await expect(page.locator('#mainGrid')).toHaveAttribute('data-paper-scale', 'lg');
   await expect(page.locator('#iveNetStatusPill')).toContainText('離線');
 
-  // 2. Keyboard-First Casio Input (focus outside input)
+  // 2. Keyboard-First Casio Input (7 * 8 + Enter -> 56 in COMP mode)
   await page.keyboard.press('7');
+  await page.keyboard.press('*');
   await page.keyboard.press('8');
-  await expect(page.locator('#lcdBottom')).toContainText('78');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#lcdBottom')).toContainText('56');
 
   // 3. Mobile Commute Bottom Thumb Bar visibility & synced LCD readout
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('#iveMobileThumbBar')).toBeVisible();
-  await expect(page.locator('#iveThumbLcd')).toContainText('78');
+  await expect(page.locator('#iveThumbLcd')).toContainText('56');
+});
+
+test('Phase 11 P2: CSP Event Delegation Keypad, CalcpadCE SI Unit Popover & Sheet Restore', async ({ page }) => {
+  await page.goto('/con4388.html', { waitUntil: 'networkidle' });
+
+  // 1. Verify zero-inline Event Delegation keypad works (click 9 + 6 EXE -> 15)
+  await page.click('[data-calc-key="9"]');
+  await page.click('[data-calc-key="+"]');
+  await page.click('[data-calc-key="6"]');
+  await page.click('[data-calc-act="exe"]');
+  await expect(page.locator('#lcdBottom')).toContainText('15');
+
+  // 2. CalcpadCE SI Unit Converter Popover (default 10 kN -> 10000 N + Send to LCD)
+  await page.click('#btnUnitConverter');
+  await expect(page.locator('#iveUnitPopover')).toBeVisible();
+  await expect(page.locator('#iveUnitOut')).toHaveText('10000');
+  await page.click('#iveUnitSendLcd');
+  await expect(page.locator('#lcdTop')).toContainText('10000');
 });
