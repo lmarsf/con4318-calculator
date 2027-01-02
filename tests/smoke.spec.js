@@ -566,3 +566,22 @@ test('Phase 11 P2: CSP Event Delegation Keypad, CalcpadCE SI Unit Popover & Shee
   await page.click('#iveUnitSendLcd');
   await expect(page.locator('#lcdTop')).toContainText('10000');
 });
+
+test('CON4334 Question-Synced Calculator Input Order Panel & Live Step Highlight', async ({ page }) => {
+  await page.goto('/con4334.html', { waitUntil: 'networkidle' });
+  const box = page.locator('#inputOrderBox34');
+  await expect(box).toBeVisible();
+  await expect(page.locator('#io34ProgTag')).toContainText('Prog 1');
+  await expect(page.locator('#io34List .io34-row')).toHaveCount(12);
+
+  // Start Prog 1 -> Step 1 (A?) highlights active; enter 5 + EXE -> Step 2 (B?) highlights active
+  await page.click('.prog-btn[data-prog="1"]');
+  await expect(page.locator('#io34List .io34-row.io34-active')).toContainText('A?');
+  await page.click('.key[data-ins="5"]');
+  await page.click('.key-exe[data-act="exe"]');
+  await expect(page.locator('#io34List .io34-row.io34-active')).toContainText('B?');
+
+  // Exam Mode hides #inputOrderBox34 cleanly (zero spoilers)
+  await page.evaluate(() => document.body.classList.add('exam-mode'));
+  await expect(box).toBeHidden();
+});

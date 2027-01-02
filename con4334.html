@@ -1103,6 +1103,83 @@ math-field.ml-slot-field, math-field#civilMathField {
   .sensor34-dot { width: 8px; height: 8px; border-radius: 9999px; background: #22d3ee; flex-shrink: 0; }
   .sensor34-badge { padding: 1px 6px; border-radius: 6px; background: rgba(6, 182, 212, 0.2); border: 1px solid rgba(34, 211, 238, 0.4); font-family: monospace; font-size: 10px; color: #a5f3fc; flex-shrink: 0; }
   #progRegLedStrip { display: flex; flex-wrap: wrap; gap: 4px; }
+  #inputOrderBox34 {
+    margin: 6px 0;
+    border: 1px solid rgba(14, 165, 233, 0.35);
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.92);
+    color: #e2e8f0;
+    font-size: 11px;
+    overflow: hidden;
+  }
+  body.exam-mode #inputOrderBox34 { display: none !important; }
+  #inputOrderBox34 > summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 800;
+    color: #7dd3fc;
+    background: rgba(14, 165, 233, 0.12);
+    user-select: none;
+  }
+  #inputOrderBox34 > summary::-webkit-details-marker { display: none; }
+  .io34-body { padding: 6px 8px 8px; max-height: 220px; overflow-y: auto; }
+  .io34-modes { display: flex; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; }
+  .io34-mode-btn {
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(30, 41, 59, 0.85);
+    color: #cbd5e1;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .io34-mode-btn.active {
+    background: rgba(14, 165, 233, 0.28);
+    border-color: #38bdf8;
+    color: #f0f9ff;
+  }
+  .io34-row {
+    display: grid;
+    grid-template-columns: 20px 32px 1fr auto;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    margin-bottom: 3px;
+    background: rgba(30, 41, 59, 0.55);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .io34-row:hover { background: rgba(51, 65, 85, 0.75); }
+  .io34-row.io34-active {
+    background: rgba(14, 165, 233, 0.24);
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+  }
+  .io34-num {
+    width: 18px; height: 18px; border-radius: 999px;
+    background: rgba(148, 163, 184, 0.22); color: #cbd5e1;
+    font-family: monospace; font-size: 10px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .io34-row.io34-active .io34-num { background: #0ea5e9; color: #082f49; }
+  .io34-var {
+    font-family: monospace; font-weight: 800; font-size: 10.5px;
+    color: #fbbf24; background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    border-radius: 4px; padding: 1px 4px; text-align: center;
+  }
+  .io34-val {
+    font-family: monospace; font-size: 10px; color: #6ee7b7;
+    white-space: nowrap; max-width: 118px; overflow: hidden; text-overflow: ellipsis;
+  }
   .reg-led-chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px; border-radius: 6px; font-family: ui-monospace, monospace; font-size: 10px; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(71, 85, 105, 0.75); color: #cbd5e1; }
   .reg-led-dot { width: 6px; height: 6px; border-radius: 9999px; background: #475569; flex-shrink: 0; }
   .reg-led-chip.led-prompt { background: rgba(245, 158, 11, 0.24); border-color: #fbbf24; color: #fef3c7; }
@@ -1303,6 +1380,16 @@ math-field.ml-slot-field, math-field#civilMathField {
         </div>
         <div id="progRegLedStrip"></div>
       </div>
+      <details open id="inputOrderBox34" class="practice-only">
+        <summary>
+          <span>📋 對應題目計算機輸入順序</span>
+          <span id="io34ProgTag" style="font-family:monospace;font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,0.2);color:#bae6fd;">Prog 1</span>
+        </summary>
+        <div class="io34-body">
+          <div class="io34-modes" id="io34Modes"></div>
+          <div id="io34List"></div>
+        </div>
+      </details>
       <div class="step-banner practice-only" id="stepGuide">按上方 Prog 1–4 啟動程式；輸入數值時可直接打算式（如 24.5×.13+2 或 60-18），再按 EXE。</div>
       <div id="calcSanityWarn34" style="display:none;margin:6px 0;padding:6px 10px;border-radius:8px;background:rgba(225,29,72,0.18);border:1px solid rgba(251,113,133,0.7);color:#ffe4e6;font-size:11px;align-items:center;justify-content:space-between;gap:8px;"></div>
       <div class="byte-meter" id="byteMeter"></div>
@@ -3691,6 +3778,7 @@ window.renderSymbolab34 = renderSymbolab34;
     }
 
     el.innerHTML = html;
+    if (typeof renderInputOrder34 === "function") renderInputOrder34(q.prog, 0, null, null);
     const cont = document.getElementById('paperContainer');
     cont.insertAdjacentHTML('beforeend', renderRubricBox(q) + renderWorkedSolutionShell(q));
     cont.insertAdjacentHTML('beforeend', '<div id="ml34Host" class="cs34-ml-hidden"></div><div id="symbolab34Host"></div>');
@@ -4218,8 +4306,264 @@ window.renderSymbolab34 = renderSymbolab34;
   }
 
 
+  // ==================== QUESTION-SYNCED CALCULATOR INPUT ORDER (CON4334) ====================
+  let io34State = { prog: '1', mode: 0 };
+
+  function buildInputOrderSpec34(progKey, paper) {
+    const p = (paper && paper.p) ? paper.p : {};
+    if (progKey === '1') {
+      const dlExpr = (p.concGamma && p.slabThick != null && p.finishes != null)
+        ? `${p.concGamma}×${p.slabThick}+${p.finishes}` : 'γ·h + finishes';
+      return {
+        tag: 'Prog 1 · AQ.1 鋼梁',
+        modes: [{
+          label: '主流程（樓板 → 次梁 B1 / 主梁 B2 迴圈）',
+          steps: [
+            { v: 'A?', label: '樓板靜載 DL (kN/m²)', val: dlExpr, k: 'slab', match: '樓板靜載' },
+            { v: 'B?', label: '樓板活載 LL (kN/m²)', val: p.ll != null ? String(p.ll) : '題給 LL', k: 'll', match: '樓板活載' },
+            { v: 'C?', label: '鋼材強度 p_y (N/mm²)', val: p.py != null ? String(p.py) : '355 / 345', k: 'py', match: '設計強度' },
+            { v: 'A?', label: '受載板寬 s (m；主梁輸 0)', val: p.b1S != null ? `B1:${p.b1S} / B2:0` : 's 或 0', k: 'b1S', match: '受載板寬' },
+            { v: 'B?', label: '鋼梁單位重 m (kg/m)', val: p.b1Mass != null ? `B1:${p.b1Mass} / B2:${p.b2Mass}` : 'kg/m', k: 'b1m', match: '單位重' },
+            { v: 'X?', label: '鋼梁跨距 L (m)', val: p.b1L != null ? `B1:${p.b1L} / B2:${p.b2L}` : 'm', k: 'b1L', match: '跨距' },
+            { v: 'M?', label: '集中力 P (UDL 輸 0)', val: 'B1:0 / B2:R_B1', k: 'b2a', match: '集中力' },
+            { v: 'A?', label: '腹板厚 t (mm)', val: p.b1t != null ? `B1:${p.b1t} / B2:${p.b2t}` : 't (mm)', k: 'b1tD', match: '腹板厚' },
+            { v: 'B?', label: '梁深 D (mm)', val: p.b1D != null ? `B1:${p.b1D} / B2:${p.b2D}` : 'D (mm)', k: 'b1tD', match: '梁深' },
+            { v: 'A?', label: '塑性模數 S_x (cm³)', val: p.b1Sx != null ? `B1:${p.b1Sx} / B2:${p.b2Sx}` : 'cm³', k: 'b1SZ', match: 'S_x' },
+            { v: 'B?', label: '彈性模數 Z_x (cm³)', val: p.b1Zx != null ? `B1:${p.b1Zx} / B2:${p.b2Zx}` : 'cm³', k: 'b1SZ', match: 'Z_x' },
+            { v: 'M?', label: '未加乘活載 w′（不檢核輸 0）', val: (p.ll && p.b1S) ? `${p.ll}×${p.b1S}` : 'LL×s 或 0', k: 'b1Ix', match: '未加乘活載' },
+          ]
+        }]
+      };
+    }
+    if (progKey === '2a') {
+      return {
+        tag: 'Prog 2A · 25/26 BQ.2',
+        modes: [
+          {
+            label: 'Mode 1：雙角鋼螺栓 + 淨截面',
+            steps: [
+              { v: 'X?', label: '選模式（輸入 1）', val: '1', match: '選模式' },
+              { v: 'A?', label: '螺栓總數 N', val: p.N != null ? String(p.N) : '題給 N', k: 'bolt', match: '螺栓總數' },
+              { v: 'B?', label: '剪力面數（雙剪輸 2）', val: '2', k: 'bolt', match: '剪力面數' },
+              { v: 'C?', label: '螺栓應力面積 A_s (mm²)', val: p.As != null ? String(p.As) : 'M16:157 / M20:245', k: 'bolt', match: 'A_s' },
+              { v: 'D?', label: '螺栓直徑 d (mm)', val: p.d != null ? String(p.d) : '16 / 20', k: 'bolt', match: '螺栓徑' },
+              { v: 'M?', label: '承壓總厚 t_p (mm)', val: p.tp != null ? String(p.tp) : '2×t 或板厚', k: 'angle', match: '承壓厚' },
+              { v: 'B?', label: '端距 e (mm)', val: p.e != null ? String(p.e) : '端距 e', k: 'edge', match: '端距' },
+              { v: 'C?', label: '孔淨距 l_c (可打 60-18)', val: p.lc != null ? String(p.lc) : 'p - d_h', k: 'edge', match: '孔淨距' },
+              { v: 'A?', label: '連接肢寬 L₁ (mm)', val: p.L1 != null ? String(p.L1) : '角鋼 L₁', k: 'angle', match: '連接肢' },
+              { v: 'B?', label: '未連接肢寬 L₂ (mm)', val: p.L2 != null ? String(p.L2) : '角鋼 L₂', k: 'angle', match: '未連接肢' },
+              { v: 'C?', label: '角鋼厚 t (mm)', val: p.t != null ? String(p.t) : 't (mm)', k: 'angle', match: '厚 t' },
+              { v: 'X?', label: '扣孔數 n_h', val: '1', k: 'bolt', match: '扣孔數' },
+              { v: 'Y?', label: '孔徑 h (d+2 mm)', val: p.h != null ? String(p.h) : 'd+2', k: 'bolt', match: '孔徑' },
+            ]
+          },
+          {
+            label: 'Mode 2：托架角銲道',
+            steps: [
+              { v: 'X?', label: '選模式（輸入 2）', val: '2', match: '選模式' },
+              { v: 'A?', label: '設計荷載 P (kN)', val: p.P != null ? String(p.P) : 'P (kN)', k: 'weld', match: 'P (kN)' },
+              { v: 'B?', label: '偏心距 e (mm)', val: p.ew != null ? String(p.ew) : 'e (mm)', k: 'weld', match: 'e (mm)' },
+              { v: 'C?', label: '銲道設計強度 p_w (N/mm²)', val: p.pw != null ? String(p.pw) : '250 / 220', k: 'weld', match: 'p_w' },
+              { v: 'D?', label: '翼板銲縫長 B₀ (mm)', val: p.B0 != null ? String(p.B0) : 'B₀', k: 'weld', match: '翼板長' },
+              { v: 'X?', label: '翼板銲腳 s_f (mm)', val: p.sf != null ? String(p.sf) : 's_f', k: 'weld', match: '翼板銲腳' },
+              { v: 'Y?', label: '梁高 D (mm)', val: p.D != null ? String(p.D) : 'D (mm)', k: 'weld', match: '梁高' },
+              { v: 'D?', label: '腹板銲縫長 a₀ (mm)', val: p.a0 != null ? String(p.a0) : 'a₀', k: 'weld', match: '腹板長' },
+              { v: 'X?', label: '腹板銲腳 s_w (mm)', val: p.sw != null ? String(p.sw) : 's_w', k: 'weld', match: '腹板銲腳' },
+            ]
+          }
+        ]
+      };
+    }
+    if (progKey === '2b') {
+      return {
+        tag: 'Prog 2B · 24/25 BQ.2',
+        modes: [
+          {
+            label: 'Mode 1：偏心螺栓群（拉剪）',
+            steps: [
+              { v: 'X?', label: '選模式（輸入 1）', val: '1', match: '選模式' },
+              { v: 'A?', label: '設計荷載 P (kN)', val: p.P != null ? String(p.P) : 'P (kN)', k: 'bolt', match: '設計荷載 P' },
+              { v: 'B?', label: '偏心距 e (mm)', val: p.e != null ? String(p.e) : 'e (mm)', k: 'bolt', match: '偏心距 e' },
+              { v: 'C?', label: '最底排距底緣 y₁ (mm)', val: p.y1 != null ? String(p.y1) : 'y₁', k: 'bolt', match: 'y₁' },
+              { v: 'D?', label: '每列排數 n', val: p.n != null ? String(p.n) : 'n', k: 'bolt', match: '排數 n' },
+              { v: 'X?', label: '排距 p (mm)', val: p.pitch != null ? String(p.pitch) : 'p', k: 'bolt', match: '排距 p' },
+              { v: 'Y?', label: '應力面積 A_s (mm²)', val: p.As != null ? String(p.As) : 'M22:303', k: 'bolt', match: '應力面積' },
+              { v: 'C?', label: '抗剪強度 p_s (Gr8.8=375)', val: p.ps != null ? String(p.ps) : '375', k: 'bolt', match: '抗剪強度' },
+              { v: 'D?', label: '抗拉強度 p_t (Gr8.8=560)', val: p.pt != null ? String(p.pt) : '560', k: 'bolt', match: '抗拉強度' },
+            ]
+          },
+          {
+            label: 'Mode 2：四邊圍銲受扭',
+            steps: [
+              { v: 'X?', label: '選模式（輸入 2）', val: '2', match: '選模式' },
+              { v: 'A?', label: '圍銲寬度 x (mm)', val: p.wx != null ? String(p.wx) : 'x (mm)', k: 'weld', match: '圍銲寬度' },
+              { v: 'B?', label: '圍銲高度 y (mm)', val: p.wy != null ? String(p.wy) : 'y (mm)', k: 'weld', match: '圍銲高度' },
+              { v: 'C?', label: '設計荷載 P_u (kN)', val: p.Pu != null ? String(p.Pu) : '1.4G+1.6Q', k: 'weld', match: '設計荷載 P_u' },
+              { v: 'D?', label: '偏心距 e (mm)', val: p.ew != null ? String(p.ew) : 'e (mm)', k: 'weld', match: '偏心距 e' },
+              { v: 'C?', label: '銲道強度 p_w (N/mm²)', val: p.pw != null ? String(p.pw) : '250', k: 'weld', match: '銲道強度' },
+            ]
+          }
+        ]
+      };
+    }
+    if (progKey === '3') {
+      return {
+        tag: 'Prog 3 · BQ.3 壓彎鋼柱',
+        modes: [
+          {
+            label: 'Mode 1：斷面承載力',
+            steps: [
+              { v: 'X?', label: '選模式（輸入 1）', val: '1', match: '選模式' },
+              { v: 'A?', label: '總軸力 F_c (kN)', val: p.Fc != null ? String(p.Fc) : 'F_c', k: 'load', match: '總軸力' },
+              { v: 'B?', label: '放大彎矩 M_x′ (kNm)', val: p.Mx != null ? String(p.Mx) : 'M_x′', k: 'load', match: '放大 M_x' },
+              { v: 'C?', label: '放大彎矩 M_y′ (kNm)', val: p.My != null ? String(p.My) : 'M_y′', k: 'load', match: '放大 M_y' },
+              { v: 'D?', label: '截面積 A_g (cm²)', val: p.Ag != null ? String(p.Ag) : 'A_g', k: 'sec', match: 'A_g' },
+              { v: 'M?', label: '鋼材強度 p_y (N/mm²)', val: p.py != null ? String(p.py) : '345 / 355', k: 'py', match: 'p_y' },
+              { v: 'X?', label: 'S_x (cm³)', val: p.Sx != null ? String(p.Sx) : 'S_x', k: 'sec', match: 'S_x' },
+              { v: 'Y?', label: 'Z_x (cm³)', val: p.Zx != null ? String(p.Zx) : 'Z_x', k: 'sec', match: 'Z_x' },
+              { v: 'X?', label: 'S_y (cm³)', val: p.Sy != null ? String(p.Sy) : 'S_y', k: 'sec', match: 'S_y' },
+              { v: 'Y?', label: 'Z_y (cm³)', val: p.Zy != null ? String(p.Zy) : 'Z_y', k: 'sec', match: 'Z_y' },
+            ]
+          },
+          {
+            label: 'Mode 2：細長比、挫屈與 LTB',
+            steps: [
+              { v: 'X?', label: '選模式（輸入 2）', val: '2', match: '選模式' },
+              { v: 'A?', label: '有效長 L_E (m)', val: p.LE != null ? String(p.LE) : 'L_E', k: 'len', match: '有效長' },
+              { v: 'B?', label: '實長 L (m)', val: p.L != null ? String(p.L) : 'L 或 L_E', k: 'len', match: '實長' },
+              { v: 'C?', label: 'r_x (cm)', val: p.rx != null ? String(p.rx) : 'r_x', k: 'sec', match: 'r_x' },
+              { v: 'D?', label: 'r_y (cm)', val: p.ry != null ? String(p.ry) : 'r_y', k: 'sec', match: 'r_y' },
+              { v: 'A?', label: '軸力 F_c (kN)', val: p.Fc != null ? String(p.Fc) : 'F_c', k: 'load', match: 'F_c' },
+              { v: 'B?', label: 'A_g (cm²)', val: p.Ag != null ? String(p.Ag) : 'A_g', k: 'sec', match: 'A_g' },
+              { v: 'C?', label: '查表 p_c (N/mm²)', val: '依 λ_y 查表', match: '查表 p_c' },
+              { v: 'M?', label: 'p_y (N/mm²)', val: p.py != null ? String(p.py) : '345', k: 'py', match: 'p_y' },
+              { v: 'B?', label: 'Z_x (cm³)', val: p.Zx != null ? String(p.Zx) : 'Z_x', k: 'sec', match: 'Z_x' },
+              { v: 'C?', label: 'Z_y (cm³)', val: p.Zy != null ? String(p.Zy) : 'Z_y', k: 'sec', match: 'Z_y' },
+              { v: 'X?', label: 'm_x·M_x′ (kNm)', val: '題給 / 計算值', match: 'm_x' },
+              { v: 'Y?', label: 'm_y·M_y′ (kNm)', val: '題給 / 計算值', match: 'm_y' },
+              { v: 'D?', label: '查表 p_b (N/mm²)', val: '依 λ_LT 查表', match: '查表 p_b' },
+              { v: 'M?', label: 'S_x (cm³)', val: p.Sx != null ? String(p.Sx) : 'S_x', k: 'sec', match: 'S_x' },
+              { v: 'X?', label: 'M_LT (kNm)', val: 'LTB 彎矩', match: 'M_LT' },
+              { v: 'Y?', label: 'LTB 用 y 軸彎矩', val: 'M_y / m_yM_y', match: 'y 軸彎矩' },
+            ]
+          }
+        ]
+      };
+    }
+    return {
+      tag: 'Prog 4 · BQ.4 鋼梁 LTB',
+      modes: [
+        {
+          label: 'Mode 1：m_LT 與 m_LT·M_max',
+          steps: [
+            { v: 'X?', label: '選模式（輸入 1）', val: '1', match: '選模式' },
+            { v: 'A?', label: '四分點彎矩 M₂ (kNm)', val: p.M2 != null ? String(p.M2) : 'M₂', k: 'mom', match: 'M₂' },
+            { v: 'B?', label: '跨中彎矩 M₃ (kNm)', val: p.M3 != null ? String(p.M3) : 'M₃', k: 'mom', match: 'M₃' },
+            { v: 'C?', label: '四分點彎矩 M₄ (kNm)', val: p.M4 != null ? String(p.M4) : 'M₄', k: 'mom', match: 'M₄' },
+            { v: 'D?', label: '最大彎矩 M_max (kNm)', val: p.Mmax != null ? String(p.Mmax) : 'M_max', k: 'mom', match: 'M_max' },
+          ]
+        },
+        {
+          label: 'Mode 2：λ / v / λ_LT + 內插 p_b + M_b',
+          steps: [
+            { v: 'X?', label: '選模式（輸入 2）', val: '2', match: '選模式' },
+            { v: 'A?', label: '有效長 L_E (m)', val: p.LE != null ? String(p.LE) : 'L_E', k: 'len', match: '有效長' },
+            { v: 'B?', label: 'r_y (cm)', val: p.ry != null ? String(p.ry) : 'r_y', k: 'sec', match: 'r_y' },
+            { v: 'C?', label: '扭轉指數 x', val: p.x != null ? String(p.x) : 'x', k: 'sec', match: 'x' },
+            { v: 'D?', label: '挫屈參數 u', val: p.u != null ? String(p.u) : 'u', k: 'sec', match: 'u' },
+            { v: 'Y?', label: 'β_w（Class 1/2 輸 1）', val: '1', match: 'β_w' },
+            { v: 'A?', label: '查表下限 λ₁', val: '查表 λ₁', match: '下限 λ₁' },
+            { v: 'B?', label: '對應 p_b1', val: '表值 p_b1', match: 'p_b1' },
+            { v: 'C?', label: '查表上限 λ₂', val: '查表 λ₂', match: '上限 λ₂' },
+            { v: 'D?', label: '對應 p_b2', val: '表值 p_b2', match: 'p_b2' },
+            { v: 'Y?', label: 'S_x (cm³)', val: p.Sx != null ? String(p.Sx) : 'S_x', k: 'sec', match: 'S_x' },
+          ]
+        }
+      ]
+    };
+  }
+
+  function renderInputOrder34(progKey, modeIdx, activeVar, activeHint) {
+    const key = progKey || (currentPaper ? currentPaper.prog : '1');
+    const spec = buildInputOrderSpec34(key, currentPaper);
+    if (io34State.prog !== key) {
+      io34State.prog = key;
+      io34State.mode = 0;
+    }
+    if (typeof modeIdx === 'number' && modeIdx >= 0 && modeIdx < spec.modes.length) {
+      io34State.mode = modeIdx;
+    }
+    const tagEl = document.getElementById('io34ProgTag');
+    const modesEl = document.getElementById('io34Modes');
+    const listEl = document.getElementById('io34List');
+    if (!listEl) return;
+    if (tagEl) tagEl.textContent = spec.tag;
+
+    if (modesEl) {
+      modesEl.innerHTML = spec.modes.length > 1
+        ? spec.modes.map((m, i) => `<button type="button" class="io34-mode-btn${i === io34State.mode ? ' active' : ''}" data-io34-mode="${i}">${m.label}</button>`).join('')
+        : `<span style="font-size:10px;color:#94a3b8;">${spec.modes[0].label}</span>`;
+      modesEl.querySelectorAll('[data-io34-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          io34State.mode = Number(btn.getAttribute('data-io34-mode')) || 0;
+          renderInputOrder34(io34State.prog, io34State.mode, calc.promptVar, calc.promptHint);
+        });
+      });
+    }
+
+    const activeMode = spec.modes[io34State.mode] || spec.modes[0];
+    const hintStr = String(activeHint || '');
+    let activeIdx = -1;
+    if (calc.mode === 'prompt' && activeVar) {
+      const targetV = `${activeVar}?`;
+      activeIdx = activeMode.steps.findIndex((st) => st.v === targetV && st.match && hintStr.includes(st.match));
+      if (activeIdx === -1) activeIdx = activeMode.steps.findIndex((st) => st.v === targetV);
+    }
+
+    listEl.innerHTML = activeMode.steps.map((st, idx) => {
+      const isAct = idx === activeIdx;
+      return `<div class="io34-row${isAct ? ' io34-active' : ''}" data-io34-k="${st.k || ''}" title="點擊查看題目對應數值">
+        <span class="io34-num">${idx + 1}</span>
+        <span class="io34-var">${st.v}</span>
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${st.label}${isAct ? ' <strong style="color:#38bdf8;">◀</strong>' : ''}</span>
+        <span class="io34-val">${st.val}</span>
+      </div>`;
+    }).join('');
+
+    listEl.querySelectorAll('.io34-row').forEach((row) => {
+      row.addEventListener('click', () => {
+        const k = row.getAttribute('data-io34-k');
+        if (!k) return;
+        const target = document.querySelector(`.q-val[data-k="${k}"]`);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.style.outline = '2px solid #38bdf8';
+          setTimeout(() => { target.style.outline = ''; }, 1400);
+        }
+      });
+    });
+
+    const actEl = listEl.querySelector('.io34-row.io34-active');
+    if (actEl && typeof actEl.scrollIntoView === 'function') {
+      actEl.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
   function setPrompt(vName, hint, onSubmit) {
     calc.mode = 'prompt'; calc.promptVar = vName; calc.promptHint = hint; calc.expr = ''; calc.nextAction = onSubmit; updateLCD();
+    // Auto-switch Mode 2 display when user enters mode 2 prompts
+    if (calc.prog && calc.prog !== '1') {
+      const h = String(hint || '');
+      if (h.includes('翼板') || h.includes('圍銲') || h.includes('有效長') || h.includes('下限 λ₁')) {
+        renderInputOrder34(calc.prog, 1, vName, hint);
+      } else if (h.includes('螺栓總數') || h.includes('最底排') || h.includes('總軸力') || h.includes('M₂')) {
+        renderInputOrder34(calc.prog, 0, vName, hint);
+      } else {
+        renderInputOrder34(calc.prog, io34State.mode, vName, hint);
+      }
+    } else {
+      renderInputOrder34(calc.prog || '1', 0, vName, hint);
+    }
   }
   function showDisps(list, afterAll) { calc.dispQueue = list.slice(); calc.nextAction = afterAll; advanceDisp(); }
   function advanceDisp() {
